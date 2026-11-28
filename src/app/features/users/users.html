@@ -70,7 +70,12 @@
         <ul class="rows" [class.reloading]="users.isLoading()">
             @for (user of paging.visible(); track user.id) {
                 <li class="row" [class.inactive]="!user.is_active" (click)="openUser(user)">
-                    <app-avatar class="avatar" [photo]="user.avatar" aria-hidden="true" />
+                    <app-avatar
+                        class="avatar"
+                        [photo]="user.avatar"
+                        [name]="user.name"
+                        aria-hidden="true"
+                    />
                     <div class="text">
                         <span class="name-line">
                             <button

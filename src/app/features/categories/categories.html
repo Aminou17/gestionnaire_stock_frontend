@@ -2,7 +2,7 @@
     @if (auth.isAdmin()) {
         <button type="button" class="btn btn-primary new-category" (click)="newCategory()">
             <app-icon name="plus" [size]="18" />
-            <span>Nouvelle catégorie</span>
+            <span>Nouvelle <span class="more">catégorie</span></span>
         </button>
     }
 </app-page-header>

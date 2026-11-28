@@ -24,7 +24,12 @@
         </div>
     } @else if (data(); as user) {
         <div class="identity" [class.inactive]="!user.is_active">
-            <app-avatar class="avatar" [photo]="user.avatar" aria-hidden="true" />
+            <app-avatar
+                class="avatar"
+                [photo]="user.avatar"
+                [name]="user.name"
+                aria-hidden="true"
+            />
             <div>
                 <h2>{{ user.name }}</h2>
                 <div class="tags">

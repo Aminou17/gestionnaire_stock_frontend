@@ -2,7 +2,7 @@
 
 <div class="content">
     <a routerLink="account" class="card profile" aria-label="Voir mon profil">
-        <app-avatar class="avatar" [photo]="auth.user()?.avatar" />
+        <app-avatar class="avatar" [photo]="auth.user()?.avatar" [name]="auth.user()?.name" />
 
         <span class="profile-info">
             <strong>{{ auth.user()?.name }}</strong>

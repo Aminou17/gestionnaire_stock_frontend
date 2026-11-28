@@ -176,7 +176,11 @@
                 aria-haspopup="menu"
                 [attr.title]="layout.collapsed() ? auth.user()?.name : null"
             >
-                <app-avatar class="avatar" [photo]="auth.user()?.avatar" />
+                <app-avatar
+                    class="avatar"
+                    [photo]="auth.user()?.avatar"
+                    [name]="auth.user()?.name"
+                />
                 <span class="who">
                     <strong>{{ auth.user()?.name }}</strong>
                     <small>{{ auth.roleLabel() }}</small>

@@ -204,3 +204,10 @@ h1 {
     height: 40px;
     padding: 0 14px;
 }
+
+/* Téléphone : le bouton d'ajout garde son premier mot (« Nouveau »), le reste se lit dans le titre */
+@media (max-width: 767px) {
+    .actions ::ng-deep .more {
+        display: none;
+    }
+}

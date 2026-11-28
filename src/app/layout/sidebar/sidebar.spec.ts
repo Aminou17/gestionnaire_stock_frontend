@@ -188,10 +188,10 @@ describe("Sidebar", () => {
         expect(links).toEqual(["/settings"]);
     });
 
-    it("should show the default picture, the name and the role in the profile", async () => {
+    it("should show the initials without a photo, the name and the role in the profile", async () => {
         const el = await render(true);
 
-        expect(el.querySelector(".avatar img")?.getAttribute("src")).toBe("/avatar-default.png");
+        expect(el.querySelector(".avatar .initials")?.textContent).toBe("YM");
         expect(el.querySelector(".who strong")?.textContent).toBe("Yabre Moussa");
         expect(el.querySelector(".who small")?.textContent).toBe("Administrateur");
     });

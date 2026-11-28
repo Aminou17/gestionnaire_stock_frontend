@@ -17,7 +17,7 @@
             [disabled]="savingPhoto()"
             aria-label="Changer la photo de profil"
         >
-            <app-avatar [photo]="auth.user()?.avatar" />
+            <app-avatar [photo]="auth.user()?.avatar" [name]="auth.user()?.name" />
             <span class="photo-badge">
                 @if (savingPhoto()) {
                     <span class="spinner"></span>

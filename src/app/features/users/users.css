@@ -265,12 +265,21 @@ app-page-header {
         margin: 0 0 12px;
     }
 
-    .row {
-        padding: 10px 12px;
-        margin-bottom: 8px;
+    /* Une seule carte, un trait fin entre les employés */
+    .rows {
+        padding: 0 14px;
         border: 1px solid var(--border);
         border-radius: var(--radius);
         background: var(--surface);
+    }
+
+    .row {
+        padding: 10px 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .row:last-child {
+        border-bottom: 0;
     }
 
     .loading {

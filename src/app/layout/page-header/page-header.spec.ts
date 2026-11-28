@@ -55,7 +55,8 @@ describe("PageHeader", () => {
 
         const link = el.querySelector<HTMLAnchorElement>("a.me");
         expect(link?.getAttribute("href")).toBe("/settings/account");
-        expect(link?.querySelector("img")?.getAttribute("src")).toBe("/avatar-default.png");
+        // Sans photo, les initiales du nom remplacent la silhouette
+        expect(link?.querySelector(".initials")).not.toBeNull();
     });
 
     it("should show the notification bell to the admin", async () => {
