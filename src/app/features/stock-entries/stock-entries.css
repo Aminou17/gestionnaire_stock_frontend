@@ -152,13 +152,14 @@ tbody tr:hover {
 }
 
 /* Quantité reçue : pastille verte, le stock qui monte */
+/* Quantité reçue : simple texte vert, sans pastille */
 .qty-pill {
     display: inline-flex;
     align-items: center;
     height: 26px;
-    padding: 0 10px;
-    border-radius: 999px;
-    background: var(--success-soft);
+    padding: 0;
+    border-radius: 0;
+    background: none;
     color: var(--success);
     font-weight: var(--fw-bold);
     font-variant-numeric: tabular-nums;
@@ -172,11 +173,11 @@ tbody tr:hover {
     height: 28px;
     padding: 0 10px;
     overflow: hidden;
-    border-radius: 8px;
-    background: var(--violet-soft);
-    color: var(--violet);
+    border-radius: 0;
+    background: none;
+    color: var(--text-muted);
     font-size: var(--fs-small);
-    font-weight: var(--fw-semibold);
+    font-weight: var(--fw-regular);
     text-overflow: ellipsis;
 }
 
@@ -375,24 +376,30 @@ tbody tr:hover {
         font-size: var(--fs-body);
     }
 
+    /* Une seule carte, un trait fin entre les entrées */
     .cards {
         display: grid;
-        gap: 12px;
+        gap: 0;
         margin: 0;
-        padding: 0;
+        padding: 0 14px;
         list-style: none;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--surface);
     }
 
     .entry-card {
         position: relative;
         display: grid;
-        grid-template-columns: 48px minmax(0, 1fr) auto;
-        gap: 14px;
-        align-items: start;
-        padding: 16px;
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
+        grid-template-columns: 44px minmax(0, 1fr) auto;
+        gap: 12px;
+        align-items: center;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .entry-card:last-child {
+        border-bottom: 0;
     }
 
     .entry-body {

@@ -180,7 +180,11 @@
             />
         } @else if (items().length === 0) {
             <section class="card">
-                <app-empty-state icon="search" title="Aucun produit pour l'instant" />
+                <app-empty-state
+                    icon="search"
+                    title="Rien n'est encore compté"
+                    text="Continuez le comptage pour chercher ou scanner les produits."
+                />
             </section>
         } @else {
             <ul class="items" [class.reloading]="detail.isLoading()">

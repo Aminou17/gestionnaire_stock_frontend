@@ -449,7 +449,9 @@
                             <span class="sub muted">
                                 {{ product.category_name }}
                                 @if (soldView()) {
-                                    · <strong>{{ product.sold_last_30_days }}</strong> vendus
+                                    · <strong>{{ product.sold_last_30_days }}</strong> vendu{{
+                                        (product.sold_last_30_days ?? 0) > 1 ? "s" : ""
+                                    }}
                                 }
                             </span>
                             <ng-container

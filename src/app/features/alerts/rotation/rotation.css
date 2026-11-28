@@ -202,14 +202,11 @@
     white-space: nowrap;
 }
 
-.speed.fast {
-    background: var(--success-soft);
-    color: var(--success);
-}
-
+/* « Sort vite » et « Normal » restent gris : la couleur signale seulement ce qui ne se vend pas */
+.speed.fast,
 .speed.normal {
-    background: var(--primary-soft);
-    color: var(--primary-text);
+    background: var(--neutral-soft);
+    color: var(--text-muted);
 }
 
 .speed.slow,

@@ -96,7 +96,10 @@
                             >{{ product.name }}</a
                         >
                         <span class="meta">
-                            {{ product.sold_last_30_days }} vendus · {{ product.theoretical_stock }}
+                            {{ product.sold_last_30_days }} vendu{{
+                                product.sold_last_30_days > 1 ? "s" : ""
+                            }}
+                            · {{ product.theoretical_stock }}
                             en stock
                         </span>
                     </div>
