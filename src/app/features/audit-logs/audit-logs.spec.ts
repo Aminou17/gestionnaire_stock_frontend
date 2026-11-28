@@ -84,7 +84,7 @@ describe("AuditLogs", () => {
     it("should write who did what as a sentence, with a link to the sale", async () => {
         await render();
 
-        expect(text()).toContain("Moussa a encaissé une vente de");
+        expect(text()).toContain("Moussa a vendu pour");
         expect(el.querySelector("a.entry[href='/sales/12']")).not.toBeNull();
         expect(el.querySelector(".entry .kind")).not.toBeNull();
     });

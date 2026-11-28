@@ -145,8 +145,14 @@ export const getAuditSentence = (log: AuditLog): AuditSentence => {
 
         case "SALE_CREATED":
             return {
-                verb: "a encaissé une vente de",
+                verb: "a vendu pour",
                 object: money(d["total"]) ?? undefined,
+                note: PAYMENT[String(d["paymentMethod"])],
+            };
+        case "CUSTOMER_PAYMENT_ADDED":
+            return {
+                verb: "a encaissé un crédit de",
+                object: money(d["amount"]) ?? undefined,
                 note: PAYMENT[String(d["paymentMethod"])],
             };
         case "SALE_PAYMENT_ADDED":
@@ -350,6 +356,28 @@ export const getAuditSentence = (log: AuditLog): AuditSentence => {
                         : `${removed} retiré${removed > 1 ? "s" : ""}`,
             };
         }
+        case "LOW_STOCK_ALERT_SNOOZED":
+            return { verb: "a mis en pause une alerte de stock" };
+        case "LOW_STOCK_ALERT_RESUMED":
+            return { verb: "a réactivé une alerte de stock" };
+        case "LOW_STOCK_ALERTS_EXPORTED":
+            return { verb: "a exporté les alertes de stock" };
+        case "AUTH_EMAIL_VERIFIED":
+            return { verb: "a confirmé son adresse e-mail" };
+        case "ANNOUNCEMENT_CREATED":
+            return { verb: "a envoyé un message aux boutiques" };
+        case "ANNOUNCEMENT_UPDATED":
+            return { verb: "a modifié un message aux boutiques" };
+        case "SHOP_PAID_UNTIL_CHANGED":
+            return { verb: "a changé la date de paiement de", object: text(d["name"]) ?? name };
+        case "SHOP_SUSPENDED":
+            return { verb: "a suspendu la boutique", object: text(d["name"]) ?? name };
+        case "SHOP_ACTIVATED":
+            return { verb: "a réactivé la boutique", object: text(d["name"]) ?? name };
+        case "SHOP_DELETED":
+            return { verb: "a supprimé la boutique", object: text(d["name"]) ?? name };
+        case "SHOP_RESTORED":
+            return { verb: "a restauré la boutique", object: text(d["name"]) ?? name };
         case "SUBSCRIPTIONS_ENABLED":
             return { verb: "a activé les abonnements" };
         case "SUBSCRIPTIONS_DISABLED":
