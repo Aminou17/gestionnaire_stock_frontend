@@ -152,7 +152,7 @@ describe("Products", () => {
         );
     });
 
-    it("should show the stock as a green, orange or red pill", async () => {
+    it("should show the stock as grey text, or an orange or red pill", async () => {
         await render(true, [
             product({ id: 1, stock_status: "OK", theoretical_stock: 20 }),
             product({ id: 2, stock_status: "LOW", theoretical_stock: 5 }),
@@ -160,7 +160,7 @@ describe("Products", () => {
         ]);
 
         const cards = el.querySelectorAll(".product-card");
-        expect(cards[0].querySelector(".badge-success")?.textContent?.trim()).toBe("20 en stock");
+        expect(cards[0].querySelector(".stock-plain")?.textContent?.trim()).toBe("20 en stock");
         expect(cards[1].querySelector(".badge-warning")?.textContent?.trim()).toBe(
             "5 en stock · faible",
         );

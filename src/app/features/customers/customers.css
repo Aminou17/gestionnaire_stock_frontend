@@ -404,10 +404,14 @@ li:last-child > .row {
         margin: 0 0 12px;
     }
 
-    /* Cartes aérées, comme les produits */
+    /* Une seule carte, un trait fin entre les clients, comme Ventes et Produits */
     .rows {
         display: grid;
-        gap: 12px;
+        gap: 0;
+        padding: 0 14px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--surface);
     }
 
     .row,
@@ -418,11 +422,13 @@ li:last-child > .row {
             "avatar meta spent"
             "avatar due due";
         column-gap: 12px;
-        min-height: 84px;
-        padding: 16px;
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-        background: var(--surface);
+        min-height: 64px;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+    li:last-child > .row {
+        border-bottom: 0;
     }
 
     .row .due {
@@ -598,46 +604,12 @@ li:last-child > .row {
     }
 }
 
-/* Ordinateur : chaque client est une carte à part, avec de l'air entre elles */
-@media (min-width: 768px) {
-    .rows {
-        display: grid;
-        gap: 10px;
-        padding: 12px;
-    }
-
-    .rows > li {
-        overflow: hidden;
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-        background: var(--surface);
-        transition:
-            border-color 0.15s,
-            box-shadow 0.15s;
-    }
-
-    .rows > li:hover {
-        border-color: color-mix(in srgb, var(--primary) 30%, var(--border));
-        box-shadow: var(--shadow-card);
-    }
-
-    .row,
-    li:last-child > .row {
-        border-bottom: 0;
-    }
-
-    /* L'en-tête des colonnes suit le retrait des cartes */
-    .rows-head {
-        padding-inline: 28px;
-    }
-}
-
-/* Ordinateur : textes de la liste plus grands et plus lisibles */
+/* Ordinateur : mêmes tailles que le tableau des produits */
 @media (min-width: 768px) {
     .name,
     .spent strong,
     .due-amount {
-        font-size: var(--fs-lead);
+        font-size: var(--fs-body);
     }
 
     .meta,
