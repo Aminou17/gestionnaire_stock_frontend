@@ -630,3 +630,17 @@ li:last-child > .row {
         font-size: var(--fs-heading);
     }
 }
+
+/* Vue Crédits sur téléphone : le nom passe à la ligne au lieu d'être coupé, le rond WhatsApp est plus petit */
+@media (max-width: 767px) {
+    .rows.debts .name {
+        overflow: visible;
+        white-space: normal;
+        text-overflow: clip;
+    }
+
+    .rows.debts .wa-chip {
+        width: 36px;
+        height: 36px;
+    }
+}

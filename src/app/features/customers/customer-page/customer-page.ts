@@ -318,9 +318,9 @@ export class CustomerPage {
         if (!since) return "";
 
         const days = Math.floor((Date.now() - new Date(since).getTime()) / 86400000);
-        if (days <= 0) return "Depuis aujourd'hui";
+        if (days <= 0) return "depuis aujourd'hui";
 
-        return `Depuis ${days} jour${days > 1 ? "s" : ""}`;
+        return `depuis ${days} jour${days > 1 ? "s" : ""}`;
     });
 
     // Après l'encaissement : le paiement tout juste enregistré s'ouvre avec son ticket

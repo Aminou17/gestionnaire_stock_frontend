@@ -1,6 +1,6 @@
 <app-page-header
     [title]="data()?.name ?? 'Client'"
-    section="Clients et crédits"
+    section="Clients"
     [back]="back.link"
     [backLabel]="back.label"
 >
@@ -81,7 +81,7 @@
                             <span class="due-label"
                                 >Crédit
                                 @if (dueAge()) {
-                                    ({{ dueAge() }})
+                                    · {{ dueAge() }}
                                 }
                             </span>
                             <strong class="due-amount">−{{ customer.due_amount | fcfa }}</strong>

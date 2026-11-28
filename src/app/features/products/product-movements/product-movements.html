@@ -62,7 +62,14 @@
                     <span class="after muted">Stock {{ movement.stock_after | number }}</span>
                 </li>
             } @empty {
-                <li class="empty muted">Aucun mouvement pour ce produit.</li>
+                <!-- L'employé ne voit que ses propres mouvements : la phrase le dit -->
+                <li class="empty muted">
+                    {{
+                        auth.isAdmin()
+                            ? "Aucun mouvement pour ce produit."
+                            : "Aucun mouvement de votre part sur ce produit."
+                    }}
+                </li>
             }
         </ul>
     }

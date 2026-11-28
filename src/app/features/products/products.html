@@ -1,10 +1,10 @@
 <app-page-header title="Produits">
     @if (auth.isAdmin()) {
         <!-- Télécharger la liste : une icône, le format se choisit ensuite -->
+        <!-- Même bouton « Exporter » que les Ventes : le mot sur ordinateur, l'icône sur téléphone -->
         <app-export-menu
-            class="icon-only icon-phone"
-            ariaLabel="Télécharger la liste des produits"
-            title="Télécharger"
+            class="icon-phone"
+            ariaLabel="Exporter la liste des produits"
             [busy]="exporting()"
             [disabled]="list().length === 0"
             (picked)="exportFile($event)"
@@ -156,7 +156,7 @@
         <label class="field">
             <span class="field-label">Catégorie</span>
             <select class="input" (change)="selectCategory($any($event.target).value)">
-                <option value="">Catégorie</option>
+                <option value="">Toutes les catégories</option>
                 @for (category of categoryList(); track category.id) {
                     <option [value]="category.id" [selected]="category.id === categoryId()">
                         {{ category.name }}
@@ -273,7 +273,23 @@
             </button>
         </div>
     } @else if (list().length === 0) {
-        <p class="empty">Aucun produit à afficher.</p>
+        <app-empty-state
+            icon="search"
+            [title]="
+                search() ? 'Aucun produit pour « ' + search() + ' »' : 'Aucun produit à afficher'
+            "
+            [text]="search() ? 'Vérifiez l\'orthographe ou cherchez un autre mot.' : ''"
+        >
+            @if (search()) {
+                <button
+                    type="button"
+                    class="btn btn-outline btn-sm"
+                    (click)="searchBox.value = ''; search.set(''); page.set(1)"
+                >
+                    Effacer la recherche
+                </button>
+            }
+        </app-empty-state>
     } @else {
         <!-- Erreur après un changement de filtre : on ne laisse pas croire que l'ancienne liste correspond -->
         @if (products.error()) {

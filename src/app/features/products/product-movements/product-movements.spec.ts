@@ -6,6 +6,7 @@ import { of, throwError } from "rxjs";
 import { ProductMovements } from "./product-movements";
 import { StockMovement } from "../../../core/stock/stock-movement.model";
 import { StockMovementService } from "../../../core/stock/stock-movement.service";
+import { AuthService } from "../../../core/auth/auth.service";
 
 const movement = (
     id: number,
@@ -41,6 +42,7 @@ describe("ProductMovements", () => {
             providers: [
                 provideRouter([]),
                 { provide: StockMovementService, useValue: { getMovements } },
+                { provide: AuthService, useValue: { isAdmin: () => true } },
             ],
         }).compileComponents();
 

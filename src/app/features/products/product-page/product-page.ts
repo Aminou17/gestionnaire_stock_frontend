@@ -155,7 +155,7 @@ export class ProductPage {
 
     // Menu des trois points : la photo ne peut être retirée que si elle existe
     menuItems = computed<ActionItem[]>(() => [
-        { id: "adjust", label: "Corriger la quantité", icon: "stock-entry" },
+        { id: "adjust", label: "Ajuster le stock", icon: "movements" },
         ...(this.data()?.image
             ? [{ id: "photo", label: "Retirer la photo", icon: "image" } as ActionItem]
             : []),

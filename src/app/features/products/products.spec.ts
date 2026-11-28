@@ -182,10 +182,10 @@ describe("Products", () => {
         localStorage.removeItem("products-view");
     });
 
-    it("should give the admin a single download icon, without import", async () => {
+    it("should give the admin a single Exporter button, without import", async () => {
         await render(true, [product({})]);
 
-        expect(el.querySelector("app-export-menu.icon-only")).not.toBeNull();
+        expect(el.querySelectorAll("app-export-menu").length).toBe(1);
         expect(el.textContent).not.toContain("Importer");
     });
 

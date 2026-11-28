@@ -357,3 +357,10 @@ app-page-header {
     box-shadow: var(--shadow-menu);
     cursor: pointer;
 }
+
+/* Sur ordinateur le nom est déjà en titre de page : on ne le répète pas dans la carte */
+@media (min-width: 768px) {
+    .identity-text h2 {
+        display: none;
+    }
+}

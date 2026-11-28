@@ -15,6 +15,7 @@ import {
 } from "../../../core/stock/stock-movement.model";
 import { StockMovementService } from "../../../core/stock/stock-movement.service";
 import { NetworkService } from "../../../core/offline/network.service";
+import { AuthService } from "../../../core/auth/auth.service";
 
 // Derniers mouvements d'un produit, en bas de sa fiche
 @Component({
@@ -24,6 +25,7 @@ import { NetworkService } from "../../../core/offline/network.service";
     styleUrl: "./product-movements.css",
 })
 export class ProductMovements {
+    protected auth = inject(AuthService);
     private movementService = inject(StockMovementService);
     private network = inject(NetworkService);
 

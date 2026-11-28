@@ -45,6 +45,7 @@ import { categoryTone, marginPercent, productInitials } from "./product-look";
 import { ToastService } from "../../shared/toast/toast.service";
 import { NeedsNetwork } from "../../shared/needs-network/needs-network";
 import { OfflineEmpty } from "../../shared/offline-empty/offline-empty";
+import { EmptyState } from "../../shared/empty-state/empty-state";
 
 const VIEW_KEY = "products-view";
 
@@ -81,6 +82,7 @@ const toStockStatus = (value: string | null): StockStatus | null =>
         ActionMenu,
         NeedsNetwork,
         OfflineEmpty,
+        EmptyState,
     ],
     templateUrl: "./products.html",
     styleUrl: "./products.css",
@@ -378,8 +380,8 @@ export class Products {
                 // Corriger une erreur de comptage : rare, donc après les gestes de tous les jours
                 {
                     id: "adjust",
-                    label: "Corriger la quantité",
-                    icon: "edit",
+                    label: "Ajuster le stock",
+                    icon: "movements",
                     separated: true,
                     disabled,
                 },

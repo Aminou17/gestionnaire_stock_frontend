@@ -138,7 +138,7 @@ describe("CustomerPage", () => {
         const eightDaysAgo = new Date(Date.now() - 8 * 86400000).toISOString();
         await render({ customer: { ...adam, oldest_due_at: eightDaysAgo } });
 
-        expect(el.querySelector(".due-label")!.textContent).toContain("(Depuis 8 jours)");
+        expect(el.querySelector(".due-label")!.textContent).toContain("· depuis 8 jours");
     });
 
     const oldPayment: CustomerPaymentRecord = {
