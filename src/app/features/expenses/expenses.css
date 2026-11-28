@@ -57,7 +57,7 @@ app-page-header {
 }
 
 .total-amount {
-    color: var(--danger);
+    color: var(--text);
     font-size: var(--fs-kpi);
     font-weight: var(--fw-bold);
     font-variant-numeric: tabular-nums;
@@ -87,7 +87,7 @@ app-page-header {
     font-size: var(--fs-body);
 }
 
-/* Une barre de couleurs : la part de chaque motif dans le total */
+/* La part de chaque motif dans le total : une seule couleur, de plus en plus pâle */
 .share-bar {
     display: flex;
     gap: 2px;
@@ -99,6 +99,7 @@ app-page-header {
 .share-bar span {
     flex-basis: 0;
     min-width: 4px;
+    background: var(--primary);
 }
 
 .list-head h2 {
@@ -135,8 +136,8 @@ app-page-header {
 }
 
 .split-row[aria-pressed="true"] {
-    border-color: color-mix(in srgb, var(--cat) 40%, var(--border));
-    background: color-mix(in srgb, var(--cat) 8%, var(--surface));
+    border-color: var(--primary);
+    background: var(--primary-soft);
 }
 
 .split-name {
@@ -157,16 +158,16 @@ app-page-header {
     margin: 0;
 }
 
-/* Pastille d'icône à la couleur du motif */
+/* Pastille d'icône neutre : le nom du motif suffit, sans arc-en-ciel */
 .cat-icon {
     display: grid;
     flex: none;
     place-items: center;
     width: 32px;
     height: 32px;
-    border-radius: 10px;
-    background: color-mix(in srgb, var(--cat) 14%, var(--surface));
-    color: var(--cat);
+    border-radius: 50%;
+    background: var(--neutral-soft);
+    color: var(--text-muted);
 }
 
 /* Liste */
@@ -281,13 +282,12 @@ app-page-header {
     font-variant-numeric: tabular-nums;
 }
 
+/* Les lignes sont déjà dans la carte Historique : pas de deuxième cadre */
 .rows {
     margin: 0;
     padding: 0;
     overflow: hidden;
     list-style: none;
-    border: 1px solid var(--border);
-    border-radius: 12px;
     background: var(--surface);
 }
 
@@ -315,9 +315,9 @@ app-page-header {
 }
 
 .row .cat-icon {
-    width: 40px;
-    height: 40px;
-    border-radius: 12px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
 }
 
 .row-text {
@@ -339,7 +339,7 @@ app-page-header {
 
 .row-amount {
     min-width: 88px;
-    color: var(--danger);
+    color: var(--text);
     font-variant-numeric: tabular-nums;
     text-align: right;
     white-space: nowrap;
@@ -384,9 +384,10 @@ app-page-header {
         width: 100%;
     }
 
+    /* Les cinq périodes tiennent sur un petit téléphone, « Dates » compris */
     .period {
-        flex: 1 0 auto;
-        padding: 0 10px;
+        flex: 1 1 auto;
+        padding: 0 6px;
         font-size: var(--fs-small);
     }
 

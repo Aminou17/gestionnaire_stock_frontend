@@ -139,18 +139,17 @@ describe("AdminSpace", () => {
         expect(text()).toContain("depuis le début");
     });
 
-    it("should show a positive net profit in green", async () => {
+    it("should show a positive net profit in white on the main card", async () => {
         await render(of(balance()));
 
         const card = fixture.nativeElement.querySelector(".net") as HTMLElement;
-        expect(card.getAttribute("data-tone")).toBe("success");
+        expect(card.querySelector(".net-value")?.classList.contains("negative")).toBe(false);
     });
 
     it("should show a negative net profit in red", async () => {
         await render(of(balance({ netProfit: -2500 })));
 
         const card = fixture.nativeElement.querySelector(".net") as HTMLElement;
-        expect(card.getAttribute("data-tone")).toBe("danger");
         expect(card.querySelector(".net-value")?.classList.contains("negative")).toBe(true);
     });
 

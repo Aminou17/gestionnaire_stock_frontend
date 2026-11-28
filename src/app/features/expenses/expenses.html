@@ -61,10 +61,9 @@
 }
 
 <!-- Une seule carte : le total, puis sa répartition par motif, qui sert aussi de filtre -->
-<section class="card summary-card tinted" data-tone="danger" aria-label="Total des dépenses">
+<section class="card summary-card" aria-label="Total des dépenses">
     <div class="total-head">
         <span class="total-label">Total dépensé</span>
-        <span class="tone-icon"><app-icon name="receipt" [size]="18" /></span>
     </div>
     @if (summary.isLoading() && !summary.hasValue()) {
         <span class="skeleton total-skeleton"></span>
@@ -81,7 +80,7 @@
                 @for (row of breakdown(); track row.category) {
                     <span
                         [style.flex-grow]="share(row.total)"
-                        [style.background]="row.look.color"
+                        [style.opacity]="1 - $index * 0.16"
                     ></span>
                 }
             </div>

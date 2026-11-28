@@ -13,7 +13,7 @@
                     inputmode="numeric"
                     autocomplete="off"
                     placeholder="0"
-                    [value]="amount() ?? ''"
+                    [value]="amountText()"
                     (input)="onAmount($any($event.target).value)"
                 />
                 <span class="amount-unit">F</span>
@@ -104,18 +104,8 @@
 
     <!-- Résumé et bouton : à droite sur ordinateur, en bas sur téléphone -->
     <aside class="side">
-        <section class="card summary" [style.--cat]="chosen().color">
-            <div class="summary-head">
-                <span class="summary-icon"><app-icon [name]="chosen().icon" [size]="20" /></span>
-                <div class="summary-title">
-                    <strong>{{ category() ? chosen().short : "Motif à choisir" }}</strong>
-                    <small class="muted">{{ reason().trim() || "Dépense" }}</small>
-                </div>
-            </div>
-            <strong class="summary-amount"
-                >{{ amount() ? "−" : "" }}{{ amount() ?? 0 | fcfa }}</strong
-            >
-
+        <!-- Le montant et le motif se lisent déjà plus haut : ici seulement l'effet sur le tiroir -->
+        <section class="card summary">
             @if (cash()?.balance !== null && cash()?.balance !== undefined) {
                 <dl class="summary-lines">
                     <div>

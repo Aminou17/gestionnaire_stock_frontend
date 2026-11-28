@@ -20,14 +20,14 @@ app-page-header {
     align-items: baseline;
     gap: 2px 10px;
     margin: 0;
-    font-size: var(--fs-figure);
+    font-size: var(--fs-heading);
     font-weight: var(--fw-semibold);
 }
 
 /* Précision à côté du titre : la période ou ce que mesure le stock */
 .block h2 .note {
     color: var(--text-muted);
-    font-size: var(--fs-lead);
+    font-size: var(--fs-small);
     font-weight: var(--fw-regular, 400);
 }
 
@@ -115,24 +115,29 @@ app-page-header {
     font-size: var(--fs-small);
 }
 
-/* Bénéfice net : grande carte teintée, verte ou rouge selon le signe */
+/* Bénéfice net : carte vedette bleu nuit, le chiffre en blanc, vert clair ou rouge clair selon le signe */
 .net {
-    background: linear-gradient(
-        145deg,
-        color-mix(in srgb, var(--tone) 16%, var(--surface)) 0%,
-        var(--surface) 75%
-    );
-    border-color: color-mix(in srgb, var(--tone) 26%, var(--border));
+    border: 0;
+    background: linear-gradient(160deg, #1c3263 0%, var(--sidebar-bg) 70%);
+    box-shadow: 0 12px 32px rgba(15, 30, 61, 0.22);
+    color: #fff;
     display: flex;
     align-items: center;
     gap: 16px;
     padding: 20px 16px;
 }
 
+:host-context([data-theme="dark"]) .net {
+    background: linear-gradient(160deg, #1d2f57 0%, #131f3a 70%);
+    box-shadow: 0 0 0 1px var(--border);
+}
+
 .net .tone-icon {
-    width: 44px;
-    height: 44px;
-    border-radius: 14px;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
 }
 
 .net-text {
@@ -141,14 +146,14 @@ app-page-header {
 
 .net-text h2 {
     margin: 0;
-    color: var(--text-muted);
+    color: rgba(255, 255, 255, 0.7);
     font-size: var(--fs-small);
     font-weight: var(--fw-medium);
 }
 
 .net-value {
     margin: 4px 0;
-    color: var(--success);
+    color: #fff;
     font-size: var(--fs-hero);
     font-weight: var(--fw-semibold);
     font-variant-numeric: tabular-nums;
@@ -156,7 +161,7 @@ app-page-header {
 }
 
 .net-value.negative {
-    color: var(--danger);
+    color: #fca5a5;
 }
 
 .net-skeleton {

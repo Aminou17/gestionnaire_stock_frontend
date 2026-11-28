@@ -1,4 +1,4 @@
-<app-page-header title="Bilan" subtitle="Le bilan de votre boutique" />
+<app-page-header title="Bilan" />
 
 <!-- Une seule période pour toute la page -->
 <div class="period-bar">
@@ -53,11 +53,8 @@
     <ng-container *ngTemplateOutlet="errorTpl" />
 } @else {
     <!-- Bénéfice net : le chiffre à retenir -->
-    <section
-        class="card tinted net"
-        [attr.data-tone]="netPositive() ? 'success' : 'danger'"
-        aria-labelledby="net-title"
-    >
+    <!-- Carte vedette de la page, comme le solde de la Caisse -->
+    <section class="card net" aria-labelledby="net-title">
         <span class="tone-icon">
             <app-icon [name]="netPositive() ? 'trending-up' : 'arrow-down'" [size]="18" />
         </span>

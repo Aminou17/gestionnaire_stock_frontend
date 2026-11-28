@@ -8,31 +8,24 @@ app-page-header {
     margin-bottom: -4px;
 }
 
-/* en-tête de la fiche : la couleur du motif, le montant en grand */
+/* en-tête de la fiche : le motif et le montant, sans couleur vive */
 .hero {
     display: grid;
     justify-items: center;
-    gap: 8px;
-    padding: 28px 20px;
-    border-color: color-mix(in srgb, var(--cat) 28%, var(--border));
-    background: linear-gradient(
-        170deg,
-        color-mix(in srgb, var(--cat) 12%, var(--surface)) 0%,
-        var(--surface) 75%
-    );
+    gap: 6px;
+    padding: 24px 20px;
     text-align: center;
 }
 
 .hero-icon {
     display: grid;
     place-items: center;
-    width: 56px;
-    height: 56px;
+    width: 48px;
+    height: 48px;
     margin-bottom: 4px;
-    border-radius: 18px;
-    background: linear-gradient(145deg, var(--cat), color-mix(in srgb, var(--cat) 70%, #000));
-    color: #fff;
-    box-shadow: 0 6px 16px color-mix(in srgb, var(--cat) 32%, transparent);
+    border-radius: 50%;
+    background: var(--neutral-soft);
+    color: var(--text-muted);
 }
 
 .hero-category {
@@ -41,8 +34,8 @@ app-page-header {
 }
 
 .hero-amount {
-    color: var(--danger);
-    font-size: var(--fs-hero);
+    color: var(--text);
+    font-size: var(--fs-kpi);
     font-weight: var(--fw-bold);
     font-variant-numeric: tabular-nums;
 }
@@ -61,6 +54,18 @@ app-page-header {
     justify-content: space-between;
     gap: 16px;
     min-height: 52px;
+}
+
+/* Un texte long (la raison) se lit à gauche, sous son libellé */
+.details div.long {
+    display: grid;
+    gap: 4px;
+    padding: 12px 0;
+}
+
+.details div.long dd {
+    font-weight: var(--fw-regular);
+    text-align: left;
 }
 
 .details div + div {
@@ -128,10 +133,15 @@ app-page-header {
 }
 
 .receipt-card,
+/* Annuler : un bouton discret sous les détails, sans carte autour */
 .cancel-card {
     display: grid;
+    justify-items: start;
     gap: 12px;
-    padding: 20px;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
 }
 
 .receipt-card h2 {

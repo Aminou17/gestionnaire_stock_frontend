@@ -88,6 +88,14 @@ export class NewExpense {
         }
     }
 
+    // Le montant se lit avec l'espace des milliers pendant la saisie : 12 500
+    protected amountText = computed(() => {
+        const amount = this.amount();
+        return amount === null
+            ? ""
+            : new Intl.NumberFormat("fr-FR").format(amount).replace(/\u202f/g, "\u00a0");
+    });
+
     onAmount(value: string) {
         const digits = value.replace(/\D/g, "");
         this.amount.set(digits ? Number(digits) : null);
