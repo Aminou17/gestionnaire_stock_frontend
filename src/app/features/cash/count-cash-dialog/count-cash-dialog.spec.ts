@@ -36,14 +36,14 @@ describe("CountCashDialog", () => {
     const text = () => el.textContent!.replace(/\s+/g, "");
 
     async function typeAmount(value: string) {
-        const input = el.querySelector<HTMLInputElement>("input[type=number]")!;
+        const input = el.querySelector<HTMLInputElement>("input[appamountinput]")!;
         input.value = value;
         input.dispatchEvent(new Event("input"));
         await fixture.whenStable();
     }
 
     async function typeReason(value: string) {
-        const input = el.querySelector<HTMLInputElement>("input[type=text]")!;
+        const input = el.querySelector<HTMLInputElement>("input[formcontrolname=closingNote]")!;
         input.value = value;
         input.dispatchEvent(new Event("input"));
         await fixture.whenStable();
@@ -173,7 +173,7 @@ describe("CountCashDialog", () => {
         fixture.componentInstance.open({ expected: 1000 });
         await fixture.whenStable();
 
-        expect(el.querySelector<HTMLInputElement>("input[type=number]")?.value).toBe("");
+        expect(el.querySelector<HTMLInputElement>("input[appamountinput]")?.value).toBe("");
     });
 
     it("should not count without typing an amount", async () => {
@@ -184,13 +184,18 @@ describe("CountCashDialog", () => {
         expect(el.querySelector('[role="alert"]')?.textContent).toContain("Saisissez un montant");
     });
 
-    it("should refuse a negative amount without calling the API", async () => {
+    it("should keep only digits, so a negative amount cannot be typed", async () => {
         fixture.componentInstance.open({ expected: 1000 });
         await typeAmount("-5");
+
+        expect(el.querySelector<HTMLInputElement>("input[appamountinput]")!.value).toBe("5");
+    });
+
+    it("should refuse an empty amount without calling the API", async () => {
+        fixture.componentInstance.open({ expected: 1000 });
         await clickSubmit();
 
         httpMock.expectNone("/api/cash_sessions/close");
-        expect(text()).toContain("Saisissezunmontantentier");
     });
 
     it("should keep the dialog open and show the API error", async () => {

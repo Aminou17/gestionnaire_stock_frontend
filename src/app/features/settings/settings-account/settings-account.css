@@ -203,12 +203,14 @@
     }
 
     .form-footer .actions {
-        flex-direction: column-reverse;
+        flex-direction: row;
+        flex-wrap: wrap;
         margin-left: 0;
     }
 
     .form-footer .actions .btn {
-        width: 100%;
+        flex: 1;
+        min-width: 0;
     }
 
     .dirty {

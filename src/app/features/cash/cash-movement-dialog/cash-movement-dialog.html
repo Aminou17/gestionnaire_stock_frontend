@@ -13,21 +13,16 @@
         }
 
         <label class="field">
-            <span>Montant (F)</span>
+            <span>Montant</span>
             <input
                 class="input"
-                type="number"
-                min="1"
-                step="1"
-                inputmode="numeric"
+                appAmountInput
+                placeholder="0 F"
                 formControlName="amount"
                 (focus)="$any($event.target).select()"
                 [attr.aria-invalid]="form.controls.amount.touched && form.controls.amount.invalid"
                 [class.invalid]="form.controls.amount.touched && form.controls.amount.invalid"
             />
-            @if (form.controls.amount.valid && form.controls.amount.value) {
-                <small class="muted">{{ form.controls.amount.value | fcfa }}</small>
-            }
             @if (form.controls.amount.touched && form.controls.amount.invalid) {
                 <small class="field-error"
                     >Le montant doit être un nombre entier supérieur à 0.</small
@@ -53,7 +48,7 @@
                 maxlength="200"
                 autocomplete="off"
                 formControlName="reason"
-                placeholder="Ex: taxi pour aller chercher le tissu"
+                [placeholder]="texts().example"
                 [class.invalid]="reasonMissing()"
             />
             @if (reasonMissing()) {

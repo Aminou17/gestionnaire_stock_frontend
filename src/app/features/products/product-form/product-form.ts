@@ -23,6 +23,7 @@ import { Icon } from "../../../shared/icon/icon";
 import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
 import { ToastService } from "../../../shared/toast/toast.service";
 import { DemoService } from "../../../core/demo/demo.service";
+import { AmountInput } from "../../../shared/amount-input/amount-input";
 
 const discountValidator = (group: AbstractControl): ValidationErrors | null => {
     const { pricingMode, salePrice, maxDiscount } = group.getRawValue();
@@ -34,7 +35,7 @@ const discountValidator = (group: AbstractControl): ValidationErrors | null => {
 
 @Component({
     selector: "app-product-form",
-    imports: [ReactiveFormsModule, Icon, FcfaPipe, BarcodeScanner],
+    imports: [ReactiveFormsModule, Icon, FcfaPipe, BarcodeScanner, AmountInput],
     templateUrl: "./product-form.html",
     styleUrl: "./product-form.css",
 })

@@ -245,9 +245,7 @@
                                 <span class="money">
                                     <input
                                         class="input"
-                                        type="number"
-                                        min="1"
-                                        inputmode="numeric"
+                                        appAmountInput
                                         formControlName="purchasePrice"
                                         [class.todo]="todo().purchase"
                                         [attr.aria-invalid]="
@@ -276,9 +274,7 @@
                                 <span class="money">
                                     <input
                                         class="input"
-                                        type="number"
-                                        min="1"
-                                        inputmode="numeric"
+                                        appAmountInput
                                         formControlName="salePrice"
                                         [class.todo]="todo().sale"
                                         [attr.aria-invalid]="
@@ -386,9 +382,7 @@
                                     <span class="money">
                                         <input
                                             class="input"
-                                            type="number"
-                                            min="0"
-                                            inputmode="numeric"
+                                            appAmountInput
                                             formControlName="maxDiscount"
                                             [class.todo]="todo().discount"
                                             [class.invalid]="

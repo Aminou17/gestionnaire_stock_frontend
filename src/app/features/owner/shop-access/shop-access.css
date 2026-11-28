@@ -256,11 +256,13 @@ h2 {
     }
 
     .actions {
-        flex-direction: column-reverse;
+        flex-direction: row;
+        flex-wrap: wrap;
     }
 
     .actions .btn {
-        width: 100%;
+        flex: 1;
+        min-width: 0;
         min-height: 48px;
     }
 }

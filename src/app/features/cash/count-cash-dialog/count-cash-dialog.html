@@ -80,15 +80,12 @@
             }
 
             <label class="field">
-                <span>Argent dans le tiroir (F)</span>
+                <span>Argent dans le tiroir</span>
                 <input
                     class="input amount"
-                    type="number"
-                    min="0"
-                    step="1"
-                    inputmode="numeric"
+                    appAmountInput
                     formControlName="actualAmount"
-                    placeholder="Ex: 50000"
+                    placeholder="Ex : 50 000 F"
                     (input)="edited.set(true)"
                     [class.invalid]="
                         form.controls.actualAmount.touched && form.controls.actualAmount.invalid

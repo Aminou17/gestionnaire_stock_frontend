@@ -4,8 +4,11 @@
     gap: 8px;
 }
 
+/* « Mobile Money » tient sur une ligne même sur un petit téléphone */
 .methods .btn {
     min-height: 44px;
+    padding: 0 10px;
+    white-space: nowrap;
 }
 
 .methods .active {

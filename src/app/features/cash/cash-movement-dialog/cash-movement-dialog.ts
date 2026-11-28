@@ -4,31 +4,37 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from "@angula
 
 import { ManualMovementType } from "../../../core/cash/cash.model";
 import { CASH_REASONS } from "../../../core/cash/cash-reasons";
-import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
 import { CashMovementService } from "../../../core/cash/cash-movement.service";
 import { ToastService } from "../../../shared/toast/toast.service";
+import { AmountInput } from "../../../shared/amount-input/amount-input";
 
-const TEXTS: Record<ManualMovementType, { title: string; hint: string; button: string }> = {
+const TEXTS: Record<
+    ManualMovementType,
+    { title: string; hint: string; button: string; example: string }
+> = {
     DEPOSIT: {
         title: "Ajouter de l'argent",
         hint: "Argent mis dans le tiroir en plus des ventes, par exemple de la monnaie.",
         button: "Ajouter",
+        example: "Ex : monnaie pour la journée",
     },
     EXPENSE: {
         title: "Enregistrer une dépense",
         hint: "Argent pris dans le tiroir pour payer quelque chose pour la boutique.",
         button: "Enregistrer la dépense",
+        example: "Ex : taxi pour la livraison",
     },
     WITHDRAWAL: {
         title: "Retirer de l'argent",
         hint: "Argent sorti du tiroir sans dépense, par exemple pour le mettre en sécurité.",
         button: "Retirer",
+        example: "Ex : dépôt à la banque",
     },
 };
 
 @Component({
     selector: "app-cash-movement-dialog",
-    imports: [ReactiveFormsModule, FcfaPipe],
+    imports: [ReactiveFormsModule, AmountInput],
     templateUrl: "./cash-movement-dialog.html",
     styleUrl: "../../../shared/dialog/dialog.css",
 })
@@ -42,7 +48,7 @@ export class CashMovementDialog {
     saved = output();
 
     form = this.fb.group({
-        amount: [0, [Validators.required, Validators.min(1), Validators.pattern(/^\d+$/)]],
+        amount: [null as number | null, [Validators.required, Validators.min(1)]],
         category: [""],
         reason: ["", Validators.maxLength(200)],
     });
@@ -91,7 +97,7 @@ export class CashMovementDialog {
     submit() {
         const { amount, category, reason } = this.form.getRawValue();
 
-        if (this.form.invalid || (this.reasonRequired() && !reason.trim())) {
+        if (this.form.invalid || amount === null || (this.reasonRequired() && !reason.trim())) {
             this.form.markAllAsTouched();
             return;
         }

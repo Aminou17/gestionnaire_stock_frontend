@@ -284,11 +284,13 @@ dd {
     }
 
     .actions {
-        flex-direction: column-reverse;
+        flex-direction: row;
+        flex-wrap: wrap;
     }
 
     .actions .btn {
-        width: 100%;
+        flex: 1;
+        min-width: 0;
     }
 
     .manage {
@@ -318,11 +320,13 @@ dd {
     }
 
     .confirm-actions {
-        flex-direction: column-reverse;
+        flex-direction: row;
+        flex-wrap: wrap;
     }
 
     .confirm-actions .btn {
-        width: 100%;
+        flex: 1;
+        min-width: 0;
     }
 }
 

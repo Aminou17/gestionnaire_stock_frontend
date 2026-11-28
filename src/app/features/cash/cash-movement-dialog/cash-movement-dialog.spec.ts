@@ -34,7 +34,7 @@ describe("CashMovementDialog", () => {
     afterEach(() => httpMock.verify());
 
     async function typeAmount(value: string) {
-        const input = el.querySelector<HTMLInputElement>('input[type="number"]')!;
+        const input = el.querySelector<HTMLInputElement>("input[appamountinput]")!;
         input.value = value;
         input.dispatchEvent(new Event("input"));
         await fixture.whenStable();
@@ -48,7 +48,7 @@ describe("CashMovementDialog", () => {
     }
 
     async function typeDetail(value: string) {
-        const input = el.querySelector<HTMLInputElement>('input[type="text"]')!;
+        const input = el.querySelector<HTMLInputElement>('input[formcontrolname="reason"]')!;
         input.value = value;
         input.dispatchEvent(new Event("input"));
         await fixture.whenStable();

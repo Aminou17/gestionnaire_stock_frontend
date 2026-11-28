@@ -74,9 +74,18 @@ export class PayDialog {
         if (this.busy()) event.preventDefault();
     }
 
+    // Champ texte : on lit les chiffres et on réaffiche le montant avec l'espace des milliers
     readNumber(input: HTMLInputElement) {
-        const value = Math.round(input.valueAsNumber);
-        return Number.isFinite(value) && value > 0 ? value : null;
+        const digits = input.value.replace(/\D/g, "").slice(0, 9);
+        const value = digits ? Number(digits) : null;
+        input.value = this.money(value);
+        return value !== null && value > 0 ? value : null;
+    }
+
+    money(value: number | null) {
+        return value === null
+            ? ""
+            : new Intl.NumberFormat("fr-FR").format(value).replace(/\u202f/g, "\u00a0");
     }
 
     submit() {

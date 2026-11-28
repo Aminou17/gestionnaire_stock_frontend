@@ -31,11 +31,10 @@
             <input
                 #amountInput
                 class="input"
-                type="number"
+                type="text"
                 inputmode="numeric"
-                min="1"
-                step="1"
-                [value]="amount() ?? ''"
+                autocomplete="off"
+                [value]="money(amount())"
                 (input)="amount.set(readNumber(amountInput))"
             />
         </label>
@@ -56,11 +55,10 @@
                 <input
                     #receivedInput
                     class="input"
-                    type="number"
+                    type="text"
                     inputmode="numeric"
-                    min="0"
-                    step="1"
-                    [value]="received() ?? ''"
+                    autocomplete="off"
+                    [value]="money(received())"
                     (input)="received.set(readNumber(receivedInput))"
                 />
             </label>

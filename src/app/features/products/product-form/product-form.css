@@ -345,6 +345,13 @@ h2:focus {
     background: var(--primary-soft);
 }
 
+/* Un champ à remplir qui a été oublié passe au rouge, comme partout */
+.field .input.todo.invalid,
+.money .input.todo.invalid {
+    border-color: var(--danger);
+    background: var(--danger-soft);
+}
+
 .step {
     display: inline-grid;
     place-items: center;
