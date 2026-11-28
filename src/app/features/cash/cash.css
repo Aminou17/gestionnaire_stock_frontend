@@ -50,6 +50,12 @@ app-page-header {
     font-size: var(--fs-lead);
 }
 
+/* Le fonds de départ a sa propre ligne, d'un seul tenant */
+.fund {
+    display: block;
+    white-space: nowrap;
+}
+
 .balance {
     display: grid;
     gap: 2px;

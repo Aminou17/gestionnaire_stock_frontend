@@ -72,6 +72,7 @@ h1 {
 
 /* Zone de clic de 44px autour d'une photo de 36px */
 .me {
+    text-decoration: none;
     display: grid;
     place-items: center;
     flex-shrink: 0;

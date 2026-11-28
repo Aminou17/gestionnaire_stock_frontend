@@ -63,7 +63,7 @@
                                     Depuis {{ cash.openedAt | date: "HH:mm" }}
                                 }
                                 @if (cash.openingAmount !== null) {
-                                    · fonds {{ cash.openingAmount | fcfa }}
+                                    <span class="fund">fonds {{ cash.openingAmount | fcfa }}</span>
                                 }
                             </small>
                         </div>
