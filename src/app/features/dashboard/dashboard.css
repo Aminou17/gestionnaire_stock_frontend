@@ -225,3 +225,15 @@ app-page-header {
     outline: 2px solid var(--primary);
     outline-offset: 2px;
 }
+
+.offline-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: stretch;
+    gap: 8px;
+}
+
+.offline-actions .btn {
+    margin: 0;
+}

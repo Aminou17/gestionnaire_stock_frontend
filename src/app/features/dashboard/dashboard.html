@@ -25,171 +25,54 @@
     </div>
 }
 
-@if (firstSteps(); as start) {
-    <section class="start" aria-labelledby="start-title">
-        <div class="start-head">
-            <h2 id="start-title">Pour bien démarrer</h2>
-            <span class="start-count">{{ start.doneCount }} sur {{ start.steps.length }}</span>
+@if (offlineEmpty()) {
+    <app-offline-empty
+        title="Vous êtes hors ligne"
+        text="Les chiffres de l'accueil reviendront avec internet. Vous pouvez continuer à vendre."
+    >
+        <div class="offline-actions">
+            <a routerLink="/sales/new" class="btn btn-primary">
+                <app-icon name="plus" [size]="18" />
+                Nouvelle vente
+            </a>
+            <button type="button" class="btn btn-outline" (click)="retry()">Réessayer</button>
         </div>
-        <ol>
-            @for (step of start.steps; track step.label) {
-                <li [class.done]="step.done">
-                    <span class="step-icon"
-                        ><app-icon [name]="step.done ? 'check' : step.icon" [size]="16"
-                    /></span>
-                    <span class="step-label">{{ step.label }}</span>
-                    @if (!step.done) {
-                        <a class="btn btn-outline btn-sm" [routerLink]="step.link">Commencer</a>
-                    }
-                </li>
-            }
-        </ol>
-    </section>
-}
-
-@if (showShop()) {
-    @if (summary.error() || dailySales.error()) {
-        <div class="alert alert-error banner" role="alert">
-            <app-icon name="alert" />
-            <span>Certaines données du tableau de bord n'ont pas pu être chargées.</span>
-            <button type="button" class="link-btn" (click)="reloadSummary()">Réessayer</button>
-        </div>
-    }
-
-    <!-- Rappel doux : une caisse d'un jour passé n'a pas été comptée -->
-    @if (uncounted(); as old) {
-        <app-uncounted-cash-notice
-            [session]="old"
-            (count)="
-                countDialog.open({
-                    expected: old.balance,
-                    sessionId: old.id,
-                    sessionDate: old.sessionDate,
-                })
-            "
-        />
-    }
-
-    <section class="stats">
-        <app-stat-card
-            class="s-hero"
-            [hero]="true"
-            tone="primary"
-            label="Ventes du jour"
-            [money]="true"
-            link="/sales"
-            [linkParams]="{ period: 'today' }"
-            icon="trending-up"
-            [spark]="weekTrend()"
-            [loading]="dailySales.status() === 'loading'"
-            [error]="!!dailySales.error()"
-            [value]="todaySales()?.netTotal ?? 0 | fcfa"
-            [hint]="salesHint().text"
-            [hintTone]="salesHint().tone"
-        />
-
-        <app-stat-card
-            tone="success"
-            label="En caisse"
-            [money]="true"
-            link="/cash"
-            icon="banknote"
-            [loading]="summary.status() === 'loading'"
-            [error]="!!summary.error()"
-            [value]="cash()?.balance ?? 0 | fcfa"
-            [hint]="cashHint()"
-        />
-
-        <app-stat-card
-            [tone]="dueTotal() > 0 ? 'warning' : 'success'"
-            label="Crédits clients"
-            [money]="true"
-            link="/sales"
-            [linkParams]="{ filter: 'unpaid' }"
-            icon="wallet"
-            [loading]="salesPage.status() === 'loading'"
-            [error]="!!salesPage.error()"
-            [value]="dueTotal() | fcfa"
-            [hint]="dueHint()"
-        />
-
-        <app-stat-card
-            [tone]="profitTone() === 'danger' ? 'danger' : 'success'"
-            label="Bénéfice du jour"
-            [money]="true"
-            icon="tag"
-            link="/sales"
-            [linkParams]="{ period: 'today' }"
-            [loading]="summary.status() === 'loading'"
-            [error]="!!summary.error() || profitMissing()"
-            [value]="summaryData()?.todayProfit ?? 0 | fcfa"
-        />
-
-        <!-- La valeur du stock repose sur le prix d'achat : réservée à l'admin -->
-        <app-stat-card
-            tone="violet"
-            label="Valeur du stock"
-            [toggles]="true"
-            (toggled)="secret.toggle()"
-            icon="package"
-            [loading]="summary.status() === 'loading'"
-            [error]="!!summary.error()"
-            [value]="secret.revealed() ? (summaryData()?.stockValue | fcfa) : '••••••••'"
-        >
-            <app-reveal-toggle />
-        </app-stat-card>
-    </section>
-
-    <section class="grid">
-        <app-sales-chart
-            [days]="lastWeek()"
-            [loading]="dailySales.status() === 'loading'"
-            [error]="!!dailySales.error()"
-            (retry)="dailySales.reload()"
-        />
-
-        <app-stock-alerts
-            [alerts]="alertList()"
-            [loading]="stockAlerts.alerts.status() === 'loading'"
-            [error]="!!stockAlerts.alerts.error() && !alertsNotConfigured()"
-            [notConfigured]="alertsNotConfigured()"
-            link="/alerts"
-            (retry)="stockAlerts.alerts.reload()"
-        />
-    </section>
-
-    <section class="grid grid-bottom">
-        <app-recent-sales
-            [sales]="salesList()"
-            [loading]="sales.status() === 'loading'"
-            [error]="!!sales.error()"
-            (retry)="sales.reload()"
-        />
-
-        <app-recent-activity
-            [items]="activityList()"
-            [loading]="activity.status() === 'loading'"
-            [error]="!!activity.error()"
-            (retry)="activity.reload()"
-        />
-    </section>
-
-    <app-count-cash-dialog #countDialog (counted)="onCashCounted()" />
+    </app-offline-empty>
 } @else {
-    <!-- Même ordre sur téléphone et sur ordinateur : la grille ne fait que placer les blocs -->
-    <div class="manager">
-        <app-manager-cash-banner
-            class="m-cash"
-            [cash]="cash()"
-            [loading]="summary.status() === 'loading'"
-            [error]="!!summary.error()"
-            [expectedOpening]="expectedOpening()"
-            (retry)="summary.reload()"
-        />
+    @if (firstSteps(); as start) {
+        <section class="start" aria-labelledby="start-title">
+            <div class="start-head">
+                <h2 id="start-title">Pour bien démarrer</h2>
+                <span class="start-count">{{ start.doneCount }} sur {{ start.steps.length }}</span>
+            </div>
+            <ol>
+                @for (step of start.steps; track step.label) {
+                    <li [class.done]="step.done">
+                        <span class="step-icon"
+                            ><app-icon [name]="step.done ? 'check' : step.icon" [size]="16"
+                        /></span>
+                        <span class="step-label">{{ step.label }}</span>
+                        @if (!step.done) {
+                            <a class="btn btn-outline btn-sm" [routerLink]="step.link">Commencer</a>
+                        }
+                    </li>
+                }
+            </ol>
+        </section>
+    }
 
+    @if (showShop()) {
+        @if (summary.error() || dailySales.error()) {
+            <div class="alert alert-error banner" role="alert">
+                <app-icon name="alert" />
+                <span>Certaines données du tableau de bord n'ont pas pu être chargées.</span>
+                <button type="button" class="link-btn" (click)="reloadSummary()">Réessayer</button>
+            </div>
+        }
+
+        <!-- Rappel doux : une caisse d'un jour passé n'a pas été comptée -->
         @if (uncounted(); as old) {
             <app-uncounted-cash-notice
-                class="m-previous"
                 [session]="old"
                 (count)="
                     countDialog.open({
@@ -201,28 +84,15 @@
             />
         }
 
-        <!-- Aucune vente sur 7 jours : un seul message court au lieu d'un 0 F et d'un graphique vide -->
-        @if (weekEmpty()) {
-            <section class="card m-empty">
-                <app-empty-state
-                    icon="trending-up"
-                    title="Pas encore de vente cette semaine"
-                    text="Vos ventes et leur évolution s'afficheront ici."
-                >
-                    <a routerLink="/sales/new" class="btn btn-primary btn-sm">
-                        <app-icon name="plus" [size]="16" />
-                        Nouvelle vente
-                    </a>
-                </app-empty-state>
-            </section>
-        } @else {
+        <section class="stats">
             <app-stat-card
-                class="m-today"
+                class="s-hero"
                 [hero]="true"
                 tone="primary"
-                label="Mes ventes du jour"
+                label="Ventes du jour"
                 [money]="true"
                 link="/sales"
+                [linkParams]="{ period: 'today' }"
                 icon="trending-up"
                 [spark]="weekTrend()"
                 [loading]="dailySales.status() === 'loading'"
@@ -232,35 +102,180 @@
                 [hintTone]="salesHint().tone"
             />
 
+            <app-stat-card
+                tone="success"
+                label="En caisse"
+                [money]="true"
+                link="/cash"
+                icon="banknote"
+                [loading]="summary.status() === 'loading'"
+                [error]="!!summary.error()"
+                [value]="cash()?.balance ?? 0 | fcfa"
+                [hint]="cashHint()"
+            />
+
+            <app-stat-card
+                [tone]="dueTotal() > 0 ? 'warning' : 'success'"
+                label="Crédits clients"
+                [money]="true"
+                link="/sales"
+                [linkParams]="{ filter: 'unpaid' }"
+                icon="wallet"
+                [loading]="salesPage.status() === 'loading'"
+                [error]="!!salesPage.error()"
+                [value]="dueTotal() | fcfa"
+                [hint]="dueHint()"
+            />
+
+            <app-stat-card
+                [tone]="profitTone() === 'danger' ? 'danger' : 'success'"
+                label="Bénéfice du jour"
+                [money]="true"
+                icon="tag"
+                link="/sales"
+                [linkParams]="{ period: 'today' }"
+                [loading]="summary.status() === 'loading'"
+                [error]="!!summary.error() || profitMissing()"
+                [value]="summaryData()?.todayProfit ?? 0 | fcfa"
+            />
+
+            <!-- La valeur du stock repose sur le prix d'achat : réservée à l'admin -->
+            <app-stat-card
+                tone="violet"
+                label="Valeur du stock"
+                [toggles]="true"
+                (toggled)="secret.toggle()"
+                icon="package"
+                [loading]="summary.status() === 'loading'"
+                [error]="!!summary.error()"
+                [value]="secret.revealed() ? (summaryData()?.stockValue | fcfa) : '••••••••'"
+            >
+                <app-reveal-toggle />
+            </app-stat-card>
+        </section>
+
+        <section class="grid">
             <app-sales-chart
-                class="m-chart"
-                title="Mes ventes sur 7 jours"
                 [days]="lastWeek()"
                 [loading]="dailySales.status() === 'loading'"
                 [error]="!!dailySales.error()"
                 (retry)="dailySales.reload()"
             />
-        }
 
-        <app-recent-sales
-            class="m-sales"
-            title="Mes dernières ventes"
-            linkLabel="Voir tout"
-            [sales]="salesList()"
-            [loading]="sales.status() === 'loading'"
-            [error]="!!sales.error()"
-            (retry)="sales.reload()"
-        />
+            <app-stock-alerts
+                [alerts]="alertList()"
+                [loading]="stockAlerts.alerts.status() === 'loading'"
+                [error]="!!stockAlerts.alerts.error() && !alertsNotConfigured()"
+                [notConfigured]="alertsNotConfigured()"
+                link="/alerts"
+                (retry)="stockAlerts.alerts.reload()"
+            />
+        </section>
 
-        @if (cashOpen()) {
-            <div class="m-close">
-                <a routerLink="/cash" class="btn btn-outline close-cash">
-                    <app-icon name="wallet" [size]="18" />
-                    Compter la caisse
-                </a>
-            </div>
-        }
-    </div>
+        <section class="grid grid-bottom">
+            <app-recent-sales
+                [sales]="salesList()"
+                [loading]="sales.status() === 'loading'"
+                [error]="!!sales.error()"
+                (retry)="sales.reload()"
+            />
 
-    <app-count-cash-dialog #countDialog (counted)="onCashCounted()" />
+            <app-recent-activity
+                [items]="activityList()"
+                [loading]="activity.status() === 'loading'"
+                [error]="!!activity.error()"
+                (retry)="activity.reload()"
+            />
+        </section>
+
+        <app-count-cash-dialog #countDialog (counted)="onCashCounted()" />
+    } @else {
+        <!-- Même ordre sur téléphone et sur ordinateur : la grille ne fait que placer les blocs -->
+        <div class="manager">
+            <app-manager-cash-banner
+                class="m-cash"
+                [cash]="cash()"
+                [loading]="summary.status() === 'loading'"
+                [error]="!!summary.error()"
+                [expectedOpening]="expectedOpening()"
+                (retry)="summary.reload()"
+            />
+
+            @if (uncounted(); as old) {
+                <app-uncounted-cash-notice
+                    class="m-previous"
+                    [session]="old"
+                    (count)="
+                        countDialog.open({
+                            expected: old.balance,
+                            sessionId: old.id,
+                            sessionDate: old.sessionDate,
+                        })
+                    "
+                />
+            }
+
+            <!-- Aucune vente sur 7 jours : un seul message court au lieu d'un 0 F et d'un graphique vide -->
+            @if (weekEmpty()) {
+                <section class="card m-empty">
+                    <app-empty-state
+                        icon="trending-up"
+                        title="Pas encore de vente cette semaine"
+                        text="Vos ventes et leur évolution s'afficheront ici."
+                    >
+                        <a routerLink="/sales/new" class="btn btn-primary btn-sm">
+                            <app-icon name="plus" [size]="16" />
+                            Nouvelle vente
+                        </a>
+                    </app-empty-state>
+                </section>
+            } @else {
+                <app-stat-card
+                    class="m-today"
+                    [hero]="true"
+                    tone="primary"
+                    label="Mes ventes du jour"
+                    [money]="true"
+                    link="/sales"
+                    icon="trending-up"
+                    [spark]="weekTrend()"
+                    [loading]="dailySales.status() === 'loading'"
+                    [error]="!!dailySales.error()"
+                    [value]="todaySales()?.netTotal ?? 0 | fcfa"
+                    [hint]="salesHint().text"
+                    [hintTone]="salesHint().tone"
+                />
+
+                <app-sales-chart
+                    class="m-chart"
+                    title="Mes ventes sur 7 jours"
+                    [days]="lastWeek()"
+                    [loading]="dailySales.status() === 'loading'"
+                    [error]="!!dailySales.error()"
+                    (retry)="dailySales.reload()"
+                />
+            }
+
+            <app-recent-sales
+                class="m-sales"
+                title="Mes dernières ventes"
+                linkLabel="Voir tout"
+                [sales]="salesList()"
+                [loading]="sales.status() === 'loading'"
+                [error]="!!sales.error()"
+                (retry)="sales.reload()"
+            />
+
+            @if (cashOpen()) {
+                <div class="m-close">
+                    <a routerLink="/cash" class="btn btn-outline close-cash">
+                        <app-icon name="wallet" [size]="18" />
+                        Compter la caisse
+                    </a>
+                </div>
+            }
+        </div>
+
+        <app-count-cash-dialog #countDialog (counted)="onCashCounted()" />
+    }
 }

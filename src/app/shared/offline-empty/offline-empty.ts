@@ -5,16 +5,12 @@ import { AuthService } from "../../core/auth/auth.service";
 import { OfflineCopiesService } from "../../core/offline/offline-copies";
 import { EmptyState } from "../empty-state/empty-state";
 
-// Page jamais ouverte avec internet : rien à relire. On propose les pages déjà gardées sur l'appareil.
+// Rien à montrer sans internet : on propose les pages déjà gardées sur l'appareil.
 @Component({
     selector: "app-offline-empty",
     imports: [EmptyState, RouterLink],
     template: `
-        <app-empty-state
-            icon="wifi-off"
-            title="Pas encore disponible hors ligne"
-            text="Ouvrez cette page une fois avec internet pour la consulter hors ligne."
-        >
+        <app-empty-state icon="wifi-off" [title]="title()" [text]="text()">
             <ng-content />
             @if (others().length > 0) {
                 <nav class="others" aria-label="Pages disponibles hors ligne">
@@ -49,6 +45,9 @@ import { EmptyState } from "../empty-state/empty-state";
 export class OfflineEmpty {
     private auth = inject(AuthService);
     private copies = inject(OfflineCopiesService);
+
+    title = input("Pas encore disponible hors ligne");
+    text = input("Ouvrez cette page une fois avec internet pour la consulter hors ligne.");
 
     // Page affichée : elle n'est pas proposée à elle-même
     current = input<string>();

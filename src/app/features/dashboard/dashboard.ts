@@ -10,6 +10,8 @@ import { LowStockAlertService } from "../../core/stock/low-stock-alert.service";
 import { PageHeader } from "../../layout/page-header/page-header";
 import { Icon } from "../../shared/icon/icon";
 import { EmptyState } from "../../shared/empty-state/empty-state";
+import { OfflineEmpty } from "../../shared/offline-empty/offline-empty";
+import { NetworkService } from "../../core/offline/network.service";
 import { MoneyToggle } from "../../shared/money/money-toggle";
 import { RevealToggle } from "../../shared/secret/reveal-toggle";
 import { SecretValues } from "../../shared/secret/secret-values";
@@ -46,6 +48,7 @@ const REFRESH_EVERY = 30_000;
         UncountedCashNotice,
         ManagerCashBanner,
         EmptyState,
+        OfflineEmpty,
     ],
     templateUrl: "./dashboard.html",
     styleUrl: "./dashboard.css",
@@ -63,15 +66,19 @@ export class Dashboard {
     protected stockAlerts = inject(LowStockAlertService);
 
     private document = inject(DOCUMENT);
+    private network = inject(NetworkService);
 
     constructor() {
         // L'accueil suit la boutique tout seul : toutes les 30 secondes, et dès qu'on revient dessus
         const timer = setInterval(() => this.refresh(), REFRESH_EVERY);
         const onVisible = () => this.refresh();
         this.document.addEventListener("visibilitychange", onVisible);
+        const view = this.document.defaultView;
+        view?.addEventListener("online", onVisible);
 
         inject(DestroyRef).onDestroy(() => {
             clearInterval(timer);
+            view?.removeEventListener("online", onVisible);
             this.document.removeEventListener("visibilitychange", onVisible);
         });
     }
@@ -210,6 +217,19 @@ export class Dashboard {
         ];
         return { steps, doneCount: steps.filter((step) => step.done).length };
     });
+
+    // Ouvert sans internet : une seule explication, pas des erreurs partout. Des chiffres déjà
+    // chargés restent à l'écran quand la coupure arrive ensuite.
+    offlineEmpty = computed(
+        () => !this.network.online() && !!(this.summary.error() || this.dailySales.error()),
+    );
+
+    retry() {
+        this.reloadSummary();
+        this.sales.reload();
+        this.activity.reload();
+        if (this.auth.isAdmin()) this.stockAlerts.alerts.reload();
+    }
 
     reloadSummary() {
         this.summary.reload();

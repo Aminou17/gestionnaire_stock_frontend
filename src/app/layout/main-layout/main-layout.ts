@@ -1,3 +1,4 @@
+import { DOCUMENT } from "@angular/common";
 import { Component, DestroyRef, OnInit, inject } from "@angular/core";
 import { RouterOutlet } from "@angular/router";
 
@@ -15,6 +16,7 @@ import { OfflineBanner } from "../offline-banner/offline-banner";
 import { DemoBanner } from "../demo-banner/demo-banner";
 import { NetworkService } from "../../core/offline/network.service";
 import { OfflineCatalogService } from "../../core/offline/offline-catalog.service";
+import { OfflinePrefetchService } from "../../core/offline/offline-prefetch.service";
 import { SaleOutboxService } from "../../core/offline/sale-outbox.service";
 
 @Component({
@@ -57,6 +59,8 @@ export class MainLayout implements OnInit {
     private network = inject(NetworkService);
     private announcements = inject(AnnouncementService);
     private destroyRef = inject(DestroyRef);
+    private prefetch = inject(OfflinePrefetchService);
+    private document = inject(DOCUMENT);
 
     ngOnInit() {
         // Une 401 est déjà gérée par l'intercepteur
@@ -75,5 +79,15 @@ export class MainLayout implements OnInit {
                 this.catalog.refresh().catch(() => {});
             });
         }
+
+        // Pages prêtes pour le hors ligne à l'ouverture, puis quand on revient sur l'application
+        this.prefetch.run();
+        const onVisible = () => {
+            if (this.document.visibilityState === "visible") this.prefetch.run();
+        };
+        this.document.addEventListener("visibilitychange", onVisible);
+        this.destroyRef.onDestroy(() =>
+            this.document.removeEventListener("visibilitychange", onVisible),
+        );
     }
 }

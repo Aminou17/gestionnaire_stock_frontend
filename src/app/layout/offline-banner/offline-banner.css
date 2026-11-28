@@ -6,7 +6,7 @@
     margin-bottom: 16px;
     padding: 8px 12px;
     border: 1px solid color-mix(in srgb, var(--tone) 30%, var(--border));
-    border-radius: 999px;
+    border-radius: 20px;
     background: color-mix(in srgb, var(--tone) 8%, var(--surface));
     color: var(--text);
     font-size: var(--fs-small);
@@ -46,11 +46,9 @@
     animation: pulse 1.2s ease-in-out infinite;
 }
 
+/* Sur un petit téléphone le texte passe à la ligne : la date des données reste lisible */
 .text {
     min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
 }
 
 .count {

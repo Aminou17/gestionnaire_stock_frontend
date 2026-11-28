@@ -29,18 +29,21 @@ export const pageItems = (page: number, pages: number): (number | null)[] => {
     return items;
 };
 
-// Taille de page gardée d'une visite à l'autre : à appeler dans un champ du composant
-export const storedPageSize = (key: string, fallback = 25) => {
-    const storageKey = `page-size-${key}`;
-    let initial = fallback;
+// Taille de page choisie la dernière fois sur cette liste
+export const savedPageSize = (key: string, fallback = 25) => {
     try {
-        const saved = Number(localStorage.getItem(storageKey));
-        if (PAGE_SIZES.includes(saved)) initial = saved;
+        const saved = Number(localStorage.getItem(`page-size-${key}`));
+        if (PAGE_SIZES.includes(saved)) return saved;
     } catch {
         // Stockage indisponible : on garde la valeur par défaut
     }
+    return fallback;
+};
 
-    const size = signal(initial);
+// Taille de page gardée d'une visite à l'autre : à appeler dans un champ du composant
+export const storedPageSize = (key: string, fallback = 25) => {
+    const storageKey = `page-size-${key}`;
+    const size = signal(savedPageSize(key, fallback));
     effect(() => {
         try {
             localStorage.setItem(storageKey, String(size()));

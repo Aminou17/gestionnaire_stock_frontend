@@ -5,6 +5,7 @@ import { ActivatedRoute, convertToParamMap, provideRouter } from "@angular/route
 import { signal } from "@angular/core";
 import { of, throwError } from "rxjs";
 
+import { NetworkService } from "../../core/offline/network.service";
 import { Dashboard } from "./dashboard";
 import { DashboardService } from "./dashboard.service";
 import { DailySales, DashboardSummary } from "./dashboard.model";
@@ -187,6 +188,17 @@ describe("Dashboard", () => {
 
         visibility.mockRestore();
         vi.useRealTimers();
+    });
+
+    it("should explain once, without errors everywhere, when opened offline", async () => {
+        await render({ summaryFails: true });
+        TestBed.inject(NetworkService).online.set(false);
+        await fixture.whenStable();
+
+        expect(text()).toContain("Vous êtes hors ligne");
+        expect(text()).toContain("Nouvelle vente");
+        expect(el.querySelector("app-stat-card")).toBeNull();
+        expect(el.querySelector(".alert-error")).toBeNull();
     });
 
     it("should show the stock cards to the admin", async () => {

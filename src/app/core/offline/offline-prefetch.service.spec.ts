@@ -1,0 +1,81 @@
+import { TestBed } from "@angular/core/testing";
+import { provideHttpClient } from "@angular/common/http";
+import { HttpTestingController, provideHttpClientTesting } from "@angular/common/http/testing";
+
+import { AuthService } from "../auth/auth.service";
+import { NetworkService } from "./network.service";
+import { OfflinePrefetchService } from "./offline-prefetch.service";
+
+describe("OfflinePrefetchService", () => {
+    let httpMock: HttpTestingController;
+    let remembered: boolean;
+    let owner: boolean;
+    let online: boolean;
+
+    function setup() {
+        TestBed.configureTestingModule({
+            providers: [
+                provideHttpClient(),
+                provideHttpClientTesting(),
+                {
+                    provide: AuthService,
+                    useValue: {
+                        user: () => ({ id: 4 }),
+                        isOwner: () => owner,
+                        isRemembered: () => remembered,
+                    },
+                },
+                { provide: NetworkService, useValue: { online: () => online } },
+            ],
+        });
+        httpMock = TestBed.inject(HttpTestingController);
+        return TestBed.inject(OfflinePrefetchService);
+    }
+
+    const asked = () => httpMock.match(() => true).map((req) => req.request.urlWithParams);
+
+    beforeEach(() => {
+        localStorage.clear();
+        remembered = true;
+        owner = false;
+        online = true;
+    });
+
+    it("should ask for the first view of products, customers and sales", () => {
+        setup().run();
+
+        const urls = asked();
+        expect(urls).toContain("/api/products?search=&page=1&limit=25&includeSummary=true");
+        expect(urls).toContain("/api/categories");
+        expect(urls).toContain("/api/customers?page=1&limit=25");
+        expect(urls).toContain("/api/customers?unpaid=true&sort=due&page=1&limit=25");
+        expect(urls.some((url) => url.startsWith("/api/sales?"))).toBe(true);
+    });
+
+    it("should follow the page size chosen on the list", () => {
+        localStorage.setItem("page-size-products", "50");
+        setup().run();
+
+        expect(asked()).toContain("/api/products?search=&page=1&limit=50&includeSummary=true");
+    });
+
+    it("should not ask again right away", () => {
+        const service = setup();
+        service.run();
+        asked();
+        service.run();
+
+        expect(asked()).toEqual([]);
+    });
+
+    it.each([
+        ["without a remembered session", () => (remembered = false)],
+        ["for the owner", () => (owner = true)],
+        ["without internet", () => (online = false)],
+    ])("should ask for nothing %s", (_, arrange) => {
+        arrange();
+        setup().run();
+
+        expect(asked()).toEqual([]);
+    });
+});
