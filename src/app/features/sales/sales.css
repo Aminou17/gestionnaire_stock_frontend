@@ -652,9 +652,24 @@ app-page-header {
     align-items: center;
 }
 
-/* Pas de traits entre les ventes : l'espace suffit */
+/* Trait fin entre les ventes, qui commence après l'icône, comme les listes d'iOS et de Stripe */
 .sale-row {
+    position: relative;
     border-bottom: 0;
+}
+
+.sale-row + .sale-row::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 16px;
+    left: 64px;
+    border-top: 1px solid var(--border);
+}
+
+/* Heure et client : plus petits et plus discrets que le numéro de la vente */
+.sale-sub {
+    font-size: var(--fs-caption);
 }
 
 /* Téléphone : la période passe à droite du libellé, le montant garde toute la largeur
