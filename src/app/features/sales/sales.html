@@ -53,8 +53,11 @@
         <div class="summary-body">
             <span class="tone-icon"><app-icon [name]="summary().icon" [size]="18" /></span>
             <div class="summary-main">
-                <span class="summary-label">{{ summary().label }} · {{ summary().note }}</span>
-                <strong appMoney class="summary-amount">{{ summary().amount | fcfa }}</strong>
+                <span class="summary-label">{{ summary().label }}</span>
+                <span class="summary-line">
+                    <strong appMoney class="summary-amount">{{ summary().amount | fcfa }}</strong>
+                    <small class="summary-note">{{ summary().note }}</small>
+                </span>
             </div>
             <select
                 class="period-pill"
@@ -202,7 +205,7 @@
                                 <div class="sale-end">
                                     <strong class="amount">{{ sale.total | fcfa }}</strong>
                                     @if (sale.status === "CANCELLED") {
-                                        <span class="badge badge-danger">Remboursée</span>
+                                        <small class="refunded">Remboursée</small>
                                     } @else if (due(sale) > 0) {
                                         <!-- Comme sur ordinateur : seules les exceptions ont un badge -->
                                         <span class="badge badge-warning"

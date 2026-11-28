@@ -341,6 +341,19 @@ app-page-header {
     font-size: var(--fs-small);
 }
 
+.summary-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 8px;
+    min-width: 0;
+}
+
+.summary-note {
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+}
+
 .summary-amount {
     font-size: var(--fs-kpi);
     font-weight: var(--fw-bold);
@@ -398,9 +411,10 @@ app-page-header {
     border-radius: 50%;
 }
 
+/* Vente normale : icône neutre ; la couleur reste pour ce qui demande de l'attention */
 .sale-icon.success {
-    background: var(--success-soft);
-    color: var(--success);
+    background: var(--neutral-soft);
+    color: var(--text-muted);
 }
 
 .sale-icon.warning {
@@ -408,9 +422,15 @@ app-page-header {
     color: var(--warning);
 }
 
+/* Remboursée : une seule marque discrète, en gris */
 .sale-icon.danger {
-    background: var(--danger-soft);
-    color: var(--danger);
+    background: var(--neutral-soft);
+    color: var(--text-muted);
+}
+
+.refunded {
+    color: var(--text-muted);
+    font-size: var(--fs-caption);
 }
 
 .sale-main {
@@ -702,8 +722,11 @@ app-page-header {
         white-space: nowrap;
     }
 
-    .summary-amount {
+    .summary-line {
         grid-area: amount;
+    }
+
+    .summary-amount {
         font-size: var(--fs-figure);
         white-space: nowrap;
     }

@@ -1,4 +1,4 @@
-import { NgTemplateOutlet } from "@angular/common";
+import { DOCUMENT, NgTemplateOutlet } from "@angular/common";
 import { HttpErrorResponse } from "@angular/common/http";
 import {
     Component,
@@ -372,6 +372,11 @@ export class NewSale {
             !this.saving(),
     );
     constructor() {
+        // Pendant la vente, la barre du bas laisse la place au panier, comme sur une vraie caisse
+        const body = inject(DOCUMENT).body;
+        body.classList.add("selling");
+        this.destroyRef.onDestroy(() => body.classList.remove("selling"));
+
         // Un panier vidé ferme la feuille
         effect(() => {
             if (this.cart().length === 0 && this.cartOpen()) this.closeCart();

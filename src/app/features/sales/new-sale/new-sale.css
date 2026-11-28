@@ -43,11 +43,11 @@ app-page-header {
     align-items: start;
 }
 
-/* Zone des produits : fond légèrement teinté, les carreaux restent blancs */
+/* Zone des produits : fond de la page, les carreaux restent blancs */
 .catalog {
     padding: 16px;
-    border-color: color-mix(in srgb, var(--primary) 14%, var(--border));
-    background: color-mix(in srgb, var(--primary) 5%, var(--bg));
+    border-color: var(--border);
+    background: var(--bg);
 }
 
 /* en-tête de zone (ordinateur) : icône colorée, titre, nombre de produits */
@@ -63,8 +63,9 @@ app-page-header {
     font-size: var(--fs-heading);
 }
 
+/* Le titre suffit : pas de carré d'icône coloré */
 .head-icon {
-    display: grid;
+    display: none;
     flex-shrink: 0;
     place-items: center;
     width: 32px;
@@ -213,7 +214,7 @@ kbd {
 .photo-notice {
     position: fixed;
     right: 16px;
-    bottom: calc(88px + env(safe-area-inset-bottom));
+    bottom: calc(88px + env(safe-area-inset-bottom) - var(--bottom-nav-height));
     left: 16px;
     z-index: 30;
     max-width: 420px;
@@ -338,7 +339,7 @@ kbd {
 
 .gtile.in-cart {
     border-color: var(--primary);
-    background: color-mix(in srgb, var(--primary) 8%, var(--surface));
+    background: var(--surface);
     box-shadow: none;
 }
 

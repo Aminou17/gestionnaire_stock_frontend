@@ -950,3 +950,14 @@ app-owner-layout .card {
     height: 1px;
     overflow: hidden;
 }
+
+/* Écran Vendre sur téléphone : pas de barre du bas, le panier prend sa place */
+@media (max-width: 767px) {
+    body.selling app-bottom-nav {
+        display: none;
+    }
+
+    body.selling app-main-layout main {
+        padding-bottom: calc(96px + env(safe-area-inset-bottom)) !important;
+    }
+}

@@ -116,8 +116,9 @@ describe("Sales", () => {
         expect(text()).toContain("Toutes");
         expect(text()).toContain("3 000 F");
         expect(el.querySelectorAll(".sale-row").length).toBe(2);
-        // Une vente normale n'a pas de badge, seul le remboursement est signalé
-        expect(el.querySelectorAll(".sale-row .badge").length).toBe(1);
+        // Une vente normale n'a pas de marque, le remboursement a un petit mot gris
+        expect(el.querySelectorAll(".sale-row .badge").length).toBe(0);
+        expect(el.querySelectorAll(".sale-row .refunded").length).toBe(1);
         expect(text()).toContain("Remboursée");
         // La liste est la même sur ordinateur et sur téléphone
         expect(el.querySelector("table")).toBeNull();

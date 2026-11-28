@@ -6,7 +6,7 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(136px, 1fr) auto;
     padding: 0;
-    border-color: color-mix(in srgb, var(--primary) 14%, var(--border));
+    border-color: var(--border);
     background: var(--surface);
     overflow: hidden;
 }
@@ -16,19 +16,15 @@
     align-content: start;
 }
 
-/* en-tête de zone : bande teintée, icône colorée */
+/* en-tête de zone : blanc, séparé par un trait fin */
 .cart-header {
     position: relative;
     display: flex;
     align-items: center;
     gap: 8px;
     padding: 12px 16px;
-    border-bottom: 1px solid color-mix(in srgb, var(--primary) 16%, var(--border));
-    background: linear-gradient(
-        180deg,
-        color-mix(in srgb, var(--primary) 9%, var(--surface)),
-        var(--surface)
-    );
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
 }
 
 /* Poignée, croix, retour et titre du paiement : seulement sur la feuille du téléphone */
@@ -107,9 +103,10 @@
 }
 
 /* Lignes du panier */
+/* Lignes blanches séparées par un trait, comme un ticket */
 .lines {
     display: grid;
-    gap: 10px;
+    gap: 0;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -120,10 +117,15 @@
     grid-template-columns: 44px minmax(0, 1fr) auto;
     align-items: center;
     gap: 8px 12px;
-    padding: 12px;
-    border: 1px solid color-mix(in srgb, var(--primary) 16%, var(--border));
-    border-radius: 14px;
-    background: color-mix(in srgb, var(--primary) 7%, var(--surface));
+    padding: 12px 0;
+    border: 0;
+    border-bottom: 1px solid var(--border);
+    border-radius: 0;
+    background: none;
+}
+
+.line:last-child {
+    border-bottom: 0;
 }
 
 .line .thumb {
@@ -162,7 +164,7 @@
 }
 
 .line-total {
-    color: var(--primary-text, var(--primary));
+    color: var(--text);
     font-size: var(--fs-body);
     font-weight: var(--fw-semibold);
     font-variant-numeric: tabular-nums;
@@ -465,13 +467,10 @@
     color: var(--success);
 }
 
-/* Le total : une carte dégradée, le chiffre le plus lisible du pied */
+/* Le total : le chiffre le plus lisible du pied, sans boîte */
 .total {
     align-items: center;
-    padding: 12px 16px;
-    border: 1px solid color-mix(in srgb, var(--primary) 26%, var(--border));
-    border-radius: 14px;
-    background: color-mix(in srgb, var(--primary) 8%, var(--surface));
+    padding: 4px 0;
 }
 
 .total span {
@@ -481,7 +480,7 @@
 }
 
 .total strong {
-    color: var(--primary-text, var(--primary));
+    color: var(--text);
     font-size: var(--fs-kpi);
     font-weight: var(--fw-bold);
     letter-spacing: -0.02em;
@@ -879,7 +878,7 @@
 @media (max-width: 767px) {
     /* La barre se pose au-dessus de la navigation du bas */
     .cart-bar {
-        bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom) + 8px);
+        bottom: calc(env(safe-area-inset-bottom) + 12px);
     }
 
     .change strong {
@@ -896,8 +895,8 @@
 
 /* Une seule couleur d'accent dans le panier : les vignettes ne changent plus de couleur d'un produit à l'autre */
 .line .thumb {
-    background: color-mix(in srgb, var(--primary) 14%, var(--surface));
-    color: var(--primary-text, var(--primary));
+    background: var(--neutral-soft);
+    color: var(--text-muted);
 }
 
 /* Résumé du client et du paiement partiel dans le pied du panier */
