@@ -198,3 +198,9 @@ h1 {
     flex: none;
     white-space: nowrap;
 }
+
+/* Boutons de l'en-tête : 40 px de haut partout, pour que le titre reste la chose qui se voit */
+.actions ::ng-deep .btn {
+    height: 40px;
+    padding: 0 14px;
+}

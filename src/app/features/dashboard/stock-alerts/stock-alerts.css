@@ -36,18 +36,15 @@ li + li {
     height: 36px;
     display: grid;
     place-items: center;
-    border-radius: 10px;
-    background: var(--warning-soft);
-    color: var(--warning);
+    border-radius: 50%;
+    background: var(--neutral-soft);
+    color: var(--text);
     font-size: 14px;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
 }
 
-.qty.out {
-    background: var(--danger-soft);
-    color: var(--danger);
-}
+/* La couleur est déjà dans la pastille Faible ou Rupture : le chiffre reste neutre */
 
 li.empty {
     display: flex;

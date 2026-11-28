@@ -18,7 +18,6 @@ import { SecretValues } from "../../shared/secret/secret-values";
 import type { IconName } from "../../shared/icon/icons";
 import { FcfaPipe } from "../../shared/pipes/fcfa.pipe";
 import { DashboardService } from "./dashboard.service";
-import { ThemeService } from "../../core/theme/theme.service";
 import { CountCashDialog } from "../cash/count-cash-dialog/count-cash-dialog";
 import { UncountedCashNotice } from "../cash/uncounted-cash-notice/uncounted-cash-notice";
 import { RecentActivity } from "./recent-activity/recent-activity";
@@ -54,8 +53,6 @@ const REFRESH_EVERY = 30_000;
     styleUrl: "./dashboard.css",
 })
 export class Dashboard {
-    protected theme = inject(ThemeService);
-
     protected secret = inject(SecretValues);
     private dashboard = inject(DashboardService);
     private saleService = inject(SaleService);
