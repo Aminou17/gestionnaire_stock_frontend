@@ -1,14 +1,11 @@
-/* Carte d'identité : bandeau en dégradé, grande photo qui le chevauche, nom et rôle */
+/* Carte d'identité : photo, nom et rôle, sans bandeau décoratif */
 .identity {
     overflow: hidden;
     max-width: 720px;
 }
 
 .cover {
-    height: 72px;
-    background:
-        radial-gradient(rgba(255, 255, 255, 0.18) 1px, transparent 1px) 0 0 / 16px 16px,
-        linear-gradient(120deg, #1e3a8a, #2563eb 60%, #6366f1);
+    display: none;
 }
 
 .identity-body {
@@ -16,19 +13,18 @@
     grid-template-columns: auto 1fr auto;
     align-items: end;
     gap: 16px;
-    padding: 0 24px 24px;
+    padding: 24px;
 }
 
 .photo-btn {
     position: relative;
     width: 96px;
     height: 96px;
-    margin-top: -40px;
+    margin-top: 0;
     padding: 0;
     border: 4px solid var(--surface);
     border-radius: 50%;
     background: var(--surface);
-    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.18);
     cursor: pointer;
 }
 
@@ -185,7 +181,7 @@
         grid-template-columns: 1fr;
         justify-items: center;
         gap: 12px;
-        padding: 0 16px 16px;
+        padding: 16px;
         text-align: center;
     }
 

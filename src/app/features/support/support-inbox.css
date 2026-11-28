@@ -398,19 +398,6 @@ textarea.input {
     }
 }
 
-/* Petit écran : le bouton se réduit au "+" pour laisser la place aux deux onglets */
-@media (max-width: 479px) {
-    .new-thread {
-        width: 36px;
-        padding: 0;
-        justify-content: center;
-    }
-
-    .new-label {
-        display: none;
-    }
-}
-
 /* Espace propriétaire : l'heure garde une couleur pleine, sans opacité */
 :host-context(app-owner-layout) .time {
     opacity: 1;

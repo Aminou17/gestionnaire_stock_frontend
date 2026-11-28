@@ -2,17 +2,16 @@ import { Component, inject } from "@angular/core";
 import { RouterLink, RouterLinkActive } from "@angular/router";
 
 import { AnnouncementService } from "../../../core/announcements/announcement.service";
-import { PRODUCT_NAME } from "../../../core/brand";
 import { SupportService } from "../../../core/support/support.service";
 
-// Une seule boîte pour l'administrateur : les nouvelles du logiciel et ses conversations avec le support
+// Une seule boîte pour l'administrateur : les annonces de Boutiki et ses conversations avec le support
 @Component({
     selector: "app-message-tabs",
     imports: [RouterLink, RouterLinkActive],
     template: `
         <nav aria-label="Messages">
             <a routerLink="/messages" routerLinkActive="on" ariaCurrentWhenActive="page">
-                {{ productName }}
+                Annonces
                 @if (announcements.unread()) {
                     <span class="count">{{ announcements.unread() }}</span>
                 }
@@ -49,9 +48,10 @@ import { SupportService } from "../../../core/support/support.service";
             text-decoration: none;
         }
 
+        /* Onglet choisi : fond blanc discret, comme les périodes de Dépenses et du Bilan */
         a.on {
-            background: var(--primary);
-            color: #fff;
+            background: var(--primary-soft);
+            color: var(--primary-text);
         }
 
         a:focus-visible {
@@ -75,5 +75,4 @@ import { SupportService } from "../../../core/support/support.service";
 export class MessageTabs {
     protected announcements = inject(AnnouncementService);
     protected support = inject(SupportService);
-    protected productName = PRODUCT_NAME;
 }

@@ -34,8 +34,10 @@
                                 <app-icon name="lock" [size]="13" /> Abonnement
                             </span>
                         } @else if (link.path === "/subscription") {
-                            <!-- La fiche d'abonnement n'est pas lue ici : toute boutique démarre par un essai -->
-                            <span class="status">Essai gratuit</span>
+                            <!-- Même mot que la page Abonnement -->
+                            @if (accessLabel(); as label) {
+                                <span class="status">{{ label }}</span>
+                            }
                         }
 
                         <app-icon name="chevron-right" [size]="18" class="chevron" />

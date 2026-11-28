@@ -115,7 +115,7 @@ describe("SupportInbox", () => {
         const fixture = await render({ side: "user" });
         const tabs = fixture.nativeElement.querySelector("app-message-tabs");
 
-        expect(tabs.textContent).toContain("Boutiki");
+        expect(tabs.textContent).toContain("Annonces");
         expect(tabs.textContent).toContain("Mes conversations");
     });
 
@@ -133,13 +133,13 @@ describe("SupportInbox", () => {
         expect(text).not.toContain("Ancienne question");
     });
 
-    it("l'utilisateur voit le bouton Nouveau message, pas le propriétaire", async () => {
+    it("l'utilisateur voit le bouton Écrire, pas le propriétaire", async () => {
         const user = await render({ side: "user" });
-        expect(user.nativeElement.textContent).toContain("Nouveau message");
+        expect(user.nativeElement.textContent).toContain("Écrire");
         TestBed.resetTestingModule();
 
         const owner = await render({ side: "owner" });
-        expect(owner.nativeElement.textContent).not.toContain("Nouveau message");
+        expect(owner.nativeElement.textContent).not.toContain("Écrire");
         expect(owner.nativeElement.textContent).toContain("Chez Fatou");
     });
 

@@ -187,43 +187,5 @@
     }
 </section>
 
-<h2 class="group-title">Apparence</h2>
-
-<section class="card options" aria-label="Apparence">
-    <button
-        type="button"
-        class="option"
-        role="switch"
-        [attr.aria-checked]="theme.theme() === 'dark'"
-        (click)="theme.toggle()"
-    >
-        <span class="option-icon">
-            <app-icon [name]="theme.theme() === 'dark' ? 'moon' : 'sun'" [size]="18" />
-        </span>
-        <span class="option-text">Mode sombre</span>
-        <span class="switch" [class.on]="theme.theme() === 'dark'"></span>
-    </button>
-
-    <a routerLink="/settings/install" class="option">
-        <span class="option-icon"><app-icon name="download" [size]="18" /></span>
-        <span class="option-text">
-            Installer {{ productName }}
-            <small class="muted">{{
-                !pwa.available
-                    ? "Déjà installé sur cet appareil"
-                    : pwa.canInstall()
-                      ? "Une icône sur l'écran d'accueil, accès en un geste"
-                      : pwa.hint
-            }}</small>
-        </span>
-    </a>
-</section>
-
-<section class="card options" aria-label="Session">
-    <button type="button" class="option logout" (click)="auth.logoutAsked.set(true)">
-        <span class="option-icon"><app-icon name="logout" [size]="18" /></span>
-        <span class="option-text">Se déconnecter</span>
-    </button>
-</section>
-
+<!-- Mode sombre, installation et déconnexion sont dans Paramètres : une seule place chacun -->
 <app-unsaved-dialog />

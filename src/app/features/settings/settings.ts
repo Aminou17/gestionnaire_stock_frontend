@@ -163,6 +163,20 @@ export class Settings {
     private shopService = inject(ShopSettingsService);
     private access = inject(ModuleAccess);
 
+    // État de l'accès, avec les mêmes mots que la page Abonnement
+    accessLabel = computed(() => {
+        const labels: Record<string, string> = {
+            unlimited: "Sans limite",
+            trial: "Essai",
+            paid: "Payé",
+            grace: "À renouveler",
+            ended: "Terminé",
+            suspended: "Suspendu",
+        };
+        const state = this.auth.access()?.state;
+        return state ? labels[state] : null;
+    });
+
     // L'employé ne voit que son compte
     groups = computed(() =>
         GROUPS.map((group) => ({

@@ -32,6 +32,7 @@ describe("Settings", () => {
                     useValue: {
                         isAdmin: signal(isAdmin),
                         isOwner: signal(false),
+                        access: signal({ state: "trial" }),
                         user: signal({
                             id: 1,
                             name: "Adam Traoré",
