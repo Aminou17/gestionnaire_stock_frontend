@@ -124,6 +124,12 @@ export class CashSessions {
         return end ? `${start} - ${end}` : `Ouverte à ${start}`;
     }
 
+    // Une ligne : les horaires, puis le prénom de la personne qui a compté
+    subtitle(session: CashSession) {
+        const firstName = session.closed_by_name?.trim().split(/\s+/)[0];
+        return firstName ? `${this.hours(session)} · ${firstName}` : this.hours(session);
+    }
+
     openSession(session: CashSession) {
         this.router.navigate(["/cash/sessions", session.id]);
     }

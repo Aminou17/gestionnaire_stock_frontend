@@ -1,7 +1,8 @@
 <app-page-header title="Historique des caisses" section="Caisse" />
 
 <section class="card list-card">
-    <app-period-filter class="wrap" [chips]="true" (changed)="selectRange($event)">
+    <!-- Une seule ligne de pastilles qui défile, comme dans Ventes -->
+    <app-period-filter [chips]="true" (changed)="selectRange($event)">
         @for (chip of statusChips; track chip.label) {
             <button
                 type="button"
@@ -62,10 +63,7 @@
                             (click)="$event.stopPropagation()"
                             >{{ session.session_date | date: "EEEE d MMMM" }}</a
                         >
-                        <p class="session-sub">{{ hours(session) }}</p>
-                        @if (session.closed_by_name) {
-                            <p class="session-sub">Compté par {{ session.closed_by_name }}</p>
-                        }
+                        <p class="session-sub">{{ subtitle(session) }}</p>
                     </div>
                     <div class="session-end">
                         @if (session.actual_amount !== null) {
@@ -73,9 +71,12 @@
                                 session.actual_amount | fcfa
                             }}</strong>
                         }
-                        <span class="badge badge-{{ state(session).tone }}">{{
-                            state(session).label
-                        }}</span>
+                        <!-- Une caisse comptée sans écart n'a pas de pastille : seules les exceptions en ont -->
+                        @if (state(session).tone !== "success") {
+                            <span class="badge badge-{{ state(session).tone }}">{{
+                                state(session).label
+                            }}</span>
+                        }
                     </div>
                 </li>
             }

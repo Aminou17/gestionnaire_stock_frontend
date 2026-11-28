@@ -55,24 +55,30 @@ app-page-header {
     border: 0;
 }
 
+/* Une seule carte, un trait fin entre les jours */
 .cards {
     display: grid;
-    gap: 12px;
-    margin: 0;
-    padding: 0;
+    gap: 0;
+    margin: 12px 0 0;
+    padding: 0 14px;
     list-style: none;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
 }
 
 .session-card {
     display: flex;
     align-items: center;
     gap: 12px;
-    min-height: 84px;
-    padding: 14px 16px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
+    min-height: 64px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
     cursor: pointer;
+}
+
+.session-card:last-child {
+    border-bottom: 0;
 }
 
 .session-card:active {
@@ -89,8 +95,8 @@ app-page-header {
 }
 
 .session-icon.success {
-    background: var(--success-soft);
-    color: var(--success);
+    background: var(--neutral-soft);
+    color: var(--text-muted);
 }
 
 .session-icon.warning {

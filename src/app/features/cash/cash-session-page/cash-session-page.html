@@ -48,7 +48,10 @@
                                   : "Comptée"
                         }}
                     </span>
-                    @if (cash.status === "CLOSED") {
+                    @if (cash.status === "CLOSED" && cash.difference === 0) {
+                        <!-- Pas d'écart : une petite phrase suffit, le gros chiffre est pour un vrai écart -->
+                        <small class="no-gap">Aucun écart au comptage</small>
+                    } @else if (cash.status === "CLOSED") {
                         <small class="muted">Écart constaté au comptage</small>
                         <strong
                             class="gap"
@@ -65,34 +68,53 @@
                     } @else {
                         <small class="muted">En cours : l'écart sera connu au comptage.</small>
                     }
+                    <!-- Déroulement en une ligne : qui a ouvert, qui a compté -->
+                    <p class="steps-line muted">
+                        Ouverte à {{ cash.opened_at | date: "HH:mm" }}
+                        @if (cash.opened_by_name) {
+                            par {{ cash.opened_by_name }}
+                        }
+                        @if (cash.closed_at) {
+                            · comptée à {{ cash.closed_at | date: "HH:mm" }}
+                            @if (cash.closed_by_name) {
+                                par {{ cash.closed_by_name }}
+                            }
+                        }
+                    </p>
                 </div>
 
-                <!-- L'admin rectifie un comptage ; chacun peut compter sa propre caisse passée -->
-                @if (cash.status === "UNCOUNTED" || (cash.status === "CLOSED" && auth.isAdmin())) {
-                    <button
-                        type="button"
-                        class="btn btn-primary recount"
-                        (click)="
-                            countDialog.open({
-                                expected: cash.theoretical_amount,
-                                sessionId: cash.id,
-                                sessionDate: cash.session_date,
-                            })
-                        "
-                    >
-                        {{
-                            cash.status === "UNCOUNTED"
-                                ? "Compter la caisse"
-                                : "Rectifier le comptage"
-                        }}
-                    </button>
-                }
-                @if (cash.status === "CLOSED" && !cash.blind) {
-                    <button type="button" class="btn btn-outline print" (click)="printTicket()">
-                        <app-icon name="receipt" [size]="18" />
-                        Ticket
-                    </button>
-                }
+                <div class="summary-actions">
+                    <!-- L'admin rectifie un comptage ; chacun peut compter sa propre caisse passée -->
+                    @if (
+                        cash.status === "UNCOUNTED" || (cash.status === "CLOSED" && auth.isAdmin())
+                    ) {
+                        <button
+                            type="button"
+                            class="btn recount"
+                            [class.btn-primary]="cash.status === 'UNCOUNTED'"
+                            [class.btn-outline]="cash.status !== 'UNCOUNTED'"
+                            (click)="
+                                countDialog.open({
+                                    expected: cash.theoretical_amount,
+                                    sessionId: cash.id,
+                                    sessionDate: cash.session_date,
+                                })
+                            "
+                        >
+                            {{
+                                cash.status === "UNCOUNTED"
+                                    ? "Compter la caisse"
+                                    : "Rectifier le comptage"
+                            }}
+                        </button>
+                    }
+                    @if (cash.status === "CLOSED" && !cash.blind) {
+                        <button type="button" class="btn btn-outline print" (click)="printTicket()">
+                            <app-icon name="receipt" [size]="18" />
+                            Ticket
+                        </button>
+                    }
+                </div>
             </section>
 
             <section class="card panel movements">
@@ -108,40 +130,6 @@
         </div>
 
         <aside class="side">
-            <section class="card panel steps-card">
-                <div class="card-header">
-                    <h2>Déroulement</h2>
-                </div>
-                <div class="steps">
-                    <dl class="lines step">
-                        <dt class="step-title">Ouverture</dt>
-                        <div>
-                            <dt>Heure</dt>
-                            <dd>{{ cash.opened_at | date: "HH:mm" }}</dd>
-                        </div>
-                        <div>
-                            <dt>Par</dt>
-                            <dd>{{ cash.opened_by_name ?? "—" }}</dd>
-                        </div>
-                    </dl>
-                    <dl class="lines step">
-                        <dt class="step-title">Comptage</dt>
-                        @if (cash.closed_at) {
-                            <div>
-                                <dt>Heure</dt>
-                                <dd>{{ cash.closed_at | date: "HH:mm" }}</dd>
-                            </div>
-                            <div>
-                                <dt>Par</dt>
-                                <dd>{{ cash.closed_by_name ?? "—" }}</dd>
-                            </div>
-                        } @else {
-                            <p class="muted pending">Pas encore comptée.</p>
-                        }
-                    </dl>
-                </div>
-            </section>
-
             <section class="card panel amounts">
                 <div class="card-header">
                     <h2>Montants</h2>
