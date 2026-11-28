@@ -34,10 +34,9 @@ p {
     flex-shrink: 0;
     width: 40px;
     height: 40px;
-    border-radius: 12px;
-    background: linear-gradient(145deg, #3b82f6, #1d4ed8);
-    box-shadow: 0 3px 8px rgba(37, 99, 235, 0.3);
-    color: #fff;
+    border-radius: 50%;
+    background: var(--primary-soft);
+    color: var(--primary-text);
 }
 
 .current-text {
@@ -184,7 +183,8 @@ p {
 /* Tout ce qui est inclus, une icône par fonction */
 .included {
     display: grid;
-    gap: 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 12px;
     margin: 0;
     padding: 16px 0 0;
     border-top: 1px solid var(--border);
@@ -194,19 +194,16 @@ p {
 .included li {
     display: flex;
     align-items: center;
-    gap: 10px;
-    font-size: var(--fs-body);
+    gap: 8px;
+    font-size: var(--fs-small);
 }
 
+/* Une simple coche par fonction : la liste se lit d'un coup d'œil */
 .included-icon {
-    width: 28px;
-    height: 28px;
-    flex: none;
     display: grid;
+    flex: none;
     place-items: center;
-    border-radius: 8px;
-    background: var(--primary-soft);
-    color: var(--primary-text);
+    color: var(--success);
 }
 
 .extra {

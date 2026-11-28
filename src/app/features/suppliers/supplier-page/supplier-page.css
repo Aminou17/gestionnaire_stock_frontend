@@ -227,12 +227,14 @@ dd {
     color: var(--primary);
 }
 
+/* Le nom du produit passe sur deux lignes avant d'être coupé */
 .preview-name {
+    display: -webkit-box;
     overflow: hidden;
     font-size: var(--fs-body);
     font-weight: var(--fw-semibold);
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
 }
 
 .preview .quantity {

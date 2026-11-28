@@ -41,6 +41,12 @@ dl > div.block {
 dt {
     font-size: var(--fs-body);
     color: var(--text-muted);
+    white-space: nowrap;
+}
+
+/* L'auteur passe sous la date : la ligne ne se casse plus en morceaux */
+dd small {
+    display: block;
 }
 
 dd {

@@ -289,10 +289,8 @@ kbd {
 }
 
 /* Stock bas : pastille orange */
+/* Stock bas : le même petit texte que « Stock : 25 », en orange */
 .stock {
-    padding: 2px 8px;
-    border-radius: 999px;
-    background: var(--warning-soft);
     color: var(--warning);
     font-weight: var(--fw-semibold);
 }
@@ -418,8 +416,9 @@ kbd {
     padding: 0;
     border: 0;
     border-radius: 50%;
-    background: var(--surface);
-    box-shadow: var(--shadow-menu);
+    /* Loupe discrète : un verre dépoli qui ne cache pas la photo */
+    background: color-mix(in srgb, var(--surface) 70%, transparent);
+    backdrop-filter: blur(6px);
     color: var(--text-muted);
     cursor: pointer;
 }
