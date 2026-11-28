@@ -87,3 +87,10 @@ li.empty {
     justify-items: center;
     gap: 12px;
 }
+
+/* Téléphone : trois activités suffisent, le reste est dans l'Historique */
+@media (max-width: 767px) {
+    .activity-card li:nth-child(n + 4) {
+        display: none;
+    }
+}

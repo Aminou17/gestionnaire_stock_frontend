@@ -27,7 +27,7 @@
         <label class="supplier-filter">
             <span class="muted">Fournisseur</span>
             <select class="input" (change)="selectSupplier($any($event.target).value)">
-                <option value="">Tous</option>
+                <option value="">Tous les fournisseurs</option>
                 @for (supplier of supplierList(); track supplier.id) {
                     <option [value]="supplier.id" [selected]="supplier.id === supplierId()">
                         {{ supplier.name }}

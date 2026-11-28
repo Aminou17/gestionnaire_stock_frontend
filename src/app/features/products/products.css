@@ -1040,20 +1040,65 @@ td.num small {
         display: none;
     }
 
+    /* Fenêtre qui monte du bas, comme dans Clients et Ventes */
     .list-card > .filters.open {
+        position: fixed;
+        inset: auto 0 0;
+        z-index: 41;
         display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 8px;
-        padding: 12px;
-        border: 1px solid var(--border);
-        border-radius: 12px;
+        grid-template-columns: 1fr;
+        gap: 12px;
+        max-height: 85dvh;
+        margin: 0;
+        padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+        overflow-y: auto;
+        border-radius: 16px 16px 0 0;
         background: var(--surface);
+        box-shadow: var(--shadow-dialog);
     }
 
-    .list-card > .filters .sheet-head,
-    .list-card > .filters .sheet-foot,
+    /* « Toutes les catégories » a besoin de toute la largeur */
+    .list-card > .filters.open .category-field {
+        grid-column: 1 / -1;
+    }
+
+    .list-card > .filters.open .sheet-head {
+        display: flex;
+        grid-column: 1 / -1;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .list-card > .filters.open .sheet-head h2 {
+        margin: 0;
+        font-size: var(--fs-heading);
+    }
+
+    .list-card > .filters.open .sheet-close {
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        border: 0;
+        border-radius: 50%;
+        background: none;
+        color: var(--text-muted);
+        cursor: pointer;
+    }
+
+    .list-card > .filters.open .sheet-foot {
+        display: grid;
+        grid-column: 1 / -1;
+        grid-template-columns: 1fr 1.5fr;
+        gap: 8px;
+    }
+
     .sheet-backdrop {
-        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 40;
+        display: block;
+        background: var(--overlay);
     }
 
     .toolbar .filter-btn {
