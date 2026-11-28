@@ -143,7 +143,7 @@ describe("Cash", () => {
         await render();
 
         expect(text()).toContain("Caissedujour");
-        expect(text()).toContain("Depuis08:00·fonds5000FEncours");
+        expect(text()).toContain("Depuis08:00fonds5000FEncours");
         expect(text()).toContain("9500F");
         expect(text()).toContain("Vente#112");
         expect(text()).toContain("Ventes4500F");
@@ -369,7 +369,7 @@ describe("Cash", () => {
             }),
         });
 
-        expect(text()).toContain("Comptéeà19:00·fonds5000FComptée");
+        expect(text()).toContain("Comptéeà19:00fonds5000FComptée");
         expect(text()).toContain("Montantcompté9000F");
         expect(text()).toContain("Écart−500F");
         expect(text()).toContain("Raison:Erreurdemonnaie");
