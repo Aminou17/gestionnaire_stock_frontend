@@ -88,8 +88,20 @@
     color: var(--primary-text);
 }
 
+/* "Plus" n'existe que sur téléphone ; c'est un bouton, il perd son style de bouton */
+.more-btn {
+    display: none;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+}
+
 .nav-link:focus-visible,
-.foot-btn:focus-visible {
+.foot-btn:focus-visible,
+.sheet-item:focus-visible,
+.sheet-close:focus-visible {
     outline: 2px solid var(--primary);
     outline-offset: 2px;
 }
@@ -188,6 +200,14 @@
         gap: 2px;
     }
 
+    .nav-link.in-more {
+        display: none;
+    }
+
+    .more-btn {
+        display: flex;
+    }
+
     .nav-link {
         flex-direction: column;
         justify-content: center;
@@ -197,7 +217,180 @@
         font-size: var(--fs-micro);
     }
 
+    /* Sans plan à part, les fenêtres du bas des pages (filtres) passent au-dessus de la barre */
     .content {
+        z-index: auto;
         padding: 16px 16px calc(var(--bottom-nav-height) + 28px + env(safe-area-inset-bottom));
     }
+}
+
+/* Petit téléphone : "Abonnements" tient sans toucher ses voisins */
+@media (max-width: 380px) {
+    .side {
+        padding-inline: 4px;
+    }
+
+    .nav {
+        gap: 0;
+    }
+
+    .nav-link {
+        letter-spacing: -0.02em;
+    }
+}
+
+/* ------- feuille "Plus" (téléphone) ------- */
+.sheet {
+    inset: auto 0 0;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 8px 16px calc(16px + env(safe-area-inset-bottom));
+    border: 0;
+    border-radius: 20px 20px 0 0;
+    background: var(--surface);
+    box-shadow: var(--shadow-dialog);
+    color: var(--text);
+}
+
+.sheet:popover-open {
+    display: grid;
+    gap: 12px;
+    animation: sheet-up 0.2s ease-out;
+}
+
+.sheet::backdrop {
+    background: rgb(15 23 42 / 0.45);
+}
+
+@keyframes sheet-up {
+    from {
+        transform: translateY(24px);
+        opacity: 0;
+    }
+}
+
+.grip {
+    justify-self: center;
+    width: 36px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--owner-line);
+}
+
+.sheet-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 0;
+}
+
+.sheet-avatar {
+    width: 40px;
+    height: 40px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: var(--avatar-bg);
+    color: var(--avatar-text);
+    font-weight: var(--fw-semibold);
+}
+
+.sheet-who {
+    flex: 1;
+    display: grid;
+    min-width: 0;
+}
+
+.sheet-who strong {
+    overflow: hidden;
+    font-weight: var(--fw-semibold);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sheet-who small {
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+}
+
+.sheet-close {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 10px;
+    background: var(--surface-hover);
+    color: var(--text-muted);
+    cursor: pointer;
+}
+
+/* Deux groupes : les pages, puis l'apparence et la sortie */
+.sheet-group {
+    display: grid;
+    padding: 4px;
+    border: 1px solid var(--owner-line);
+    border-radius: 14px;
+}
+
+.sheet-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.sheet-item + .sheet-item {
+    border-top: 1px solid var(--owner-line);
+    border-radius: 0 0 10px 10px;
+}
+
+.sheet-item.active {
+    color: var(--primary-text);
+    font-weight: var(--fw-medium);
+}
+
+.sheet-icon {
+    width: 32px;
+    height: 32px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    background: var(--surface-hover);
+    color: var(--text-muted);
+}
+
+.sheet-item.active .sheet-icon {
+    background: var(--primary-soft);
+    color: var(--primary-text);
+}
+
+.sheet-item.danger {
+    color: var(--danger);
+}
+
+.sheet-item.danger .sheet-icon {
+    background: var(--danger-soft);
+    color: var(--danger);
+}
+
+.chevron,
+.switch {
+    margin-left: auto;
+}
+
+.chevron {
+    color: var(--text-muted);
 }

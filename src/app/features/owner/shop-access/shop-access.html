@@ -1,5 +1,5 @@
 <app-page-header
-    title="Accès de la boutique"
+    title="Fonctions"
     [subtitle]="shop.hasValue() ? shop.value().name : undefined"
     section="Espace propriétaire"
     [back]="backLink"
@@ -57,6 +57,9 @@
             <ul class="modules">
                 @for (module of group.modules; track module.key) {
                     <li class="module" [class.on]="isOn(module)">
+                        <span class="module-icon" aria-hidden="true">
+                            <app-icon [name]="iconOf(module)" [size]="18" />
+                        </span>
                         <div class="module-text">
                             <strong>{{ module.label }}</strong>
                             <span>{{ module.description }}</span>

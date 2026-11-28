@@ -1,19 +1,23 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { provideRouter } from "@angular/router";
+import { ActivatedRoute, convertToParamMap, provideRouter } from "@angular/router";
 import { of } from "rxjs";
 
 import { Landing } from "./landing";
 import { AuthService } from "../../core/auth/auth.service";
+import { DemoService } from "../../core/demo/demo.service";
 
 describe("Landing", () => {
     let fixture: ComponentFixture<Landing>;
 
-    async function render(free = true) {
+    async function render(free = true, priceFrom: number | null = null) {
         await TestBed.configureTestingModule({
             imports: [Landing],
             providers: [
                 provideRouter([]),
-                { provide: AuthService, useValue: { isFree: () => of(free) } },
+                {
+                    provide: AuthService,
+                    useValue: { getOffer: () => of({ free, priceFrom: free ? null : priceFrom }) },
+                },
             ],
         }).compileComponents();
 
@@ -26,15 +30,40 @@ describe("Landing", () => {
     const hrefs = (page: HTMLElement, selector: string) =>
         Array.from(page.querySelectorAll(selector)).map((link) => link.getAttribute("href"));
 
-    it("should offer both choices above the fold: create a shop and sign in", async () => {
+    it("should offer both choices above the fold: create a shop and try without an account", async () => {
         const page = await render();
         const hero = page.querySelector(".hero")!;
 
         expect(hero.querySelector(".cta-main")!.getAttribute("href")).toBe("/register");
-        expect(hero.querySelector(".cta-second")!.getAttribute("href")).toBe("/login");
+        expect(hero.querySelector("button.cta-second")!.textContent).toContain(
+            "Essayer sans compte",
+        );
+        // Se connecter reste dans la barre du haut
+        expect(page.querySelector(".top .link-login")!.getAttribute("href")).toBe("/login");
         expect(hero.querySelector("h1")!.textContent).toContain(
             "Gérez votre boutique, sans prise de tête.",
         );
+    });
+
+    it("should start the demo from the hero button, with the robot trap value", async () => {
+        const start = vi.fn();
+        TestBed.overrideProvider(DemoService, {
+            useValue: { start, starting: () => false, error: () => null },
+        });
+        const page = await render();
+
+        (page.querySelector(".hero button.cta-second") as HTMLButtonElement).click();
+
+        expect(start).toHaveBeenCalledWith("");
+    });
+
+    it("should explain that the demo has ended after the 24 hours", async () => {
+        TestBed.overrideProvider(ActivatedRoute, {
+            useValue: { snapshot: { queryParamMap: convertToParamMap({ demo: "terminee" }) } },
+        });
+        const page = await render();
+
+        expect(page.querySelector(".hero")!.textContent).toContain("Démonstration terminée");
     });
 
     it("should announce the software as free while subscriptions are off", async () => {
@@ -47,6 +76,15 @@ describe("Landing", () => {
         const page = await render(false);
 
         expect(page.textContent).not.toMatch(/gratuit/i);
+    });
+
+    it("should give the price of one month once subscriptions are on", async () => {
+        // L'API renvoie le prix d'un mois, pas l'année ramenée au mois
+        const page = await render(false, 5000);
+        const text = (page.textContent ?? "").replace(/\u00a0/g, " ");
+
+        expect(text).toContain("À partir de 5 000 F par mois");
+        expect(text).not.toMatch(/gratuit/i);
     });
 
     it("should keep a sign in link in the header", async () => {

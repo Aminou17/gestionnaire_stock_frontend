@@ -29,6 +29,7 @@
 
 .kpi {
     display: grid;
+    align-content: start;
     gap: 6px;
     padding: 16px 20px;
     color: var(--text);
@@ -111,12 +112,13 @@
 
 .dot-logins,
 .bar-logins {
-    background: var(--danger-strong);
+    background: var(--warning);
 }
 
+/* Les accès refusés sont presque toujours normaux : couleur calme */
 .dot-denied,
 .bar-denied {
-    background: var(--warning);
+    background: var(--chart-bar-muted);
 }
 
 /* Courbe en barres : une colonne par jour, les deux séries empilées */
@@ -164,6 +166,30 @@
     white-space: nowrap;
 }
 
+.day-short {
+    display: none;
+}
+
+.chart-note {
+    margin: 0;
+    font-size: var(--fs-caption);
+}
+
+.kpi-note {
+    color: var(--text-muted);
+    font-size: var(--fs-caption);
+}
+
+@media (max-width: 480px) {
+    .day-long {
+        display: none;
+    }
+
+    .day-short {
+        display: inline;
+    }
+}
+
 .shops {
     display: grid;
     gap: 12px;
@@ -208,7 +234,7 @@
     display: block;
     height: 100%;
     border-radius: 3px;
-    background: var(--warning);
+    background: var(--chart-bar);
 }
 
 .calm {

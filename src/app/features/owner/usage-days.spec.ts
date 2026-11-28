@@ -1,4 +1,4 @@
-import { barHeight, lastDays } from "./usage-days";
+import { barHeight, byWeek, lastDays } from "./usage-days";
 
 describe("usage days", () => {
     const today = new Date(2026, 10, 23, 14, 0);
@@ -26,5 +26,22 @@ describe("usage days", () => {
         expect(barHeight(1, 1000)).toBe(8);
         expect(barHeight(0, 100)).toBe(0);
         expect(barHeight(5, 0)).toBe(0);
+    });
+
+    it("should group the days by week, the last bar ending today", () => {
+        const days = lastDays(
+            [
+                { shop_id: 1, day: "2026-11-23", views: 4, employee_views: null },
+                { shop_id: 1, day: "2026-11-17", views: 2, employee_views: null },
+                { shop_id: 1, day: "2026-11-16", views: 7, employee_views: null },
+            ],
+            10,
+            today,
+        );
+        const weeks = byWeek(days);
+
+        // 10 jours : 3 jours puis 7 jours ; chaque semaine commence à son premier jour
+        expect(weeks.map((w) => w.day)).toEqual(["2026-11-14", "2026-11-17"]);
+        expect(weeks.map((w) => w.views)).toEqual([7, 6]);
     });
 });

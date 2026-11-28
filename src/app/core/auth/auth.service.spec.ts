@@ -4,6 +4,7 @@ import { HttpTestingController, provideHttpClientTesting } from "@angular/common
 import { Router, provideRouter } from "@angular/router";
 
 import { AuthService, User } from "./auth.service";
+import { readCopy, saveCopy } from "../offline/offline-copies";
 import { fakeToken } from "../../../testing/fake-token";
 
 describe("AuthService", () => {
@@ -186,6 +187,39 @@ describe("AuthService", () => {
         expect(service.user()).toBeNull();
         expect(localStorage.getItem("token")).toBeNull();
         expect(navigate).toHaveBeenCalledWith(["/login"]);
+    });
+
+    it("should erase the pages kept for offline reading on logout", async () => {
+        localStorage.setItem("token", fakeToken());
+        localStorage.setItem("user", JSON.stringify(user));
+        setup();
+        vi.spyOn(TestBed.inject(Router), "navigate").mockResolvedValue(true);
+        await saveCopy("1:/customers", { rows: [] });
+
+        service.logout();
+        await new Promise((resolve) => setTimeout(resolve, 0));
+
+        expect(await readCopy("1:/customers")).toBeUndefined();
+    });
+
+    it("should erase the offline pages at start when no session is found", async () => {
+        await saveCopy("1:/products", { data: [] });
+
+        setup();
+        await new Promise((resolve) => setTimeout(resolve, 0));
+
+        expect(await readCopy("1:/products")).toBeUndefined();
+    });
+
+    it("should keep offline pages only for a remembered session", () => {
+        setup();
+        service.login("adam@test.com", "secret", false).subscribe();
+        httpMock.expectOne("/api/auth/login").flush({ message: "", token: fakeToken(), user });
+        expect(service.isRemembered()).toBe(false);
+
+        service.login("adam@test.com", "secret", true).subscribe();
+        httpMock.expectOne("/api/auth/login").flush({ message: "", token: fakeToken(), user });
+        expect(service.isRemembered()).toBe(true);
     });
 
     it("should call logout-all, clear the session and redirect to /login", () => {

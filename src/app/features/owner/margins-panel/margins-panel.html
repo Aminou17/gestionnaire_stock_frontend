@@ -1,19 +1,5 @@
 <section class="card panel" aria-labelledby="margins-title">
-    <div class="panel-head">
-        <h2 id="margins-title">Marge par boutique</h2>
-        <div class="periods" role="group" aria-label="Période">
-            @for (period of periods; track period.days) {
-                <button
-                    type="button"
-                    class="period"
-                    [attr.aria-pressed]="days() === period.days"
-                    (click)="select(period.days)"
-                >
-                    {{ period.label }}
-                </button>
-            }
-        </div>
-    </div>
+    <h2 id="margins-title">Marge par boutique</h2>
 
     <p class="muted note">
         Chiffre d'affaires moins le prix d'achat des produits vendus, ventes annulées et retours
@@ -60,23 +46,5 @@
                 </li>
             }
         </ul>
-
-        @if (monthlyMedian() > 0) {
-            <details class="hints">
-                <summary>Repères pour un tarif mensuel</summary>
-                <p>
-                    Une boutique moyenne dégage environ
-                    <strong>{{ monthlyMedian() | fcfa }}</strong> de marge par mois.
-                </p>
-                <ul class="chips">
-                    @for (hint of hints(); track hint.rate) {
-                        <li>
-                            <strong>{{ hint.rate }} %</strong>
-                            <span>{{ hint.amount | fcfa }} / mois</span>
-                        </li>
-                    }
-                </ul>
-            </details>
-        }
     }
 </section>

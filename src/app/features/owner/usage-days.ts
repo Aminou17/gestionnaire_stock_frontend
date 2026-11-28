@@ -21,6 +21,20 @@ export const lastDays = (rows: UsageDay[], days: number, today = new Date()) => 
     });
 };
 
+// Au-delà d'un mois, une barre par jour serait illisible : on regroupe par semaine,
+// en partant d'aujourd'hui pour que la dernière barre soit la semaine en cours
+export const byWeek = <T extends { date: Date; views: number }>(days: T[]) => {
+    const weeks: T[] = [];
+
+    for (let end = days.length; end > 0; end -= 7) {
+        const week = days.slice(Math.max(0, end - 7), end);
+        const views = week.reduce((sum, day) => sum + day.views, 0);
+        weeks.unshift({ ...week[0], views });
+    }
+
+    return weeks;
+};
+
 // Hauteur d'une barre en pourcentage du plus grand jour, avec un minimum visible quand il y a de l'activité
 export const barHeight = (views: number, max: number) =>
     max <= 0 || views <= 0 ? 0 : Math.max(8, Math.round((views / max) * 100));

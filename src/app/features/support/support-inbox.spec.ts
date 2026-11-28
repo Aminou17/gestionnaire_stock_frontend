@@ -49,7 +49,9 @@ describe("SupportInbox", () => {
         data: Record<string, unknown>,
         id: string | null = null,
         tab: string | null = null,
+        query: Record<string, string> = {},
     ) => {
+        const param = (key: string) => (key === "onglet" ? tab : (query[key] ?? null));
         service = {
             getThreads: vi.fn(() =>
                 of([thread(), thread({ id: 2, status: "CLOSED", subject: "Ancienne question" })]),
@@ -67,7 +69,10 @@ describe("SupportInbox", () => {
             providers: [
                 provideRouter([]),
                 { provide: SupportService, useValue: service },
-                { provide: AnnouncementService, useValue: { unread: () => 2 } },
+                {
+                    provide: AnnouncementService,
+                    useValue: { unread: () => 2, getSent: () => of([]) },
+                },
                 {
                     provide: HelpService,
                     useValue: {
@@ -91,9 +96,10 @@ describe("SupportInbox", () => {
                         snapshot: {
                             data,
                             paramMap: { get: () => id },
-                            queryParamMap: { get: () => tab },
+                            queryParamMap: { get: param },
                         },
                         paramMap: of({ get: () => id }),
+                        queryParamMap: of({ get: param }),
                     },
                 },
             ],
@@ -169,6 +175,23 @@ describe("SupportInbox", () => {
         expect(service["createThread"]).not.toHaveBeenCalled();
     });
 
+    it("préremplit le sujet et le message venus de l'adresse", async () => {
+        const fixture = await render({ side: "user", compose: true }, null, null, {
+            sujet: "Paiement de l'abonnement",
+            message: "J'ai payé 5 000 F pour 1 mois",
+        });
+        fixture.detectChanges();
+        await fixture.whenStable();
+        const el = fixture.nativeElement as HTMLElement;
+
+        expect((el.querySelector("input[name='subject']") as HTMLInputElement).value).toBe(
+            "Paiement de l'abonnement",
+        );
+        expect((el.querySelector("textarea[name='message']") as HTMLTextAreaElement).value).toBe(
+            "J'ai payé 5 000 F pour 1 mois",
+        );
+    });
+
     it("crée la conversation puis l'ouvre", async () => {
         const fixture = await render({ side: "user", compose: true });
         const router = TestBed.inject(Router);
@@ -198,12 +221,16 @@ describe("SupportInbox", () => {
         expect(service["setStatus"]).toHaveBeenCalledWith(1, "CLOSED");
     });
 
-    it("le propriétaire a un onglet Sans compte avec le nombre de demandes", async () => {
+    it("le propriétaire a trois onglets : Reçus, Envoyés et Sans compte avec ses nombres", async () => {
         const fixture = await render({ side: "owner" });
-        const text = fixture.nativeElement.textContent;
+        const tabs = Array.from(
+            fixture.nativeElement.querySelectorAll(".owner-tabs button") as NodeListOf<HTMLElement>,
+        ).map((tab) => tab.textContent!.replace(/\s+/g, " ").trim());
 
-        expect(text).toContain("Sans compte");
-        expect(text).toContain("2");
+        // Deux conversations non lues (en cours et terminée), deux demandes sans compte
+        expect(tabs).toEqual(["Reçus 2", "Envoyés", "Sans compte 2"]);
+        expect(fixture.nativeElement.textContent).toContain("Problème de caisse");
+        expect(fixture.nativeElement.textContent).not.toContain("Envois aux boutiques");
     });
 
     it("l'adresse ?onglet=sans-compte ouvre les demandes sans compte", async () => {
@@ -211,6 +238,30 @@ describe("SupportInbox", () => {
 
         expect(fixture.nativeElement.querySelector("app-help-requests")).not.toBeNull();
         expect(fixture.nativeElement.textContent).not.toContain("Problème de caisse");
+    });
+
+    it("l'onglet Envoyés montre les envois et le bouton Nouvel envoi", async () => {
+        const fixture = await render({ side: "owner" }, null, "envoyes");
+        const el = fixture.nativeElement as HTMLElement;
+
+        expect(el.querySelector("app-announcements")).not.toBeNull();
+        expect(el.querySelector("a[href='/owner/announcements/new']")?.textContent).toContain(
+            "Nouvel envoi",
+        );
+        expect(el.textContent).not.toContain("Problème de caisse");
+    });
+
+    it("changer d'onglet met l'onglet dans l'adresse", async () => {
+        const fixture = await render({ side: "owner" });
+        const navigate = vi.spyOn(TestBed.inject(Router), "navigate").mockResolvedValue(true);
+        const sent = fixture.nativeElement.querySelectorAll(".owner-tabs button")[1] as HTMLElement;
+
+        sent.click();
+
+        expect(navigate).toHaveBeenCalledWith(["/owner/support"], {
+            queryParams: { onglet: "envoyes" },
+            replaceUrl: true,
+        });
     });
 
     it("l'administrateur d'une boutique n'a pas l'onglet Sans compte", async () => {

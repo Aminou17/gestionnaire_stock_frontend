@@ -1,0 +1,101 @@
+/* Fine barre en haut de chaque page, comme le bandeau d'une boutique de test chez Shopify */
+.banner {
+    --tone: var(--primary);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding: 6px 6px 6px 14px;
+    border: 1px solid color-mix(in srgb, var(--tone) 28%, var(--border));
+    border-radius: 12px;
+    background: linear-gradient(
+        100deg,
+        color-mix(in srgb, var(--tone) 12%, var(--surface)) 0%,
+        color-mix(in srgb, var(--tone) 4%, var(--surface)) 100%
+    );
+    font-size: var(--fs-small);
+}
+
+.banner.urgent {
+    --tone: var(--warning);
+}
+
+/* Point qui respire : la démo est vivante, et elle a une fin */
+.dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--tone);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--tone) 45%, transparent);
+    animation: breathe 2.4s ease-out infinite;
+}
+
+.text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px;
+}
+
+.text strong {
+    font-weight: var(--fw-semibold);
+}
+
+.keep {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--tone);
+    color: #fff;
+    font: inherit;
+    font-weight: var(--fw-semibold);
+    cursor: pointer;
+}
+
+.keep:hover {
+    filter: brightness(1.08);
+}
+
+.keep:focus-visible {
+    outline: 2px solid var(--tone);
+    outline-offset: 2px;
+}
+
+@keyframes breathe {
+    70% {
+        box-shadow: 0 0 0 6px transparent;
+    }
+    100% {
+        box-shadow: 0 0 0 0 transparent;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dot {
+        animation: none;
+    }
+}
+
+@media (max-width: 400px) {
+    .sep,
+    .keep app-icon {
+        display: none;
+    }
+
+    .text {
+        flex-direction: column;
+        gap: 0;
+    }
+
+    .text .muted {
+        white-space: nowrap;
+    }
+}

@@ -1,0 +1,80 @@
+<app-page-header title="Abonnements" section="Espace propriétaire" />
+
+<app-subscriptions-switch />
+
+<div class="columns">
+    <div class="main">
+        <section class="card panel" aria-labelledby="deadlines-title">
+            <div class="panel-head">
+                <h2 id="deadlines-title">Échéances proches</h2>
+                @if (deadlines().length > 0) {
+                    <span class="count">{{ deadlines().length }}</span>
+                }
+            </div>
+            <p class="muted note">
+                Fin d'essai ou de période payée dans les 7 jours, et boutiques à relancer.
+            </p>
+
+            @if (shops.isLoading() && !shops.hasValue()) {
+                <div class="skeleton row-skeleton"></div>
+                <div class="skeleton row-skeleton"></div>
+            } @else if (shops.error() && !shops.hasValue()) {
+                <p class="muted" role="alert">
+                    Impossible de charger les boutiques.
+                    <button type="button" class="btn btn-outline btn-sm" (click)="shops.reload()">
+                        Réessayer
+                    </button>
+                </p>
+            } @else if (deadlines().length === 0) {
+                <app-empty-state
+                    icon="check"
+                    title="Aucune échéance cette semaine"
+                    text="Les fins d'essai et de paiement apparaîtront ici 7 jours avant."
+                />
+            } @else {
+                <ul class="rows">
+                    @for (item of deadlines(); track item.shop.id) {
+                        <li class="row">
+                            <a class="row-link" [routerLink]="['/owner/shops', item.shop.id]">
+                                <span class="avatar">{{ item.shop.name.charAt(0) }}</span>
+                                <span class="row-text">
+                                    <strong>{{ item.shop.name }}</strong>
+                                    <span class="row-meta">
+                                        <span [class]="'badge badge-' + item.state.tone">{{
+                                            item.state.label
+                                        }}</span>
+                                        <small class="muted">{{ subtitle(item) }}</small>
+                                    </span>
+                                </span>
+                                @if (!item.whatsapp) {
+                                    <app-icon class="chevron" name="chevron-right" [size]="18" />
+                                }
+                            </a>
+                            @if (item.whatsapp) {
+                                <a
+                                    class="remind"
+                                    [href]="item.whatsapp"
+                                    target="_blank"
+                                    rel="noopener"
+                                    [attr.aria-label]="
+                                        'Relancer ' + item.shop.name + ' sur WhatsApp'
+                                    "
+                                    title="Relancer sur WhatsApp"
+                                >
+                                    <app-whatsapp-icon [size]="18" />
+                                </a>
+                            }
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+
+        <app-pricing-form />
+    </div>
+
+    <!-- Les repères à côté du formulaire, pour fixer les prix -->
+    <div class="side">
+        <app-price-hints />
+    </div>
+</div>

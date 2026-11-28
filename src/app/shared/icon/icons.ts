@@ -15,6 +15,15 @@ export const ICONS = {
         "M5 12.859a10 10 0 0 1 14 0",
         "M8.5 16.429a5 5 0 0 1 7 0",
     ],
+    "wifi-off": [
+        "M12 20h.01",
+        "M8.5 16.429a5 5 0 0 1 7 0",
+        "M5 12.859a10 10 0 0 1 5.17-2.69",
+        "M19 12.859a10 10 0 0 0-2.007-1.523",
+        "M2 8.82a15 15 0 0 1 4.177-2.643",
+        "M22 8.82a15 15 0 0 0-11.288-3.764",
+        "m2 2 20 20",
+    ],
     box: [
         "M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z",
         "M3.3 7 12 12l8.7-5",
@@ -235,6 +244,10 @@ export const ICONS = {
     wrench: [
         "M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z",
     ],
+    // Appareils utilisés par une boutique (statistiques du propriétaire)
+    smartphone: [rect(5, 2, 14, 20, 2), "M12 18h.01"],
+    tablet: [rect(4, 2, 16, 20, 2), "M12 18h.01"],
+    monitor: [rect(2, 3, 20, 14, 2), "M8 21h8", "M12 17v4"],
 } satisfies Record<string, string[]>;
 
 export type IconName = keyof typeof ICONS;

@@ -21,6 +21,7 @@ import {
     CustomerStatus,
 } from "../../core/customers/customer.model";
 import { CustomerService } from "../../core/customers/customer.service";
+import { NetworkService } from "../../core/offline/network.service";
 import { ShopSettingsService } from "../../core/shop/shop-settings.service";
 import { PageHeader } from "../../layout/page-header/page-header";
 import { FcfaPipe } from "../../shared/pipes/fcfa.pipe";
@@ -28,6 +29,8 @@ import { EmptyState } from "../../shared/empty-state/empty-state";
 import { Icon } from "../../shared/icon/icon";
 import { WhatsappIcon } from "../../shared/icon/whatsapp-icon";
 import { Pagination, storedPageSize } from "../../shared/pagination/pagination";
+import { NeedsNetwork } from "../../shared/needs-network/needs-network";
+import { OfflineEmpty } from "../../shared/offline-empty/offline-empty";
 import { productInitials } from "../products/product-look";
 import { CustomerForm } from "./customer-form/customer-form";
 import { reminderLink } from "./customer-reminder";
@@ -52,6 +55,8 @@ const SORTS: { value: CustomerSort; label: string }[] = [
         DatePipe,
         RouterLink,
         Pagination,
+        NeedsNetwork,
+        OfflineEmpty,
     ],
     templateUrl: "./customers.html",
     styleUrl: "./customers.css",
@@ -62,6 +67,10 @@ export class Customers {
     private shop = inject(ShopSettingsService);
     private destroyRef = inject(DestroyRef);
     protected auth = inject(AuthService);
+
+    // Sans internet la liste se relit depuis l'appareil, sans ajout de client
+    private network = inject(NetworkService);
+    protected offline = computed(() => !this.network.online());
 
     private customerForm = viewChild.required(CustomerForm);
 

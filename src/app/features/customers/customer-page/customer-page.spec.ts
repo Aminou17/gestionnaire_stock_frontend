@@ -5,6 +5,7 @@ import { BehaviorSubject, of } from "rxjs";
 
 import { CustomerPage } from "./customer-page";
 import { AuthService } from "../../../core/auth/auth.service";
+import { NetworkService } from "../../../core/offline/network.service";
 import {
     Customer,
     CustomerPaymentRecord,
@@ -202,6 +203,22 @@ describe("CustomerPage", () => {
             (item) => item.textContent?.includes("Encaisser"),
         );
         expect(button).toBeDefined();
+    });
+
+    it("should show the debt offline but not collect it", async () => {
+        await render();
+        TestBed.inject(NetworkService).markUnreachable();
+        await fixture.whenStable();
+
+        const pay = [...el.querySelectorAll<HTMLButtonElement>(".due-actions button")].find(
+            (item) => item.textContent?.includes("Encaisser"),
+        )!;
+        pay.click();
+
+        expect(pay.classList).toContain("needs-network");
+        expect(el.querySelector(".due-amount")).not.toBeNull();
+        // Relancer reste possible : WhatsApp garde le message jusqu'au retour du réseau
+        expect(el.querySelector("a.remind")?.classList).not.toContain("needs-network");
     });
 
     it("should not show the reminder when nothing is due", async () => {

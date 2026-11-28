@@ -5,6 +5,7 @@ import { Observable, catchError, finalize, map, of, shareReplay, tap } from "rxj
 
 import { API_URL } from "../api.config";
 import { SecretValues } from "../../shared/secret/secret-values";
+import { clearCopies } from "../offline/offline-copies";
 import { getRoleLabel } from "./role-label";
 
 export type UserRole = "owner" | "admin" | "manager";
@@ -35,9 +36,12 @@ export interface Access {
     blocked: boolean;
     // Accès terminé : c'était un essai ou une période payée
     lastPeriod?: "trial" | "paid";
+    // Boutique de démonstration sans compte, effacée à demoEndsAt
+    demo?: boolean;
+    demoEndsAt?: string;
 }
 
-interface LoginResponse {
+export interface LoginResponse {
     message: string;
     token: string;
     // Session de 30 jours de cet appareil, pour obtenir un nouveau jeton sans se reconnecter
@@ -84,6 +88,15 @@ export interface GoogleRegisterData {
     country: string;
 }
 
+// Ce que la page d'accueil peut annoncer, sans être connecté
+export interface PublicOffer {
+    free: boolean;
+    // Prix d'un mois ; null quand c'est gratuit
+    priceFrom: number | null;
+}
+
+const NO_OFFER: PublicOffer = { free: false, priceFrom: null };
+
 @Injectable({ providedIn: "root" })
 export class AuthService {
     private http = inject(HttpClient);
@@ -104,6 +117,13 @@ export class AuthService {
     // Propriétaire du logiciel : il gère les boutiques, pas une boutique
     isOwner = computed(() => this._user()?.role === "owner");
     roleLabel = computed(() => getRoleLabel(this._user()?.role));
+    // Visiteur qui essaie sans compte : bannière, et pas d'e-mail ni d'employé avant de garder la boutique
+    isDemo = computed(() => this._access()?.demo === true);
+
+    constructor() {
+        // Aucune session retrouvée : les pages gardées pour le hors ligne d'une ancienne session partent aussi
+        if (!this._token()) void clearCopies();
+    }
 
     get token() {
         return this._token();
@@ -111,6 +131,11 @@ export class AuthService {
 
     get refreshToken() {
         return this.storage.getItem("refreshToken");
+    }
+
+    // Session gardée sur l'appareil (Rester connecté coché) : seule celle-ci a droit aux copies hors ligne
+    isRemembered() {
+        return this.storage === localStorage && this._token() !== null;
     }
 
     // Le jeton court expire après 1 h ; tant que la session de l'appareil existe, il se renouvelle tout seul
@@ -268,12 +293,16 @@ export class AuthService {
         return this.http.post<{ message: string }>(`${API_URL}/auth/resend-code`, { email });
     }
 
-    // Le logiciel est-il gratuit en ce moment ? Sans réponse du serveur, rien n'est promis
-    isFree() {
-        return this.http.get<{ free: boolean }>(`${API_URL}/auth/offer`).pipe(
-            map((offer) => offer.free),
-            catchError(() => of(false)),
+    // Gratuit en ce moment, sinon le prix d'un mois. Sans réponse du serveur, rien n'est promis
+    getOffer() {
+        return this.http.get<PublicOffer>(`${API_URL}/auth/offer`).pipe(
+            map((offer) => ({ free: offer.free, priceFrom: offer.priceFrom ?? null })),
+            catchError(() => of(NO_OFFER)),
         );
+    }
+
+    isFree() {
+        return this.getOffer().pipe(map((offer) => offer.free));
     }
 
     // Le numéro est-il déjà celui d'une autre boutique ?
@@ -300,6 +329,17 @@ export class AuthService {
         const user = this._user();
         if (user && !user.mustChangePassword) this.saveUser({ ...user, mustChangePassword: true });
         this.router.navigate(["/settings/password"]);
+    }
+
+    // Démonstration créée : le visiteur entre comme admin de sa boutique d'essai, sur cet appareil
+    openDemoSession(res: LoginResponse) {
+        this.openSession(res, true);
+    }
+
+    // Démonstration effacée (24 h passées) : retour à l'accueil, avec un mot pour expliquer
+    endDemo() {
+        this.clearSession();
+        this.router.navigate(["/"], { queryParams: { demo: "terminee" } });
     }
 
     private openSession(res: LoginResponse, remember: boolean) {
@@ -417,6 +457,8 @@ export class AuthService {
         this._access.set(null);
         // La valeur du stock ne reste pas visible pour le prochain connecté
         this.secret.revealed.set(false);
+        // Ni les pages gardées pour la consultation hors ligne
+        void clearCopies();
     }
 }
 

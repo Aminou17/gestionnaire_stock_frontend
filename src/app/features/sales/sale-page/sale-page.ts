@@ -17,6 +17,7 @@ import { AuthService } from "../../../core/auth/auth.service";
 import { BackState, getBackLink } from "../../../core/back-link";
 import { SaleItem, SalePayment, SaleReturn } from "../../../core/sales/sale.model";
 import { SaleService } from "../../../core/sales/sale.service";
+import { NetworkService } from "../../../core/offline/network.service";
 import { LowStockAlertService } from "../../../core/stock/low-stock-alert.service";
 import { SalesSettingsService } from "../../../core/sales/sales-settings.service";
 import { formatTicketNumber } from "../../../core/sales/ticket-number";
@@ -30,6 +31,8 @@ import { PageHeader } from "../../../layout/page-header/page-header";
 import { ActionItem, ActionMenu } from "../../../shared/action-menu/action-menu";
 import { Avatar } from "../../../shared/avatar/avatar";
 import { Icon } from "../../../shared/icon/icon";
+import { NeedsNetwork } from "../../../shared/needs-network/needs-network";
+import { OfflineEmpty } from "../../../shared/offline-empty/offline-empty";
 import { PayChoice, PayDialog } from "../../../shared/pay-dialog/pay-dialog";
 import { WhatsappIcon } from "../../../shared/icon/whatsapp-icon";
 import { formatInternational, toWhatsAppLink } from "../../../shared/phone";
@@ -61,6 +64,8 @@ interface TimelineEvent {
         PayDialog,
         SaleReceipt,
         ActionMenu,
+        NeedsNetwork,
+        OfflineEmpty,
     ],
     templateUrl: "./sale-page.html",
     styleUrls: ["./sale-page.css", "./sale-page-dialogs.css"],
@@ -74,6 +79,10 @@ export class SalePage {
     private stockAlerts = inject(LowStockAlertService);
     private destroyRef = inject(DestroyRef);
     protected auth = inject(AuthService);
+
+    // Vente relue depuis l'appareil sans internet : ticket oui, encaisser ou rembourser non
+    private network = inject(NetworkService);
+    protected offline = computed(() => !this.network.online());
 
     back = getBackLink("/sales", "Ventes");
 
@@ -260,6 +269,7 @@ export class SalePage {
                 label: this.returnMode() ? "Terminer les retours" : "Rendre un article",
                 icon: "undo",
                 separated: true,
+                disabled: this.offline(),
             });
         }
         if (this.canRefund()) {
@@ -269,7 +279,7 @@ export class SalePage {
                 icon: "undo",
                 danger: true,
                 separated: !this.canReturn(),
-                disabled: this.reloading(),
+                disabled: this.reloading() || this.offline(),
             });
         }
         return items;

@@ -4,12 +4,11 @@ import { RouterLink } from "@angular/router";
 
 import { OwnedShop } from "../owned-shop.model";
 import { OwnerShopService } from "../owner-shop.service";
+import { sameNameHints } from "../same-name";
 import { UsageBars } from "../usage-bars/usage-bars";
-import { lastDays } from "../usage-days";
+import { byWeek, lastDays } from "../usage-days";
 
-const DAYS = 7;
-
-// Activité de chaque boutique : combien de pages ouvertes par jour, et la part des vendeurs
+// Activité de chaque boutique sur la période : pages ouvertes par jour, et la part des vendeurs
 @Component({
     selector: "app-usage-panel",
     imports: [RouterLink, UsageBars],
@@ -20,10 +19,15 @@ export class UsagePanel {
     private owner = inject(OwnerShopService);
 
     shops = input.required<OwnedShop[]>();
+    days = input(7);
 
-    protected days = DAYS;
+    // Au-delà de 30 jours, une barre par semaine
+    weekly = computed(() => this.days() > 30);
 
-    report = rxResource({ stream: () => this.owner.getUsage(DAYS) });
+    report = rxResource({
+        params: () => this.days(),
+        stream: ({ params }) => this.owner.getUsage(params),
+    });
 
     rows = computed(() => {
         if (!this.report.hasValue()) return [];
@@ -35,12 +39,16 @@ export class UsagePanel {
                 const mine = usage.filter((row) => row.shop_id === shop.id);
                 const total = mine.reduce((sum, row) => sum + row.views, 0);
                 const employees = mine.reduce((sum, row) => sum + (row.employee_views ?? 0), 0);
-                return { shop, total, employees, bars: lastDays(mine, DAYS) };
+                const days = lastDays(mine, this.days());
+                return { shop, total, employees, bars: this.weekly() ? byWeek(days) : days };
             })
             .sort((a, b) => b.total - a.total || a.shop.name.localeCompare(b.shop.name));
     });
 
-    // Boutiques qui n'ont rien ouvert de la semaine : elles ne s'affichent que dans le compte final
+    // Deux boutiques du même nom : la ville ou l'administrateur en dessous
+    hints = computed(() => sameNameHints(this.active().map((row) => row.shop)));
+
+    // Boutiques qui n'ont rien ouvert sur la période : elles ne s'affichent que dans le compte final
     active = computed(() => this.rows().filter((row) => row.total > 0));
     silent = computed(() => this.rows().length - this.active().length);
 }

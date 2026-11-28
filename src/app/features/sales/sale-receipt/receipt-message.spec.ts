@@ -51,10 +51,12 @@ describe("receipt message", () => {
     });
 
     it("should write to the customer when there is a phone number", () => {
-        expect(receiptLink(sale(), "Adam Ouédraogo", "242")).toMatch(/^https:\/\/wa\.me\/242\d+\?text=/);
-        expect(receiptLink(sale({ customer_phone: "66 09 90 60" }), "Adam Ouédraogo", "226")).toMatch(
-            /^https:\/\/wa\.me\/22666099060\?text=/,
+        expect(receiptLink(sale(), "Adam Ouédraogo", "242")).toMatch(
+            /^https:\/\/wa\.me\/242\d+\?text=/,
         );
+        expect(
+            receiptLink(sale({ customer_phone: "66 09 90 60" }), "Adam Ouédraogo", "226"),
+        ).toMatch(/^https:\/\/wa\.me\/22666099060\?text=/);
     });
 
     it("should let WhatsApp pick the chat without a phone number", () => {

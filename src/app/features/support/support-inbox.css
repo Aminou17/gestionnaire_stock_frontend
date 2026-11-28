@@ -305,18 +305,74 @@ textarea.input {
     border-radius: 10px;
 }
 
-/* Onglet « Sans compte » : la liste prend toute la largeur, sans volet de conversation */
-.inbox.help-mode {
-    grid-template-columns: 1fr;
+/* Onglets du propriétaire : Reçus, Envoyés, Sans compte */
+.owner-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    max-width: 480px;
+    padding: 4px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
 }
 
-.inbox.help-mode .detail-pane {
-    display: none;
+.owner-tabs button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    color: var(--text-muted);
+    font: inherit;
+    font-weight: var(--fw-medium);
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.owner-tabs button.on {
+    background: var(--primary-soft);
+    color: var(--primary-text);
+}
+
+.owner-tabs button:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+.owner-tabs .count {
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--danger-strong);
+    color: var(--notification-text);
+    font-size: var(--fs-micro);
+    font-weight: var(--fw-semibold);
+    line-height: 18px;
+    text-align: center;
+}
+
+.help-card {
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
 }
 
 @media (max-width: 899px) {
     .inbox {
         grid-template-columns: 1fr;
+    }
+
+    .owner-tabs {
+        max-width: none;
+    }
+
+    .owner-tabs.hide-on-phone {
+        display: none;
     }
 
     /* Un volet à la fois sur téléphone */

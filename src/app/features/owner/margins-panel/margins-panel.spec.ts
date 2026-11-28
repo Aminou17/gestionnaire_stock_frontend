@@ -59,23 +59,12 @@ describe("MarginsPanel", () => {
         expect(text).not.toContain("Gamma");
     });
 
-    it("should suggest monthly prices from the middle shop's margin", async () => {
+    it("should follow the period chosen by the page", async () => {
         const fixture = await render();
-
-        // Marge de 100 000 et 40 000 : la médiane est 70 000 sur 30 jours ; 1 % = 700 F, 5 % = 3 500 F
-        expect(fixture.componentInstance.monthlyMedian()).toBe(70000);
-        expect(fixture.componentInstance.hints().map((h) => h.amount)).toEqual([
-            700, 1400, 2100, 3500,
-        ]);
-    });
-
-    it("should bring a 90 day period back to a month for the suggestions", async () => {
-        const fixture = await render();
-        fixture.componentInstance.select(90);
+        fixture.componentRef.setInput("days", 90);
         await fixture.whenStable();
 
         expect(getMargins).toHaveBeenLastCalledWith(90);
-        expect(fixture.componentInstance.monthlyMedian()).toBe(23333);
     });
 
     it("should say so when nothing was sold", async () => {
@@ -84,6 +73,5 @@ describe("MarginsPanel", () => {
         expect((fixture.nativeElement as HTMLElement).textContent).toContain(
             "Aucune vente sur cette période",
         );
-        expect(fixture.componentInstance.hints().every((h) => h.amount === 0)).toBe(true);
     });
 });

@@ -1,7 +1,8 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { signal } from "@angular/core";
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from "@angular/router";
-import { of } from "rxjs";
+import { HttpErrorResponse } from "@angular/common/http";
+import { of, throwError } from "rxjs";
 
 import { Products } from "./products";
 import { AuthService } from "../../core/auth/auth.service";
@@ -11,6 +12,7 @@ import { Product, ProductPage } from "../../core/stock/product.model";
 import { ProductService } from "../../core/stock/product.service";
 import { StockSettingsService } from "../../core/stock/stock-settings.service";
 import { SupplierService } from "../../core/stock/supplier.service";
+import { NetworkService } from "../../core/offline/network.service";
 
 const product = (data: Partial<Product>): Product => ({
     id: 1,
@@ -240,6 +242,35 @@ describe("Products", () => {
         // Le tableau et les cartes ont chacun leur menu : on ne garde que les libellés
         const items = [...el.querySelectorAll('[role="menuitem"]')].map((i) => text(i).trim());
         expect([...new Set(items)]).toEqual(["Vendre"]);
+    });
+
+    it("should keep only Vendre active in the row menu when offline", async () => {
+        await render(true, [product({ theoretical_stock: 5 })]);
+        TestBed.inject(NetworkService).markUnreachable();
+        await fixture.whenStable();
+
+        expect(el.querySelector(".new-product")?.classList).toContain("needs-network");
+
+        el.querySelector<HTMLButtonElement>(".product-card .more-btn")!.click();
+        await fixture.whenStable();
+
+        const menu = el.querySelector(".product-card app-action-menu")!;
+        const enabled = [...menu.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')]
+            .filter((item) => !item.disabled)
+            .map((item) => text(item).trim());
+        expect(enabled).toEqual(["Vendre"]);
+        expect(text(menu)).toContain("Modifications disponibles avec internet");
+    });
+
+    it("should explain how to read a never opened page offline", async () => {
+        await render(false, []);
+        getProducts.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 0 })));
+        TestBed.inject(NetworkService).markUnreachable();
+        fixture.componentInstance.products.reload();
+        await fixture.whenStable();
+
+        expect(el.querySelector("app-offline-empty")).not.toBeNull();
+        expect(text()).toContain("Ouvrez cette page une fois avec internet");
     });
 
     it("should show the stock value to the admin only", async () => {

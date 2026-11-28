@@ -1,5 +1,5 @@
 import { TestBed } from "@angular/core/testing";
-import { provideRouter } from "@angular/router";
+import { ActivatedRoute, convertToParamMap, provideRouter } from "@angular/router";
 import { of, throwError } from "rxjs";
 
 import { OwnedShop } from "../owned-shop.model";
@@ -38,7 +38,7 @@ describe("Shops", () => {
         restoreShop: any;
     };
 
-    const render = async (shops: OwnedShop[]) => {
+    const render = async (shops: OwnedShop[], vue: string | null = null) => {
         service = {
             getShops: vi.fn(() => of(shops)),
             setStatus: vi.fn(() => of({})),
@@ -49,7 +49,14 @@ describe("Shops", () => {
         };
         await TestBed.configureTestingModule({
             imports: [Shops],
-            providers: [provideRouter([]), { provide: OwnerShopService, useValue: service }],
+            providers: [
+                provideRouter([]),
+                { provide: OwnerShopService, useValue: service },
+                {
+                    provide: ActivatedRoute,
+                    useValue: { snapshot: { queryParamMap: convertToParamMap({ vue }) } },
+                },
+            ],
         }).compileComponents();
         const fixture = TestBed.createComponent(Shops);
         await fixture.whenStable();
@@ -78,8 +85,8 @@ describe("Shops", () => {
             "Suspendues1",
         );
         expect(el.textContent).toContain("Adam · Bobo-Dioulasso");
-        expect(el.querySelectorAll(".tag").length).toBe(2);
-        expect(el.querySelectorAll(".tag")[1]?.textContent).toContain("Suspendue");
+        expect(el.querySelectorAll(".shop .badge").length).toBe(2);
+        expect(el.querySelectorAll(".shop .badge")[1]?.textContent).toContain("Suspendue");
     });
 
     it("should filter the list with the summary tiles", async () => {
@@ -122,7 +129,9 @@ describe("Shops", () => {
         suspendItem!.click();
         await fixture.whenStable();
         expect(service.setStatus).not.toHaveBeenCalled();
-        expect(el.querySelector("#suspend-title")?.textContent).toContain("Suspendre Adam Ouédraogo");
+        expect(el.querySelector("#suspend-title")?.textContent).toContain(
+            "Suspendre Adam Ouédraogo",
+        );
 
         fixture.componentInstance.confirmSuspend();
         expect(service.setStatus).toHaveBeenCalledWith(1, "SUSPENDED");
@@ -155,7 +164,9 @@ describe("Shops", () => {
         fixture.componentInstance.askDelete(shop());
         await fixture.whenStable();
         expect(service.deleteShop).not.toHaveBeenCalled();
-        expect(el.querySelector("#delete-title")?.textContent).toContain("Supprimer Adam Ouédraogo");
+        expect(el.querySelector("#delete-title")?.textContent).toContain(
+            "Supprimer Adam Ouédraogo",
+        );
 
         fixture.componentInstance.confirmDelete();
         expect(service.deleteShop).toHaveBeenCalledWith(1);
@@ -186,24 +197,61 @@ describe("Shops", () => {
 
     it("should show the days left of the trial", async () => {
         const fixture = await render([shop({ trial_ends_at: inDays(12) })]);
-        const label = fixture.nativeElement.querySelector(".tag");
+        const label = fixture.nativeElement.querySelector(".shop .badge");
 
-        expect(label.textContent).toContain("Essai : 12 jours restants");
-        expect(label.getAttribute("data-tone")).toBe("info");
+        expect(label.textContent).toContain("En essai · 12 jours");
+        expect(label.classList.contains("badge-primary")).toBe(true);
     });
 
-    it("should say when the trial is over", async () => {
-        const fixture = await render([shop({ trial_ends_at: inDays(-3) })]);
-        const label = fixture.nativeElement.querySelector(".tag");
+    it("should say when the trial is over and put it in the shops to follow up", async () => {
+        const fixture = await render([
+            shop({ trial_ends_at: inDays(-5) }),
+            shop({ id: 2, name: "Chez Fatou", trial_ends_at: inDays(20) }),
+        ]);
+        const el = fixture.nativeElement as HTMLElement;
+        const label = el.querySelector(".shop .badge")!;
 
         expect(label.textContent).toContain("Essai terminé");
-        expect(label.getAttribute("data-tone")).toBe("ended");
+        expect(label.classList.contains("badge-warning")).toBe(true);
+
+        const followUp = [...el.querySelectorAll<HTMLButtonElement>(".chip")].find((chip) =>
+            chip.textContent?.includes("À relancer"),
+        );
+        followUp!.click();
+        await fixture.whenStable();
+
+        const names = [...el.querySelectorAll(".shop a strong")].map((e) => e.textContent);
+        expect(names).toEqual(["Adam Ouédraogo"]);
     });
 
-    it("should show Active when the shop has no trial", async () => {
+    it("should show free access when the shop has no date", async () => {
         const fixture = await render([shop({ trial_ends_at: null })]);
 
-        expect(fixture.nativeElement.querySelector(".tag")?.textContent).toContain("Active");
+        expect(fixture.nativeElement.querySelector(".shop .badge")?.textContent).toContain(
+            "Accès libre",
+        );
+    });
+
+    it("should open on the filter asked by the home page", async () => {
+        const fixture = await render(
+            [shop({ trial_ends_at: inDays(12) }), shop({ id: 2, name: "Chez Fatou" })],
+            "trial",
+        );
+        const names = [...fixture.nativeElement.querySelectorAll(".shop a strong")].map(
+            (e: Element) => e.textContent,
+        );
+
+        expect(fixture.componentInstance.view()).toBe("trial");
+        expect(names).toEqual(["Adam Ouédraogo"]);
+    });
+
+    it("should hide the empty filters", async () => {
+        const fixture = await render([shop({ trial_ends_at: inDays(12) })]);
+        const chips = fixture.nativeElement.querySelector(".chips")?.textContent ?? "";
+
+        expect(chips).toContain("En essai");
+        expect(chips).not.toContain("Payées");
+        expect(chips).not.toContain("Supprimées");
     });
 
     it("should open the trial dialog from the menu", async () => {

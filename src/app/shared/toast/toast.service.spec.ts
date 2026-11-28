@@ -17,3 +17,19 @@ describe("ToastService", () => {
         expect(toast.message()).toBeNull();
     });
 });
+
+describe("ToastService with an action", () => {
+    it("should run the action once and close the message", () => {
+        const toast = TestBed.inject(ToastService);
+        const run = vi.fn();
+
+        toast.show("Ce produit sera effacé avec la démo.", 8000, { label: "Garder", run });
+        expect(toast.action()?.label).toBe("Garder");
+
+        toast.runAction();
+
+        expect(run).toHaveBeenCalledTimes(1);
+        expect(toast.message()).toBeNull();
+        expect(toast.action()).toBeNull();
+    });
+});

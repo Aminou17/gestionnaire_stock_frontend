@@ -4,17 +4,17 @@
             <app-icon name="card" [size]="22" />
         </span>
         <div class="titles">
-            <h2 id="subs-title">Abonnements</h2>
+            <h2 id="subs-title">Paiement des boutiques</h2>
             @if (state.hasValue()) {
                 @if (enabled()) {
                     <p class="status on">
-                        Activés
+                        Actif
                         @if (state.value().changedAt) {
-                            depuis le {{ state.value().changedAt | date: "d MMM y" }}
+                            depuis le {{ state.value().changedAt | date: "d MMM" }}
                         }
                     </p>
                 } @else {
-                    <p class="status">Désactivés, tout est gratuit</p>
+                    <p class="status">Désactivé, tout est gratuit</p>
                 }
             }
         </div>

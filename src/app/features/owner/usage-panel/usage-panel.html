@@ -1,12 +1,10 @@
 <section class="card panel" aria-labelledby="usage-title">
-    <div class="panel-head">
-        <h2 id="usage-title">Activité des boutiques</h2>
-        <span class="muted">{{ days }} derniers jours</span>
-    </div>
+    <h2 id="usage-title">Activité des boutiques</h2>
 
     <p class="muted note">
-        Pages ouvertes par les administrateurs et les vendeurs, jour par jour. Seul le nom de la
-        page est compté, jamais ce qui est saisi.
+        Pages ouvertes par les administrateurs et les vendeurs,
+        {{ weekly() ? "semaine par semaine" : "jour par jour" }}. Seul le nom de la page est compté,
+        jamais ce qui est saisi.
     </p>
 
     @if (report.isLoading() && !report.hasValue()) {
@@ -28,14 +26,17 @@
                     <a [routerLink]="['/owner/shops', row.shop.id]" class="row">
                         <span class="who">
                             <strong>{{ row.shop.name }}</strong>
+                            @if (hints().get(row.shop.id); as hint) {
+                                <small class="hint">{{ hint }}</small>
+                            }
                             <small class="muted">
-                                {{ row.total }} pages
+                                {{ row.total }} page{{ row.total > 1 ? "s" : "" }}
                                 @if (row.employees > 0) {
                                     · dont {{ row.employees }} par les vendeurs
                                 }
                             </small>
                         </span>
-                        <app-usage-bars [bars]="row.bars" />
+                        <app-usage-bars [bars]="row.bars" [weekly]="weekly()" />
                     </a>
                 </li>
             }
@@ -43,7 +44,8 @@
 
         @if (silent() > 0) {
             <p class="muted footnote">
-                {{ silent() }} boutique{{ silent() > 1 ? "s" : "" }} sans activité cette semaine.
+                {{ silent() }} boutique{{ silent() > 1 ? "s" : "" }} sans activité sur cette
+                période.
             </p>
         }
     }

@@ -448,6 +448,12 @@ a {
     cursor: not-allowed;
 }
 
+/* Sans internet : l'action reste visible mais grisée (directive appNeedsNetwork) */
+.needs-network {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
 /* Le spinner indique un envoi en cours, pas un bouton interdit */
 .btn:disabled:has(.spinner) {
     opacity: 0.7;
@@ -902,7 +908,7 @@ select.chip {
     padding-right: 48px;
 }
 
-/* Téléphone : un bouton d'en-tête garde son verbe et son « + », le complément passe en second plan */
+/* Téléphone : un bouton d'en-tête garde son verbe et son "+", le complément passe en second plan */
 .btn .short {
     display: none;
 }
@@ -942,4 +948,14 @@ app-owner-layout .card {
 /* Étoile des champs obligatoires */
 .required-mark {
     color: var(--danger);
+}
+
+/* Piège à robots des formulaires publics : hors de l'écran plutôt que display: none,
+   que certains robots savent ignorer */
+.trap {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
 }

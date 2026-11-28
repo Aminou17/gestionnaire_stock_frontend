@@ -18,6 +18,14 @@ describe("OwnerShopService", () => {
 
     afterEach(() => httpMock.verify());
 
+    it("should read the health of all shops and of one shop", () => {
+        service.getHealth().subscribe();
+        httpMock.expectOne("/api/shops/stats/health").flush([]);
+
+        service.getShopHealth(4).subscribe();
+        httpMock.expectOne("/api/shops/4/health").flush({});
+    });
+
     it("should list, create and suspend shops on the owner routes", () => {
         service.getShops().subscribe();
         httpMock.expectOne("/api/shops").flush([]);

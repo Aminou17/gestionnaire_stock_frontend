@@ -3,7 +3,8 @@ import { TestBed } from "@angular/core/testing";
 import { ActivatedRoute, convertToParamMap, provideRouter } from "@angular/router";
 import { of, throwError } from "rxjs";
 
-import { OwnedShopDetail } from "../owned-shop.model";
+import { ToastService } from "../../../shared/toast/toast.service";
+import { OwnedShopDetail, ShopHealth } from "../owned-shop.model";
 import { OwnerShopService } from "../owner-shop.service";
 import { ShopPage } from "./shop-page";
 
@@ -44,14 +45,22 @@ const detail = (overrides: Partial<OwnedShopDetail> = {}): OwnedShopDetail => ({
     ...overrides,
 });
 
+const HEALTH: ShopHealth = {
+    shop_id: 5,
+    name: "Chez Fatou",
+    health: "green",
+    days_used_7: 6,
+    days_used_14: 12,
+    last_sale_at: null,
+    features: [],
+    active_days: [],
+    startup: { installed: false, products: 0, active_employees: 0, first_sale_at: null },
+    device: null,
+    pending: { sales: 0, since: null, too_long: false },
+};
+
 const httpError = (status: number, message: string) =>
     throwError(() => new HttpErrorResponse({ status, error: { message } }));
-
-// Le dernier formulaire de la carte est celui de l'essai (le premier règle le paiement)
-const trialSave = (el: HTMLElement) =>
-    Array.from(el.querySelectorAll<HTMLFormElement>(".trial-form"))
-        .at(-1)!
-        .querySelector<HTMLButtonElement>("button[type=submit]")!;
 
 describe("ShopPage", () => {
     let service: {
@@ -63,6 +72,7 @@ describe("ShopPage", () => {
         setStatus: ReturnType<typeof vi.fn>;
         deleteShop: ReturnType<typeof vi.fn>;
         restoreShop: ReturnType<typeof vi.fn>;
+        getShopHealth: ReturnType<typeof vi.fn>;
     };
 
     const render = async (shop: OwnedShopDetail = detail()) => {
@@ -82,6 +92,8 @@ describe("ShopPage", () => {
             setStatus: vi.fn(() => of({})),
             deleteShop: vi.fn(() => of({})),
             restoreShop: vi.fn(() => of({})),
+            // La carte Santé a son propre test
+            getShopHealth: vi.fn(() => of(HEALTH)),
         };
         await TestBed.configureTestingModule({
             imports: [ShopPage],
@@ -122,19 +134,32 @@ describe("ShopPage", () => {
         expect(el.textContent).toContain("Chez Fatou");
         expect(el.textContent).toContain("Rue 12, Abidjan");
         expect(el.textContent).toContain("fatou@exemple.com");
-        expect(el.textContent).toContain("moussa@exemple.com");
-        expect(el.textContent).toContain("supprimé");
-        expect(el.textContent).toContain("Active");
+        // Le compte supprimé est replié sous un lien
+        expect(el.textContent).not.toContain("moussa@exemple.com");
+        expect(el.textContent).toContain("1 compte supprimé");
+        expect(el.textContent).toContain("Accès libre");
         expect(el.textContent).not.toContain("Clients");
         expect(el.textContent).not.toMatch(/FCFA|XOF|€|\$|chiffre d'affaires/i);
     });
 
     it("should hide the empty fields", async () => {
-        const fixture = await render(detail({ phone: null, address: null, city: null }));
+        const fixture = await render(
+            detail({ phone: null, address: null, city: null, country: null }),
+        );
         const el = fixture.nativeElement as HTMLElement;
 
-        expect(el.textContent).not.toContain("Téléphone");
-        expect(el.textContent).not.toContain("Adresse");
+        expect(el.querySelectorAll(".facts li").length).toBe(1);
+        expect(el.querySelector("[aria-label='Téléphone']")).toBeNull();
+    });
+
+    it("should unfold the deleted accounts on demand", async () => {
+        const fixture = await render();
+        const el = fixture.nativeElement as HTMLElement;
+
+        button(el, "1 compte supprimé").click();
+        await fixture.whenStable();
+
+        expect(el.querySelector("#deleted-accounts")?.textContent).toContain("moussa@exemple.com");
     });
 
     it("should show a suspended shop as Suspendue", async () => {
@@ -155,6 +180,14 @@ describe("ShopPage", () => {
         );
     });
 
+    it("should say the erasing is under way once the 90 days are over", async () => {
+        const fixture = await render(
+            detail({ status: "SUSPENDED", deleted_at: "2026-01-01T10:00:00.000Z" }),
+        );
+
+        expect(fixture.nativeElement.textContent).toContain("Effacement en cours");
+    });
+
     it("should show the trial days left with the primary badge", async () => {
         const inDays = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString();
 
@@ -162,37 +195,36 @@ describe("ShopPage", () => {
             detail({ trial_ends_at: inDays(20), access_ends_at: inDays(20) }),
         );
         const trialBadge = trial.nativeElement.querySelector(".hero .badge") as HTMLElement;
-        expect(trialBadge.textContent).toContain("Essai : 20 jours restants");
+        expect(trialBadge.textContent).toContain("En essai · 20 jours");
         expect(trialBadge.classList.contains("badge-primary")).toBe(true);
     });
 
-    it("should show an ended trial with the danger badge", async () => {
+    it("should show an ended trial with the warning badge, to follow up", async () => {
         const past = new Date(Date.now() - 30 * 86_400_000).toISOString();
         const fixture = await render(detail({ trial_ends_at: past, access_ends_at: past }));
         const badge = fixture.nativeElement.querySelector(".hero .badge") as HTMLElement;
 
         expect(badge.textContent).toContain("Essai terminé");
-        expect(badge.classList.contains("badge-danger")).toBe(true);
+        expect(badge.classList.contains("badge-warning")).toBe(true);
     });
 
-    it("should offer the password actions only for active accounts", async () => {
+    it("should offer the password actions only for active accounts, in a menu", async () => {
         const fixture = await render();
         const el = fixture.nativeElement as HTMLElement;
 
-        expect(el.querySelectorAll(".account-actions").length).toBe(1);
+        expect(el.querySelectorAll(".account-menu").length).toBe(1);
+        expect(el.querySelector(".account .initials")?.textContent?.trim()).toBe("F");
     });
 
-    it("should call sendResetLink with the account id and show the success message", async () => {
+    it("should call sendResetLink with the account id and confirm with a toast", async () => {
         const fixture = await render();
-        const el = fixture.nativeElement as HTMLElement;
+        const toast = TestBed.inject(ToastService);
 
-        button(el, "Lien par e-mail").click();
+        fixture.componentInstance.onAccountMenu("link", detail().users[0]);
         await fixture.whenStable();
 
         expect(service.sendResetLink).toHaveBeenCalledWith(5, 7);
-        expect(el.querySelector(".alert-success")?.textContent).toContain(
-            "Un lien a été envoyé à fatou@exemple.com.",
-        );
+        expect(toast.message()).toBe("Un lien a été envoyé à fatou@exemple.com.");
     });
 
     it("should show the error when the link cannot be sent", async () => {
@@ -202,7 +234,7 @@ describe("ShopPage", () => {
             httpError(503, "L'envoi d'e-mails n'est pas configuré."),
         );
 
-        button(el, "Lien par e-mail").click();
+        fixture.componentInstance.onAccountMenu("link", detail().users[0]);
         await fixture.whenStable();
 
         expect(el.querySelector(".alert-error")?.textContent).toContain(
@@ -214,7 +246,7 @@ describe("ShopPage", () => {
         const fixture = await render();
         const el = fixture.nativeElement as HTMLElement;
 
-        button(el, "Mot de passe provisoire").click();
+        fixture.componentInstance.onAccountMenu("temp", detail().users[0]);
         await fixture.whenStable();
 
         expect(service.setTemporaryPassword).not.toHaveBeenCalled();
@@ -228,7 +260,7 @@ describe("ShopPage", () => {
         const fixture = await render();
         const el = fixture.nativeElement as HTMLElement;
 
-        button(el, "Mot de passe provisoire").click();
+        fixture.componentInstance.onAccountMenu("temp", detail().users[0]);
         await fixture.whenStable();
         button(el, "Créer le mot de passe").click();
         await fixture.whenStable();
@@ -250,7 +282,7 @@ describe("ShopPage", () => {
             httpError(404, "Compte introuvable dans cette boutique."),
         );
 
-        button(el, "Mot de passe provisoire").click();
+        fixture.componentInstance.onAccountMenu("temp", detail().users[0]);
         await fixture.whenStable();
         button(el, "Créer le mot de passe").click();
         await fixture.whenStable();
@@ -261,43 +293,61 @@ describe("ShopPage", () => {
         expect(fixture.componentInstance.tempPassword()).toBeNull();
     });
 
-    it("should send null when the trial field is empty", async () => {
+    it("should send only the trial days when the date did not change", async () => {
         const fixture = await render();
-        const el = fixture.nativeElement as HTMLElement;
-
-        fixture.componentInstance.trialDays.set(null);
-        trialSave(el).click();
-        await fixture.whenStable();
-
-        expect(service.setTrial).toHaveBeenCalledWith(5, null);
-        expect(el.textContent).toContain("Essai retiré.");
-    });
-
-    it("should send the number of days when it is between 1 and 365", async () => {
-        const fixture = await render();
-        const el = fixture.nativeElement as HTMLElement;
+        const page = fixture.componentInstance;
 
         for (const days of [1, 365]) {
-            fixture.componentInstance.trialDays.set(days);
-            trialSave(el).click();
-            await fixture.whenStable();
+            page.toggleMore();
+            page.trialDays.set(days);
+            await page.saveMore();
 
             expect(service.setTrial).toHaveBeenLastCalledWith(5, days);
         }
+        expect(service.setPaidUntil).not.toHaveBeenCalled();
+        expect(TestBed.inject(ToastService).message()).toBe("Abonnement enregistré");
+    });
+
+    it("should save the free date and the trial days with one button", async () => {
+        const fixture = await render();
+        const el = fixture.nativeElement as HTMLElement;
+
+        button(el, "Autre date ou jours d'essai").click();
+        await fixture.whenStable();
+        fixture.componentInstance.paidUntil.set("2027-01-15");
+        fixture.componentInstance.trialDays.set(14);
+        el.querySelector<HTMLButtonElement>(".more button[type=submit]")!.click();
+        await fixture.whenStable();
+
+        expect(service.setPaidUntil).toHaveBeenCalledWith(5, "2027-01-15");
+        expect(service.setTrial).toHaveBeenCalledWith(5, 14);
     });
 
     it("should refuse a trial outside 1 to 365 days without calling the API", async () => {
         const fixture = await render();
         const el = fixture.nativeElement as HTMLElement;
+        const page = fixture.componentInstance;
 
+        page.toggleMore();
         for (const days of [0, -5, 366, 2.5]) {
-            fixture.componentInstance.trialDays.set(days);
-            trialSave(el).click();
+            page.trialDays.set(days);
+            await page.saveMore();
             await fixture.whenStable();
         }
 
         expect(service.setTrial).not.toHaveBeenCalled();
-        expect(el.querySelector(".alert-error")?.textContent).toContain("entre 1 et 365");
+        expect(el.querySelector(".more .alert-error")?.textContent).toContain("entre 1 et 365");
+    });
+
+    it("should ask for a change before saving the free form", async () => {
+        const fixture = await render();
+        const page = fixture.componentInstance;
+
+        page.toggleMore();
+        await page.saveMore();
+
+        expect(service.setPaidUntil).not.toHaveBeenCalled();
+        expect(page.formError()).toContain("Choisissez une date");
     });
 
     it("should ask for confirmation before suspending the shop", async () => {
@@ -342,34 +392,44 @@ describe("ShopPage", () => {
         );
         const el = fixture.nativeElement as HTMLElement;
 
-        expect(el.querySelector(".trial-form")).toBeNull();
-        expect(el.querySelectorAll(".account-actions").length).toBe(0);
+        expect(el.querySelector(".subscription")).toBeNull();
+        expect(el.querySelectorAll(".account-menu").length).toBe(0);
 
         button(el, "Restaurer").click();
         expect(service.restoreShop).toHaveBeenCalledWith(5);
     });
 
-    it("should extend the paid date by one month from today", async () => {
+    it("should extend the paid date by one month from today in one click", async () => {
         const fixture = await render();
         const el = fixture.nativeElement as HTMLElement;
 
-        const chip = Array.from(el.querySelectorAll<HTMLButtonElement>(".chip")).find((b) =>
-            b.textContent?.includes("1 mois"),
-        )!;
-        chip.click();
+        el.querySelector<HTMLButtonElement>(".extend-btn")!.click();
         await fixture.whenStable();
 
         const expected = new Date();
         expected.setMonth(expected.getMonth() + 1);
-        expect(fixture.componentInstance.paidUntil().slice(0, 7)).toBe(
-            expected.toISOString().slice(0, 7),
+        const sent = service.setPaidUntil.mock.calls[0];
+        expect(sent[0]).toBe(5);
+        expect(sent[1].slice(0, 7)).toBe(expected.toISOString().slice(0, 7));
+        expect(TestBed.inject(ToastService).message()).toContain("Accès payé jusqu'au");
+    });
+
+    it("should extend from the paid date when it is still to come", async () => {
+        const fixture = await render(
+            detail({ paid_until: "2099-01-31", access_ends_at: "2099-02-01T00:00:00.000Z" }),
         );
+        const el = fixture.nativeElement as HTMLElement;
 
-        const chosen = fixture.componentInstance.paidUntil();
-        el.querySelector<HTMLButtonElement>(".paid button[type=submit]")!.click();
-        await fixture.whenStable();
-
-        expect(service.setPaidUntil).toHaveBeenCalledWith(5, chosen);
-        expect(el.textContent).toContain("Accès payé jusqu'au");
+        expect(el.querySelector(".sub-text strong")?.textContent).toContain(
+            "Accès jusqu'au 31 janv. 2099",
+        );
+        expect(el.querySelector(".sub-text small")?.textContent).toMatch(
+            /^Payée, encore \d+ jours$/,
+        );
+        expect(fixture.componentInstance.extensions().map((o) => o.date)).toEqual([
+            "2099-02-28",
+            "2099-04-30",
+            "2100-01-31",
+        ]);
     });
 });

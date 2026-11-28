@@ -8,11 +8,13 @@
             [busy]="exporting()"
             [disabled]="list().length === 0"
             (picked)="exportFile($event)"
+            appNeedsNetwork
         />
         <button
             type="button"
             class="btn btn-primary new-product"
             aria-label="Nouveau produit"
+            appNeedsNetwork
             (click)="newProduct()"
         >
             <app-icon name="plus" [size]="18" />
@@ -261,6 +263,8 @@
                 <div class="skeleton row-skeleton"></div>
             }
         </div>
+    } @else if (products.error() && list().length === 0 && offline()) {
+        <app-offline-empty current="/products" />
     } @else if (products.error() && list().length === 0) {
         <div class="empty">
             Impossible de charger les produits.
@@ -274,7 +278,11 @@
         <!-- Erreur après un changement de filtre : on ne laisse pas croire que l'ancienne liste correspond -->
         @if (products.error()) {
             <div class="alert alert-error list-error" role="alert">
-                Impossible de charger les produits.
+                {{
+                    offline()
+                        ? "Hors ligne : ce filtre n'a pas encore été ouvert avec internet."
+                        : "Impossible de charger les produits."
+                }}
                 <button type="button" class="btn btn-outline btn-sm" (click)="products.reload()">
                     Réessayer
                 </button>
@@ -488,6 +496,7 @@
             [items]="rowItems(product)"
             [label]="'Actions pour ' + product.name"
             [title]="product.name"
+            [note]="auth.isAdmin() && offline() ? 'Modifications disponibles avec internet' : ''"
             (picked)="onRowPick(product, $event)"
         />
     }

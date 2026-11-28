@@ -7,6 +7,7 @@ import { map } from "rxjs";
 
 import { getBackLink } from "../../../core/back-link";
 import { AuthService } from "../../../core/auth/auth.service";
+import { NetworkService } from "../../../core/offline/network.service";
 import { LowStockAlertService } from "../../../core/stock/low-stock-alert.service";
 import { ProductService } from "../../../core/stock/product.service";
 import { PageHeader } from "../../../layout/page-header/page-header";
@@ -19,6 +20,8 @@ import { AdjustDialog } from "../../stock-movements/adjust-dialog/adjust-dialog"
 import { ProductMovements } from "../product-movements/product-movements";
 import { marginPercent, productInitials } from "../product-look";
 import { ToastService } from "../../../shared/toast/toast.service";
+import { NeedsNetwork } from "../../../shared/needs-network/needs-network";
+import { OfflineEmpty } from "../../../shared/offline-empty/offline-empty";
 
 @Component({
     selector: "app-product-page",
@@ -31,6 +34,8 @@ import { ToastService } from "../../../shared/toast/toast.service";
         ProductMovements,
         AdjustDialog,
         ActionMenu,
+        NeedsNetwork,
+        OfflineEmpty,
     ],
     templateUrl: "./product-page.html",
     styleUrl: "./product-page.css",
@@ -40,6 +45,10 @@ export class ProductPage {
     private stockAlerts = inject(LowStockAlertService);
     private router = inject(Router);
     protected auth = inject(AuthService);
+
+    // Fiche relue depuis l'appareil sans internet : on peut encore vendre, pas modifier
+    private network = inject(NetworkService);
+    protected offline = computed(() => !this.network.online());
 
     back = getBackLink("/products", "Produits");
 

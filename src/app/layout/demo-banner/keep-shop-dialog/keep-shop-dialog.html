@@ -1,0 +1,245 @@
+<dialog
+    #box
+    aria-labelledby="keep-title"
+    aria-describedby="keep-lead"
+    (click)="onBackdrop($event)"
+    (cancel)="onCancel($event)"
+>
+    <form [formGroup]="form" novalidate (ngSubmit)="submit()">
+        <header class="head">
+            <span class="mark" aria-hidden="true"><app-icon name="store" [size]="20" /></span>
+            <div>
+                <h2 id="keep-title" tabindex="-1" autofocus>Garder ma boutique</h2>
+                <p id="keep-lead" class="muted">
+                    Elle devient votre vraie boutique, sans limite de temps.
+                </p>
+            </div>
+            <button type="button" class="close" aria-label="Fermer" (click)="close()">
+                <app-icon name="close" [size]="18" />
+            </button>
+        </header>
+
+        <div class="body">
+            <!-- Piège à robots : invisible et ignoré par les lecteurs d'écran -->
+            <div class="trap" aria-hidden="true">
+                <label for="keep-website">Site web</label>
+                <input
+                    id="keep-website"
+                    type="text"
+                    tabindex="-1"
+                    autocomplete="off"
+                    [value]="website()"
+                    (input)="website.set($any($event.target).value)"
+                />
+            </div>
+
+            <fieldset class="choices">
+                <legend>Que garder ?</legend>
+
+                <label class="choice" [class.active]="keepAdditions()">
+                    <input
+                        type="radio"
+                        name="keep"
+                        [checked]="keepAdditions()"
+                        (change)="keepAdditions.set(true)"
+                    />
+                    <span class="choice-icon"><app-icon name="check" [size]="18" /></span>
+                    <span class="choice-text">
+                        <strong>Garder mes ajouts</strong>
+                        <small class="muted">
+                            @if (additions(); as additions) {
+                                {{ additions }}
+                            } @else {
+                                Rien d'ajouté pour l'instant
+                            }
+                        </small>
+                    </span>
+                </label>
+
+                <label class="choice" [class.active]="!keepAdditions()">
+                    <input
+                        type="radio"
+                        name="keep"
+                        [checked]="!keepAdditions()"
+                        (change)="keepAdditions.set(false)"
+                    />
+                    <span class="choice-icon"><app-icon name="refresh" [size]="18" /></span>
+                    <span class="choice-text">
+                        <strong>Repartir de zéro</strong>
+                        <small class="muted">Une boutique vide, prête pour vos produits</small>
+                    </span>
+                </label>
+
+                <p class="choice-note">
+                    <app-icon name="help" [size]="14" />
+                    Les exemples, les ventes d'essai et la caisse sont effacés dans les deux cas.
+                </p>
+            </fieldset>
+
+            @if (error()) {
+                <div class="alert alert-error" role="alert">{{ error() }}</div>
+            }
+
+            <div class="group">
+                <div class="float">
+                    <app-icon name="store" [size]="18" />
+                    <input
+                        id="keep-shop"
+                        class="input"
+                        type="text"
+                        formControlName="shopName"
+                        placeholder="Nom de la boutique"
+                        maxlength="80"
+                        aria-required="true"
+                        [class.invalid]="isInvalid('shopName')"
+                        [attr.aria-invalid]="isInvalid('shopName')"
+                    />
+                    <label for="keep-shop"
+                        >Nom de la boutique
+                        <span class="required-mark" aria-hidden="true">*</span></label
+                    >
+                </div>
+                @if (isInvalid("shopName")) {
+                    <small class="field-error" role="alert"
+                        >Le nom de la boutique est obligatoire.</small
+                    >
+                }
+            </div>
+
+            <div class="group">
+                <div class="float">
+                    <app-icon name="user" [size]="18" />
+                    <input
+                        id="keep-name"
+                        class="input"
+                        type="text"
+                        formControlName="adminName"
+                        autocomplete="name"
+                        placeholder="Votre nom"
+                        maxlength="50"
+                        aria-required="true"
+                        [class.invalid]="isInvalid('adminName')"
+                        [attr.aria-invalid]="isInvalid('adminName')"
+                    />
+                    <label for="keep-name"
+                        >Prénom et nom
+                        <span class="required-mark" aria-hidden="true">*</span></label
+                    >
+                </div>
+                @if (isInvalid("adminName")) {
+                    <small class="field-error" role="alert">Votre nom est obligatoire.</small>
+                }
+            </div>
+
+            <div class="group">
+                <app-phone-field
+                    formControlName="phone"
+                    label="Numéro de téléphone"
+                    autocomplete="tel-national"
+                    placeholder="Numéro de téléphone"
+                    [required]="true"
+                    [initialCode]="defaultCode"
+                    [showCountry]="false"
+                    [invalid]="isInvalid('phone')"
+                />
+                @if (hasError("phone", "required")) {
+                    <small class="field-error" role="alert"
+                        >Le numéro de téléphone est obligatoire.</small
+                    >
+                } @else if (isInvalid("phone")) {
+                    <small class="field-error" role="alert">Le numéro n'est pas valide.</small>
+                }
+            </div>
+
+            <div class="group">
+                <div class="float">
+                    <app-icon name="mail" [size]="18" />
+                    <input
+                        id="keep-email"
+                        class="input"
+                        type="email"
+                        formControlName="email"
+                        autocomplete="email"
+                        placeholder="E-mail"
+                        aria-required="true"
+                        [class.invalid]="isInvalid('email')"
+                        [attr.aria-invalid]="isInvalid('email')"
+                    />
+                    <label for="keep-email"
+                        >Adresse e-mail
+                        <span class="required-mark" aria-hidden="true">*</span></label
+                    >
+                </div>
+                @if (hasError("email", "required")) {
+                    <small class="field-error" role="alert"
+                        >L'adresse e-mail est obligatoire.</small
+                    >
+                } @else if (isInvalid("email")) {
+                    <small class="field-error" role="alert"
+                        >L'adresse e-mail n'est pas valide.</small
+                    >
+                }
+            </div>
+
+            <div class="group">
+                <div class="float has-toggle">
+                    <app-icon name="key" [size]="18" />
+                    <input
+                        id="keep-password"
+                        class="input"
+                        [type]="showPassword() ? 'text' : 'password'"
+                        formControlName="password"
+                        autocomplete="new-password"
+                        placeholder="Mot de passe"
+                        aria-required="true"
+                        [class.invalid]="isInvalid('password')"
+                        [attr.aria-invalid]="isInvalid('password')"
+                    />
+                    <label for="keep-password"
+                        >Mot de passe <span class="required-mark" aria-hidden="true">*</span></label
+                    >
+                    <button
+                        type="button"
+                        class="toggle"
+                        [attr.aria-pressed]="showPassword()"
+                        [attr.aria-label]="
+                            showPassword() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'
+                        "
+                        (click)="showPassword.set(!showPassword())"
+                    >
+                        <app-icon [name]="showPassword() ? 'eye-off' : 'eye'" [size]="18" />
+                    </button>
+                </div>
+                @if (hasError("password", "required")) {
+                    <small class="field-error" role="alert">Le mot de passe est obligatoire.</small>
+                } @else if (hasError("password", "minlength")) {
+                    <small class="field-error" role="alert">
+                        Le mot de passe doit contenir au moins 8 caractères.
+                    </small>
+                } @else if (hasError("password", "maxlength")) {
+                    <small class="field-error" role="alert">
+                        Le mot de passe ne doit pas dépasser 72 caractères.
+                    </small>
+                }
+                @if (!isInvalid("password")) {
+                    <app-password-hint [password]="form.controls.password.value" />
+                }
+            </div>
+
+            <p class="code-note muted">Un code de confirmation vous sera envoyé par e-mail.</p>
+        </div>
+
+        <footer class="actions">
+            <button type="button" class="btn btn-outline" [disabled]="loading()" (click)="close()">
+                Annuler
+            </button>
+            <button type="submit" class="btn btn-primary" [disabled]="loading()">
+                @if (loading()) {
+                    <span class="spinner"></span> Enregistrement…
+                } @else {
+                    Garder ma boutique
+                }
+            </button>
+        </footer>
+    </form>
+</dialog>

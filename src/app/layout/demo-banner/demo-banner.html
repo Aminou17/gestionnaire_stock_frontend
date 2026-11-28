@@ -1,0 +1,20 @@
+@if (auth.isDemo()) {
+    <div class="banner" [class.urgent]="urgent()" role="status">
+        <span class="dot" aria-hidden="true"></span>
+        <span class="text">
+            <strong>Démonstration</strong>
+            @if (left(); as left) {
+                <span class="sep" aria-hidden="true">·</span>
+                <span class="muted">effacée {{ left }}</span>
+            }
+        </span>
+        <button type="button" class="keep" (click)="demo.keepOpen.set(true)">
+            <app-icon name="store" [size]="16" />
+            Garder ma boutique
+        </button>
+    </div>
+
+    @if (demo.keepOpen()) {
+        <app-keep-shop-dialog (closed)="demo.keepOpen.set(false)" />
+    }
+}

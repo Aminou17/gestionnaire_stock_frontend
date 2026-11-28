@@ -1,0 +1,40 @@
+@if (demo.starting()) {
+    <div class="overlay" role="status" aria-live="polite">
+        <div class="panel">
+            <span class="logo" aria-hidden="true">
+                <img src="/icons/icon-192.png" alt="" width="44" height="44" />
+            </span>
+
+            <h2>Préparation de votre boutique</h2>
+            <p class="muted">Une épicerie d'exemple, prête dans un instant.</p>
+
+            <div class="bar" aria-hidden="true"><span></span></div>
+
+            <ul class="steps">
+                @for (step of steps; track step.label; let i = $index) {
+                    <li [style.--i]="i">
+                        <span class="step-icon"><app-icon [name]="step.icon" [size]="16" /></span>
+                        <span class="step-label">{{ step.label }}</span>
+                        <span class="step-done" aria-hidden="true">
+                            <app-icon name="check" [size]="14" />
+                        </span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+}
+
+@if (demo.error(); as message) {
+    <div class="error alert alert-error alert-dismissible" role="alert">
+        <span>{{ message }}</span>
+        <button
+            type="button"
+            class="alert-close"
+            aria-label="Fermer"
+            (click)="demo.error.set(null)"
+        >
+            <app-icon name="close" [size]="16" />
+        </button>
+    </div>
+}

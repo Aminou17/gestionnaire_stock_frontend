@@ -24,21 +24,32 @@
 
     <!-- Chaque chiffre mène à la liste correspondante, comme chez Stripe -->
     <section class="kpis" aria-label="Chiffres clés">
-        <a class="card kpi" routerLink="/owner/security/logins">
+        <a class="card kpi" routerLink="/owner/security/journal" [queryParams]="{ type: 'echecs' }">
             <span class="kpi-label">Échecs, 24 heures</span>
-            <strong [class.warn]="data.failedLogins24h > 0">{{ data.failedLogins24h }}</strong>
+            <strong [class.warn]="status()?.tone === 'warn' && data.failedLogins24h > 0">{{
+                data.failedLogins24h
+            }}</strong>
         </a>
-        <a class="card kpi" routerLink="/owner/security/logins">
+        <a class="card kpi" routerLink="/owner/security/journal" [queryParams]="{ type: 'echecs' }">
             <span class="kpi-label">Échecs, 7 jours</span>
             <strong>{{ data.failedLogins7d }}</strong>
         </a>
-        <a class="card kpi" routerLink="/owner/security/locked">
+        <a
+            class="card kpi"
+            routerLink="/owner/security/journal"
+            [queryParams]="{ type: 'bloques' }"
+        >
             <span class="kpi-label">Comptes bloqués</span>
             <strong [class.warn]="data.lockedAccounts > 0">{{ data.lockedAccounts }}</strong>
         </a>
-        <a class="card kpi" routerLink="/owner/security/events">
+        <a
+            class="card kpi"
+            routerLink="/owner/security/journal"
+            [queryParams]="{ type: 'refuses' }"
+        >
             <span class="kpi-label">Refusés, 7 jours</span>
             <strong>{{ data.accessDenied7d }}</strong>
+            <small class="kpi-note">Souvent normal</small>
         </a>
     </section>
 
@@ -77,10 +88,18 @@
                                     [style.height.%]="day.loginsHeight"
                                 ></span>
                             </span>
-                            <span class="bar-day">{{ day.date | date: "EEE d" }}</span>
+                            <!-- Initiale du jour sur téléphone, sinon les dates se chevauchent -->
+                            <span class="bar-day">
+                                <span class="day-long">{{ day.date | date: "EEE d" }}</span>
+                                <span class="day-short">{{ day.date | date: "EEEEE d" }}</span>
+                            </span>
                         </li>
                     }
                 </ul>
+                <p class="muted chart-note">
+                    Les accès refusés sont surtout des employés qui ouvrent une page réservée : ce
+                    n'est pas une attaque.
+                </p>
             } @else {
                 <p class="muted calm">Aucun événement de sécurité sur la semaine.</p>
             }

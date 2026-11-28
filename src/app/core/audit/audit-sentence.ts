@@ -354,6 +354,8 @@ export const getAuditSentence = (log: AuditLog): AuditSentence => {
             return { verb: "a activé les abonnements" };
         case "SUBSCRIPTIONS_DISABLED":
             return { verb: "a désactivé les abonnements" };
+        case "PRICING_UPDATED":
+            return { verb: "a changé les prix de la formule" };
         case "MAIL_SETTINGS_UPDATED":
             return { verb: "a réglé l'adresse d'envoi des e-mails" };
         case "MAIL_SETTINGS_REMOVED":

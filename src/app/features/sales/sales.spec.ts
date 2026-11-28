@@ -1,13 +1,15 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { signal } from "@angular/core";
 import { Router, provideRouter } from "@angular/router";
-import { of } from "rxjs";
+import { HttpErrorResponse } from "@angular/common/http";
+import { of, throwError } from "rxjs";
 
 import { Sales } from "./sales";
 import { AuthService } from "../../core/auth/auth.service";
 import { Sale, SaleFilters } from "../../core/sales/sale.model";
 import { SaleService } from "../../core/sales/sale.service";
 import { LowStockAlertService } from "../../core/stock/low-stock-alert.service";
+import { NetworkService } from "../../core/offline/network.service";
 
 const sale = (id: number, status: Sale["status"] = "ACTIVE"): Sale => ({
     id,
@@ -87,6 +89,27 @@ describe("Sales", () => {
 
     const text = () => el.textContent!.replace(/\s/g, " ");
 
+    it("should keep the new sale open offline and grey only the export", async () => {
+        await render();
+        TestBed.inject(NetworkService).markUnreachable();
+        await fixture.whenStable();
+
+        expect(el.querySelector(".new-sale")?.classList).not.toContain("needs-network");
+        expect(el.querySelector("app-export-menu")?.classList).toContain("needs-network");
+    });
+
+    it("should explain how to read the sales offline when they were never opened", async () => {
+        await render();
+        getSalesPage.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 0 })));
+        TestBed.inject(NetworkService).markUnreachable();
+        fixture.componentInstance.sales.reload();
+        fixture.componentInstance.last.set(undefined);
+        await fixture.whenStable();
+
+        expect(el.querySelector("app-offline-empty")).not.toBeNull();
+        expect(text()).toContain("Pas encore disponible hors ligne");
+    });
+
     it("should list the sales of the day with their status", async () => {
         await render();
 
@@ -112,9 +135,26 @@ describe("Sales", () => {
     it("should start on today's sales", async () => {
         await render();
 
-        const filters = getSalesPage.mock.calls[0][0] as SaleFilters;
+        const filters = getSalesPage.mock.lastCall![0] as SaleFilters;
         expect(filters.from).toMatch(/^\d{4}-\d{2}-\d{2}$/);
         expect(filters.from).toBe(filters.to);
+    });
+
+    it("should also ask for the latest sales of all dates, kept for offline reading", async () => {
+        await render();
+
+        const all = getSalesPage.mock.calls.map((call) => call[0] as SaleFilters);
+        expect(all.some((filters) => filters.from === null && filters.page === 1)).toBe(true);
+    });
+
+    it("should open on the latest sales when it starts offline", async () => {
+        const onLine = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
+        await render();
+        onLine.mockRestore();
+
+        expect(fixture.componentInstance.range().period).toBe("all");
+        // Rien à demander en plus : le serveur ne répond pas
+        expect(getSalesPage).toHaveBeenCalledTimes(1);
     });
 
     it("should not limit the unpaid sales to today", async () => {

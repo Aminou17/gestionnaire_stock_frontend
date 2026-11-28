@@ -22,6 +22,7 @@ import { BarcodeScanner } from "../../../shared/barcode-scanner/barcode-scanner"
 import { Icon } from "../../../shared/icon/icon";
 import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
 import { ToastService } from "../../../shared/toast/toast.service";
+import { DemoService } from "../../../core/demo/demo.service";
 
 const discountValidator = (group: AbstractControl): ValidationErrors | null => {
     const { pricingMode, salePrice, maxDiscount } = group.getRawValue();
@@ -39,6 +40,7 @@ const discountValidator = (group: AbstractControl): ValidationErrors | null => {
 })
 export class ProductForm {
     private toast = inject(ToastService);
+    private demo = inject(DemoService);
     private productService = inject(ProductService);
     private categoryService = inject(CategoryService);
     private supplierService = inject(SupplierService);
@@ -451,7 +453,10 @@ export class ProductForm {
                 next: () => {
                     this.saving.set(false);
                     this.saved.emit(this.productId()!);
-                    this.toast.show(id ? "Produit enregistré" : "Produit ajouté");
+                    // Dans la démo, le premier produit ajouté rappelle qu'il sera effacé
+                    if (id || !this.demo.remindFirstProduct()) {
+                        this.toast.show(id ? "Produit enregistré" : "Produit ajouté");
+                    }
 
                     if (photoFailed) {
                         this.error.set(

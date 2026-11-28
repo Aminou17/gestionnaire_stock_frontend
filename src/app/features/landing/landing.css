@@ -148,7 +148,7 @@ ol {
 .top-nav button:focus-visible,
 .link-login:focus-visible,
 .btn-top:focus-visible,
-.cta a:focus-visible {
+.cta :focus-visible {
     outline: 2px solid #93c5fd;
     outline-offset: 2px;
 }
@@ -276,6 +276,12 @@ h1 {
     border: 1px solid rgba(255, 255, 255, 0.28);
     background: rgba(255, 255, 255, 0.06);
     color: #fff;
+    cursor: pointer;
+}
+
+.cta-hint {
+    color: #a3acba;
+    font-size: var(--fs-small);
 }
 
 .cta-second:hover {

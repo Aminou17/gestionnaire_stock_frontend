@@ -48,6 +48,21 @@
     opacity: 1;
 }
 
+/* Bouton d'action : texte coloré, plus visible que la croix */
+.toast .action {
+    width: auto;
+    padding: 0 12px;
+    color: var(--primary-soft);
+    font: inherit;
+    font-weight: var(--fw-semibold);
+    opacity: 1;
+    white-space: nowrap;
+}
+
+.toast .action:hover {
+    background: color-mix(in srgb, var(--surface) 12%, transparent);
+}
+
 @keyframes rise {
     from {
         opacity: 0;

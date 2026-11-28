@@ -51,7 +51,22 @@ h2 {
 
 .status.on {
     color: var(--success);
-    font-weight: var(--fw-semibold);
+    font-weight: var(--fw-medium);
+}
+
+/* Téléphone : le bouton passe sous le titre, aligné sur le texte, pour garder le titre sur une ligne */
+@media (max-width: 480px) {
+    .panel-head {
+        flex-wrap: wrap;
+    }
+
+    .titles {
+        flex-basis: calc(100% - 52px);
+    }
+
+    .panel-head .btn {
+        margin-left: 52px;
+    }
 }
 
 .explain {

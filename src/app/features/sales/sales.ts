@@ -7,6 +7,7 @@ import { of } from "rxjs";
 import { AuthService } from "../../core/auth/auth.service";
 import { PaymentMethod, Sale, SalePage, SaleStatus } from "../../core/sales/sale.model";
 import { SaleService } from "../../core/sales/sale.service";
+import { NetworkService } from "../../core/offline/network.service";
 import { ExportService } from "../settings/settings-export/export.service";
 import { UserService } from "../users/user.service";
 import { groupByDay } from "../../shared/day-label";
@@ -19,6 +20,8 @@ import { Icon } from "../../shared/icon/icon";
 import { FcfaPipe } from "../../shared/pipes/fcfa.pipe";
 import { MoneyToggle } from "../../shared/money/money-toggle";
 import { Pagination, storedPageSize } from "../../shared/pagination/pagination";
+import { NeedsNetwork } from "../../shared/needs-network/needs-network";
+import { OfflineEmpty } from "../../shared/offline-empty/offline-empty";
 
 // Choix de période de la fenêtre Filtre
 const PERIOD_CHOICES: { value: Period; label: string }[] = [
@@ -49,6 +52,8 @@ const PERIOD_PILLS: { value: Period; label: string }[] = [
         FcfaPipe,
         EmptyState,
         Pagination,
+        NeedsNetwork,
+        OfflineEmpty,
     ],
     templateUrl: "./sales.html",
     styleUrl: "./sales.css",
@@ -61,6 +66,10 @@ export class Sales {
     private userService = inject(UserService);
     private exportService = inject(ExportService);
     protected auth = inject(AuthService);
+
+    // Sans internet les ventes se relisent depuis l'appareil ; la nouvelle vente marche toujours
+    private network = inject(NetworkService);
+    protected offline = computed(() => !this.network.online());
 
     // Période choisie dans le filtre (aujourd'hui au départ : c'est ce que le vendeur regarde)
     range = signal<PeriodRange>({ period: "all", from: null, to: null });
@@ -314,10 +323,31 @@ export class Sales {
         // Les ventes à solder viennent de toutes les dates : on ne les limite pas à aujourd'hui
         if (unpaid) this.selectStatus("UNPAID");
         else if (period === "week" || period === "month") this.selectPeriod(period);
-        else this.selectPeriod("today");
+        // Sans internet, la liste s'ouvre sur les dernières ventes gardées sur l'appareil
+        else this.selectPeriod(this.offline() ? "all" : "today");
         if (unpaid && (period === "today" || period === "week" || period === "month")) {
             this.selectPeriod(period);
         }
+
+        if (!this.offline()) this.keepLatestForOffline();
+    }
+
+    // En ligne, on demande aussi les dernières ventes toutes dates confondues : la copie gardée
+    // par l'appareil sert le lendemain sans réseau, quand "aujourd'hui" n'a encore rien
+    private keepLatestForOffline() {
+        this.saleService
+            .getSalesPage({
+                from: null,
+                to: null,
+                status: null,
+                unpaid: false,
+                paymentMethod: null,
+                sellerId: null,
+                search: "",
+                page: 1,
+                limit: this.pageSize(),
+            })
+            .subscribe({ error: () => {} });
     }
 
     openSale(sale: Sale) {

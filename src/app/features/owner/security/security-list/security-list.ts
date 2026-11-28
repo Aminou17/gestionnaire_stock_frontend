@@ -11,7 +11,7 @@ import {
 } from "@angular/core";
 import { rxResource, takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { DatePipe } from "@angular/common";
-import { ActivatedRoute, RouterLink } from "@angular/router";
+import { ActivatedRoute, Router, RouterLink } from "@angular/router";
 
 import { Icon } from "../../../../shared/icon/icon";
 import { Pagination, storedPageSize } from "../../../../shared/pagination/pagination";
@@ -21,10 +21,16 @@ import { OwnerShopService } from "../../owner-shop.service";
 import { NO_FILTERS, Page, SecurityEvent, SecurityFilters } from "../security.model";
 import { SecurityService } from "../security.service";
 import { SecurityRow, SecurityTable } from "../security-table/security-table";
-import { EVENT_LABELS, LIST_CONFIGS, ListKind } from "./security-list.config";
+import {
+    EVENT_LABELS,
+    FilterName,
+    JOURNAL_TYPES,
+    JournalType,
+    journalType,
+} from "./security-list.config";
 
-// Une seule page pour les trois listes (connexions, comptes bloqués, accès et mots de passe) :
-// la route indique laquelle avec data.kind, et security-list.config.ts décrit ses colonnes.
+// Le journal de sécurité : une seule liste, filtrée par type (connexions échouées, comptes bloqués,
+// accès refusés...). Le type est dans l'adresse (?type=echecs) ; security-list.config.ts décrit chacun.
 @Component({
     selector: "app-security-list",
     imports: [DatePipe, RouterLink, Icon, Pagination, PeriodFilter, SecurityTable],
@@ -42,10 +48,13 @@ export class SecurityList {
     private emailTimer: ReturnType<typeof setTimeout> | undefined;
     private ipTimer: ReturnType<typeof setTimeout> | undefined;
 
-    private kind = inject(ActivatedRoute).snapshot.data["kind"] as ListKind;
-    protected config = LIST_CONFIGS[this.kind];
+    private router = inject(Router);
+    private route = inject(ActivatedRoute);
 
-    view = signal(this.config.views?.[0].value ?? "");
+    types = JOURNAL_TYPES;
+    type = signal<JournalType>(journalType(this.route.snapshot.queryParamMap.get("type")).value);
+    config = computed(() => journalType(this.type()));
+
     filters = signal<SecurityFilters>(NO_FILTERS);
     page = signal(1);
     pageSize = storedPageSize("security");
@@ -57,13 +66,13 @@ export class SecurityList {
 
     list = rxResource({
         params: () => ({
-            view: this.view(),
+            type: this.type(),
             filters: this.filters(),
             page: this.page(),
             limit: this.pageSize(),
         }),
         stream: ({ params }) =>
-            this.security.getList<unknown>(this.config.path, this.query(params)),
+            this.security.getList<unknown>(journalType(params.type).path, this.query(params)),
     });
 
     // Dernier total connu : la pagination ne disparaît pas pendant le chargement de la page suivante
@@ -73,11 +82,9 @@ export class SecurityList {
     });
 
     rows = computed(() =>
-        this.list.hasValue() ? this.config.toRows(this.view(), this.list.value().data) : [],
+        this.list.hasValue() ? this.config().toRows(this.list.value().data) : [],
     );
 
-    // Seules les lignes du journal (accès refusés, mots de passe) ouvrent un détail
-    clickable = this.kind === "events" || this.kind === "history";
     selected = signal<SecurityEvent | null>(null);
 
     open(row: SecurityRow) {
@@ -101,31 +108,39 @@ export class SecurityList {
 
     roleLabel = roleLabel;
 
-    headings = computed(() => this.config.headings(this.view()));
-    has = (name: "shop" | "email" | "ip" | "period") => this.config.filters.includes(name);
+    has = (name: FilterName) => this.config().filters.includes(name);
 
-    // Filtres de la fenêtre (téléphone) : la boutique, l'adresse IP et la période
+    // Filtres de la fenêtre (téléphone) : le type, la boutique, l'adresse IP et la période
     activeFilters = computed(() => {
         const { shopId, ip, from } = this.filters();
-        const chips: { key: "shop" | "ip" | "period"; label: string }[] = [];
+        const chips: { key: "type" | "shop" | "ip" | "period"; label: string }[] = [];
 
-        if (shopId !== null) chips.push({ key: "shop", label: this.shopName(shopId) });
-        if (ip) chips.push({ key: "ip", label: ip });
-        if (from) chips.push({ key: "period", label: "Période" });
+        if (this.type() !== "tout") chips.push({ key: "type", label: this.config().label });
+        if (shopId !== null && this.has("shop")) {
+            chips.push({ key: "shop", label: this.shopName(shopId) });
+        }
+        if (ip && this.has("ip")) chips.push({ key: "ip", label: ip });
+        if (from && this.has("period")) chips.push({ key: "period", label: "Période" });
         return chips;
     });
 
-    filtered = computed(() => this.activeFilters().length > 0 || this.filters().email !== "");
+    // La puce "Tous" est allumée quand rien ne restreint la liste
+    showingAll = computed(() => this.activeFilters().length === 0);
+
+    filtered = computed(
+        () =>
+            this.activeFilters().some((chip) => chip.key !== "type") || this.filters().email !== "",
+    );
 
     emptyTitle = computed(() => {
         if (this.filtered()) return "Aucun résultat";
-        return this.kind === "locked" ? "Aucun compte bloqué" : "Rien à signaler";
+        return this.type() === "bloques" ? "Aucun compte bloqué" : "Rien à signaler";
     });
 
     emptyText = computed(() =>
         this.filtered()
             ? "Essayez d'autres filtres ou une autre période."
-            : this.config.emptyText(this.view()),
+            : this.config().emptyText,
     );
 
     errorMessage = computed(() => {
@@ -141,10 +156,21 @@ export class SecurityList {
         });
     }
 
-    selectView(value: string) {
-        if (value === this.view()) return;
-        this.view.set(value);
+    // Le type choisi reste dans l'adresse : un retour arrière ou un lien partagé retrouve la même liste
+    selectType(value: JournalType) {
+        if (value === this.type()) return;
+        this.type.set(value);
         this.page.set(1);
+        this.router.navigate([], {
+            relativeTo: this.route,
+            queryParams: { type: value === "tout" ? null : value },
+            replaceUrl: true,
+        });
+    }
+
+    showAll() {
+        this.resetFilters();
+        this.selectType("tout");
     }
 
     // On attend la fin de la frappe avant d'interroger le serveur
@@ -166,7 +192,8 @@ export class SecurityList {
         this.setFilter({ from: range.from, to: range.to });
     }
 
-    clearFilter(key: "shop" | "ip" | "period") {
+    clearFilter(key: "type" | "shop" | "ip" | "period") {
+        if (key === "type") this.selectType("tout");
         if (key === "shop") this.setFilter({ shopId: null });
         if (key === "ip") this.setFilter({ ip: "" });
         if (key === "period") this.periodFilter()?.selectPeriod("all");
@@ -182,9 +209,9 @@ export class SecurityList {
         this.exporting.set(true);
         this.exportError.set(null);
 
-        const query = this.query({ view: this.view(), filters: this.filters() });
+        const query = this.query({ type: this.type(), filters: this.filters() });
         this.security
-            .getCsv(this.config.path, query)
+            .getCsv(this.config().path, query)
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe({
                 next: (file) => {
@@ -192,7 +219,7 @@ export class SecurityList {
                     const url = URL.createObjectURL(file);
                     const link = document.createElement("a");
                     link.href = url;
-                    link.download = `${this.config.exportName}.csv`;
+                    link.download = `${this.config().exportName}.csv`;
                     link.click();
                     setTimeout(() => URL.revokeObjectURL(url));
                 },
@@ -213,16 +240,26 @@ export class SecurityList {
         return shop?.name ?? "Boutique";
     }
 
+    // Les filtres qu'une liste ne connaît pas ne partent pas (pas d'adresse IP pour les comptes bloqués)
     private query(params: {
-        view: string;
+        type: JournalType;
         filters: SecurityFilters;
         page?: number;
         limit?: number;
     }) {
-        const { viewParam } = this.config;
+        const config = journalType(params.type);
+        const { shopId, email, ip, from, to } = params.filters;
+        const keeps = (name: FilterName) => config.filters.includes(name);
+
         return {
-            filters: params.filters,
-            extra: viewParam ? { [viewParam]: params.view } : {},
+            filters: {
+                shopId: keeps("shop") ? shopId : null,
+                email: keeps("email") ? email : "",
+                ip: keeps("ip") ? ip : "",
+                from: keeps("period") ? from : null,
+                to: keeps("period") ? to : null,
+            },
+            extra: config.params,
             page: params.page,
             limit: params.limit,
         };

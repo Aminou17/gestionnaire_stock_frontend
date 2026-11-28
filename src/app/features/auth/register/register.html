@@ -192,6 +192,15 @@
 
 <p class="switch">Déjà un compte ? <a routerLink="/login">Se connecter</a></p>
 
+@if (!google()) {
+    <p class="switch demo">
+        Juste pour voir ?
+        <button type="button" class="text-link" (click)="tryDemo()">Essayer sans compte</button>
+    </p>
+}
+
+<app-demo-overlay />
+
 <p class="legal">
     En créant votre boutique, vous acceptez les
     <a routerLink="/terms">conditions d'utilisation</a> et la

@@ -6,21 +6,21 @@ import { ThemeService } from "../../../core/theme/theme.service";
 import { PageHeader } from "../../../layout/page-header/page-header";
 import { Icon } from "../../../shared/icon/icon";
 import { IconName } from "../../../shared/icon/icons";
-import { SubscriptionsSwitch } from "../subscriptions-switch/subscriptions-switch";
 
 interface SettingsLink {
     path: string;
     icon: IconName;
     title: string;
+    hint: string;
 }
 
-// Page d'entrée des réglages : une carte par sous-page, puis l'apparence et la déconnexion
-// (sur téléphone, c'est le seul endroit où ils se trouvent)
+// Réglages du compte du propriétaire : une carte par sous-page, puis l'apparence et la déconnexion.
+// Les abonnements des boutiques ont leur propre page
 @Component({
     selector: "app-owner-settings",
-    imports: [RouterLink, PageHeader, Icon, SubscriptionsSwitch],
+    imports: [RouterLink, PageHeader, Icon],
     templateUrl: "./settings-hub.html",
-    styleUrl: "./settings-hub.css",
+    styleUrls: ["../owner-switch.css", "./settings-hub.css"],
 })
 export class OwnerSettings {
     protected auth = inject(AuthService);
@@ -31,11 +31,13 @@ export class OwnerSettings {
             path: "/owner/settings/account",
             icon: "key",
             title: "Mot de passe et double authentification",
+            hint: "Protégez l'accès à l'espace propriétaire",
         },
         {
             path: "/owner/settings/mail",
             icon: "mail",
             title: "E-mails d'envoi",
+            hint: "L'adresse Gmail qui envoie les messages",
         },
     ];
 }

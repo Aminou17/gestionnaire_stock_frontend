@@ -5,7 +5,7 @@
     </button>
 </app-page-header>
 
-<!-- Les compteurs servent aussi de filtres -->
+<!-- Une puce par état : chaque boutique n'est que dans une seule -->
 <div class="chips" role="group" aria-label="Afficher">
     <button
         type="button"
@@ -13,34 +13,17 @@
         [attr.aria-pressed]="view() === 'all'"
         (click)="view.set('all')"
     >
-        Toutes <span class="count">{{ shops.hasValue() ? all().length : "–" }}</span>
+        Toutes <span class="count">{{ shops.hasValue() ? allCount() : "–" }}</span>
     </button>
-    <button
-        type="button"
-        class="chip"
-        [attr.aria-pressed]="view() === 'ACTIVE'"
-        (click)="view.set('ACTIVE')"
-    >
-        <i class="dot dot-success"></i>Actives
-        <span class="count">{{ shops.hasValue() ? activeCount() : "–" }}</span>
-    </button>
-    <button
-        type="button"
-        class="chip"
-        [attr.aria-pressed]="view() === 'SUSPENDED'"
-        (click)="view.set('SUSPENDED')"
-    >
-        <i class="dot dot-warning"></i>Suspendues
-        <span class="count">{{ shops.hasValue() ? suspendedCount() : "–" }}</span>
-    </button>
-    @if (deletedCount() > 0 || view() === "deleted") {
+    @for (filter of filters(); track filter.id) {
         <button
             type="button"
             class="chip"
-            [attr.aria-pressed]="view() === 'deleted'"
-            (click)="view.set('deleted')"
+            [attr.aria-pressed]="view() === filter.id"
+            (click)="view.set(filter.id)"
         >
-            <i class="dot dot-muted"></i>Supprimées <span class="count">{{ deletedCount() }}</span>
+            <i class="dot" [attr.data-tone]="filter.tone"></i>{{ filter.label }}
+            <span class="count">{{ filter.count }}</span>
         </button>
     }
 </div>
@@ -52,25 +35,39 @@
             <input
                 class="input"
                 type="search"
-                placeholder="Rechercher une boutique"
+                placeholder="Rechercher"
                 aria-label="Rechercher une boutique"
                 [value]="search()"
                 (input)="search.set($any($event.target).value)"
             />
         </label>
+
+        <!-- Sur téléphone, les puces tiennent dans ce seul menu -->
+        <select
+            class="chip view-select"
+            aria-label="Afficher"
+            (change)="setView($any($event.target).value)"
+        >
+            <option value="all" [selected]="view() === 'all'">Toutes ({{ allCount() }})</option>
+            @for (filter of filters(); track filter.id) {
+                <option [value]="filter.id" [selected]="view() === filter.id">
+                    {{ filter.label }} ({{ filter.count }})
+                </option>
+            }
+        </select>
     </div>
 
     @if (actionError() && !pending()) {
         <div class="alert alert-error list-error" role="alert">{{ actionError() }}</div>
     }
 
-    @if (shops.isLoading() && all().length === 0) {
+    @if (shops.isLoading() && !shops.hasValue()) {
         <div class="loading">
             @for (i of [1, 2, 3]; track i) {
                 <div class="skeleton row-skeleton"></div>
             }
         </div>
-    } @else if (shops.error() && all().length === 0) {
+    } @else if (shops.error() && !shops.hasValue()) {
         <div class="empty" role="alert">
             Impossible de charger les boutiques.
             <button type="button" class="btn btn-outline btn-sm" (click)="shops.reload()">
@@ -84,10 +81,6 @@
                 <button type="button" class="btn btn-outline btn-sm" (click)="search.set('')">
                     Effacer la recherche
                 </button>
-            } @else if (view() === "SUSPENDED") {
-                Aucune boutique suspendue.
-            } @else if (view() === "deleted") {
-                Aucune boutique supprimée.
             } @else if (view() !== "all") {
                 Aucune boutique dans cette liste.
             } @else {
@@ -99,12 +92,9 @@
         </div>
     } @else {
         <ul class="shops">
-            @for (shop of paging.visible(); track shop.id) {
-                <li
-                    class="shop"
-                    [class.suspended]="shop.status === 'SUSPENDED'"
-                    [class.deleted]="shop.deleted_at"
-                >
+            @for (item of paging.visible(); track item.shop.id) {
+                @let shop = item.shop;
+                <li class="shop" [attr.data-state]="item.state.state">
                     <span class="shop-icon" aria-hidden="true">{{ shop.name.charAt(0) }}</span>
 
                     <div class="shop-text">
@@ -117,7 +107,7 @@
 
                     <div class="shop-status">
                         @if (shop.deleted_at) {
-                            <span class="tag tone-ended">{{ purgeLabel(shop) }}</span>
+                            <span class="badge badge-neutral">{{ purgeLabel(shop) }}</span>
                             <button
                                 type="button"
                                 class="btn btn-outline btn-sm"
@@ -133,15 +123,9 @@
                                 Restaurer
                             </button>
                         } @else {
-                            @if (shop.status === "SUSPENDED") {
-                                <span class="tag tone-warn">Suspendue</span>
-                            } @else if (trialState(shop); as trial) {
-                                <span class="tag" [attr.data-tone]="trial.tone">{{
-                                    trial.label
-                                }}</span>
-                            } @else {
-                                <span class="tag" data-tone="ok">Active</span>
-                            }
+                            <span [class]="'badge badge-' + item.state.tone">{{
+                                stateText(item.state)
+                            }}</span>
                             <app-action-menu
                                 [items]="actionsOf(shop)"
                                 [label]="'Actions pour ' + shop.name"

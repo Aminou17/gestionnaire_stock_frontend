@@ -286,18 +286,6 @@ app-page-header {
     padding: 40px 16px;
 }
 
-/* Très petit téléphone : les trois pastilles doivent tenir sur la ligne sans défiler */
-@media (max-width: 400px) {
-    .status-chips {
-        gap: 4px;
-    }
-
-    .status-chips .chip {
-        padding: 0 9px;
-        font-size: 13px;
-    }
-}
-
 /* Recherche et bouton Filtre sur une ligne, puis pastilles actives, puis statuts */
 .list-card {
     display: flex;
@@ -318,69 +306,15 @@ app-page-header {
     margin: 8px 0 0;
 }
 
-.status-chips {
-    order: 4;
-}
-
 .list-card {
     padding-bottom: 24px;
     background: transparent;
     border: 0;
 }
 
-/* padding haut : le contour de focus des pastilles n'est pas rogné */
-.status-chips {
-    display: flex;
-    gap: 6px;
-    margin: 8px -16px 0;
-    padding: 4px 16px;
-    overflow-x: auto;
-    scrollbar-width: none;
-}
-
-.status-chips::-webkit-scrollbar {
-    display: none;
-}
-
-.chip {
-    flex-shrink: 0;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    height: 44px;
-    padding: 0 12px;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    background: var(--surface);
-    color: var(--text);
-    font-size: var(--fs-body);
-    font-weight: var(--fw-semibold);
-    cursor: pointer;
-}
-
-.chip span {
-    font-weight: var(--fw-medium);
-    color: var(--text-muted);
-}
-
-.chip.selected {
-    background: var(--primary);
-    border-color: var(--primary);
-    color: var(--on-primary);
-}
-
-.chip.selected span {
-    color: var(--on-primary);
-}
-
-/* Résumé en haut de la liste, comme les rapports de Square et Shopify */
+/* Résumé en haut de la liste, comme les rapports de Square et Shopify, même largeur que la liste */
 .summary {
-    order: 0;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-top: 12px;
+    max-width: 920px;
     padding: 16px;
     /* La couleur du contour vient de la carte teintée */
     border-width: 1px;
@@ -388,8 +322,11 @@ app-page-header {
     border-radius: var(--radius);
 }
 
-.summary .tone-icon {
-    align-self: center;
+.summary-body {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
 }
 
 .summary-main {
@@ -409,15 +346,6 @@ app-page-header {
     font-weight: var(--fw-bold);
     line-height: 1.1;
     font-variant-numeric: tabular-nums;
-}
-
-.summary-count {
-    padding: 4px 12px;
-    border-radius: 999px;
-    background: var(--neutral-soft);
-    color: var(--text-muted);
-    font-size: var(--fs-small);
-    font-weight: var(--fw-semibold);
 }
 
 .days {
@@ -620,11 +548,6 @@ app-page-header {
     }
 }
 
-/* La carte du haut est maintenant seule, au-dessus de la liste */
-.summary {
-    margin-top: 0;
-}
-
 /* Ligne de vente légère : un titre, une ligne grise, le montant */
 .sale-row {
     min-height: 64px;
@@ -634,44 +557,6 @@ app-page-header {
 .sale-icon {
     width: 36px;
     height: 36px;
-}
-
-/* La carte du haut a la même largeur que la liste */
-.summary {
-    max-width: 920px;
-}
-
-/* La carte porte aussi les trois vues : pastilles en haut, montant dessous */
-.summary {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
-}
-
-.summary .status-chips {
-    order: 0;
-    margin: 0;
-    padding: 0;
-}
-
-.summary-body {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-}
-
-.summary .chip {
-    background: color-mix(in srgb, var(--surface) 70%, transparent);
-}
-
-.summary .chip.selected {
-    background: var(--surface);
-}
-
-.summary .chip.selected {
-    color: var(--primary-text);
-    border-color: var(--primary);
 }
 
 /* Paiement et vendeur : toujours visibles sous la recherche, plus de panneau caché */
@@ -772,9 +657,30 @@ app-page-header {
     border-bottom: 0;
 }
 
-/* Téléphone : le libellé, le montant et la période restent chacun sur une seule ligne */
+/* Téléphone : la période passe à droite du libellé, le montant garde toute la largeur
+   en dessous, comme le choix de période des tableaux de bord de Stripe */
 @media (max-width: 767px) {
+    .summary-body {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        grid-template-areas:
+            "icon label period"
+            "icon amount amount";
+        gap: 2px 12px;
+    }
+
+    .summary .tone-icon {
+        grid-area: icon;
+        align-self: center;
+    }
+
+    /* Ses deux lignes se placent directement dans la grille */
+    .summary-main {
+        display: contents;
+    }
+
     .summary-label {
+        grid-area: label;
         overflow: hidden;
         font-size: var(--fs-caption);
         text-overflow: ellipsis;
@@ -782,14 +688,13 @@ app-page-header {
     }
 
     .summary-amount {
+        grid-area: amount;
         font-size: var(--fs-figure);
         white-space: nowrap;
     }
 
     .period-pill {
-        max-width: 42%;
+        grid-area: period;
         font-size: var(--fs-caption);
-        text-overflow: ellipsis;
-        white-space: nowrap;
     }
 }

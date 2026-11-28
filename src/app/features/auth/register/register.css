@@ -31,15 +31,6 @@
     border-radius: 4px;
 }
 
-/* Hors de l'écran plutôt que display: none, que certains robots savent ignorer */
-.trap {
-    position: absolute;
-    left: -10000px;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-}
-
 /* Compte Google choisi : l'adresse reste visible, avec un lien pour en changer */
 .google-account {
     display: flex;
@@ -68,4 +59,21 @@
     padding: 0 10px;
     color: var(--primary-text);
     font-size: 14px;
+}
+
+/* "Essayer sans compte" : même ton que "Se connecter", juste au-dessus */
+.switch.demo {
+    margin-top: -12px;
+}
+
+.switch.demo .text-link {
+    min-height: 44px;
+    padding: 0 4px;
+    color: var(--primary-text);
+    font-weight: var(--fw-semibold);
+}
+
+.switch.demo .text-link:hover {
+    color: var(--primary-text);
+    text-decoration: underline;
 }

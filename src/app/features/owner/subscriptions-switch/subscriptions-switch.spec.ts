@@ -88,7 +88,7 @@ describe("SubscriptionsSwitch", () => {
 
         expect(setSubscriptions).toHaveBeenCalledWith(true);
         expect(el.textContent).toContain("Les abonnements sont activés");
-        expect(el.textContent).toContain("Activés");
+        expect(el.textContent).toContain("Actif");
         expect(mainButton(el).textContent).toContain("Désactiver");
     });
 

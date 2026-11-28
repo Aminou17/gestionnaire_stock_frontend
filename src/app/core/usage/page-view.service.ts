@@ -5,14 +5,19 @@ import { EMPTY, catchError, filter } from "rxjs";
 
 import { API_URL } from "../api.config";
 import { AuthService } from "../auth/auth.service";
+import { SaleOutboxService } from "../offline/sale-outbox.service";
+import { deviceType, isInstalledApp } from "./device";
 
 // Compte les pages ouvertes par les administrateurs et les vendeurs : seulement le chemin de la page,
 // jamais ce qui est saisi. Le propriétaire du logiciel les voit par boutique et par jour.
+// Avec chaque page : le type d'appareil, l'appli installée ou non, et le nombre de ventes hors ligne
+// encore en attente (un nombre, jamais leur contenu).
 @Injectable({ providedIn: "root" })
 export class PageViewService {
     private http = inject(HttpClient);
     private router = inject(Router);
     private auth = inject(AuthService);
+    private outbox = inject(SaleOutboxService);
 
     private last = "";
 
@@ -32,7 +37,12 @@ export class PageViewService {
         this.last = page;
 
         this.http
-            .post(`${API_URL}/usage/page`, { page })
+            .post(`${API_URL}/usage/page`, {
+                page,
+                device: deviceType(),
+                installed: isInstalledApp(),
+                pendingSales: this.outbox.count(),
+            })
             .pipe(catchError(() => EMPTY))
             .subscribe();
     }

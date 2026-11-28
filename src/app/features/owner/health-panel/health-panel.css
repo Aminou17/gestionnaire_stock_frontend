@@ -1,0 +1,259 @@
+:host {
+    display: block;
+}
+
+.panel {
+    display: grid;
+    align-content: start;
+    gap: 12px;
+    padding: 18px;
+}
+
+.panel-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+h2 {
+    margin: 0;
+    font-size: var(--fs-heading);
+}
+
+.empty {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: var(--fs-small);
+}
+
+/* Couleurs de santé, réservées au sens */
+.tone-success {
+    --tone: var(--success);
+}
+
+.tone-warning {
+    --tone: var(--warning);
+}
+
+.tone-danger {
+    --tone: var(--danger);
+}
+
+/* Gris clair : une boutique nouvelle n'est ni bonne ni mauvaise */
+.tone-neutral {
+    --tone: color-mix(in srgb, var(--text-muted) 45%, var(--surface));
+}
+
+/* Barre proportionnelle du résumé */
+.meter {
+    display: flex;
+    gap: 3px;
+    height: 8px;
+    overflow: hidden;
+    border-radius: 999px;
+}
+
+.seg {
+    flex-basis: 0;
+    min-width: 8px;
+    background: var(--tone);
+}
+
+/* Pastilles du résumé, qui filtrent la liste */
+.pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: var(--fs-small);
+    cursor: pointer;
+}
+
+.pill:hover {
+    background: var(--surface-hover);
+}
+
+.pill[aria-pressed="true"] {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary-text);
+}
+
+.pill:focus-visible,
+.row:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+.dot {
+    width: 8px;
+    height: 8px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--tone);
+}
+
+/* Liste des boutiques */
+.rows {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.rows li + li {
+    border-top: 1px solid var(--border);
+}
+
+.row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 76px;
+    padding: 12px 8px;
+    border-radius: 12px;
+    color: var(--text);
+    text-decoration: none;
+}
+
+.row:hover {
+    background: var(--surface-hover);
+}
+
+.avatar {
+    position: relative;
+    width: 38px;
+    height: 38px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: var(--avatar-bg);
+    color: var(--avatar-text);
+    font-weight: var(--fw-semibold);
+}
+
+/* Pastille de santé posée sur l'avatar, comme un indicateur de présence */
+.dot.ring {
+    position: absolute;
+    right: -3px;
+    bottom: -3px;
+    width: 12px;
+    height: 12px;
+    box-shadow: 0 0 0 2px var(--surface);
+}
+
+.main {
+    flex: 1;
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+}
+
+.name {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+}
+
+.name strong,
+.name .hint {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.name .hint {
+    flex: none;
+    max-width: 45%;
+}
+
+.state {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-muted);
+}
+
+.days {
+    font-variant-numeric: tabular-nums;
+}
+
+.device {
+    display: inline-flex;
+}
+
+.features {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.feat {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--neutral-soft);
+    color: var(--text-muted);
+    font-size: var(--fs-caption);
+}
+
+.feat.more {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--border);
+}
+
+/* Sur téléphone, "0 j / 7" suffit : pas de ligne "Aucune fonction" */
+.features:has(.none) {
+    display: none;
+}
+
+.chevron {
+    color: var(--text-muted);
+}
+
+.show-all {
+    justify-self: center;
+}
+
+.row-skeleton {
+    height: 76px;
+    border-radius: 12px;
+}
+
+/* Ordinateur : une ligne de tableau, nom | santé | fonctions */
+@media (min-width: 900px) {
+    .features:has(.none) {
+        display: flex;
+    }
+
+    .main {
+        grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.4fr);
+        align-items: center;
+        gap: 16px;
+    }
+
+    .row {
+        min-height: 60px;
+    }
+
+    .row-skeleton {
+        height: 60px;
+    }
+}

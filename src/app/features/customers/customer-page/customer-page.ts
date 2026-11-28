@@ -19,9 +19,12 @@ import { BackState, getBackLink } from "../../../core/back-link";
 import { AuthService } from "../../../core/auth/auth.service";
 import { CustomerPaymentRecord, CustomerSale, Paged } from "../../../core/customers/customer.model";
 import { CustomerService } from "../../../core/customers/customer.service";
+import { NetworkService } from "../../../core/offline/network.service";
 import { ShopSettingsService } from "../../../core/shop/shop-settings.service";
 import { PageHeader } from "../../../layout/page-header/page-header";
 import { Icon } from "../../../shared/icon/icon";
+import { NeedsNetwork } from "../../../shared/needs-network/needs-network";
+import { OfflineEmpty } from "../../../shared/offline-empty/offline-empty";
 import { PayChoice, PayDialog } from "../../../shared/pay-dialog/pay-dialog";
 import { WhatsappIcon } from "../../../shared/icon/whatsapp-icon";
 import { Pagination, storedPageSize } from "../../../shared/pagination/pagination";
@@ -49,6 +52,8 @@ type LoadedSales = Paged<CustomerSale> & { customerId: number };
         Pagination,
         PayDialog,
         PaymentReceipt,
+        NeedsNetwork,
+        OfflineEmpty,
     ],
     templateUrl: "./customer-page.html",
     styleUrl: "./customer-page.css",
@@ -60,6 +65,10 @@ export class CustomerPage {
     private destroyRef = inject(DestroyRef);
     private locale = inject(LOCALE_ID);
     protected auth = inject(AuthService);
+
+    // Fiche relue depuis l'appareil sans internet : on consulte la dette, sans encaisser ni modifier
+    private network = inject(NetworkService);
+    protected offline = computed(() => !this.network.online());
 
     // Un client ouvert depuis une vente ou la caisse revient à cette page
     protected back = getBackLink("/customers", "Retour aux clients");
@@ -126,7 +135,7 @@ export class CustomerPage {
         },
     });
 
-    // Historique des paiements encaissés : les 5 derniers, puis 10 de plus à chaque « Voir plus »
+    // Historique des paiements encaissés : les 5 derniers, puis 10 de plus à chaque "Voir plus"
     paymentsLimit = linkedSignal({ source: () => this.id(), computation: () => 5 });
 
     payments = rxResource({
@@ -143,7 +152,7 @@ export class CustomerPage {
     selectedPayment = signal<CustomerPaymentRecord | null>(null);
     showTicket = signal(false);
 
-    // « Paiement enregistré » : affiché quand on arrive ici juste après un encaissement
+    // "Paiement enregistré" : affiché quand on arrive ici juste après un encaissement
     justPaid = signal(false);
     sharing = signal(false);
     shareNotice = signal("");

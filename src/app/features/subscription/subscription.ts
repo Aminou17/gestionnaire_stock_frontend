@@ -1,61 +1,117 @@
 import { DatePipe } from "@angular/common";
-import { Component, computed, inject } from "@angular/core";
+import { Component, computed, inject, signal } from "@angular/core";
+import { rxResource } from "@angular/core/rxjs-interop";
 import { RouterLink } from "@angular/router";
 
+import { getBackLink } from "../../core/back-link";
+import { PRODUCT_NAME } from "../../core/brand";
 import { AuthService } from "../../core/auth/auth.service";
+import { ModuleStore } from "../../core/modules/module-access";
+import {
+    DURATIONS,
+    DurationKey,
+    hasPaymentNumber,
+    savingBadge,
+    savingOf,
+} from "../../core/pricing/pricing";
+import { ShopSettingsService } from "../../core/shop/shop-settings.service";
 import { PageHeader } from "../../layout/page-header/page-header";
+import { PaySteps } from "./pay-steps/pay-steps";
 import { Icon } from "../../shared/icon/icon";
 import { IconName } from "../../shared/icon/icons";
+import { FcfaPipe } from "../../shared/pipes/fcfa.pipe";
 
-interface Plan {
-    name: string;
-    tagline: string;
-    features: string[];
-}
-
-interface PaymentMethod {
+interface Included {
     label: string;
     icon: IconName;
 }
 
-// Aperçu seulement : aucun prix ni limite n'est encore décidé
-const PLANS: Plan[] = [
-    {
-        name: "Essentiel",
-        tagline: "Pour démarrer et tenir une boutique",
-        features: ["Une boutique", "Ventes, caisse et stock", "Support par e-mail"],
-    },
-    {
-        name: "Pro",
-        tagline: "Pour une équipe qui grandit",
-        features: ["Employés et rôles", "Support rapide"],
-    },
-    {
-        name: "Entreprise",
-        tagline: "Pour plusieurs points de vente",
-        features: ["Plusieurs boutiques", "Équipe étendue", "Accompagnement dédié"],
-    },
+// Tout ce que comprend la formule unique
+const INCLUDED: Included[] = [
+    { label: "Ventes et tickets", icon: "cart" },
+    { label: "Caisse et dépenses", icon: "wallet" },
+    { label: "Stock et alertes", icon: "package" },
+    { label: "Inventaires", icon: "clipboard" },
+    { label: "Clients et dettes", icon: "users" },
+    { label: "Employés et rôles", icon: "key" },
+    { label: "Ventes sans internet", icon: "wifi" },
+    { label: "Application Android", icon: "smartphone" },
+    { label: "Plusieurs boutiques", icon: "store" },
 ];
 
-const PAYMENTS: PaymentMethod[] = [
-    { label: "Mobile Money", icon: "phone" },
-    { label: "Carte bancaire", icon: "wallet" },
-];
+const fcfa = new FcfaPipe();
 
-import { getBackLink } from "../../core/back-link";
 @Component({
     selector: "app-subscription",
-    imports: [PageHeader, Icon, RouterLink, DatePipe],
+    imports: [PageHeader, Icon, RouterLink, DatePipe, FcfaPipe, PaySteps],
     templateUrl: "./subscription.html",
     styleUrl: "./subscription.css",
 })
 export class Subscription {
     // Ouverte depuis les Paramètres ou le bandeau de fin d'essai
     protected back = getBackLink("/settings", "Paramètres");
-    protected plans = PLANS;
-    protected payments = PAYMENTS;
+    protected productName = PRODUCT_NAME;
+    protected included = INCLUDED;
+    protected durations = DURATIONS;
 
     private auth = inject(AuthService);
+    private shop = inject(ShopSettingsService);
+
+    // Abonnements désactivés par le propriétaire : tout est gratuit, rien à payer
+    protected paying = inject(ModuleStore).subscriptions;
+
+    protected pricing = rxResource({ stream: () => this.shop.getPricing() });
+
+    // Durée choisie dans les segments ; 3 mois par défaut, le bon compromis
+    protected chosen = signal<DurationKey>("quarter");
+
+    protected offer = computed(() => {
+        if (!this.pricing.hasValue()) return null;
+
+        const prices = this.pricing.value().prices;
+        const duration = DURATIONS.find((d) => d.key === this.chosen())!;
+
+        return {
+            duration,
+            price: prices[duration.key],
+            saving: savingOf(prices, duration),
+            extraShop: prices.extraShop,
+        };
+    });
+
+    // Pastille de chaque segment : "−10 %", "2 mois offerts"
+    badge(key: DurationKey) {
+        if (!this.pricing.hasValue()) return null;
+
+        const duration = DURATIONS.find((d) => d.key === key)!;
+        return savingBadge(savingOf(this.pricing.value().prices, duration));
+    }
+
+    protected hasNumber = computed(
+        () => this.pricing.hasValue() && hasPaymentNumber(this.pricing.value().payment),
+    );
+
+    // Message prêt à envoyer au support après le paiement
+    protected paidMessage = computed(() => {
+        const offer = this.offer();
+        if (!offer) return null;
+
+        return {
+            sujet: "Paiement de l'abonnement",
+            message: `J'ai payé ${fcfa.transform(offer.price)} pour ${offer.duration.label}. Référence : `,
+        };
+    });
+
+    // Sans numéro de paiement : on demande au support comment payer
+    protected askMessage = computed(() => {
+        const offer = this.offer();
+        if (!offer) return null;
+
+        return {
+            sujet: "Payer mon abonnement",
+            message: `Bonjour, je souhaite payer ${offer.duration.label} (${fcfa.transform(offer.price)}). Comment faire ?`,
+        };
+    });
 
     // État de l'accès donné par le serveur : essai, payé, délai de grâce ; null sans date de fin
     protected status = computed(() => {

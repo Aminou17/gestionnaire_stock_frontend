@@ -40,7 +40,8 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 function renewed<T>(auth: AuthService, then: (token: string) => Observable<T>) {
     return auth.refresh().pipe(
         catchError((error: HttpErrorResponse) => {
-            if (!isUnreachable(error.status)) auth.logout();
+            if (error.error?.code === "DEMO_EXPIRED") auth.endDemo();
+            else if (!isUnreachable(error.status)) auth.logout();
             return throwError(() => error);
         }),
         switchMap(then),
@@ -56,6 +57,12 @@ function send(
 ): Observable<HttpEvent<unknown>> {
     return next(withToken(req, token)).pipe(
         catchError((error: HttpErrorResponse) => {
+            // Démonstration effacée : inutile de renouveler le jeton
+            if (error.status === 401 && error.error?.code === "DEMO_EXPIRED") {
+                auth.endDemo();
+                return throwError(() => error);
+            }
+
             // Jeton refusé (horloge décalée, jeton ancien) : un seul renouvellement puis on réessaie
             if (error.status === 401 && retryOn401) {
                 return renewed(auth, (fresh) => send(req, next, auth, fresh, false));

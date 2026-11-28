@@ -1,22 +1,5 @@
 <section class="card list-card">
     <div class="toolbar">
-        @if (config.views; as views) {
-            <div class="segmented" role="tablist" aria-label="Affichage">
-                @for (item of views; track item.value) {
-                    <button
-                        type="button"
-                        role="tab"
-                        class="segment"
-                        [class.selected]="view() === item.value"
-                        [attr.aria-selected]="view() === item.value"
-                        (click)="selectView(item.value)"
-                    >
-                        {{ item.label }}
-                    </button>
-                }
-            </div>
-        }
-
         <div class="bar">
             @if (has("email")) {
                 <label class="search">
@@ -34,18 +17,6 @@
 
             <button
                 type="button"
-                class="btn btn-outline filter-btn"
-                (click)="filtersOpen.set(true)"
-            >
-                <app-icon name="filter" [size]="18" />
-                <span>Filtre</span>
-                @if (activeFilters().length > 0) {
-                    <span class="count">{{ activeFilters().length }}</span>
-                }
-            </button>
-
-            <button
-                type="button"
                 class="btn btn-outline export-btn"
                 aria-label="Exporter en CSV"
                 [disabled]="exporting() || total() === 0"
@@ -57,6 +28,34 @@
                     <app-icon name="download" [size]="18" />
                 }
                 <span>Exporter</span>
+            </button>
+        </div>
+
+        <!-- Téléphone : la puce "Tous" et le bouton Filtre, le reste dans la fenêtre du bas -->
+        <div class="quick">
+            <button
+                type="button"
+                class="all-chip"
+                [class.selected]="showingAll()"
+                [attr.aria-pressed]="showingAll()"
+                (click)="showAll()"
+            >
+                Tous
+                @if (showingAll()) {
+                    <span class="all-count">{{ total() }}</span>
+                }
+            </button>
+
+            <button
+                type="button"
+                class="btn btn-outline filter-btn"
+                (click)="filtersOpen.set(true)"
+            >
+                <app-icon name="filter" [size]="18" />
+                <span>Filtre</span>
+                @if (activeFilters().length > 0) {
+                    <span class="count">{{ activeFilters().length }}</span>
+                }
             </button>
         </div>
 
@@ -75,6 +74,24 @@
                 >
                     <app-icon name="close" [size]="20" />
                 </button>
+            </div>
+
+            <div class="types" role="radiogroup" aria-labelledby="types-label">
+                <span id="types-label" class="group-label">Type</span>
+                <div class="type-chips">
+                    @for (item of types; track item.value) {
+                        <button
+                            type="button"
+                            role="radio"
+                            class="type-chip"
+                            [class.selected]="type() === item.value"
+                            [attr.aria-checked]="type() === item.value"
+                            (click)="selectType(item.value)"
+                        >
+                            {{ item.label }}
+                        </button>
+                    }
+                </div>
             </div>
 
             @if (has("shop")) {
@@ -137,6 +154,13 @@
             </div>
         }
 
+        @if (config().note; as note) {
+            <p class="note">
+                <app-icon name="shield" [size]="16" />
+                {{ note }}
+            </p>
+        }
+
         @if (exportError()) {
             <div class="alert alert-error" role="alert">{{ exportError() }}</div>
         }
@@ -144,12 +168,12 @@
 
     <app-security-table
         [rows]="rows()"
-        [headings]="headings()"
+        [headings]="config().headings"
         [loading]="list.isLoading()"
         [error]="list.error() ? errorMessage() : null"
         [emptyTitle]="emptyTitle()"
         [emptyText]="emptyText()"
-        [clickable]="clickable"
+        [clickable]="config().clickable"
         (picked)="open($event)"
         (retry)="list.reload()"
     >

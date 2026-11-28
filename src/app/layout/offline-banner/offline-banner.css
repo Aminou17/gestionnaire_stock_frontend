@@ -26,6 +26,10 @@
     --tone: var(--primary);
 }
 
+.bar[data-tone="back"] {
+    --tone: var(--success);
+}
+
 .bar[data-tone="error"] {
     --tone: var(--danger);
 }

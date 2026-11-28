@@ -1,8 +1,9 @@
-<app-page-header title="Clients et crédits" section="Ventes">
+<app-page-header title="Clients" section="Ventes">
     <button
         type="button"
         class="btn btn-primary new-customer"
         aria-label="Nouveau client"
+        appNeedsNetwork
         (click)="newCustomer()"
     >
         <app-icon name="plus" [size]="18" />
@@ -154,6 +155,8 @@
                 <div class="skeleton row-skeleton"></div>
             }
         </div>
+    } @else if (customers.error() && list().length === 0 && offline()) {
+        <app-offline-empty current="/customers" />
     } @else if (customers.error() && list().length === 0) {
         <app-empty-state
             icon="alert"
@@ -182,7 +185,12 @@
                 title="Pas encore de client"
                 text="Ajoutez vos clients pour retrouver leurs achats et relancer ceux qui doivent de l'argent."
             >
-                <button type="button" class="btn btn-primary" (click)="newCustomer()">
+                <button
+                    type="button"
+                    class="btn btn-primary"
+                    appNeedsNetwork
+                    (click)="newCustomer()"
+                >
                     <app-icon name="plus" [size]="18" />
                     Nouveau client
                 </button>
@@ -191,7 +199,11 @@
     } @else {
         @if (customers.error()) {
             <div class="alert alert-error list-error" role="alert">
-                Impossible de recharger les clients.
+                {{
+                    offline()
+                        ? "Hors ligne : ce filtre n'a pas encore été ouvert avec internet."
+                        : "Impossible de recharger les clients."
+                }}
                 <button type="button" class="btn btn-outline btn-sm" (click)="customers.reload()">
                     Réessayer
                 </button>

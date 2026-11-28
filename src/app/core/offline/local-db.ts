@@ -1,13 +1,18 @@
 // Petite base de l'appareil (IndexedDB) pour travailler sans internet :
-// "kv" garde le catalogue et l'état de la caisse, "outbox" les ventes qui attendent d'être envoyées.
+// "kv" garde le catalogue et l'état de la caisse, "outbox" les ventes qui attendent d'être envoyées,
+// "copies" les pages consultées en ligne (produits, clients, ventes) pour les relire sans réseau.
 // Sans IndexedDB (navigation privée très stricte, tests), les données restent en mémoire.
 const DB_NAME = "boutiki";
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
-export type StoreName = "kv" | "outbox";
+export type StoreName = "kv" | "outbox" | "copies";
 
 let opening: Promise<IDBDatabase | null> | null = null;
-const memory: Record<StoreName, Map<string, unknown>> = { kv: new Map(), outbox: new Map() };
+const memory: Record<StoreName, Map<string, unknown>> = {
+    kv: new Map(),
+    outbox: new Map(),
+    copies: new Map(),
+};
 
 function open(): Promise<IDBDatabase | null> {
     if (opening) return opening;
@@ -21,6 +26,7 @@ function open(): Promise<IDBDatabase | null> {
                 const db = request.result;
                 if (!db.objectStoreNames.contains("kv")) db.createObjectStore("kv");
                 if (!db.objectStoreNames.contains("outbox")) db.createObjectStore("outbox");
+                if (!db.objectStoreNames.contains("copies")) db.createObjectStore("copies");
             };
             request.onsuccess = () => resolve(request.result);
             request.onerror = () => resolve(null);
@@ -78,5 +84,13 @@ export async function dbAll<T>(store: StoreName): Promise<T[]> {
         return await run<T[]>(store, "readonly", (s) => s.getAll());
     } catch {
         return [...memory[store].values()] as T[];
+    }
+}
+
+export async function dbClear(store: StoreName) {
+    try {
+        await run(store, "readwrite", (s) => s.clear());
+    } catch {
+        memory[store].clear();
     }
 }

@@ -29,11 +29,6 @@ a.kpi:hover {
     margin-bottom: 8px;
 }
 
-.grid {
-    display: grid;
-    gap: 16px;
-}
-
 .panel {
     display: grid;
     align-content: start;
@@ -86,8 +81,29 @@ h2 {
 }
 
 .row-text {
+    flex: 1;
     display: grid;
+    gap: 4px;
     min-width: 0;
+}
+
+/* L'état en pastille, puis sa précision */
+.row-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.row-text strong,
+.row-text small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.row-meta .badge {
+    flex: none;
 }
 
 .avatar {
@@ -102,7 +118,7 @@ h2 {
     font-weight: var(--fw-semibold);
 }
 
-/* Lignes de sécurité et de messages dans « À suivre » */
+/* Lignes de sécurité et de messages dans "À suivre" */
 .avatar.alert-icon {
     background: var(--warning-soft);
     color: var(--warning);

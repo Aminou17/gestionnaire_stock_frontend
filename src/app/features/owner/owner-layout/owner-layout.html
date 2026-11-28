@@ -11,6 +11,7 @@
         @for (link of links; track link.path) {
             <a
                 class="nav-link"
+                [class.in-more]="link.inMore"
                 [routerLink]="link.path"
                 routerLinkActive="active"
                 [routerLinkActiveOptions]="{ exact: !!link.exact }"
@@ -29,6 +30,18 @@
                 <span class="nav-label">{{ link.label }}</span>
             </a>
         }
+
+        <!-- Téléphone seulement : le reste du menu dans une feuille du bas -->
+        <button
+            type="button"
+            class="nav-link more-btn"
+            [class.active]="moreActive()"
+            aria-haspopup="dialog"
+            (click)="openMore()"
+        >
+            <span class="nav-icon"><app-icon name="more" [size]="20" /></span>
+            <span class="nav-label">Plus</span>
+        </button>
     </nav>
 
     <div class="foot">
@@ -54,8 +67,60 @@
     </div>
 </aside>
 
+<!-- Le navigateur gère la fermeture : clic à côté ou touche Échap -->
+<div #sheet class="sheet" popover="auto" role="dialog" aria-labelledby="more-title">
+    <span class="grip" aria-hidden="true"></span>
+
+    <div class="sheet-head">
+        <span class="sheet-avatar" aria-hidden="true">{{ auth.user()?.name?.charAt(0) }}</span>
+        <div class="sheet-who">
+            <strong id="more-title">{{ auth.user()?.name }}</strong>
+            <small>Propriétaire</small>
+        </div>
+        <button type="button" class="sheet-close" aria-label="Fermer" (click)="closeMore()">
+            <app-icon name="close" [size]="20" />
+        </button>
+    </div>
+
+    <nav class="sheet-group" aria-label="Autres pages">
+        @for (link of moreLinks; track link.path) {
+            <a
+                class="sheet-item"
+                [routerLink]="link.path"
+                routerLinkActive="active"
+                ariaCurrentWhenActive="page"
+                (click)="closeMore()"
+            >
+                <span class="sheet-icon"><app-icon [name]="link.icon" [size]="18" /></span>
+                {{ link.label }}
+                <app-icon class="chevron" name="chevron-right" [size]="18" />
+            </a>
+        }
+    </nav>
+
+    <div class="sheet-group">
+        <button
+            type="button"
+            class="sheet-item"
+            role="switch"
+            [attr.aria-checked]="theme.theme() === 'dark'"
+            (click)="theme.toggle()"
+        >
+            <span class="sheet-icon"><app-icon name="moon" [size]="18" /></span>
+            Mode sombre
+            <span class="switch" [class.on]="theme.theme() === 'dark'" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="sheet-item danger" (click)="logout()">
+            <span class="sheet-icon"><app-icon name="logout" [size]="18" /></span>
+            Déconnexion
+        </button>
+    </div>
+</div>
+
 <main class="content">
     <router-outlet />
 </main>
 
 <app-logout-dialog />
+
+<app-toast />

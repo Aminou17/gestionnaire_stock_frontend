@@ -1,14 +1,12 @@
-<app-page-header
-    [title]="data()?.name ?? 'Produit'"
-    [back]="back.link"
-    [backLabel]="back.label"
-/>
+<app-page-header [title]="data()?.name ?? 'Produit'" [back]="back.link" [backLabel]="back.label" />
 
 <section class="card sheet">
     @if (product.isLoading() && !data()) {
         @for (i of [1, 2, 3, 4, 5]; track i) {
             <div class="skeleton row-skeleton"></div>
         }
+    } @else if (product.error() && offline()) {
+        <app-offline-empty />
     } @else if (product.error()) {
         <div class="empty">
             {{ errorMessage() }}
@@ -42,7 +40,7 @@
                     </span>
                 }
                 @if (auth.isAdmin()) {
-                    <label class="photo-badge" [class.busy]="photoSaving()">
+                    <label class="photo-badge" [class.busy]="photoSaving()" appNeedsNetwork>
                         <app-icon name="camera" [size]="14" />
                         <input
                             type="file"
@@ -124,18 +122,24 @@
             </button>
 
             @if (auth.isAdmin()) {
-                <button type="button" class="btn btn-outline add-stock" (click)="addStock()">
+                <button
+                    type="button"
+                    class="btn btn-outline add-stock"
+                    appNeedsNetwork
+                    (click)="addStock()"
+                >
                     <app-icon name="stock-entry" [size]="18" />
                     Ajouter du stock
                 </button>
 
-                <button type="button" class="btn btn-outline edit" (click)="edit()">
+                <button type="button" class="btn btn-outline edit" appNeedsNetwork (click)="edit()">
                     <app-icon name="edit" [size]="18" />
                     Modifier
                 </button>
 
                 <app-action-menu
                     class="framed"
+                    appNeedsNetwork
                     [items]="menuItems()"
                     label="Autres actions"
                     [title]="product.name"

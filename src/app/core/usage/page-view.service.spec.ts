@@ -6,6 +6,7 @@ import { Subject } from "rxjs";
 import { NavigationEnd } from "@angular/router";
 
 import { AuthService } from "../auth/auth.service";
+import { SaleOutboxService } from "../offline/sale-outbox.service";
 import { PageViewService } from "./page-view.service";
 
 describe("PageViewService", () => {
@@ -28,6 +29,7 @@ describe("PageViewService", () => {
                     provide: AuthService,
                     useValue: { isLoggedIn: () => loggedIn, isOwner: () => owner },
                 },
+                { provide: SaleOutboxService, useValue: { count: () => 2 } },
             ],
         });
 
@@ -43,7 +45,12 @@ describe("PageViewService", () => {
         go("/customers?search=Adam&phone=0612");
 
         const request = http.expectOne((r) => r.url.endsWith("/usage/page"));
-        expect(request.request.body).toEqual({ page: "/customers" });
+        expect(request.request.body).toEqual({
+            page: "/customers",
+            device: expect.stringMatching(/^(phone|tablet|desktop)$/),
+            installed: false,
+            pendingSales: 2,
+        });
         request.flush(null);
     });
 

@@ -147,7 +147,11 @@ describe("CustomerForm", () => {
         form().controls.name.setValue("  Adam Kouba ");
         await submit();
 
-        expect(createCustomer).toHaveBeenCalledWith({ name: "Adam Kouba", phone: null, note: null });
+        expect(createCustomer).toHaveBeenCalledWith({
+            name: "Adam Kouba",
+            phone: null,
+            note: null,
+        });
         expect(saved).toHaveBeenCalledWith(adam);
     });
 

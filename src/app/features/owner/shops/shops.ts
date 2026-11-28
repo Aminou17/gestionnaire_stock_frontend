@@ -2,7 +2,7 @@ import { HttpErrorResponse } from "@angular/common/http";
 import { Component, ElementRef, computed, inject, signal, viewChild } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
 import { FormsModule } from "@angular/forms";
-import { RouterLink } from "@angular/router";
+import { ActivatedRoute, RouterLink } from "@angular/router";
 
 import { ActionItem, ActionMenu } from "../../../shared/action-menu/action-menu";
 import { PageHeader } from "../../../layout/page-header/page-header";
@@ -11,9 +11,20 @@ import { Pagination, clientPaging } from "../../../shared/pagination/pagination"
 import { NewShopDialog } from "../new-shop-dialog/new-shop-dialog";
 import { OwnedShop, ShopStatus } from "../owned-shop.model";
 import { OwnerShopService } from "../owner-shop.service";
-import { accessStateOf } from "../trial-state";
+import { sameNameHints } from "../same-name";
+import { ShopFilter, StateTone, shopStateOf, stateText } from "../shop-state";
 
-type View = "all" | ShopStatus | "deleted";
+type View = "all" | ShopFilter;
+
+// Une puce par état ; chaque boutique est dans une seule, les supprimées à part
+const FILTERS: { id: ShopFilter; label: string; tone: StateTone }[] = [
+    { id: "trial", label: "En essai", tone: "primary" },
+    { id: "paid", label: "Payées", tone: "success" },
+    { id: "free", label: "Accès libre", tone: "success" },
+    { id: "follow_up", label: "À relancer", tone: "warning" },
+    { id: "suspended", label: "Suspendues", tone: "danger" },
+    { id: "deleted", label: "Supprimées", tone: "neutral" },
+];
 
 // Une boutique supprimée est effacée pour de bon après ce délai
 const KEPT_DAYS = 90;
@@ -46,24 +57,48 @@ export class Shops {
     shops = rxResource({ stream: () => this.owner.getShops() });
 
     search = signal("");
-    view = signal<View>("all");
 
-    private every = computed(() => (this.shops.hasValue() ? this.shops.value() : []));
-    // Les boutiques supprimées ne comptent que dans leur propre liste
-    all = computed(() => this.every().filter((s) => !s.deleted_at));
-    deletedCount = computed(() => this.every().filter((s) => s.deleted_at).length);
-    activeCount = computed(() => this.all().filter((s) => s.status === "ACTIVE").length);
-    suspendedCount = computed(() => this.all().filter((s) => s.status === "SUSPENDED").length);
+    // L'accueil ouvre la liste déjà filtrée (?vue=trial)
+    view = signal<View>(this.initialView());
+
+    private initialView(): View {
+        const wanted = inject(ActivatedRoute).snapshot.queryParamMap.get("vue");
+        return FILTERS.some((f) => f.id === wanted) ? (wanted as ShopFilter) : "all";
+    }
+
+    // Chaque boutique avec son état, calculé une seule fois
+    private every = computed(() =>
+        (this.shops.hasValue() ? this.shops.value() : []).map((shop) => ({
+            shop,
+            state: shopStateOf(shop),
+        })),
+    );
+
+    // "Toutes" ne compte pas les supprimées, qui ont leur propre puce
+    allCount = computed(
+        () => this.every().filter(({ state }) => state.filter !== "deleted").length,
+    );
+
+    // Les puces vides sont cachées, sauf celle qui est choisie
+    filters = computed(() =>
+        FILTERS.map((filter) => ({
+            ...filter,
+            count: this.every().filter(({ state }) => state.filter === filter.id).length,
+        })).filter((filter) => filter.count > 0 || this.view() === filter.id),
+    );
+
+    // Sur téléphone, les puces deviennent une seule liste déroulante
+    setView(value: string) {
+        this.view.set(value as View);
+    }
 
     list = computed(() => {
         const term = this.search().trim().toLowerCase();
-        const source =
-            this.view() === "deleted" ? this.every().filter((s) => s.deleted_at) : this.all();
-        return source.filter(
-            (shop) =>
-                (this.view() === "all" ||
-                    this.view() === "deleted" ||
-                    shop.status === this.view()) &&
+        const view = this.view();
+
+        return this.every().filter(
+            ({ shop, state }) =>
+                (view === "all" ? state.filter !== "deleted" : state.filter === view) &&
                 (!term ||
                     [
                         shop.name,
@@ -88,7 +123,13 @@ export class Shops {
     actionError = signal<string | null>(null);
 
     // Sous le nom : l'administrateur et la ville, rien de plus
+    // Deux boutiques du même nom, même ville et même administrateur : on montre ce qui les distingue
+    private hints = computed(() => sameNameHints(this.every().map(({ shop }) => shop)));
+
     subtitle(shop: OwnedShop) {
+        const hint = this.hints().get(shop.id);
+        if (hint && hint !== shop.city && hint !== shop.admin_name) return hint;
+
         return [shop.admin_name, shop.city].filter(Boolean).join(" · ") || "Aucun administrateur";
     }
 
@@ -99,9 +140,7 @@ export class Shops {
         return left > 1 ? `Effacée dans ${left} jours` : "Effacée demain";
     }
 
-    trialState(shop: OwnedShop) {
-        return accessStateOf(shop);
-    }
+    protected stateText = stateText;
 
     // Boutique dont on change l'essai, et la durée saisie (vide : retirer l'essai)
     trialShop = signal<OwnedShop | null>(null);

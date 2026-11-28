@@ -53,6 +53,8 @@ export class ActionMenu {
     label = input("Actions");
     // Titre de la feuille sur téléphone
     title = input<string>();
+    // Petite phrase sous le titre, par exemple pourquoi des entrées sont grisées
+    note = input<string>();
     icon = input<IconName>("more");
     disabled = input(false);
 

@@ -8,6 +8,7 @@ import { AuthService } from "../../core/auth/auth.service";
 import { Customer } from "../../core/customers/customer.model";
 import { CustomerService } from "../../core/customers/customer.service";
 import { ShopSettingsService } from "../../core/shop/shop-settings.service";
+import { NetworkService } from "../../core/offline/network.service";
 import { LowStockAlertService } from "../../core/stock/low-stock-alert.service";
 
 const adam: Customer = {
@@ -75,6 +76,16 @@ describe("Customers", () => {
     }
 
     const text = () => el.textContent!.replace(/\s/g, " ");
+
+    it("should grey the new customer button offline", async () => {
+        await render();
+        TestBed.inject(NetworkService).markUnreachable();
+        await fixture.whenStable();
+
+        const button = el.querySelector(".new-customer")!;
+        expect(button.classList).toContain("needs-network");
+        expect(button.getAttribute("title")).toBe("Disponible avec internet");
+    });
 
     it("should list the customers with their total, and never show debts in the full list", async () => {
         await render();

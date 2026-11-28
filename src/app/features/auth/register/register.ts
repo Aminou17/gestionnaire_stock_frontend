@@ -11,6 +11,8 @@ import { Router, RouterLink } from "@angular/router";
 import { catchError, debounceTime, distinctUntilChanged, filter, of, switchMap, tap } from "rxjs";
 
 import { AuthService } from "../../../core/auth/auth.service";
+import { DemoService } from "../../../core/demo/demo.service";
+import { DemoOverlay } from "../../../shared/demo-overlay/demo-overlay";
 import { countryForCode } from "../../../shared/country-codes";
 import { Icon } from "../../../shared/icon/icon";
 import { PhoneField } from "../../../shared/phone-field/phone-field";
@@ -28,7 +30,15 @@ type Field = "adminName" | "phone" | "email" | "password";
 
 @Component({
     selector: "app-register",
-    imports: [ReactiveFormsModule, RouterLink, Icon, PasswordHint, PhoneField, GoogleButton],
+    imports: [
+        ReactiveFormsModule,
+        RouterLink,
+        Icon,
+        PasswordHint,
+        PhoneField,
+        GoogleButton,
+        DemoOverlay,
+    ],
     templateUrl: "./register.html",
     styleUrls: ["../auth-form.css", "./register.css"],
 })
@@ -135,6 +145,13 @@ export class Register {
                 this.error.set(this.messageFor(err));
             },
         });
+    }
+
+    // Une boutique d'exemple, sans rien saisir ; le champ piège sert aussi ici
+    private demo = inject(DemoService);
+
+    tryDemo() {
+        this.demo.start(this.website());
     }
 
     // Choisir une autre adresse : on repart de l'inscription normale

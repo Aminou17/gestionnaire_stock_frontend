@@ -74,33 +74,49 @@ h2 {
     text-transform: uppercase;
 }
 
+/* Une carte par groupe, une fonction par ligne, comme les réglages de Stripe ou Notion :
+   une seule colonne, aucune carte ne reste seule sur sa ligne */
 .modules {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-    gap: 12px;
     margin: 0;
     padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
     list-style: none;
 }
 
 .module {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 16px;
+    gap: 14px;
     min-height: 72px;
     padding: 14px 18px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--surface);
-    transition:
-        border-color 0.15s,
-        background 0.15s;
+    transition: background 0.15s;
 }
 
-.module.on {
-    border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
-    background: color-mix(in srgb, var(--primary) 5%, var(--surface));
+.module + .module {
+    border-top: 1px solid var(--border);
+}
+
+/* Pastille d'icône : bleue quand la fonction est ouverte, grise quand elle est retirée */
+.module-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--neutral-soft);
+    color: var(--text-muted);
+    transition:
+        background 0.15s,
+        color 0.15s;
+}
+
+.module.on .module-icon {
+    background: var(--primary-soft);
+    color: var(--primary-text);
 }
 
 .module:not(.on) .module-text {
@@ -109,6 +125,7 @@ h2 {
 
 .module-text {
     display: grid;
+    flex: 1;
     gap: 2px;
     min-width: 0;
 }

@@ -30,6 +30,10 @@
             </section>
         </aside>
     </div>
+} @else if (!data() && sale.error() && offline()) {
+    <section class="card sheet">
+        <app-offline-empty />
+    </section>
 } @else if (!data() && (sale.error() || notFound())) {
     <section class="card sheet">
         <div class="empty">
@@ -172,6 +176,7 @@
                         <button
                             type="button"
                             class="act act-pay"
+                            appNeedsNetwork
                             [disabled]="reloading()"
                             (click)="askPay()"
                         >
@@ -201,6 +206,11 @@
                         class="framed act-more"
                         label="Autres actions"
                         [items]="menuItems()"
+                        [note]="
+                            offline() && (canReturn() || canRefund())
+                                ? 'Retours disponibles avec internet'
+                                : ''
+                        "
                         (picked)="onPick($event)"
                     />
                 </div>
@@ -363,7 +373,12 @@
                                 item.quantity * item.unit_price | fcfa
                             }}</strong>
                             @if (returnMode() && canReturn() && returnable(item) > 0) {
-                                <button type="button" class="link-btn" (click)="askReturn(item)">
+                                <button
+                                    type="button"
+                                    class="link-btn"
+                                    appNeedsNetwork
+                                    (click)="askReturn(item)"
+                                >
                                     Rendre
                                 </button>
                             }

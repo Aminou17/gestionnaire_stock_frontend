@@ -11,8 +11,13 @@ import { ToastService } from "./toast.service";
         <div class="zone" role="status" aria-live="polite">
             @if (toast.message(); as message) {
                 <div class="toast">
-                    <app-icon name="check" [size]="18" />
+                    <app-icon [name]="toast.icon()" [size]="18" />
                     <span>{{ message }}</span>
+                    @if (toast.action(); as action) {
+                        <button type="button" class="action" (click)="toast.runAction()">
+                            {{ action.label }}
+                        </button>
+                    }
                     <button type="button" aria-label="Fermer" (click)="toast.hide()">
                         <app-icon name="close" [size]="16" />
                     </button>

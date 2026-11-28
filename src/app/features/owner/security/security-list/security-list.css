@@ -13,39 +13,6 @@
     border-bottom: 1px solid var(--border);
 }
 
-/* Choix entre deux vues d'une même liste */
-.segmented {
-    display: inline-flex;
-    justify-self: start;
-    padding: 3px;
-    border-radius: 10px;
-    background: var(--neutral-soft);
-}
-
-.segment {
-    height: 32px;
-    padding: 0 14px;
-    border: 0;
-    border-radius: 8px;
-    background: transparent;
-    color: var(--text-muted);
-    font: inherit;
-    font-size: var(--fs-small);
-    font-weight: var(--fw-medium);
-    cursor: pointer;
-}
-
-.segment.selected {
-    background: var(--surface);
-    color: var(--text);
-    box-shadow: var(--shadow-card, 0 1px 2px rgb(0 0 0 / 0.08));
-}
-
-.segment:focus-visible {
-    outline: 2px solid var(--primary);
-    outline-offset: 2px;
-}
-
 .bar {
     display: flex;
     gap: 8px;
@@ -70,7 +37,8 @@
     padding-left: 40px;
 }
 
-.bar .btn {
+.bar .btn,
+.quick .btn {
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -90,9 +58,100 @@
     margin-left: auto;
 }
 
-/* Le bouton Filtre n'existe que sur téléphone */
-.bar .filter-btn {
+/* La puce "Tous" et le bouton Filtre n'existent que sur téléphone */
+.quick {
     display: none;
+}
+
+.all-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 40px;
+    padding: 0 16px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: var(--fs-small);
+    font-weight: var(--fw-medium);
+    cursor: pointer;
+}
+
+.all-chip.selected {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary-text);
+}
+
+.all-count {
+    color: inherit;
+    opacity: 0.75;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Types du journal : des puces qui passent à la ligne, jamais de défilement horizontal */
+.types {
+    flex-basis: 100%;
+    display: grid;
+    gap: 8px;
+}
+
+.group-label {
+    display: none;
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-medium);
+}
+
+.type-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.type-chip {
+    height: 36px;
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: var(--fs-small);
+    font-weight: var(--fw-medium);
+    cursor: pointer;
+}
+
+.type-chip:hover {
+    border-color: var(--primary);
+}
+
+.type-chip.selected {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary-text);
+}
+
+.type-chip:focus-visible,
+.all-chip:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+.note {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+}
+
+.note app-icon {
+    flex: none;
+    color: var(--success);
 }
 
 .count {
@@ -184,23 +243,18 @@
         border: 0;
     }
 
-    .segmented {
-        display: grid;
-        grid-auto-flow: column;
-        grid-auto-columns: 1fr;
-        justify-self: stretch;
-    }
-
-    .segment {
-        height: 36px;
-    }
-
-    .bar .btn {
+    .bar .btn,
+    .quick .btn {
         min-height: 40px;
     }
 
-    .bar .filter-btn {
-        display: inline-flex;
+    .quick {
+        display: flex;
+        gap: 8px;
+    }
+
+    .group-label {
+        display: block;
     }
 
     /* Seule l'icône reste pour l'export */

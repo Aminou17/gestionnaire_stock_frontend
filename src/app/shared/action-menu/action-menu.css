@@ -90,6 +90,19 @@
     display: none;
 }
 
+.note {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 4px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--neutral-soft);
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+    white-space: nowrap;
+}
+
 .item {
     display: flex;
     align-items: center;

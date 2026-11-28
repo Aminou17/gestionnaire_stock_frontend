@@ -497,7 +497,7 @@ export const routes: Routes = [
             },
             {
                 path: "shops/:id/access",
-                title: "Accès de la boutique",
+                title: "Fonctions",
                 loadComponent: () =>
                     import("./features/owner/shop-access/shop-access").then((m) => m.ShopAccess),
             },
@@ -516,6 +516,20 @@ export const routes: Routes = [
                     import("./features/owner/shop-page/shop-page").then((m) => m.ShopPage),
             },
             {
+                path: "subscriptions",
+                title: "Abonnements",
+                loadComponent: () =>
+                    import("./features/owner/subscriptions/subscriptions").then(
+                        (m) => m.Subscriptions,
+                    ),
+            },
+            {
+                path: "stats",
+                title: "Statistiques",
+                loadComponent: () =>
+                    import("./features/owner/stats/owner-stats").then((m) => m.OwnerStats),
+            },
+            {
                 path: "support",
                 title: "Messages",
                 data: { side: "owner" },
@@ -529,13 +543,11 @@ export const routes: Routes = [
                 loadComponent: () =>
                     import("./features/support/support-inbox").then((m) => m.SupportInbox),
             },
+            // Les envois sont un onglet de la boîte de messages
             {
                 path: "announcements",
-                title: "Envois",
-                loadComponent: () =>
-                    import("./features/owner/announcements/announcements").then(
-                        (m) => m.Announcements,
-                    ),
+                pathMatch: "full",
+                redirectTo: "/owner/support?onglet=envoyes",
             },
             {
                 path: "announcements/new",
@@ -562,7 +574,7 @@ export const routes: Routes = [
                     ),
             },
             // Les demandes sans compte sont un onglet de la boîte de messages
-            { path: "help", redirectTo: "support?onglet=sans-compte" },
+            { path: "help", redirectTo: "/owner/support?onglet=sans-compte" },
             {
                 path: "security",
                 title: "Sécurité",
@@ -580,41 +592,18 @@ export const routes: Routes = [
                             ),
                     },
                     {
-                        path: "logins",
-                        title: "Connexions suspectes",
-                        data: { kind: "logins" },
+                        path: "journal",
+                        title: "Journal de sécurité",
                         loadComponent: () =>
                             import("./features/owner/security/security-list/security-list").then(
                                 (m) => m.SecurityList,
                             ),
                     },
-                    {
-                        path: "locked",
-                        title: "Comptes bloqués",
-                        data: { kind: "locked" },
-                        loadComponent: () =>
-                            import("./features/owner/security/security-list/security-list").then(
-                                (m) => m.SecurityList,
-                            ),
-                    },
-                    {
-                        path: "history",
-                        title: "Historique",
-                        data: { kind: "history" },
-                        loadComponent: () =>
-                            import("./features/owner/security/security-list/security-list").then(
-                                (m) => m.SecurityList,
-                            ),
-                    },
-                    {
-                        path: "events",
-                        title: "Accès refusés et mots de passe",
-                        data: { kind: "events" },
-                        loadComponent: () =>
-                            import("./features/owner/security/security-list/security-list").then(
-                                (m) => m.SecurityList,
-                            ),
-                    },
+                    // Anciennes adresses des cinq onglets : le journal avec le bon type
+                    { path: "logins", redirectTo: "/owner/security/journal?type=echecs" },
+                    { path: "locked", redirectTo: "/owner/security/journal?type=bloques" },
+                    { path: "history", redirectTo: "/owner/security/journal" },
+                    { path: "events", redirectTo: "/owner/security/journal?type=refuses" },
                 ],
             },
             {

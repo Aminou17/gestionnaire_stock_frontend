@@ -14,10 +14,24 @@ import { firstValueFrom } from "rxjs";
 
 import { PageHeader } from "../../../layout/page-header/page-header";
 import { Icon } from "../../../shared/icon/icon";
+import { IconName } from "../../../shared/icon/icons";
 import { ShopModule } from "../owned-shop.model";
 import { OwnerShopService } from "../owner-shop.service";
 
 const GROUP_ORDER = ["Vente", "Caisse", "Stock", "Avancé"];
+
+// Même icône que dans le menu de la boutique : le propriétaire reconnaît ce qu'il retire
+const MODULE_ICONS: Record<string, IconName> = {
+    customers: "user",
+    expenses: "receipt",
+    report: "shield",
+    inventories: "clipboard",
+    purchases: "truck",
+    alerts_pro: "trending-up",
+    team: "users",
+    audit: "audit",
+    exports: "download",
+};
 
 // Les accès d'une boutique : le propriétaire coche ce qu'elle peut utiliser (utile pour une formule payante)
 @Component({
@@ -66,6 +80,8 @@ export class ShopAccess {
     );
 
     isOn = (module: ShopModule) => !this.draft().has(module.key);
+
+    iconOf = (module: ShopModule): IconName => MODULE_ICONS[module.key] ?? "check";
 
     enabledCount = computed(() => this.modules().length - this.draft().size);
 

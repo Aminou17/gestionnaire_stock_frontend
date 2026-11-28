@@ -11,27 +11,9 @@ import { PageHeader } from "../../../../layout/page-header/page-header";
     styleUrl: "./security-layout.css",
 })
 export class SecurityLayout {
-    // Libellé court pour le téléphone, long pour l'ordinateur
+    // Deux onglets : l'aperçu pour savoir si tout va bien, le journal pour chercher
     tabs = [
-        { path: "/owner/security", short: "Aperçu", long: "Vue d'ensemble", exact: true },
-        {
-            path: "/owner/security/logins",
-            short: "Échecs",
-            long: "Connexions suspectes",
-            exact: false,
-        },
-        { path: "/owner/security/locked", short: "Bloqués", long: "Comptes bloqués", exact: false },
-        {
-            path: "/owner/security/history",
-            short: "Activité",
-            long: "Historique",
-            exact: false,
-        },
-        {
-            path: "/owner/security/events",
-            short: "Accès",
-            long: "Accès refusés et mots de passe",
-            exact: false,
-        },
+        { path: "/owner/security", label: "Aperçu", exact: true },
+        { path: "/owner/security/journal", label: "Journal", exact: false },
     ];
 }

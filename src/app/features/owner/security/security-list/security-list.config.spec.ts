@@ -1,8 +1,8 @@
-import { LIST_CONFIGS } from "./security-list.config";
+import { journalType } from "./security-list.config";
 
 describe("security list config", () => {
     it("should mark a suspicious address and show how many e-mails were tried", () => {
-        const rows = LIST_CONFIGS.logins.toRows("ip", [
+        const rows = journalType("par-ip").toRows([
             {
                 ip_address: "1.2.3.4",
                 attempts: 8,
@@ -22,7 +22,7 @@ describe("security list config", () => {
 
     it("should show when a locked account is released", () => {
         const until = new Date(Date.now() + 12 * 60_000).toISOString();
-        const rows = LIST_CONFIGS.locked.toRows("", [
+        const rows = journalType("bloques").toRows([
             {
                 id: 1,
                 name: "Adam",
@@ -48,16 +48,24 @@ describe("security list config", () => {
             shop_name: null,
             created_at: "2026-11-20T10:00:00Z",
         };
-        const [denied] = LIST_CONFIGS.events.toRows("denied", [
+        const [denied] = journalType("refuses").toRows([
             { ...base, action: "ACCESS_DENIED", result: "FAILURE" },
         ]);
-        const [changed] = LIST_CONFIGS.events.toRows("password", [
+        const [changed] = journalType("mots-de-passe").toRows([
             { ...base, action: "PASSWORD_CHANGED", result: "SUCCESS" },
         ]);
 
         expect(denied.badge?.label).toBe("Refusé");
+        // Un accès refusé n'est pas présenté comme une alerte
+        expect(denied.tone).toBe("neutral");
         expect(denied.subtitle).toBe("m@x.com · Rapports");
         expect(changed.title).toBe("Mot de passe changé");
         expect(changed.badge?.label).toBe("Réussi");
+    });
+
+    it("should fall back to the whole journal for an unknown type", () => {
+        expect(journalType("inconnu").value).toBe("tout");
+        expect(journalType(null).params).toEqual({ type: "all" });
+        expect(journalType("refuses").note).toContain("page réservée");
     });
 });

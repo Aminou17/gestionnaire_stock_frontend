@@ -6,6 +6,7 @@ import { tap } from "rxjs";
 import { API_URL } from "../api.config";
 import { AuthService } from "../auth/auth.service";
 import { ModuleStore } from "../modules/module-access";
+import { Pricing } from "../pricing/pricing";
 import { DEFAULT_COUNTRY_CODE } from "../../shared/phone";
 import { ShopSettings, ShopSettingsInput } from "./shop-settings.model";
 
@@ -68,6 +69,11 @@ export class ShopSettingsService {
 
     getSettings() {
         return this.http.get<ShopSettings>(`${API_URL}/shop-settings`);
+    }
+
+    // Prix de la formule et façon de payer, pour la page Abonnement
+    getPricing() {
+        return this.http.get<Pricing>(`${API_URL}/shop-settings/pricing`);
     }
 
     updateSettings(input: ShopSettingsInput) {

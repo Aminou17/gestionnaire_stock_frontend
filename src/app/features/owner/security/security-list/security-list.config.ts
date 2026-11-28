@@ -3,20 +3,34 @@ import type { IconName } from "../../../../shared/icon/icons";
 import { apiLabel } from "../../page-labels";
 import { RowTone, SecurityRow, TableHeadings } from "../security-table/security-table";
 
-export type ListKind = "logins" | "locked" | "events" | "history";
 export type FilterName = "shop" | "email" | "ip" | "period";
 
-export interface ListConfig {
-    // Route de l'API sous /security
+// Les types du journal, tels qu'ils apparaissent dans l'adresse (?type=echecs)
+export type JournalType =
+    | "tout"
+    | "echecs"
+    | "par-ip"
+    | "bloques"
+    | "refuses"
+    | "mots-de-passe"
+    | "connexions"
+    | "boutiques";
+
+export interface JournalConfig {
+    value: JournalType;
+    label: string;
+    // Route de l'API sous /security, et ses paramètres propres (type d'événement, regroupement)
     path: string;
-    // Nom du paramètre qui choisit la vue (view ou type), et les vues possibles
-    viewParam?: "view" | "type";
-    views?: { value: string; label: string }[];
+    params: Record<string, string>;
     filters: FilterName[];
     exportName: string;
-    headings: (view: string) => TableHeadings;
-    emptyText: (view: string) => string;
-    toRows: (view: string, data: unknown[]) => SecurityRow[];
+    headings: TableHeadings;
+    emptyText: string;
+    toRows: (data: unknown[]) => SecurityRow[];
+    // Seuls les événements ouvrent un détail
+    clickable: boolean;
+    // Phrase qui explique la liste, affichée au-dessus
+    note?: string;
 }
 
 // Libellés courts : ceux du journal des boutiques sont des phrases entières
@@ -118,8 +132,9 @@ const eventRows = (data: SecurityEvent[]): SecurityRow[] =>
     data.map((event) => {
         const denied = event.action === "ACCESS_DENIED";
         const path = denied ? String(event.details?.["path"] ?? "") : "";
+        // Un accès refusé est presque toujours un employé sur une page réservée : rien d'alarmant
         const tone: RowTone = denied
-            ? "warning"
+            ? "neutral"
             : event.result === "FAILURE"
               ? "danger"
               : "success";
@@ -147,88 +162,104 @@ const eventRows = (data: SecurityEvent[]): SecurityRow[] =>
         };
     });
 
-export const LIST_CONFIGS: Record<ListKind, ListConfig> = {
-    logins: {
+const EVENT_HEADINGS: TableHeadings = {
+    main: "Activité",
+    shop: "Boutique",
+    detail: "Adresse IP",
+    when: "Date",
+};
+
+// Une partie du journal d'audit, lue par la route /security/events
+const events = (
+    value: JournalType,
+    label: string,
+    type: string,
+    emptyText: string,
+    note?: string,
+): JournalConfig => ({
+    value,
+    label,
+    path: "events",
+    params: { type },
+    filters: ["shop", "email", "ip", "period"],
+    exportName: `journal-${value}`,
+    headings: EVENT_HEADINGS,
+    emptyText,
+    toRows: (data) => eventRows(data as SecurityEvent[]),
+    clickable: true,
+    note,
+});
+
+export const JOURNAL_TYPES: JournalConfig[] = [
+    events("tout", "Tous", "all", "Aucune activité enregistrée."),
+    {
+        value: "echecs",
+        label: "Connexions échouées",
         path: "failed-logins",
-        viewParam: "view",
-        views: [
-            { value: "list", label: "Chronologie" },
-            { value: "ip", label: "Par adresse IP" },
-        ],
+        params: { view: "list" },
         filters: ["shop", "email", "ip", "period"],
         exportName: "connexions-echouees",
-        headings: (view) =>
-            view === "ip"
-                ? {
-                      main: "Adresse IP",
-                      shop: "Boutiques",
-                      detail: "Échecs",
-                      when: "Dernière tentative",
-                  }
-                : {
-                      main: "Adresse e-mail essayée",
-                      shop: "Boutique",
-                      detail: "Adresse IP",
-                      when: "Date",
-                  },
-        emptyText: () => "Aucune connexion échouée enregistrée.",
-        toRows: (view, data) =>
-            view === "ip"
-                ? ipRows(data as FailedLoginIp[])
-                : failedLoginRows(data as FailedLogin[]),
+        headings: {
+            main: "Adresse e-mail essayée",
+            shop: "Boutique",
+            detail: "Adresse IP",
+            when: "Date",
+        },
+        emptyText: "Aucune connexion échouée enregistrée.",
+        toRows: (data) => failedLoginRows(data as FailedLogin[]),
+        clickable: false,
     },
-    locked: {
+    {
+        value: "par-ip",
+        label: "Échecs par adresse IP",
+        path: "failed-logins",
+        params: { view: "ip" },
+        filters: ["shop", "email", "ip", "period"],
+        exportName: "echecs-par-adresse-ip",
+        headings: {
+            main: "Adresse IP",
+            shop: "Boutiques",
+            detail: "Échecs",
+            when: "Dernière tentative",
+        },
+        emptyText: "Aucune connexion échouée enregistrée.",
+        toRows: (data) => ipRows(data as FailedLoginIp[]),
+        clickable: false,
+    },
+    {
+        value: "bloques",
+        label: "Comptes bloqués",
         path: "locked-accounts",
+        params: {},
         filters: ["shop", "email"],
         exportName: "comptes-bloques",
-        headings: () => ({
+        headings: {
             main: "Compte",
             shop: "Boutique",
             detail: "Tentatives",
             when: "Fin du blocage",
-        }),
-        emptyText: () => "Aucun compte n'est bloqué en ce moment.",
-        toRows: (_view, data) => lockedRows(data as LockedAccount[]),
+        },
+        emptyText: "Aucun compte n'est bloqué en ce moment.",
+        toRows: (data) => lockedRows(data as LockedAccount[]),
+        clickable: false,
     },
-    history: {
-        path: "events",
-        viewParam: "type",
-        views: [
-            { value: "all", label: "Tout" },
-            { value: "shops", label: "Boutiques" },
-            { value: "logins", label: "Connexions" },
-            { value: "password", label: "Sécurité" },
-        ],
-        filters: ["shop", "email", "ip", "period"],
-        exportName: "historique",
-        headings: () => ({
-            main: "Activité",
-            shop: "Boutique",
-            detail: "Adresse IP",
-            when: "Date",
-        }),
-        emptyText: () => "Aucune activité enregistrée.",
-        toRows: (_view, data) => eventRows(data as SecurityEvent[]),
-    },
-    events: {
-        path: "events",
-        viewParam: "type",
-        views: [
-            { value: "denied", label: "Accès refusés" },
-            { value: "password", label: "Mots de passe" },
-        ],
-        filters: ["shop", "email", "ip", "period"],
-        exportName: "evenements-securite",
-        headings: (view) => ({
-            main: view === "password" ? "Événement" : "Accès refusé",
-            shop: "Boutique",
-            detail: "Adresse IP",
-            when: "Date",
-        }),
-        emptyText: (view) =>
-            view === "password"
-                ? "Aucun changement ni réinitialisation de mot de passe enregistré."
-                : "Aucun accès refusé enregistré.",
-        toRows: (_view, data) => eventRows(data as SecurityEvent[]),
-    },
-};
+    events(
+        "refuses",
+        "Accès refusés",
+        "denied",
+        "Aucun accès refusé enregistré.",
+        "Surtout des employés qui ouvrent une page réservée : c'est normal.",
+    ),
+    events(
+        "mots-de-passe",
+        "Mots de passe",
+        "password",
+        "Aucun changement ni réinitialisation de mot de passe enregistré.",
+    ),
+    events("connexions", "Connexions", "logins", "Aucune connexion enregistrée."),
+    events("boutiques", "Boutiques", "shops", "Aucune action sur les boutiques enregistrée."),
+];
+
+// Type inconnu dans l'adresse : on montre tout
+export const journalType = (value: string | null) =>
+    JOURNAL_TYPES.find((type) => type.value === value) ?? JOURNAL_TYPES[0];

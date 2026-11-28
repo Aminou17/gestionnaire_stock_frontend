@@ -54,7 +54,12 @@ describe("NewShopDialog", () => {
                 status: "ACTIVE",
                 created_at: "",
                 trial_ends_at: null,
-                admin: { id: 9, name: "Fatou Ouédraogo", email: "fatou@exemple.com", role: "admin" },
+                admin: {
+                    id: 9,
+                    name: "Fatou Ouédraogo",
+                    email: "fatou@exemple.com",
+                    role: "admin",
+                },
             }),
         );
         const fixture = await render();
@@ -128,7 +133,12 @@ describe("NewShopDialog", () => {
                 status: "ACTIVE",
                 created_at: "",
                 trial_ends_at: null,
-                admin: { id: 9, name: "Fatou Ouédraogo", email: "fatou@exemple.com", role: "admin" },
+                admin: {
+                    id: 9,
+                    name: "Fatou Ouédraogo",
+                    email: "fatou@exemple.com",
+                    role: "admin",
+                },
             }),
         );
         const fixture = await render();

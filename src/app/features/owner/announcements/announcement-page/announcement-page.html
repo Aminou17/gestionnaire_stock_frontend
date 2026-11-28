@@ -1,4 +1,4 @@
-<app-page-header title="Envoi" section="Espace propriétaire" back="/owner/announcements" />
+<app-page-header title="Envoi" section="Espace propriétaire" [back]="sentUrl" />
 
 @if (error()) {
     <div class="alert alert-error" role="alert">{{ error() }}</div>

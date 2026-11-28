@@ -1,32 +1,68 @@
-import { Component, input } from "@angular/core";
-import { TestBed } from "@angular/core/testing";
+import { registerLocaleData } from "@angular/common";
+import localeFr from "@angular/common/locales/fr";
+import { Component, LOCALE_ID, input } from "@angular/core";
+import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { provideRouter } from "@angular/router";
+import { of } from "rxjs";
 
 import { Access, AuthService } from "../../core/auth/auth.service";
+import { ModuleStore } from "../../core/modules/module-access";
+import { PaymentInfo, Pricing } from "../../core/pricing/pricing";
+import { ShopSettingsService } from "../../core/shop/shop-settings.service";
 import { PageHeader } from "../../layout/page-header/page-header";
 import { Subscription } from "./subscription";
+
+registerLocaleData(localeFr);
 
 @Component({ selector: "app-page-header", template: "" })
 class HeaderStub {
     title = input<string>();
     subtitle = input<string>();
+    section = input<string>();
     back = input<unknown>();
     backLabel = input<string>();
 }
 
+// Les montants utilisent une espace insécable : on la remplace pour comparer
+const norm = (text?: string | null) => (text ?? "").replace(/\u00a0/g, " ");
+
+const noNumber: PaymentInfo = { orangeMoney: null, moov: null, payee: null, note: null };
+
+const pricing = (payment: Partial<PaymentInfo> = {}): Pricing => ({
+    prices: { month: 5000, quarter: 13500, year: 50000, extraShop: 3000 },
+    payment: { ...noNumber, ...payment },
+});
+
 describe("Subscription", () => {
-    async function render(access: Access | null = null) {
+    let fixture: ComponentFixture<Subscription>;
+
+    async function render(
+        options: { access?: Access | null; paying?: boolean; pricing?: Pricing } = {},
+    ) {
+        const store = new ModuleStore();
+        store.subscriptions.set(options.paying ?? true);
+
         await TestBed.configureTestingModule({
             imports: [Subscription],
             providers: [
                 provideRouter([]),
+                { provide: LOCALE_ID, useValue: "fr" },
+                { provide: ModuleStore, useValue: store },
                 {
                     provide: AuthService,
                     useValue: {
                         user: () => null,
                         isAdmin: () => true,
                         roleLabel: () => "Admin",
-                        access: () => access,
+                        access: () => options.access ?? null,
+                    },
+                },
+                {
+                    provide: ShopSettingsService,
+                    useValue: {
+                        getPricing: () => of(options.pricing ?? pricing()),
+                        info: () => ({ phone: "+226 66 09 90 60" }),
+                        defaultCountryCode: () => "226",
                     },
                 },
             ],
@@ -38,7 +74,8 @@ describe("Subscription", () => {
             })
             .compileComponents();
 
-        const fixture = TestBed.createComponent(Subscription);
+        fixture = TestBed.createComponent(Subscription);
+        await fixture.whenStable();
         fixture.detectChanges();
         return fixture.nativeElement as HTMLElement;
     }
@@ -50,55 +87,99 @@ describe("Subscription", () => {
         blocked: false,
     });
 
-    it("annonce l'essai gratuit sans inventer de prix", async () => {
-        const el = await render(trial(10));
-        const text = el.textContent ?? "";
-
-        expect(text).toContain("Essai gratuit");
-        expect(text).toContain("7 jours avant la fin");
-        expect(text).not.toMatch(/\d+\s?(F|FCFA|€)/);
-    });
-
-    it("montre les trois formules grisées et les moyens de paiement prévus", async () => {
+    it("montre une seule formule avec tout ce qui est inclus", async () => {
         const el = await render();
 
-        expect(el.querySelectorAll(".plan").length).toBe(3);
-        expect(el.querySelectorAll(".plan .badge").length).toBe(3);
-        expect(el.querySelectorAll(".pill").length).toBe(2);
+        expect(el.querySelectorAll(".plan").length).toBe(1);
+        expect(norm(el.querySelector("#plan-title")?.textContent)).toContain("Boutiki complet");
+        expect(el.querySelectorAll(".included li").length).toBe(9);
+        expect(norm(el.querySelector(".extra")?.textContent)).toContain("3 000 F");
     });
 
-    it("propose de nous contacter", async () => {
+    it("propose 3 mois par défaut et donne le prix et l'économie de chaque durée", async () => {
         const el = await render();
+        const segments = Array.from(el.querySelectorAll<HTMLButtonElement>(".segment"));
 
-        expect(el.querySelector(".help a[href='/contact']")).not.toBeNull();
-        expect(el.querySelector(".help a[href*='wa.me']")).toBeNull();
+        expect(segments.map((s) => s.getAttribute("aria-checked"))).toEqual([
+            "false",
+            "true",
+            "false",
+        ]);
+        expect(norm(segments[1].textContent)).toContain("−10 %");
+        expect(norm(segments[2].textContent)).toContain("2 mois offerts");
+        expect(norm(el.querySelector(".price")?.textContent)).toContain("13 500 F");
+
+        segments[2].click();
+        fixture.detectChanges();
+        expect(norm(el.querySelector(".price")?.textContent)).toContain("50 000 F");
+        expect(norm(el.querySelector(".per-month")?.textContent)).toContain("4 167 F");
+        expect(el.querySelector("a.paid, .pay a")?.getAttribute("href")).toContain("1%20an");
+    });
+
+    it("explique comment payer avec les numéros, le motif et le message prérempli", async () => {
+        const el = await render({
+            pricing: pricing({ orangeMoney: "+226 70 12 34 56", payee: "Awa Ouédraogo" }),
+        });
+        const pay = el.querySelector(".pay")!;
+
+        expect(pay.querySelectorAll(".steps > li").length).toBe(3);
+        expect(norm(pay.textContent)).toContain("Envoyez 13 500 F");
+        expect(norm(pay.textContent)).toContain("70 12 34 56");
+        expect(norm(pay.textContent)).toContain("Au nom de Awa Ouédraogo");
+        expect(norm(pay.textContent)).toContain("66 09 90 60");
+        expect(pay.querySelector(".method-dot.moov")).toBeNull();
+
+        const link = pay.querySelector<HTMLAnchorElement>("a.paid")!;
+        const url = decodeURIComponent(link.getAttribute("href")!.replace(/\+/g, " "));
+        expect(url).toContain("/support/new");
+        expect(norm(url)).toContain("J'ai payé 13 500 F pour 3 mois. Référence :");
+    });
+
+    it("renvoie vers le support quand aucun numéro n'est réglé", async () => {
+        const el = await render();
+        const pay = el.querySelector(".pay")!;
+
+        expect(pay.querySelector(".steps")).toBeNull();
+        expect(norm(pay.textContent)).toContain("Écrivez au support pour payer");
+        expect(pay.querySelector("a.paid")?.getAttribute("href")).toContain("/support/new");
+    });
+
+    it("dit simplement que c'est gratuit quand les abonnements sont désactivés", async () => {
+        const el = await render({ paying: false });
+
+        expect(norm(el.textContent)).toContain("gratuit en ce moment");
+        expect(el.querySelector(".plan")).toBeNull();
+        expect(el.querySelector(".pay")).toBeNull();
     });
 
     it("affiche les jours restants donnés par le serveur", async () => {
-        const el = await render(trial(9.5));
+        const el = await render({ access: trial(9.5) });
         expect(el.querySelector(".trial .days")?.textContent?.trim()).toBe("10");
-        expect(el.querySelector(".trial")?.textContent).toContain("jours restants");
+        expect(norm(el.querySelector(".trial")?.textContent)).toContain("jours restants");
+        expect(norm(el.textContent)).toContain("Essai gratuit");
     });
 
     it("affiche un abonnement payé", async () => {
-        const el = await render({ ...trial(40), state: "paid" });
-        expect(el.querySelector(".badge-success")?.textContent).toContain("Abonnement actif");
+        const el = await render({ access: { ...trial(40), state: "paid" } });
+        expect(norm(el.querySelector(".badge-success")?.textContent)).toContain("Abonnement actif");
     });
 
     it("signale les jours de grâce après l'échéance", async () => {
         const el = await render({
-            state: "grace",
-            endsAt: new Date(Date.now() - 86_400_000).toISOString(),
-            daysLeft: 2,
-            blocked: false,
+            access: {
+                state: "grace",
+                endsAt: new Date(Date.now() - 86_400_000).toISOString(),
+                daysLeft: 2,
+                blocked: false,
+            },
         });
-        expect(el.querySelector(".trial.ended")?.textContent).toContain("coupé dans 2");
-        expect(el.querySelector(".badge-danger")?.textContent).toContain("Échéance passée");
+        expect(norm(el.querySelector(".trial.ended")?.textContent)).toContain("coupé dans 2");
+        expect(norm(el.querySelector(".badge-danger")?.textContent)).toContain("Échéance passée");
     });
 
     it("n'affiche aucun compte à rebours sans date de fin", async () => {
-        const el = await render(null);
+        const el = await render();
         expect(el.querySelector(".trial")).toBeNull();
-        expect(el.textContent).toContain("Sans limite");
+        expect(norm(el.textContent)).toContain("Sans limite");
     });
 });

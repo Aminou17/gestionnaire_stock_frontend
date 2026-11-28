@@ -16,6 +16,7 @@ import { rxResource, takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { ActivatedRoute, Router, RouterLink } from "@angular/router";
 
 import { AuthService } from "../../core/auth/auth.service";
+import { NetworkService } from "../../core/offline/network.service";
 import { CategoryService } from "../../core/stock/category.service";
 import { LowStockAlertService } from "../../core/stock/low-stock-alert.service";
 import {
@@ -42,6 +43,8 @@ import { AdjustDialog } from "../stock-movements/adjust-dialog/adjust-dialog";
 import { ProductForm } from "./product-form/product-form";
 import { categoryTone, marginPercent, productInitials } from "./product-look";
 import { ToastService } from "../../shared/toast/toast.service";
+import { NeedsNetwork } from "../../shared/needs-network/needs-network";
+import { OfflineEmpty } from "../../shared/offline-empty/offline-empty";
 
 const VIEW_KEY = "products-view";
 
@@ -76,6 +79,8 @@ const toStockStatus = (value: string | null): StockStatus | null =>
         AdjustDialog,
         Pagination,
         ActionMenu,
+        NeedsNetwork,
+        OfflineEmpty,
     ],
     templateUrl: "./products.html",
     styleUrl: "./products.css",
@@ -91,6 +96,10 @@ export class Products {
     private router = inject(Router);
     private exportService = inject(ExportService);
     protected auth = inject(AuthService);
+
+    // Sans internet la liste se relit depuis l'appareil, mais rien ne se modifie (sauf vendre)
+    private network = inject(NetworkService);
+    protected offline = computed(() => !this.network.online());
 
     // Le formulaire n'existe que pour l'admin
     private form = viewChild(ProductForm);
@@ -362,12 +371,19 @@ export class Products {
             items.push({ id: "sell", label: "Vendre", icon: "cart" });
         }
         if (this.auth.isAdmin()) {
+            const disabled = this.offline();
             items.push(
-                { id: "stock", label: "Ajouter du stock", icon: "stock-entry" },
-                { id: "edit", label: "Modifier", icon: "edit" },
+                { id: "stock", label: "Ajouter du stock", icon: "stock-entry", disabled },
+                { id: "edit", label: "Modifier", icon: "edit", disabled },
                 // Corriger une erreur de comptage : rare, donc après les gestes de tous les jours
-                { id: "adjust", label: "Corriger la quantité", icon: "edit", separated: true },
-                { id: "delete", label: "Supprimer", icon: "ban", danger: true },
+                {
+                    id: "adjust",
+                    label: "Corriger la quantité",
+                    icon: "edit",
+                    separated: true,
+                    disabled,
+                },
+                { id: "delete", label: "Supprimer", icon: "ban", danger: true, disabled },
             );
         }
         return items;

@@ -1,0 +1,47 @@
+<app-page-header title="Statistiques" section="Espace propriétaire" />
+
+<!-- La santé se lit toujours sur 14 jours : elle passe avant le choix de la période -->
+<app-health-panel [shops]="all()" />
+
+<!-- Une seule période pour toute la page : marge et activité se lisent ensemble -->
+<div class="periods" role="group" aria-label="Période">
+    @for (period of periods; track period.days) {
+        <button
+            type="button"
+            class="period"
+            [attr.aria-pressed]="days() === period.days"
+            (click)="days.set(period.days)"
+        >
+            {{ period.label }}
+        </button>
+    }
+</div>
+
+<app-margins-panel [days]="days()" />
+
+<app-usage-panel [shops]="all()" [days]="days()" />
+
+@if (demos.error() && !demos.hasValue()) {
+    <p class="demos card" role="alert">
+        <span class="demos-icon" aria-hidden="true"><app-icon name="zap" [size]="16" /></span>
+        <span>
+            <strong>Essai sans compte</strong>
+            <span class="muted">Impossible de charger les démos.</span>
+        </span>
+        <button type="button" class="btn btn-outline btn-sm retry" (click)="demos.reload()">
+            Réessayer
+        </button>
+    </p>
+} @else if (demos.value(); as demos) {
+    <p class="demos card">
+        <span class="demos-icon" aria-hidden="true"><app-icon name="zap" [size]="16" /></span>
+        <span>
+            <strong>Essai sans compte</strong>
+            <span class="muted">
+                {{ demos.active }} démo{{ demos.active > 1 ? "s" : "" }} en cours ·
+                {{ demos.convertedThisWeek }} gardée{{ demos.convertedThisWeek > 1 ? "s" : "" }}
+                cette semaine
+            </span>
+        </span>
+    </p>
+}

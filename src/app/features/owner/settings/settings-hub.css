@@ -1,71 +1,130 @@
 :host {
     display: grid;
-    gap: 20px;
+    gap: 24px;
+    max-width: 720px;
 }
 
-.links {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-}
-
-.link {
+/* Le compte connecté, en tête comme dans Notion ou Stripe */
+.account {
     display: flex;
     align-items: center;
-    gap: 14px;
-    padding: 18px;
-    color: var(--text);
-    text-decoration: none;
-    transition:
-        transform 0.15s,
-        border-color 0.15s;
+    gap: 12px;
+    padding: 16px;
 }
 
-.link:hover {
-    transform: translateY(-2px);
-    border-color: var(--primary);
-}
-
-.link-icon {
-    width: 46px;
-    height: 46px;
+.avatar {
+    width: 44px;
+    height: 44px;
     flex: none;
     display: grid;
     place-items: center;
     border-radius: 14px;
+    background: var(--avatar-bg);
+    color: var(--avatar-text);
+    font-weight: var(--fw-semibold);
+}
+
+.who {
+    flex: 1;
+    display: grid;
+    min-width: 0;
+}
+
+.who strong {
+    font-weight: var(--fw-semibold);
+}
+
+.who strong,
+.who small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.group {
+    display: grid;
+    gap: 8px;
+}
+
+h2 {
+    margin: 0 4px;
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-medium);
+}
+
+/* Une carte, des lignes séparées par un trait fin */
+.list {
+    display: grid;
+    padding: 4px;
+}
+
+.item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 56px;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.item + .item {
+    border-top: 1px solid var(--border);
+    border-radius: 0 0 10px 10px;
+}
+
+.item:hover {
+    background: var(--surface-hover);
+}
+
+.item:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+.item-icon {
+    width: 36px;
+    height: 36px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
     background: var(--primary-soft);
     color: var(--primary-text);
 }
 
-.link-text {
+.item-text {
+    flex: 1;
     display: grid;
     gap: 2px;
+    min-width: 0;
 }
 
-.link > app-icon:last-child {
-    margin-left: auto;
+.item-text small {
+    font-size: var(--fs-small);
+}
+
+.item-title {
+    font-weight: var(--fw-medium);
+}
+
+.chevron {
+    flex: none;
     color: var(--text-muted);
 }
 
-.session {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
-    padding: 16px 18px;
+.item.danger {
+    color: var(--danger);
 }
 
-.who {
-    display: grid;
-    margin-right: auto;
-}
-
-@media (max-width: 899px) {
-    .links {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    .session .btn {
-        flex: 1 1 140px;
-    }
+.item.danger .item-icon {
+    background: var(--danger-soft);
+    color: var(--danger);
 }

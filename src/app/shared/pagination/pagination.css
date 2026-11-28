@@ -11,6 +11,15 @@
     padding: 16px 0 0;
 }
 
+/* Flèches et numéros sur une seule ligne */
+.right {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+}
+
 @media (min-width: 768px) {
     :host(.attached) .pager {
         padding: 12px 16px;
@@ -78,10 +87,6 @@
 
 .next {
     margin-left: 4px;
-}
-
-.pager {
-    flex-wrap: nowrap;
 }
 
 @media (max-width: 400px) {

@@ -27,19 +27,46 @@
                     <span class="pill rise" style="--i: 0">
                         <app-icon name="check" [size]="14" /> Totalement gratuit
                     </span>
+                } @else if (priceFrom(); as price) {
+                    <span class="pill rise" style="--i: 0">
+                        <app-icon name="tag" [size]="14" /> À partir de {{ price | fcfa }} par mois
+                    </span>
                 }
                 <h1 class="rise" style="--i: 1">Gérez votre boutique, sans prise de tête.</h1>
                 <p class="lead rise" style="--i: 2">
                     Ventes, caisse et stock au même endroit, avec des alertes avant la rupture.
                 </p>
 
+                @if (demoEnded()) {
+                    <p class="pill rise" style="--i: 2" role="status">
+                        <app-icon name="clock" [size]="14" /> Démonstration terminée : créez votre
+                        boutique pour continuer.
+                    </p>
+                }
+
                 <div class="cta rise" style="--i: 3">
                     <a #heroCta routerLink="/register" class="cta-main">
                         <app-icon name="store" [size]="20" />
                         Créer ma boutique
                     </a>
-                    <a routerLink="/login" class="cta-second">Se connecter</a>
+                    <button type="button" class="cta-second" (click)="tryDemo()">
+                        <app-icon name="zap" [size]="18" />
+                        Essayer sans compte
+                    </button>
                 </div>
+                <p class="cta-hint rise" style="--i: 4">
+                    Une boutique d'exemple remplie, sans e-mail ni mot de passe.
+                </p>
+                <!-- Piège à robots : invisible pour une personne -->
+                <input
+                    class="trap"
+                    type="text"
+                    tabindex="-1"
+                    autocomplete="off"
+                    aria-hidden="true"
+                    [value]="website()"
+                    (input)="website.set($any($event.target).value)"
+                />
             </div>
 
             <div class="hero-art rise" style="--i: 3">
@@ -314,18 +341,23 @@
         <div class="wrap final-inner reveal">
             <h2>Envie d'essayer ?</h2>
             <p>
-                {{
-                    free()
-                        ? "Totalement gratuit, sans carte bancaire."
-                        : "Créez votre boutique en quelques minutes."
-                }}
+                @if (free()) {
+                    Totalement gratuit, sans carte bancaire.
+                } @else if (priceFrom(); as price) {
+                    À partir de {{ price | fcfa }} par mois, tout compris.
+                } @else {
+                    Créez votre boutique en quelques minutes.
+                }
             </p>
             <div #finalCta class="cta cta-center">
                 <a routerLink="/register" class="cta-main">
                     <app-icon name="store" [size]="20" />
                     Créer ma boutique
                 </a>
-                <a routerLink="/login" class="cta-second">Se connecter</a>
+                <button type="button" class="cta-second" (click)="tryDemo()">
+                    <app-icon name="zap" [size]="18" />
+                    Essayer sans compte
+                </button>
             </div>
         </div>
     </section>
@@ -353,6 +385,8 @@
     <app-icon name="store" [size]="20" />
     Créer ma boutique
 </a>
+
+<app-demo-overlay />
 
 <!-- Ordinateur et téléphone côte à côte, pour une même page -->
 <ng-template #device let-pc="pc" let-tel="tel" let-label="label">

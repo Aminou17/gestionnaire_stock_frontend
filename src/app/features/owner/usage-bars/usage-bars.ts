@@ -14,13 +14,24 @@ export interface UsageBar {
     selector: "app-usage-bars",
     imports: [DatePipe],
     template: `
-        <div class="bars" role="img" [attr.aria-label]="summary()">
+        <div
+            class="bars"
+            role="img"
+            [class.dense]="bars().length > 14"
+            [attr.aria-label]="summary()"
+        >
             @for (bar of bars(); track bar.day) {
                 <span
                     class="bar"
                     [class.today]="$last"
                     [style.height.%]="height(bar.views)"
-                    [title]="(bar.date | date: 'EEE d MMM') + ' : ' + bar.views + ' pages'"
+                    [title]="
+                        (weekly() ? 'Semaine du ' : '') +
+                        (bar.date | date: 'EEE d MMM') +
+                        ' : ' +
+                        bar.views +
+                        ' pages'
+                    "
                 ></span>
             }
         </div>
@@ -42,6 +53,11 @@ export interface UsageBar {
             align-items: flex-end;
             gap: 3px;
             height: var(--bars-height, 36px);
+        }
+
+        /* Un mois de barres : l'écart se réduit pour qu'elles restent lisibles */
+        .bars.dense {
+            gap: 1px;
         }
 
         .bar {
@@ -67,6 +83,8 @@ export interface UsageBar {
 export class UsageBars {
     bars = input.required<UsageBar[]>();
     labels = input(false);
+    // Chaque barre compte une semaine, à partir de sa date (longues périodes)
+    weekly = input(false);
 
     private max = computed(() => Math.max(0, ...this.bars().map((bar) => bar.views)));
 
@@ -74,7 +92,7 @@ export class UsageBars {
 
     protected summary = computed(
         () =>
-            `Pages ouvertes par jour : ${this.bars()
+            `Pages ouvertes par ${this.weekly() ? "semaine" : "jour"} : ${this.bars()
                 .map((bar) => bar.views)
                 .join(", ")}`,
     );

@@ -9,8 +9,7 @@
             [routerLinkActiveOptions]="{ exact: tab.exact }"
             ariaCurrentWhenActive="page"
         >
-            <span class="short">{{ tab.short }}</span>
-            <span class="long">{{ tab.long }}</span>
+            {{ tab.label }}
         </a>
     }
 </nav>

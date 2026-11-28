@@ -14,11 +14,6 @@ p {
     margin: 0;
 }
 
-.group-title {
-    margin-bottom: 12px;
-    font-size: var(--fs-heading);
-}
-
 /* Formule actuelle */
 .current {
     display: grid;
@@ -92,130 +87,156 @@ p {
     color: var(--warning);
 }
 
-/* Formules à venir : volontairement atténuées */
-.plans {
+/* Formule à gauche, paiement à droite sur ordinateur */
+.columns {
     display: grid;
-    gap: 12px;
+    align-items: start;
+    gap: 16px;
 }
 
-.plan {
-    display: grid;
-    gap: 8px;
-    padding: 16px;
-    border-style: dashed;
-    background: color-mix(in srgb, var(--surface) 60%, var(--bg));
-}
-
-.plan-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-}
-
-.plan h3 {
-    margin: 0;
-    color: var(--text-muted);
-    font-size: var(--fs-lead);
-    font-weight: var(--fw-semibold);
-}
-
-.tagline {
-    font-size: var(--fs-small);
-}
-
-.price {
-    margin: 4px 0;
-    color: var(--text-muted);
-    font-size: var(--fs-body);
-    font-weight: var(--fw-medium);
-}
-
-.plan ul {
-    display: grid;
-    gap: 8px;
-    margin: 0;
-    padding: 12px 0 0;
-    border-top: 1px solid var(--border);
-    list-style: none;
-}
-
-.plan li {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: var(--text-muted);
-    font-size: var(--fs-body);
-}
-
-.plan li app-icon {
-    color: var(--text-muted);
-}
-
-.note {
-    margin-top: 12px;
-    font-size: var(--fs-small);
-}
-
-/* Moyens de paiement */
-.payments {
-    padding: 16px;
-    box-shadow: var(--shadow-card);
-}
-
-.pills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 44px;
-    padding: 0 12px;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    color: var(--text-muted);
-    font-size: var(--fs-body);
-    font-weight: var(--fw-medium);
-}
-
-/* Aide */
-.help {
+.plan,
+.pay {
     display: grid;
     gap: 16px;
     padding: 16px;
     box-shadow: var(--shadow-card);
 }
 
-.help p {
+.plan-head p {
     margin-top: 2px;
     font-size: var(--fs-small);
 }
 
-.actions {
+.plan-skeleton {
+    height: 360px;
+}
+
+/* Segments de durée : celui choisi ressort, l'économie en pastille verte */
+.segments {
     display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    padding: 4px;
+    border-radius: 12px;
+    background: var(--surface-hover);
+}
+
+.segment {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 2px;
+    min-height: 52px;
+    padding: 6px 4px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: var(--fs-body);
+    font-weight: var(--fw-medium);
+    cursor: pointer;
+    transition:
+        background 0.15s,
+        color 0.15s;
+}
+
+.segment[aria-checked="true"] {
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+    color: var(--text);
+}
+
+.segment:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+.saving {
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--success-soft);
+    color: var(--success);
+    font-size: var(--fs-caption);
+    white-space: nowrap;
+}
+
+/* Le prix de la durée choisie */
+.price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 8px;
+}
+
+.price strong {
+    font-size: 1.75rem;
+    font-weight: var(--fw-semibold);
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+}
+
+.per-month {
+    flex-basis: 100%;
+    font-size: var(--fs-small);
+}
+
+/* Tout ce qui est inclus, une icône par fonction */
+.included {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 16px 0 0;
+    border-top: 1px solid var(--border);
+    list-style: none;
+}
+
+.included li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: var(--fs-body);
+}
+
+.included-icon {
+    width: 28px;
+    height: 28px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: 8px;
+    background: var(--primary-soft);
+    color: var(--primary-text);
+}
+
+.extra {
+    display: flex;
+    align-items: center;
     gap: 8px;
+    padding: 12px;
+    border-radius: 10px;
+    background: var(--surface-hover);
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+}
+
+.extra strong {
+    color: var(--text);
+    font-weight: var(--fw-semibold);
+}
+
+.paid {
+    width: 100%;
 }
 
 @media (min-width: 640px) {
-    .actions {
-        display: flex;
-    }
-
-    .help {
-        grid-template-columns: 1fr auto;
-        align-items: center;
+    .included {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
-@media (min-width: 768px) {
-    .plans {
-        grid-template-columns: repeat(3, 1fr);
+@media (min-width: 1024px) {
+    .columns {
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
     }
 }

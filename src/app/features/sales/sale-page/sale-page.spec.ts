@@ -11,6 +11,7 @@ import { SaleService } from "../../../core/sales/sale.service";
 import { SalesSettingsService } from "../../../core/sales/sales-settings.service";
 import { ShopSettingsService } from "../../../core/shop/shop-settings.service";
 import { LowStockAlertService } from "../../../core/stock/low-stock-alert.service";
+import { NetworkService } from "../../../core/offline/network.service";
 
 const detail = (overrides: Partial<SaleDetail> = {}): SaleDetail => ({
     id: 6,
@@ -184,6 +185,20 @@ describe("SalePage", () => {
         await openMenu();
         expect(el.querySelector(".item.danger")).toBeNull();
         expect(text()).not.toContain("Vendeur");
+    });
+
+    it("should keep the ticket but not the refund or the payment offline", async () => {
+        await render();
+        TestBed.inject(NetworkService).markUnreachable();
+        await fixture.whenStable();
+        await openMenu();
+
+        const refund = el.querySelector<HTMLButtonElement>(".item.danger")!;
+        expect(refund.disabled).toBe(true);
+        expect(text()).toContain("Retours disponibles avec internet");
+        expect(el.querySelector<HTMLButtonElement>(".act-ticket")!.classList).not.toContain(
+            "needs-network",
+        );
     });
 
     it("should require a reason before refunding", async () => {

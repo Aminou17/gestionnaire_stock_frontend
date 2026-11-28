@@ -1,5 +1,7 @@
-import { Component, DestroyRef, computed, inject } from "@angular/core";
-import { RouterLink, RouterLinkActive, RouterOutlet } from "@angular/router";
+import { Component, DestroyRef, ElementRef, computed, inject, viewChild } from "@angular/core";
+import { toSignal } from "@angular/core/rxjs-interop";
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from "@angular/router";
+import { filter, map } from "rxjs";
 
 import { PRODUCT_NAME } from "../../../core/brand";
 import { AuthService } from "../../../core/auth/auth.service";
@@ -9,6 +11,7 @@ import { ThemeService } from "../../../core/theme/theme.service";
 import { Icon } from "../../../shared/icon/icon";
 import { IconName } from "../../../shared/icon/icons";
 import { LogoutDialog } from "../../../shared/logout-dialog/logout-dialog";
+import { Toast } from "../../../shared/toast/toast";
 
 interface OwnerLink {
     path: string;
@@ -16,21 +19,28 @@ interface OwnerLink {
     icon: IconName;
     // Seule la page d'accueil doit être exacte, sinon elle resterait allumée partout
     exact?: boolean;
+    // Sur téléphone, l'entrée passe dans la feuille "Plus"
+    inMore?: boolean;
 }
 
 // Le propriétaire n'a pas de boutique : ni menu de la caisse, ni alertes de stock.
-// Une coque avec cinq entrées : menu latéral sur ordinateur, barre du bas sur téléphone
+// Ordinateur : les sept entrées dans le menu latéral. Téléphone : quatre entrées en bas
+// et un bouton "Plus" qui ouvre le reste dans une feuille, comme Shopify.
 @Component({
     selector: "app-owner-layout",
-    imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon, LogoutDialog],
+    imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon, LogoutDialog, Toast],
     templateUrl: "./owner-layout.html",
-    styleUrl: "./owner-layout.css",
+    styleUrls: ["../owner-switch.css", "./owner-layout.css"],
 })
 export class OwnerLayout {
     protected auth = inject(AuthService);
     protected theme = inject(ThemeService);
     protected support = inject(SupportService);
     private help = inject(HelpService);
+    private router = inject(Router);
+
+    private sheet = viewChild.required<ElementRef<HTMLElement>>("sheet");
+
     // Conversations des boutiques non lues, et demandes sans compte à traiter
     protected messagesBadge = computed(() => this.support.unread() + this.help.open());
     protected productName = PRODUCT_NAME;
@@ -38,10 +48,27 @@ export class OwnerLayout {
     protected links: OwnerLink[] = [
         { path: "/owner", label: "Accueil", icon: "dashboard", exact: true },
         { path: "/owner/shops", label: "Boutiques", icon: "store" },
+        { path: "/owner/subscriptions", label: "Abonnements", icon: "card" },
         { path: "/owner/support", label: "Messages", icon: "message" },
-        { path: "/owner/security", label: "Sécurité", icon: "shield" },
-        { path: "/owner/settings", label: "Réglages", icon: "settings" },
+        { path: "/owner/stats", label: "Statistiques", icon: "trending-up", inMore: true },
+        { path: "/owner/security", label: "Sécurité", icon: "shield", inMore: true },
+        { path: "/owner/settings", label: "Réglages", icon: "settings", inMore: true },
     ];
+
+    protected moreLinks = this.links.filter((link) => link.inMore);
+
+    private url = toSignal(
+        this.router.events.pipe(
+            filter((event) => event instanceof NavigationEnd),
+            map(() => this.router.url),
+        ),
+        { initialValue: this.router.url },
+    );
+
+    // "Plus" reste allumé quand on est sur une des pages qu'il contient
+    protected moreActive = computed(() =>
+        this.moreLinks.some((link) => this.url().startsWith(link.path)),
+    );
 
     constructor() {
         // Les nouveaux messages des boutiques apparaissent sans recharger la page
@@ -53,5 +80,18 @@ export class OwnerLayout {
 
         const timer = setInterval(refresh, 60_000);
         inject(DestroyRef).onDestroy(() => clearInterval(timer));
+    }
+
+    protected openMore() {
+        this.sheet().nativeElement.showPopover?.();
+    }
+
+    protected closeMore() {
+        this.sheet().nativeElement.hidePopover?.();
+    }
+
+    protected logout() {
+        this.closeMore();
+        this.auth.logoutAsked.set(true);
     }
 }

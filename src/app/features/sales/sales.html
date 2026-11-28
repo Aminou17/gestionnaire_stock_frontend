@@ -6,6 +6,7 @@
             [busy]="exporting()"
             [disabled]="list().length === 0"
             (picked)="exportFile($event)"
+            appNeedsNetwork
         />
     }
     <a routerLink="/sales/new" class="btn btn-primary new-sale">
@@ -111,6 +112,15 @@
                 <div class="skeleton row-skeleton"></div>
             }
         </div>
+    } @else if (sales.error() && list().length === 0 && offline()) {
+        <app-offline-empty current="/sales">
+            <!-- La période choisie n'a pas de copie : les dernières ventes, elles, sont gardées -->
+            @if (range().period !== "all") {
+                <button type="button" class="btn btn-primary" (click)="selectPeriod('all')">
+                    Voir les dernières ventes
+                </button>
+            }
+        </app-offline-empty>
     } @else if (sales.error() && list().length === 0) {
         <app-empty-state
             icon="alert"
@@ -154,7 +164,11 @@
         <!-- Erreur après un changement de filtre : on ne laisse pas croire que l'ancienne liste correspond -->
         @if (sales.error()) {
             <div class="alert alert-error list-error" role="alert">
-                Impossible de charger les ventes.
+                {{
+                    offline()
+                        ? "Hors ligne : ce filtre n'a pas encore été ouvert avec internet."
+                        : "Impossible de charger les ventes."
+                }}
                 <button type="button" class="btn btn-outline btn-sm" (click)="sales.reload()">
                     Réessayer
                 </button>

@@ -1,0 +1,107 @@
+<section class="card block" aria-labelledby="health-title">
+    @if (health.isLoading() && !health.hasValue()) {
+        <div class="skeleton line"></div>
+        <div class="skeleton line"></div>
+    } @else if (health.error() && !health.hasValue()) {
+        <p class="muted empty" role="alert">
+            Impossible de charger la santé de la boutique.
+            <button type="button" class="btn btn-outline btn-sm" (click)="health.reload()">
+                Réessayer
+            </button>
+        </p>
+    } @else if (health.hasValue()) {
+        @let h = health.value();
+
+        <div class="head">
+            <h2 id="health-title">Santé</h2>
+            <span [class]="'badge badge-' + tones[h.health]">{{ labels[h.health] }}</span>
+        </div>
+
+        <div class="summary">
+            <strong>{{ sentence() }}</strong>
+            <small class="muted">
+                @if (reason(); as text) {
+                    {{ text }}
+                } @else if (h.last_sale_at) {
+                    Dernière vente le {{ h.last_sale_at | date: "d MMM" }}
+                }
+                @if (device(); as d) {
+                    <span class="device">
+                        <app-icon [name]="d.icon" [size]="14" />
+                        {{ d.label }}
+                    </span>
+                }
+            </small>
+        </div>
+
+        <!-- Frise des 14 derniers jours : un carré plein par jour utilisé -->
+        <div class="strip" role="img" [attr.aria-label]="sentence()">
+            @for (day of days(); track day.day) {
+                <span
+                    class="cell"
+                    [class.used]="day.used"
+                    [title]="day.day | date: 'EEE d MMM'"
+                ></span>
+            }
+        </div>
+
+        @if (h.pending.too_long) {
+            <div class="alert alert-warning pending" role="alert">
+                <app-icon name="wifi-off" [size]="18" />
+                <span>
+                    Depuis le {{ h.pending.since | date: "d MMM" }}, {{ h.pending.sales }}
+                    {{ h.pending.sales > 1 ? "ventes faites" : "vente faite" }} sans internet
+                    {{ h.pending.sales > 1 ? "attendent" : "attend" }} d'être
+                    {{ h.pending.sales > 1 ? "envoyées" : "envoyée" }}. Un appareil doit se
+                    reconnecter.
+                </span>
+            </div>
+        }
+
+        <div class="parts">
+            <div class="part">
+                <h3>
+                    Démarrage <small class="muted">{{ stepsDone() }}/{{ steps().length }}</small>
+                </h3>
+                <ul class="steps">
+                    @for (step of steps(); track step.label) {
+                        <li [class.done]="step.done">
+                            <span class="check" aria-hidden="true">
+                                @if (step.done) {
+                                    <app-icon name="check" [size]="12" />
+                                }
+                            </span>
+                            <span class="step-label">
+                                {{ step.label }}
+                                <span class="sr-only">{{
+                                    step.done ? ": fait" : ": pas encore"
+                                }}</span>
+                            </span>
+                            @if (step.value !== null) {
+                                <span class="step-value">{{ step.value }}</span>
+                            } @else if (step.date) {
+                                <span class="step-value">{{ step.date | date: "d MMM y" }}</span>
+                            }
+                        </li>
+                    }
+                </ul>
+            </div>
+
+            <div class="part">
+                <h3>Fonctions utilisées <small class="muted">30 jours</small></h3>
+                <ul class="features">
+                    @for (feature of h.features; track feature.key) {
+                        <li class="feat" [class.used]="feature.used">
+                            {{ feature.label }}
+                            @if (feature.used) {
+                                <span class="feat-days">{{ feature.days }} j</span>
+                            } @else {
+                                <span class="sr-only">: pas utilisée</span>
+                            }
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    }
+</section>

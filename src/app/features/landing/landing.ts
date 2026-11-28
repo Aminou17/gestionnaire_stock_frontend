@@ -10,11 +10,14 @@ import {
 } from "@angular/core";
 import { NgTemplateOutlet } from "@angular/common";
 import { toSignal } from "@angular/core/rxjs-interop";
-import { RouterLink } from "@angular/router";
+import { ActivatedRoute, RouterLink } from "@angular/router";
 
 import { AuthService } from "../../core/auth/auth.service";
 import { COMPANY_NAME, PRODUCT_NAME } from "../../core/brand";
+import { DemoService } from "../../core/demo/demo.service";
+import { DemoOverlay } from "../../shared/demo-overlay/demo-overlay";
 import { Icon } from "../../shared/icon/icon";
+import { FcfaPipe } from "../../shared/pipes/fcfa.pipe";
 import type { IconName } from "../../shared/icon/icons";
 
 interface Reason {
@@ -53,7 +56,7 @@ interface Step {
 // Page d'accueil publique : choisir entre se connecter et créer sa boutique
 @Component({
     selector: "app-landing",
-    imports: [RouterLink, Icon, NgTemplateOutlet],
+    imports: [RouterLink, Icon, NgTemplateOutlet, FcfaPipe, DemoOverlay],
     templateUrl: "./landing.html",
     styleUrl: "./landing.css",
     host: { "[class.animated]": "animated" },
@@ -68,6 +71,14 @@ export class Landing {
     productName = PRODUCT_NAME;
     companyName = COMPANY_NAME;
     year = new Date().getFullYear();
+
+    // "Essayer sans compte" : la boutique d'exemple se crée derrière l'écran d'attente
+    private demo = inject(DemoService);
+    protected website = signal("");
+    // Retour après les 24 heures de la démonstration
+    protected demoEnded = signal(
+        inject(ActivatedRoute).snapshot.queryParamMap.get("demo") === "terminee",
+    );
 
     // Le bouton fixe n'apparaît que lorsque les deux boutons de la page sont hors de l'écran
     showSticky = signal(false);
@@ -85,8 +96,12 @@ export class Landing {
         "Installation comme une application",
     ];
 
-    // La mention « gratuit » suit l'interrupteur des abonnements
-    protected free = toSignal(inject(AuthService).isFree(), { initialValue: false });
+    // La mention "gratuit" ou le prix de départ suivent l'interrupteur des abonnements
+    protected offer = toSignal(inject(AuthService).getOffer(), {
+        initialValue: { free: false, priceFrom: null },
+    });
+    protected free = computed(() => this.offer().free);
+    protected priceFrom = computed(() => (this.offer().free ? null : this.offer().priceFrom));
 
     atouts = computed<Atout[]>(() => [
         this.free()
@@ -260,6 +275,10 @@ export class Landing {
             }
             this.watchButtons();
         });
+    }
+
+    tryDemo() {
+        this.demo.start(this.website());
     }
 
     // Chaque bloc marqué "reveal" s'affiche une seule fois, quand il entre dans l'écran

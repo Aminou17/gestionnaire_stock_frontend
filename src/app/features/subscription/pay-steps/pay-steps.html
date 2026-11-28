@@ -1,0 +1,68 @@
+<ol class="steps">
+    <li>
+        <span class="step-number" aria-hidden="true">1</span>
+        <div class="step-body">
+            @if (price(); as amount) {
+                <strong>Envoyez {{ amount | fcfa }}</strong>
+            } @else {
+                <strong>Envoyez le montant de la durée choisie</strong>
+            }
+            @for (method of methods(); track method.key) {
+                <div class="method">
+                    <span [class]="'method-dot ' + method.key" aria-hidden="true"></span>
+                    <span class="method-text">
+                        <small class="muted">{{ method.label }}</small>
+                        <span class="number">{{ method.shown }}</span>
+                    </span>
+                    <button
+                        type="button"
+                        class="copy"
+                        [attr.aria-label]="'Copier le numéro ' + method.label"
+                        (click)="copy(method.shown)"
+                    >
+                        <app-icon name="copy" [size]="18" />
+                    </button>
+                </div>
+            }
+            @if (payment().payee; as payee) {
+                <small class="muted">Au nom de {{ payee }}</small>
+            }
+        </div>
+    </li>
+
+    <li>
+        <span class="step-number" aria-hidden="true">2</span>
+        <div class="step-body">
+            <strong>Dans le motif, écrivez le numéro de la boutique</strong>
+            @if (shopNumber(); as number) {
+                <div class="method">
+                    <span class="method-text">
+                        <span class="number">{{ number }}</span>
+                    </span>
+                    <button
+                        type="button"
+                        class="copy"
+                        aria-label="Copier le numéro de la boutique"
+                        (click)="copy(number)"
+                    >
+                        <app-icon name="copy" [size]="18" />
+                    </button>
+                </div>
+            } @else {
+                <small class="muted">Ou le nom de votre boutique.</small>
+            }
+        </div>
+    </li>
+
+    <li>
+        <span class="step-number" aria-hidden="true">3</span>
+        <div class="step-body">
+            <strong>Prévenez-nous</strong>
+            <small class="muted">Nous prolongeons votre accès dès réception.</small>
+        </div>
+    </li>
+</ol>
+
+@if (payment().note; as note) {
+    <p class="note">{{ note }}</p>
+}

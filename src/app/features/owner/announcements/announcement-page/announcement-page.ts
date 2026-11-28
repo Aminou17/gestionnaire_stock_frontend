@@ -8,6 +8,7 @@ import { AnnouncementService } from "../../../../core/announcements/announcement
 import { receiptStatus } from "../../../../core/announcements/receipt-status";
 import { PageHeader } from "../../../../layout/page-header/page-header";
 import { ReceiptTotals } from "../receipt-totals";
+import { SENT_URL } from "../sent-url";
 
 // Un envoi : son texte, ses totaux et l'état de chaque boutique
 @Component({
@@ -22,6 +23,7 @@ export class AnnouncementPage {
     private id = Number(inject(ActivatedRoute).snapshot.paramMap.get("id"));
 
     protected status = receiptStatus;
+    protected sentUrl = SENT_URL;
 
     sent = rxResource({ stream: () => this.service.getOne(this.id) });
 
@@ -35,7 +37,7 @@ export class AnnouncementPage {
         this.error.set(null);
 
         this.service.cancel(this.id).subscribe({
-            next: () => this.router.navigate(["/owner/announcements"]),
+            next: () => this.router.navigateByUrl(SENT_URL),
             error: (err: HttpErrorResponse) => {
                 this.busy.set(false);
                 this.confirming.set(false);

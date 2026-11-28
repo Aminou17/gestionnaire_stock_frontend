@@ -4,6 +4,7 @@ import { rxResource } from "@angular/core/rxjs-interop";
 import { RouterLink } from "@angular/router";
 
 import { Icon } from "../../../../shared/icon/icon";
+import { securityAlerts } from "../security-alert";
 import { SecurityService } from "../security.service";
 
 @Component({
@@ -17,27 +18,23 @@ export class SecurityOverview {
 
     overview = rxResource({ stream: () => this.security.getOverview() });
 
-    // Résumé en une phrase, en tête de page
+    // Résumé en une phrase, en tête de page : orange seulement quand c'est vraiment suspect
     status = computed(() => {
         if (!this.overview.hasValue()) return null;
-        const { failedLogins24h, lockedAccounts } = this.overview.value();
+        const data = this.overview.value();
+        const reasons = securityAlerts(data);
 
-        if (failedLogins24h === 0 && lockedAccounts === 0) {
-            return { tone: "ok", text: "Rien d'anormal ces dernières 24 heures." };
+        if (reasons.length > 0) {
+            return { tone: "warn", text: `À surveiller : ${reasons.join(", ")}.` };
         }
-
-        const parts = [];
-        if (failedLogins24h > 0) {
-            parts.push(
-                `${failedLogins24h} connexion${failedLogins24h > 1 ? "s" : ""} échouée${failedLogins24h > 1 ? "s" : ""}`,
-            );
+        if (data.failedLogins24h > 0) {
+            const count = data.failedLogins24h;
+            return {
+                tone: "ok",
+                text: `Rien d'anormal : ${count} échec${count > 1 ? "s" : ""} de connexion en 24 heures, sans acharnement.`,
+            };
         }
-        if (lockedAccounts > 0) {
-            parts.push(
-                `${lockedAccounts} compte${lockedAccounts > 1 ? "s" : ""} bloqué${lockedAccounts > 1 ? "s" : ""}`,
-            );
-        }
-        return { tone: "warn", text: `À surveiller : ${parts.join(" et ")}.` };
+        return { tone: "ok", text: "Rien d'anormal ces dernières 24 heures." };
     });
 
     // Hauteur des barres : le jour le plus chargé donne 100 %

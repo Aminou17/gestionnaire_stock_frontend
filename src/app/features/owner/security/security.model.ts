@@ -15,6 +15,8 @@ export interface SecurityOverview {
     failedLogins7d: number;
     accessDenied7d: number;
     lockedAccounts: number;
+    // Le plus grand nombre d'échecs sur un même compte en 24 heures
+    topAccountFailures24h: number;
     topShops: { id: number; name: string; failed_logins: number; access_denied: number }[];
     daily: { day: string; failed_logins: number; access_denied: number }[];
 }

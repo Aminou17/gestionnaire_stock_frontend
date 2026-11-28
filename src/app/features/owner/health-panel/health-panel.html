@@ -1,0 +1,105 @@
+<section class="card panel" aria-labelledby="health-title">
+    <div class="panel-head">
+        <h2 id="health-title">Santé des boutiques</h2>
+        <small class="muted">14 derniers jours</small>
+    </div>
+
+    @if (report.isLoading() && !report.hasValue()) {
+        <div class="skeleton row-skeleton"></div>
+        <div class="skeleton row-skeleton"></div>
+    } @else if (report.error() && !report.hasValue()) {
+        <p class="muted empty" role="alert">
+            Impossible de charger la santé des boutiques.
+            <button type="button" class="btn btn-outline btn-sm" (click)="report.reload()">
+                Réessayer
+            </button>
+        </p>
+    } @else if (all().length === 0) {
+        <p class="muted empty">Aucune boutique pour le moment.</p>
+    } @else {
+        <!-- Barre proportionnelle : la part de chaque couleur d'un coup d'oeil -->
+        <div class="meter" aria-hidden="true">
+            @for (item of summary(); track item.level) {
+                <span
+                    [class]="'seg tone-' + tones[item.level]"
+                    [style.flex-grow]="item.count"
+                ></span>
+            }
+        </div>
+
+        <div class="pills" role="group" aria-label="Filtrer par santé">
+            @for (item of summary(); track item.level) {
+                <button
+                    type="button"
+                    class="pill"
+                    [attr.aria-pressed]="filter() === item.level"
+                    (click)="toggle(item.level)"
+                >
+                    <span [class]="'dot tone-' + tones[item.level]" aria-hidden="true"></span>
+                    {{ item.label }}
+                </button>
+            }
+        </div>
+
+        <ul class="rows">
+            @for (shop of visible(); track shop.shop_id) {
+                @let top = topFeatures(shop);
+                @let device = deviceInfo(shop.device);
+                <li>
+                    <a [routerLink]="['/owner/shops', shop.shop_id]" class="row">
+                        <span class="avatar" aria-hidden="true">
+                            {{ shop.name.charAt(0) }}
+                            <span [class]="'dot ring tone-' + tones[shop.health]"></span>
+                        </span>
+
+                        <span class="main">
+                            <span class="name">
+                                <strong>{{ shop.name }}</strong>
+                                @if (hints().get(shop.shop_id); as hint) {
+                                    <small class="muted hint">{{ hint }}</small>
+                                }
+                            </span>
+
+                            <span class="state">
+                                <span [class]="'badge badge-' + tones[shop.health]">
+                                    {{ labels[shop.health] }}
+                                </span>
+                                <small class="days">
+                                    <span aria-hidden="true">{{ shop.days_used_7 }} j / 7</span>
+                                    <span class="sr-only">
+                                        Utilisée {{ shop.days_used_7 }} jours sur les 7 derniers
+                                    </span>
+                                </small>
+                                @if (device) {
+                                    <span class="device" [title]="device.label">
+                                        <app-icon [name]="device.icon" [size]="15" />
+                                        <span class="sr-only">{{ device.label }}</span>
+                                    </span>
+                                }
+                            </span>
+
+                            <span class="features">
+                                @for (feature of top.shown; track feature.key) {
+                                    <span class="feat">{{ feature.label }}</span>
+                                } @empty {
+                                    <small class="muted none">Aucune fonction</small>
+                                }
+                                @if (top.more > 0) {
+                                    <span class="feat more">+{{ top.more }}</span>
+                                }
+                            </span>
+                        </span>
+
+                        <app-icon class="chevron" name="chevron-right" [size]="18" />
+                    </a>
+                </li>
+            }
+        </ul>
+
+        @if (hidden() > 0) {
+            <button type="button" class="btn btn-outline show-all" (click)="showAll.set(true)">
+                Voir les {{ hidden() }} autres
+            </button>
+        }
+    }
+</section>

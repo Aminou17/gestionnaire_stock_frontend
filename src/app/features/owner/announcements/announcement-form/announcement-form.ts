@@ -8,6 +8,7 @@ import { AnnouncementAction } from "../../../../core/announcements/announcement.
 import { AnnouncementService } from "../../../../core/announcements/announcement.service";
 import { PageHeader } from "../../../../layout/page-header/page-header";
 import { OwnerShopService } from "../../owner-shop.service";
+import { SENT_URL } from "../sent-url";
 
 // Écrire un envoi, tout de suite ou programmé ; la même page modifie un envoi pas encore parti
 @Component({
@@ -25,7 +26,7 @@ export class AnnouncementForm {
     protected id = Number(this.route.snapshot.paramMap.get("id")) || null;
     // Depuis la fiche d'une boutique, elle est déjà choisie
     private presetShop = Number(this.route.snapshot.queryParamMap.get("shop")) || null;
-    protected back = this.id ? `/owner/announcements/${this.id}` : "/owner/announcements";
+    protected back = this.id ? `/owner/announcements/${this.id}` : SENT_URL;
 
     subject = signal("");
     body = signal("");

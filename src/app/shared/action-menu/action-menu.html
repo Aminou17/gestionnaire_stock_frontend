@@ -22,6 +22,12 @@
     @if (title()) {
         <strong class="sheet-title">{{ title() }}</strong>
     }
+    @if (note()) {
+        <p class="note">
+            <app-icon name="wifi-off" [size]="14" />
+            {{ note() }}
+        </p>
+    }
 
     @for (item of items(); track item.id) {
         @if (item.href) {

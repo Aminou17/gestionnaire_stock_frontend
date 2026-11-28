@@ -2,6 +2,7 @@ import { HttpErrorResponse } from "@angular/common/http";
 import { DatePipe, NgClass } from "@angular/common";
 import { Component, ElementRef, computed, inject, signal, viewChild } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
+import { firstValueFrom } from "rxjs";
 import { FormsModule } from "@angular/forms";
 import { ActivatedRoute, Router, RouterLink } from "@angular/router";
 
@@ -10,10 +11,12 @@ import { PageHeader } from "../../../layout/page-header/page-header";
 import { ActionItem, ActionMenu } from "../../../shared/action-menu/action-menu";
 import { Icon } from "../../../shared/icon/icon";
 import { ShopAccount } from "../owned-shop.model";
+import { ShopHealthCard } from "../shop-health/shop-health";
 import { ShopMessages } from "../shop-messages/shop-messages";
 import { OwnerShopService } from "../owner-shop.service";
-import { accessStateOf } from "../trial-state";
+import { shopStateOf, stateText } from "../shop-state";
 import { copyText } from "../../../shared/copy-text";
+import { ToastService } from "../../../shared/toast/toast.service";
 import { getBackLink } from "../../../core/back-link";
 
 @Component({
@@ -27,6 +30,7 @@ import { getBackLink } from "../../../core/back-link";
         Icon,
         ActionMenu,
         ShopMessages,
+        ShopHealthCard,
     ],
     templateUrl: "./shop-page.html",
     styleUrls: ["../../../shared/dialog/dialog.css", "./shop-page.css"],
@@ -35,6 +39,7 @@ export class ShopPage {
     protected back = getBackLink("/owner/shops", "Retour aux boutiques");
     private owner = inject(OwnerShopService);
     private router = inject(Router);
+    private toast = inject(ToastService);
     private id = Number(inject(ActivatedRoute).snapshot.paramMap.get("id"));
 
     private suspendDialog = viewChild.required<ElementRef<HTMLDialogElement>>("suspendDialog");
@@ -56,23 +61,41 @@ export class ShopPage {
         const left = Math.ceil(
             (new Date(deletedAt).getTime() + 90 * 86_400_000 - Date.now()) / 86_400_000,
         );
+        // Date passée : l'effacement attend la prochaine tâche de nettoyage du serveur
+        if (left <= 0) return "Effacement en cours";
         return left > 1 ? `Effacée pour de bon dans ${left} jours` : "Effacée pour de bon demain";
     });
 
-    // Un seul statut lisible : supprimée, suspendue, essai ou paiement en cours, sinon active
+    // Le même état que dans la liste des boutiques
     status = computed(() => {
         if (!this.shop.hasValue()) return null;
-        const detail = this.shop.value();
-
-        if (detail.deleted_at) return { label: "Supprimée", badge: "danger" };
-        if (detail.status === "SUSPENDED") return { label: "Suspendue", badge: "warning" };
-
-        const access = accessStateOf(detail);
-        if (!access) return { label: "Active", badge: "success" };
-
-        const badges = { ok: "success", info: "primary", warn: "warning", ended: "danger" };
-        return { label: access.label, badge: badges[access.tone] };
+        const state = shopStateOf(this.shop.value());
+        return { label: stateText(state), tone: state.tone };
     });
+
+    // Comptes actifs en ligne, comptes supprimés repliés en bas
+    activeAccounts = computed(() =>
+        this.shop.hasValue() ? this.shop.value().users.filter((u) => u.is_active) : [],
+    );
+    deletedAccounts = computed(() =>
+        this.shop.hasValue() ? this.shop.value().users.filter((u) => !u.is_active) : [],
+    );
+    showDeleted = signal(false);
+
+    accountItems: ActionItem[] = [
+        { id: "link", label: "Envoyer un lien par e-mail", icon: "mail" },
+        { id: "temp", label: "Mot de passe provisoire", icon: "key" },
+    ];
+
+    onAccountMenu(action: string, account: ShopAccount) {
+        if (action === "link") this.sendLink(account);
+        else if (action === "temp") this.askTempPassword(account);
+    }
+
+    initials(name: string) {
+        const words = name.trim().split(/\s+/);
+        return ((words[0]?.[0] ?? "") + (words[1]?.[0] ?? "")).toUpperCase();
+    }
 
     menuItems = computed<ActionItem[]>(() => [
         this.shop.hasValue() && this.shop.value().status === "SUSPENDED"
@@ -87,24 +110,24 @@ export class ShopPage {
         else if (action === "delete") this.askDelete();
     }
 
-    // Résultat des actions de la page (lien envoyé, essai modifié)
-    message = signal<{ ok: boolean; text: string } | null>(null);
+    // Les réussites passent par un toast ; les erreurs restent affichées en haut de la page
+    error = signal<string | null>(null);
     busy = signal(false);
 
     private fail(err: HttpErrorResponse, fallback: string) {
         this.busy.set(false);
-        this.message.set({ ok: false, text: err.error?.message ?? fallback });
+        this.error.set(err.error?.message ?? fallback);
     }
 
     // Lien envoyé par e-mail à la personne
     sendLink(account: ShopAccount) {
         this.busy.set(true);
-        this.message.set(null);
+        this.error.set(null);
 
         this.owner.sendResetLink(this.id, account.id).subscribe({
             next: (res) => {
                 this.busy.set(false);
-                this.message.set({ ok: true, text: res.message });
+                this.toast.show(res.message);
             },
             error: (err: HttpErrorResponse) => this.fail(err, "Impossible d'envoyer le lien."),
         });
@@ -180,41 +203,53 @@ export class ShopPage {
         );
     }
 
-    // Essai : durée à partir d'aujourd'hui, vide pour le retirer
-    trialDays = signal<number | null>(null);
+    // Abonnement : ce que voit le propriétaire en premier dans le bloc
+    access = computed(() => {
+        if (!this.shop.hasValue()) return null;
+        const shop = this.shop.value();
+        const state = shopStateOf(shop);
 
-    saveTrial() {
-        const days = this.trialDays();
-        if (days !== null && (!Number.isInteger(days) || days < 1 || days > 365)) {
-            this.message.set({ ok: false, text: "Indiquez un nombre de jours entre 1 et 365." });
-            return;
+        let title = "Accès sans date de fin";
+        if (shop.access_ends_at) {
+            // access_ends_at est le premier instant sans accès : le dernier jour est la veille
+            const lastDay = new Date(new Date(shop.access_ends_at).getTime() - 1000);
+            const ended = lastDay.getTime() < Date.now();
+            title = `${ended ? "Accès terminé le" : "Accès jusqu'au"} ${this.dayLabel(lastDay)}`;
         }
 
-        this.busy.set(true);
-        this.message.set(null);
+        // La phrase du dessous dit ce qui reste, sans répéter la date
+        let note = "Ni essai ni paiement enregistré";
+        if (shop.access_ends_at && (state.state === "paid" || state.state === "trial")) {
+            const days = Math.ceil(
+                (new Date(shop.access_ends_at).getTime() - Date.now()) / 86_400_000,
+            );
+            const left = `encore ${days} jour${days > 1 ? "s" : ""}`;
+            note = state.state === "paid" ? `Payée, ${left}` : `Essai gratuit, ${left}`;
+        } else if (state.state === "suspended") {
+            note = "Suspendue : plus personne ne peut s'y connecter";
+        } else if (state.detail) {
+            note = `${state.label}, ${state.detail}`;
+        }
 
-        this.owner.setTrial(this.id, days).subscribe({
-            next: () => {
-                this.busy.set(false);
-                this.trialDays.set(null);
-                this.message.set({
-                    ok: true,
-                    text:
-                        days === null
-                            ? "Essai retiré."
-                            : `Essai de ${days} jours à partir d'aujourd'hui.`,
-                });
-                this.shop.reload();
-            },
-            error: (err: HttpErrorResponse) => this.fail(err, "Impossible de changer l'essai."),
-        });
-    }
+        return { title, note, tone: state.tone };
+    });
 
-    // Payé jusqu'au : date choisie, ou prolongation à partir de la dernière date payée (ou d'aujourd'hui)
-    paidUntil = signal("");
-
-    extendPaid(months: number) {
+    // Les trois durées proposées, avec la nouvelle date affichée sur le bouton
+    extensions = computed(() => {
         const current = this.shop.hasValue() ? this.shop.value().paid_until : null;
+        return [
+            { months: 1, label: "+1 mois" },
+            { months: 3, label: "+3 mois" },
+            { months: 12, label: "+1 an" },
+        ].map((option) => {
+            const date = this.extendedDate(current, option.months);
+            const until = this.dayLabel(this.toDate(date));
+            return { ...option, date, until, aria: `${option.label}, accès jusqu'au ${until}` };
+        });
+    });
+
+    // Prolonge à partir de la dernière date payée si elle est à venir, sinon d'aujourd'hui
+    extendedDate(current: string | null, months: number) {
         const today = new Date().toISOString().slice(0, 10);
         const base = current && current >= today ? current : today;
 
@@ -226,29 +261,25 @@ export class ShopPage {
         ).getUTCDate();
         target.setUTCDate(Math.min(day, lastDay));
 
-        this.paidUntil.set(target.toISOString().slice(0, 10));
+        return target.toISOString().slice(0, 10);
     }
 
-    savePaidUntil(remove = false) {
-        const value = remove ? null : this.paidUntil();
-        if (!remove && !/^\d{4}-\d{2}-\d{2}$/.test(value ?? "")) {
-            this.message.set({ ok: false, text: "Choisissez une date ou une durée." });
-            return;
-        }
+    extend(date: string) {
+        this.savePaidUntil(date);
+    }
 
+    savePaidUntil(value: string | null) {
         this.busy.set(true);
-        this.message.set(null);
+        this.error.set(null);
 
         this.owner.setPaidUntil(this.id, value).subscribe({
             next: () => {
                 this.busy.set(false);
-                this.paidUntil.set("");
-                this.message.set({
-                    ok: true,
-                    text: value
-                        ? `Accès payé jusqu'au ${new Date(`${value}T12:00:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })} inclus.`
-                        : "Date de paiement retirée.",
-                });
+                this.toast.show(
+                    value
+                        ? `Accès payé jusqu'au ${this.dayLabel(this.toDate(value), true)} inclus`
+                        : "Date de paiement retirée",
+                );
                 this.shop.reload();
             },
             error: (err: HttpErrorResponse) =>
@@ -256,8 +287,90 @@ export class ShopPage {
         });
     }
 
+    // Réglage libre, replié sous le lien "Autre date ou jours d'essai"
+    moreOpen = signal(false);
+    paidUntil = signal("");
+    trialDays = signal<number | null>(null);
+    formError = signal<string | null>(null);
+
+    toggleMore() {
+        const opening = !this.moreOpen();
+        this.moreOpen.set(opening);
+        this.formError.set(null);
+
+        // La date proposée est celle déjà enregistrée : on la corrige plutôt que de la retaper
+        if (opening && this.shop.hasValue()) {
+            this.paidUntil.set(this.shop.value().paid_until ?? "");
+            this.trialDays.set(null);
+        }
+    }
+
+    // Un seul bouton pour la date payée et les jours d'essai : on n'envoie que ce qui a changé
+    async saveMore() {
+        const current = this.shop.hasValue() ? this.shop.value().paid_until : null;
+        const date = this.paidUntil();
+        const days = this.trialDays();
+        const dateChanged = !!date && date !== current;
+
+        if (days !== null && (!Number.isInteger(days) || days < 1 || days > 365)) {
+            this.formError.set("Indiquez un nombre de jours d'essai entre 1 et 365.");
+            return;
+        }
+        if (!dateChanged && days === null) {
+            this.formError.set("Choisissez une date ou un nombre de jours d'essai.");
+            return;
+        }
+
+        this.busy.set(true);
+        this.formError.set(null);
+
+        try {
+            if (dateChanged) await firstValueFrom(this.owner.setPaidUntil(this.id, date));
+            if (days !== null) await firstValueFrom(this.owner.setTrial(this.id, days));
+
+            this.toast.show("Abonnement enregistré");
+            this.moreOpen.set(false);
+            this.shop.reload();
+        } catch (err) {
+            const message = err instanceof HttpErrorResponse ? err.error?.message : null;
+            this.formError.set(message ?? "Impossible d'enregistrer l'abonnement.");
+        } finally {
+            this.busy.set(false);
+        }
+    }
+
+    removeTrial() {
+        this.busy.set(true);
+        this.formError.set(null);
+
+        this.owner.setTrial(this.id, null).subscribe({
+            next: () => {
+                this.busy.set(false);
+                this.toast.show("Essai retiré");
+                this.moreOpen.set(false);
+                this.shop.reload();
+            },
+            error: (err: HttpErrorResponse) => this.fail(err, "Impossible de retirer l'essai."),
+        });
+    }
+
+    // Les dates AAAA-MM-JJ sont lues à midi pour éviter un décalage de fuseau
+    private toDate(day: string) {
+        return new Date(`${day}T12:00:00`);
+    }
+
+    // "12 déc.", avec l'année seulement si ce n'est pas celle en cours
+    private dayLabel(date: Date, long = false) {
+        const otherYear = date.getFullYear() !== new Date().getFullYear();
+        return date.toLocaleDateString("fr-FR", {
+            day: "numeric",
+            month: long ? "long" : "short",
+            year: otherYear || long ? "numeric" : undefined,
+        });
+    }
+
     askSuspend() {
-        this.message.set(null);
+        this.error.set(null);
         this.suspendDialog().nativeElement.showModal();
     }
 
@@ -268,7 +381,7 @@ export class ShopPage {
 
     setStatus(status: "ACTIVE" | "SUSPENDED") {
         this.busy.set(true);
-        this.message.set(null);
+        this.error.set(null);
 
         this.owner.setStatus(this.id, status).subscribe({
             next: () => {
@@ -286,7 +399,7 @@ export class ShopPage {
     }
 
     askDelete() {
-        this.message.set(null);
+        this.error.set(null);
         this.deleteDialog().nativeElement.showModal();
     }
 
@@ -313,12 +426,12 @@ export class ShopPage {
 
     restore() {
         this.busy.set(true);
-        this.message.set(null);
+        this.error.set(null);
 
         this.owner.restoreShop(this.id).subscribe({
             next: () => {
                 this.busy.set(false);
-                this.message.set({ ok: true, text: "Boutique restaurée." });
+                this.toast.show("Boutique restaurée");
                 this.shop.reload();
             },
             error: (err: HttpErrorResponse) =>

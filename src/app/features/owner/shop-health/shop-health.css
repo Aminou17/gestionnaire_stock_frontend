@@ -1,0 +1,185 @@
+:host {
+    display: block;
+}
+
+.block {
+    display: grid;
+    gap: 12px;
+    padding: 16px;
+}
+
+.head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+h2 {
+    margin: 0;
+    font-size: var(--fs-lead);
+}
+
+h3 {
+    margin: 0 0 8px;
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+}
+
+h3 small {
+    margin-left: 4px;
+    font-weight: var(--fw-regular);
+}
+
+.empty {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+}
+
+.summary {
+    display: grid;
+    gap: 2px;
+}
+
+.summary small {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+}
+
+.device {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* Frise des 14 jours, à la manière d'un calendrier d'activité */
+.strip {
+    display: grid;
+    grid-template-columns: repeat(14, minmax(0, 1fr));
+    gap: 4px;
+    max-width: 420px;
+}
+
+.cell {
+    height: 14px;
+    border-radius: 4px;
+    background: var(--neutral-soft);
+}
+
+.cell.used {
+    background: var(--primary);
+}
+
+.pending {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 0;
+}
+
+.pending app-icon {
+    margin-top: 1px;
+}
+
+/* Démarrage et fonctions : l'un sous l'autre sur téléphone, côte à côte ensuite */
+.parts {
+    display: grid;
+    gap: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+}
+
+.steps,
+.features {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.steps {
+    display: grid;
+    gap: 8px;
+}
+
+.steps li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 24px;
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+}
+
+.steps li.done {
+    color: var(--text);
+}
+
+.check {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border: 1.5px solid var(--border);
+    border-radius: 50%;
+}
+
+.done .check {
+    border-color: var(--success);
+    background: var(--success);
+    color: #fff;
+}
+
+.step-label {
+    flex: 1;
+}
+
+.step-value {
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.features {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.feat {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px var(--border);
+    color: var(--text-muted);
+    font-size: var(--fs-caption);
+}
+
+.feat.used {
+    background: var(--primary-soft);
+    box-shadow: none;
+    color: var(--primary-text);
+}
+
+.feat-days {
+    opacity: 0.75;
+    font-variant-numeric: tabular-nums;
+}
+
+.line {
+    height: 18px;
+    border-radius: 6px;
+}
+
+@media (min-width: 760px) {
+    .parts {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 24px;
+    }
+}

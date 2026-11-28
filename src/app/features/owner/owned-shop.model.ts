@@ -145,3 +145,36 @@ export interface SubscriptionsState {
     // Dernier changement ; null si jamais activés
     changedAt: string | null;
 }
+
+// Santé d'une boutique, calculée par l'API sur les 14 derniers jours
+export type ShopHealthLevel = "green" | "orange" | "red" | "new";
+
+// Une grande fonction de l'application et le nombre de jours où elle a servi (30 jours)
+export interface FeatureUse {
+    key: string;
+    label: string;
+    used: boolean;
+    days: number;
+}
+
+// Seulement des comptes et des dates : jamais le détail des ventes, des produits ou des clients
+export interface ShopHealth {
+    shop_id: number;
+    name: string;
+    health: ShopHealthLevel;
+    days_used_7: number;
+    days_used_14: number;
+    last_sale_at: string | null;
+    features: FeatureUse[];
+    // Jours (AAAA-MM-JJ) où au moins une page a été ouverte, sur 30 jours
+    active_days: string[];
+    startup: {
+        installed: boolean;
+        products: number;
+        active_employees: number;
+        first_sale_at: string | null;
+    };
+    // Appareil le plus utilisé ces 30 derniers jours, null si inconnu
+    device: "phone" | "tablet" | "desktop" | null;
+    pending: { sales: number; since: string | null; too_long: boolean };
+}

@@ -14,6 +14,7 @@ import {
     isManualMovement,
 } from "../../../core/stock/stock-movement.model";
 import { StockMovementService } from "../../../core/stock/stock-movement.service";
+import { NetworkService } from "../../../core/offline/network.service";
 
 // Derniers mouvements d'un produit, en bas de sa fiche
 @Component({
@@ -24,6 +25,7 @@ import { StockMovementService } from "../../../core/stock/stock-movement.service
 })
 export class ProductMovements {
     private movementService = inject(StockMovementService);
+    private network = inject(NetworkService);
 
     productId = input.required<number>();
 
@@ -67,6 +69,7 @@ export class ProductMovements {
     total = computed(() => (this.movements.hasValue() ? this.movements.value().total : 0));
 
     errorMessage = computed(() => {
+        if (!this.network.online()) return "Historique pas encore gardé sur cet appareil.";
         const err = this.movements.error();
         if (err instanceof HttpErrorResponse && err.error?.message) return err.error.message;
         return "Impossible de charger les mouvements.";

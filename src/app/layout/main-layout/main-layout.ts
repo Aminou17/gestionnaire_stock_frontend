@@ -12,6 +12,7 @@ import { Toast } from "../../shared/toast/toast";
 import { FeatureLocked } from "../feature-locked/feature-locked";
 import { AccessBanner } from "../access-banner/access-banner";
 import { OfflineBanner } from "../offline-banner/offline-banner";
+import { DemoBanner } from "../demo-banner/demo-banner";
 import { NetworkService } from "../../core/offline/network.service";
 import { OfflineCatalogService } from "../../core/offline/offline-catalog.service";
 import { SaleOutboxService } from "../../core/offline/sale-outbox.service";
@@ -27,12 +28,14 @@ import { SaleOutboxService } from "../../core/offline/sale-outbox.service";
         Toast,
         AccessBanner,
         OfflineBanner,
+        DemoBanner,
         FeatureLocked,
     ],
     template: `
         <app-sidebar />
         <main [class.collapsed]="layout.collapsed()">
             <app-offline-banner />
+            <app-demo-banner />
             <app-access-banner />
             <router-outlet />
         </main>
