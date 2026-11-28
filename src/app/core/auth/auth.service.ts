@@ -342,6 +342,11 @@ export class AuthService {
         this.router.navigate(["/"], { queryParams: { demo: "terminee" } });
     }
 
+    // Créer ma boutique : la démo se ferme sur cet appareil et l'inscription officielle s'ouvre
+    leaveDemo() {
+        this.closeSession("/register");
+    }
+
     private openSession(res: LoginResponse, remember: boolean) {
         this.clearSession();
         this.storage = remember ? localStorage : sessionStorage;
@@ -417,7 +422,10 @@ export class AuthService {
 
     logout() {
         this.logoutAsked.set(false);
+        this.closeSession("/login");
+    }
 
+    private closeSession(next: string) {
         // La session de l'appareil est fermée côté serveur ; sans réseau, elle expirera seule
         const refreshToken = this.refreshToken;
         if (refreshToken) {
@@ -427,7 +435,7 @@ export class AuthService {
         }
 
         this.clearSession();
-        this.router.navigate(["/login"]);
+        this.router.navigate([next]);
     }
 
     // Ferme les sessions de tous les appareils, puis celle-ci

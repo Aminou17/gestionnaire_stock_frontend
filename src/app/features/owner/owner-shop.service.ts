@@ -69,11 +69,9 @@ export class OwnerShopService {
         return this.http.get<ShopUsage>(`${API_URL}/shops/${id}/usage`, { params: { days } });
     }
 
-    // Démonstrations sans compte : ouvertes en ce moment et gardées sur 7 jours
+    // Démonstrations sans compte : ouvertes en ce moment
     getDemoStats() {
-        return this.http.get<{ active: number; convertedThisWeek: number }>(
-            `${API_URL}/shops/stats/demos`,
-        );
+        return this.http.get<{ active: number }>(`${API_URL}/shops/stats/demos`);
     }
 
     // Santé de toutes les boutiques, les plus en difficulté d'abord

@@ -83,7 +83,7 @@ describe("DemoService", () => {
         expect(auth.isDemo()).toBe(false);
     });
 
-    it("should remind once, in the demo only, that the first product will be erased", () => {
+    it("should remind once, in the demo only, that nothing is kept", () => {
         const toast = TestBed.inject(ToastService);
 
         expect(service.remindFirstProduct()).toBe(false);
@@ -91,31 +91,25 @@ describe("DemoService", () => {
         auth.openDemoSession(demoSession());
 
         expect(service.remindFirstProduct()).toBe(true);
-        expect(toast.message()).toContain("sera effacé avec la démo");
+        expect(toast.message()).toContain("rien ne sera gardé");
+        const leave = vi.spyOn(auth, "leaveDemo").mockImplementation(() => {});
         toast.runAction();
-        expect(service.keepOpen()).toBe(true);
+        expect(leave).toHaveBeenCalled();
 
         expect(service.remindFirstProduct()).toBe(false);
     });
 
-    it("should send the keep form to the API", () => {
-        service
-            .keep({
-                shopName: "Chez Fatou",
-                adminName: "Fatou Ouédraogo",
-                email: "fatou@exemple-boutique.test",
-                password: "Boutique-2026!",
-                phone: "+226 70 12 34 56",
-                country: "Burkina Faso",
-                keepAdditions: false,
-                website: "",
-                elapsedMs: 9000,
-            })
-            .subscribe();
+    it("should close the demo and open the sign-up page", () => {
+        const navigate = vi.spyOn(TestBed.inject(Router), "navigate").mockResolvedValue(true);
+        auth.openDemoSession(demoSession());
 
-        const req = httpMock.expectOne("/api/demo/convert");
-        expect(req.request.method).toBe("POST");
-        expect(req.request.body.keepAdditions).toBe(false);
-        req.flush({ verificationRequired: true, email: "fatou@exemple-boutique.test" });
+        auth.leaveDemo();
+
+        const req = httpMock.expectOne("/api/auth/logout");
+        expect(req.request.body).toEqual({ refreshToken: "session" });
+        req.flush({});
+        expect(auth.isDemo()).toBe(false);
+        expect(auth.isLoggedIn()).toBe(false);
+        expect(navigate).toHaveBeenCalledWith(["/register"]);
     });
 });

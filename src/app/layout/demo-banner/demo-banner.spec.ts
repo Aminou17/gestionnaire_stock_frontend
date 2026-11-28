@@ -1,31 +1,26 @@
 import { TestBed } from "@angular/core/testing";
-import { CUSTOM_ELEMENTS_SCHEMA, signal } from "@angular/core";
+import { signal } from "@angular/core";
 
 import { DemoBanner } from "./demo-banner";
 import { Access, AuthService } from "../../core/auth/auth.service";
-import { DemoService } from "../../core/demo/demo.service";
-import { Icon } from "../../shared/icon/icon";
 
 describe("DemoBanner", () => {
     const access = signal<Access | null>(null);
-    const keepOpen = signal(false);
+    const leaveDemo = vi.fn();
 
     async function render(value: Access | null) {
         access.set(value);
-        keepOpen.set(false);
+        leaveDemo.mockClear();
 
         await TestBed.configureTestingModule({
             imports: [DemoBanner],
             providers: [
-                { provide: AuthService, useValue: { access, isDemo: () => !!access()?.demo } },
-                { provide: DemoService, useValue: { keepOpen } },
+                {
+                    provide: AuthService,
+                    useValue: { access, isDemo: () => !!access()?.demo, leaveDemo },
+                },
             ],
-        })
-            // La fenêtre a ses propres tests : ici on vérifie seulement qu'elle s'ouvre
-            .overrideComponent(DemoBanner, {
-                set: { imports: [Icon], schemas: [CUSTOM_ELEMENTS_SCHEMA] },
-            })
-            .compileComponents();
+        }).compileComponents();
 
         const fixture = TestBed.createComponent(DemoBanner);
         fixture.detectChanges();
@@ -63,11 +58,13 @@ describe("DemoBanner", () => {
         expect(page.querySelector(".banner.urgent")).not.toBeNull();
     });
 
-    it("should open the keep dialog", async () => {
+    it("should leave the demo to create a real shop", async () => {
         const page = await render(demo(10));
+        const button = page.querySelector(".create") as HTMLButtonElement;
 
-        (page.querySelector(".keep") as HTMLButtonElement).click();
+        expect(button.textContent).toContain("Créer ma boutique");
+        button.click();
 
-        expect(keepOpen()).toBe(true);
+        expect(leaveDemo).toHaveBeenCalled();
     });
 });

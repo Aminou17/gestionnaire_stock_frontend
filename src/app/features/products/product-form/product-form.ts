@@ -453,7 +453,7 @@ export class ProductForm {
                 next: () => {
                     this.saving.set(false);
                     this.saved.emit(this.productId()!);
-                    // Dans la démo, le premier produit ajouté rappelle qu'il sera effacé
+                    // Dans la démo, le premier produit ajouté rappelle que rien ne sera gardé
                     if (id || !this.demo.remindFirstProduct()) {
                         this.toast.show(id ? "Produit enregistré" : "Produit ajouté");
                     }

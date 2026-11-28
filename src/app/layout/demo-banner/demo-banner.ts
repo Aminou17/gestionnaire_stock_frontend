@@ -1,22 +1,19 @@
 import { Component, DestroyRef, computed, inject, signal } from "@angular/core";
 
 import { AuthService } from "../../core/auth/auth.service";
-import { DemoService } from "../../core/demo/demo.service";
 import { Icon } from "../../shared/icon/icon";
-import { KeepShopDialog } from "./keep-shop-dialog/keep-shop-dialog";
 
 const HOUR = 3_600_000;
 
 // Bandeau de la boutique de démonstration : toujours visible, avec le temps qui reste avant l'effacement
 @Component({
     selector: "app-demo-banner",
-    imports: [Icon, KeepShopDialog],
+    imports: [Icon],
     templateUrl: "./demo-banner.html",
     styleUrl: "./demo-banner.css",
 })
 export class DemoBanner {
     protected auth = inject(AuthService);
-    protected demo = inject(DemoService);
 
     // Recalculé chaque minute pour que "23 h" devienne "22 h" sans recharger
     private now = signal(Date.now());

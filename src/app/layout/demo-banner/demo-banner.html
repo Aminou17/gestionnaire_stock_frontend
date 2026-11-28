@@ -8,13 +8,9 @@
                 <span class="muted">effacée {{ left }}</span>
             }
         </span>
-        <button type="button" class="keep" (click)="demo.keepOpen.set(true)">
+        <button type="button" class="create" (click)="auth.leaveDemo()">
             <app-icon name="store" [size]="16" />
-            Garder ma boutique
+            Créer ma boutique
         </button>
     </div>
-
-    @if (demo.keepOpen()) {
-        <app-keep-shop-dialog (closed)="demo.keepOpen.set(false)" />
-    }
 }

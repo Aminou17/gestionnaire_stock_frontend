@@ -44,7 +44,7 @@
     font-weight: var(--fw-semibold);
 }
 
-.keep {
+.create {
     flex: none;
     display: inline-flex;
     align-items: center;
@@ -60,11 +60,11 @@
     cursor: pointer;
 }
 
-.keep:hover {
+.create:hover {
     filter: brightness(1.08);
 }
 
-.keep:focus-visible {
+.create:focus-visible {
     outline: 2px solid var(--tone);
     outline-offset: 2px;
 }
@@ -86,7 +86,7 @@
 
 @media (max-width: 400px) {
     .sep,
-    .keep app-icon {
+    .create app-icon {
         display: none;
     }
 

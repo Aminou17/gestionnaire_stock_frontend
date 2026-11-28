@@ -7,29 +7,6 @@ import { API_URL } from "../api.config";
 import { AuthService, LoginResponse } from "../auth/auth.service";
 import { ToastService } from "../../shared/toast/toast.service";
 
-// Ajouts du visiteur, gardés s'il choisit "Garder mes ajouts"
-export interface DemoAdditions {
-    products: number;
-    customers: number;
-    categories: number;
-    suppliers: number;
-}
-
-export interface DemoInfo {
-    expiresAt: string;
-    additions: DemoAdditions;
-}
-
-export interface KeepShopData {
-    shopName: string;
-    adminName: string;
-    email: string;
-    password: string;
-    phone: string;
-    country: string;
-    keepAdditions: boolean;
-}
-
 // L'écran d'attente reste au moins ce temps : les étapes ont le temps de se lire
 const MIN_WAIT_MS = 1400;
 
@@ -44,9 +21,6 @@ export class DemoService {
     // Écran d'attente affiché pendant la création
     starting = signal(false);
     error = signal<string | null>(null);
-
-    // Ouverte par la bannière, depuis n'importe quelle page
-    keepOpen = signal(false);
 
     // website : champ piège rempli seulement par un robot
     start(website = "") {
@@ -78,7 +52,7 @@ export class DemoService {
         });
     }
 
-    // Premier produit ajouté dans la démo : on rappelle qu'il sera effacé, une seule fois par démo.
+    // Premier produit ajouté dans la démo : on rappelle que rien ne sera gardé, une seule fois par démo.
     // Renvoie false hors démo, pour que l'appelant affiche son message habituel.
     remindFirstProduct() {
         const userId = this.auth.user()?.id;
@@ -88,23 +62,10 @@ export class DemoService {
         if (localStorage.getItem(key)) return false;
 
         localStorage.setItem(key, "1");
-        this.toast.show(
-            "Ce produit sera effacé avec la démo. Gardez votre boutique pour le conserver.",
-            8000,
-            { label: "Garder", run: () => this.keepOpen.set(true) },
-        );
+        this.toast.show("Démo : rien ne sera gardé. Créez votre boutique.", 8000, {
+            label: "Créer",
+            run: () => this.auth.leaveDemo(),
+        });
         return true;
-    }
-
-    info() {
-        return this.http.get<DemoInfo>(`${API_URL}/demo`);
-    }
-
-    // La boutique devient une vraie boutique ; un code part par e-mail pour se reconnecter
-    keep(data: KeepShopData & { website: string; elapsedMs: number }) {
-        return this.http.post<{ verificationRequired: true; email: string }>(
-            `${API_URL}/demo/convert`,
-            data,
-        );
     }
 }

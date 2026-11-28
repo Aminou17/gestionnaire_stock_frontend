@@ -45,11 +45,7 @@ describe("OwnerStats", () => {
         const getMargins = vi.fn((days: number) => of({ days, rows: [] }));
         const getUsage = vi.fn((days: number) => of({ days, rows: [] }));
 
-        const fixture = await setup(
-            () => of({ active: 3, convertedThisWeek: 1 }),
-            getMargins,
-            getUsage,
-        );
+        const fixture = await setup(() => of({ active: 3 }), getMargins, getUsage);
         const el = fixture.nativeElement as HTMLElement;
 
         expect(el.textContent).toContain("Marge par boutique");
@@ -71,9 +67,7 @@ describe("OwnerStats", () => {
         const fixture = await setup(
             () => {
                 calls += 1;
-                return calls === 1
-                    ? throwError(() => new Error("hors ligne"))
-                    : of({ active: 2, convertedThisWeek: 0 });
+                return calls === 1 ? throwError(() => new Error("hors ligne")) : of({ active: 2 });
             },
             vi.fn(() => of({ days: 30, rows: [] })),
             vi.fn(() => of({ days: 30, rows: [] })),
