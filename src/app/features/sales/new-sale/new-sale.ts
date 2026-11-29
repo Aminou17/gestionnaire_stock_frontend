@@ -23,7 +23,7 @@ import { isUnreachable } from "../../../core/offline/network.interceptor";
 import { NetworkService } from "../../../core/offline/network.service";
 import { OfflineCatalogService } from "../../../core/offline/offline-catalog.service";
 import { SaleOutboxService } from "../../../core/offline/sale-outbox.service";
-import { Customer } from "../../../core/customers/customer.model";
+import { Customer, DuplicatePhone } from "../../../core/customers/customer.model";
 import { CustomerService } from "../../../core/customers/customer.service";
 import { PaymentMethod } from "../../../core/sales/sale.model";
 import { SaleService } from "../../../core/sales/sale.service";
@@ -61,6 +61,10 @@ export const getMinPrice = (product: Product) =>
     product.pricing_mode === "NEGOTIABLE"
         ? product.sale_price - product.max_discount
         : product.sale_price;
+
+// Un numéro d'au moins 8 chiffres : de quoi rappeler le client (même règle que le serveur)
+const hasPhoneNumber = (phone: string | null | undefined) =>
+    (phone ?? "").replace(/\D/g, "").length >= 8;
 
 @Component({
     selector: "app-new-sale",
@@ -238,12 +242,18 @@ export class NewSale {
         return /^[0-9+\-.() ]+$/.test(text) ? { name: "", phone: text } : { name: text, phone: "" };
     });
     hasCustomer = computed(() => this.customer() !== null || this.customerText().trim() !== "");
-    // Un paiement partiel laisse une dette : il faut un client qu'on peut relancer
-    canChase = computed(
-        () =>
-            this.customer() !== null ||
-            (this.customerText().trim() !== "" && this.customerPhoneText().trim() !== ""),
-    );
+    // Un paiement partiel laisse une dette : il faut un client avec un numéro pour le relancer
+    canChase = computed(() => {
+        const chosen = this.customer();
+        const typedPhone = hasPhoneNumber(this.customerPhoneText());
+        if (chosen) return hasPhoneNumber(chosen.phone) || typedPhone;
+        return this.customerText().trim() !== "" && typedPhone;
+    });
+    // Fiche choisie sans numéro : on le demande pour un crédit, il sera enregistré sur la fiche
+    needsPhone = computed(() => {
+        const chosen = this.customer();
+        return this.showDeposit() && chosen !== null && !hasPhoneNumber(chosen.phone);
+    });
 
     onCustomerInput(value: string) {
         this.customerText.set(value);
@@ -265,6 +275,7 @@ export class NewSale {
     }
 
     chooseCustomer(customer: Customer) {
+        this.deletedCustomer.set(null);
         this.customer.set(customer);
         this.customerText.set("");
         this.customerPhoneText.set("");
@@ -292,6 +303,32 @@ export class NewSale {
 
     changeCustomer() {
         this.customer.set(null);
+        this.customerPhoneText.set("");
+    }
+
+    // Le numéro saisi est celui d'une fiche supprimée : seul l'admin peut la réactiver
+    deletedCustomer = signal<DuplicatePhone | null>(null);
+    restoring = signal(false);
+
+    restoreDeletedCustomer() {
+        const deleted = this.deletedCustomer();
+        if (!deleted || this.restoring()) return;
+
+        this.restoring.set(true);
+        this.customerService
+            .restoreCustomer(deleted.id)
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe({
+                next: (customer) => {
+                    this.restoring.set(false);
+                    this.chooseCustomer(customer);
+                    this.error.set(null);
+                },
+                error: (err: HttpErrorResponse) => {
+                    this.restoring.set(false);
+                    this.error.set(err.error?.message ?? "Impossible de réactiver la fiche.");
+                },
+            });
     }
 
     // Paiement partiel : montant payé maintenant, vide ou 0 = toute la vente reste à crédit
@@ -305,8 +342,10 @@ export class NewSale {
         const deposit = this.deposit();
         if (deposit === null) return null;
         if (deposit > this.total()) return "L'acompte dépasse le total de la vente.";
-        if (this.needsClient())
+        if (this.needsClient()) {
+            if (this.needsPhone()) return "Ajoutez le numéro du client pour vendre à crédit.";
             return "Indiquez le nom et le téléphone du client, ou choisissez sa fiche.";
+        }
         return null;
     });
 
@@ -600,6 +639,9 @@ export class NewSale {
             ...(customer ? { customerId: customer.id } : {}),
             ...(!customer && name ? { customerName: name } : {}),
             ...(!customer && phone ? { customerPhone: phone } : {}),
+            ...(customer && this.needsPhone() && toPay < this.total()
+                ? { customerPhone: this.customerPhoneText().trim() }
+                : {}),
         };
         return { items, payment, customerId: customer?.id, customerLabel: customer?.name ?? name };
     }
@@ -683,6 +725,7 @@ export class NewSale {
 
     // Panier et paiement remis à zéro pour la vente suivante
     private resetSale() {
+        this.deletedCustomer.set(null);
         this.closeCart();
         this.cart.set([]);
         this.paymentMethod.set("CASH");
@@ -763,6 +806,7 @@ export class NewSale {
 
         this.saving.set(true);
         this.error.set(null);
+        this.deletedCustomer.set(null);
 
         const { items, payment, customerId } = this.buildSale();
         const total = this.total();
@@ -802,6 +846,9 @@ export class NewSale {
                     }
 
                     this.error.set(err.error?.message ?? "Impossible d'enregistrer la vente.");
+                    if (err.status === 409 && err.error?.existing?.is_active === false) {
+                        this.deletedCustomer.set(err.error.existing);
+                    }
                     // Le stock a pu changer entre-temps
                     this.products.reload();
                 },

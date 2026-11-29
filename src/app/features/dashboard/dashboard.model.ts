@@ -13,8 +13,8 @@ export interface DashboardSummary {
     // Bénéfice du jour et marge en %, admin seulement ; la marge est null sans vente
     todayProfit?: number | null;
     todayMargin?: number | null;
-    // Reste à encaisser sur les ventes du jour et sur toutes les ventes, admin seulement
-    todayCredit?: { amount: number; count: number; totalDue?: number } | null;
+    // Reste à encaisser sur toutes les ventes, admin seulement
+    totalCredit?: { amount: number; count: number } | null;
 }
 
 export interface DailySales {

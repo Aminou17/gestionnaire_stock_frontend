@@ -419,6 +419,24 @@
                     <div class="alert alert-error" role="alert">{{ error() }}</div>
                 }
 
+                @if (deletedCustomer(); as deleted) {
+                    @if (auth.isAdmin()) {
+                        <button
+                            type="button"
+                            class="btn btn-outline btn-block"
+                            [disabled]="restoring()"
+                            (click)="restoreDeletedCustomer()"
+                        >
+                            Réactiver la fiche de {{ deleted.name }}
+                        </button>
+                    } @else {
+                        <small class="muted"
+                            >Utilisez un autre numéro, ou demandez à l'administrateur de réactiver
+                            cette fiche.</small
+                        >
+                    }
+                }
+
                 @if (discount() > 0) {
                     <dl class="recap">
                         <div>
@@ -764,6 +782,20 @@
                         </ul>
                     }
                 </div>
+            }
+            @if (needsPhone()) {
+                <input
+                    class="input"
+                    type="tel"
+                    inputmode="tel"
+                    maxlength="30"
+                    autocomplete="off"
+                    placeholder="Téléphone du client"
+                    aria-label="Téléphone du client"
+                    [value]="customerPhoneText()"
+                    (input)="customerPhoneText.set($any($event.target).value)"
+                />
+                <small class="muted">Il sera enregistré sur sa fiche.</small>
             }
             @if (!customer()) {
                 <input

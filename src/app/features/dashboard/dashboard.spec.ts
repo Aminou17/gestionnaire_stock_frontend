@@ -84,7 +84,7 @@ describe("Dashboard", () => {
             lowStockCount: isAdmin ? 5 : null,
             todayProfit: isAdmin ? 86000 : null,
             todayMargin: isAdmin ? 40 : null,
-            todayCredit: isAdmin ? { amount: 12000, count: 2, totalDue: 45000 } : null,
+            totalCredit: isAdmin ? { amount: 12000, count: 2 } : null,
         };
 
         await TestBed.configureTestingModule({
@@ -310,10 +310,9 @@ describe("Dashboard", () => {
     it("should show how much customers still owe", async () => {
         await render();
 
-        expect(text()).toContain("Crédit du jour");
+        expect(text()).toContain("Crédit total");
         expect(text()).toContain("12 000 F");
         expect(text()).toContain("2 ventes non réglées");
-        expect(text()).toContain("Total dû : 45 000 F");
     });
 
     it("should show the number of sales today without any percentage", async () => {
@@ -406,7 +405,7 @@ describe("Dashboard", () => {
 
         expect(text()).not.toContain("Valeur du stock");
         expect(text()).not.toContain("Bénéfice du jour");
-        expect(text()).not.toContain("Crédit du jour");
+        expect(text()).not.toContain("Crédit total");
         expect(text()).not.toContain("À surveiller");
         expect(text()).not.toContain("null");
         expect(el.querySelector("app-stock-alerts")).toBeNull();
@@ -506,7 +505,7 @@ describe("Dashboard", () => {
 
         expect(text()).toContain("Mes ventes du jour");
         expect(text()).not.toContain("En caisse");
-        expect(text()).not.toContain("Crédit du jour");
+        expect(text()).not.toContain("Crédit total");
         expect(text()).not.toContain("Mon bénéfice du jour");
     });
 

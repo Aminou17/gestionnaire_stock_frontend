@@ -20,8 +20,6 @@ export class StatCard {
     icon = input.required<IconName>();
     value = input<string>();
     hint = input<string>();
-    // Deuxième petite ligne, masquée avec le montant (pas sur la grande carte)
-    extra = input<string>();
     tone = input<CardTone>();
     // La grande carte du haut de page
     hero = input(false);

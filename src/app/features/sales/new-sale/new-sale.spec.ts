@@ -71,25 +71,38 @@ describe("NewSale", () => {
         createFails = false,
         customerGone = false,
         customersFail = false,
+        noPhone = false,
+        phoneDeleted = false,
     } = {}) {
         createSale = vi.fn(() =>
-            customerGone
+            phoneDeleted
                 ? throwError(
                       () =>
                           new HttpErrorResponse({
-                              status: 404,
-                              error: { message: "Client introuvable ou désactivé." },
+                              status: 409,
+                              error: {
+                                  message: "Ce numéro est celui de Halim, un client supprimé.",
+                                  existing: { id: 8, name: "Halim", is_active: false },
+                              },
                           }),
                   )
-                : createFails
+                : customerGone
                   ? throwError(
                         () =>
                             new HttpErrorResponse({
-                                status: 409,
-                                error: { message: "Stock insuffisant pour le produit 3." },
+                                status: 404,
+                                error: { message: "Client introuvable ou désactivé." },
                             }),
                     )
-                  : of({ id: 9 }),
+                  : createFails
+                    ? throwError(
+                          () =>
+                              new HttpErrorResponse({
+                                  status: 409,
+                                  error: { message: "Stock insuffisant pour le produit 3." },
+                              }),
+                      )
+                    : of({ id: 9 }),
         );
 
         getProducts = vi.fn(() => of({ data: [riz, bazin, savon], total: 3, counters: {} }));
@@ -128,7 +141,12 @@ describe("NewSale", () => {
                         getCustomers: () =>
                             customersFail
                                 ? throwError(() => new HttpErrorResponse({ status: 500 }))
-                                : of({ rows: [mireille], total: 1, page: 1, limit: 5 }),
+                                : of({
+                                      rows: [noPhone ? { ...mireille, phone: null } : mireille],
+                                      total: 1,
+                                      page: 1,
+                                      limit: 5,
+                                  }),
                     },
                 },
                 {
@@ -665,6 +683,43 @@ describe("NewSale", () => {
         expect(text()).toContain("Ce client n'existe plus ou a été désactivé");
         expect(el.querySelector(".picked")).toBeNull();
         expect(el.querySelector(".picker input")).not.toBeNull();
+    });
+
+    it("should ask for the phone of a customer card that has none before selling on credit", async () => {
+        await render({ noPhone: true });
+        await add(0);
+        await toggleDeposit();
+        await openPicker();
+        el.querySelector<HTMLButtonElement>(".picker-row")!.click();
+        await fixture.whenStable();
+
+        expect(text()).toContain("Il sera enregistré sur sa fiche.");
+        expect(submitBtn().disabled).toBe(true);
+
+        await type("input[aria-label='Téléphone du client']", "70 12 34 56");
+        expect(submitBtn().disabled).toBe(false);
+        submitBtn().click();
+
+        expect(createSale.mock.calls[0][1].customerPhone).toBe("70 12 34 56");
+    });
+
+    it("should offer the admin to restore a deleted customer card", async () => {
+        await render({ isAdmin: true, phoneDeleted: true });
+        await add(0);
+        submitBtn().click();
+        await fixture.whenStable();
+
+        expect(text()).toContain("Réactiver la fiche de Halim");
+    });
+
+    it("should send an employee to the admin for a deleted customer card", async () => {
+        await render({ phoneDeleted: true });
+        await add(0);
+        submitBtn().click();
+        await fixture.whenStable();
+
+        expect(text()).not.toContain("Réactiver la fiche de");
+        expect(text()).toContain("demandez à l'administrateur");
     });
 
     it("should accept a deposit when a customer card is chosen", async () => {

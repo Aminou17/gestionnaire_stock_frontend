@@ -105,17 +105,16 @@
             />
 
             <app-stat-card
-                [tone]="todayCredit() > 0 ? 'warning' : 'success'"
-                label="Crédit du jour"
+                [tone]="totalCredit() > 0 ? 'warning' : 'success'"
+                label="Crédit total"
                 [money]="true"
                 link="/sales"
-                [linkParams]="{ filter: 'unpaid', period: 'today' }"
+                [linkParams]="{ filter: 'unpaid' }"
                 icon="wallet"
                 [loading]="summary.status() === 'loading'"
                 [error]="!!summary.error()"
-                [value]="todayCredit() | fcfa"
+                [value]="totalCredit() | fcfa"
                 [hint]="creditHint()"
-                [extra]="totalDue()"
             />
 
             <app-stat-card

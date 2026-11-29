@@ -140,18 +140,12 @@ export class Dashboard {
         return { out, low: alerts.length - out, total: alerts.length };
     });
 
-    // Ce qui reste à encaisser sur les ventes du jour
-    todayCredit = computed(() => this.summaryData()?.todayCredit?.amount ?? 0);
+    // Ce qui reste à encaisser, toutes dates confondues
+    totalCredit = computed(() => this.summaryData()?.totalCredit?.amount ?? 0);
     creditHint = computed(() => {
-        const count = this.summaryData()?.todayCredit?.count ?? 0;
+        const count = this.summaryData()?.totalCredit?.count ?? 0;
         if (count === 0) return "Aucune vente à crédit";
         return `${count} vente${count > 1 ? "s" : ""} non réglée${count > 1 ? "s" : ""}`;
-    });
-
-    // Crédit de toutes les dates : rien à dire quand personne ne doit
-    totalDue = computed(() => {
-        const total = this.summaryData()?.todayCredit?.totalDue ?? 0;
-        return total > 0 ? `Total dû : ${this.fcfa.transform(total)}` : undefined;
     });
 
     profitTone = computed(() => {
