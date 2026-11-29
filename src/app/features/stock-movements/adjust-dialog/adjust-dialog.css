@@ -150,11 +150,8 @@
 .result-name {
     flex: 1;
     min-width: 0;
-    overflow: hidden;
     font-size: var(--fs-body);
     font-weight: var(--fw-medium);
-    text-overflow: ellipsis;
-    white-space: nowrap;
 }
 
 .result-stock {

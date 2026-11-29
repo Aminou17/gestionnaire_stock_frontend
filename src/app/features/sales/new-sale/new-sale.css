@@ -749,12 +749,6 @@ kbd {
     min-width: 0;
 }
 
-.scan-text strong {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
 .scan-text small {
     color: var(--text-muted);
     font-variant-numeric: tabular-nums;

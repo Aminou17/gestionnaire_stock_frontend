@@ -12,7 +12,6 @@ import { Icon } from "../../shared/icon/icon";
 import { EmptyState } from "../../shared/empty-state/empty-state";
 import { OfflineEmpty } from "../../shared/offline-empty/offline-empty";
 import { NetworkService } from "../../core/offline/network.service";
-import { MoneyToggle } from "../../shared/money/money-toggle";
 import { RevealToggle } from "../../shared/secret/reveal-toggle";
 import { SecretValues } from "../../shared/secret/secret-values";
 import type { IconName } from "../../shared/icon/icons";
@@ -32,7 +31,6 @@ const REFRESH_EVERY = 30_000;
 @Component({
     selector: "app-dashboard",
     imports: [
-        MoneyToggle,
         RevealToggle,
         RouterLink,
         FcfaPipe,
@@ -148,6 +146,12 @@ export class Dashboard {
         const count = this.summaryData()?.todayCredit?.count ?? 0;
         if (count === 0) return "Aucune vente à crédit";
         return `${count} vente${count > 1 ? "s" : ""} non réglée${count > 1 ? "s" : ""}`;
+    });
+
+    // Crédit de toutes les dates : rien à dire quand personne ne doit
+    totalDue = computed(() => {
+        const total = this.summaryData()?.todayCredit?.totalDue ?? 0;
+        return total > 0 ? `Total dû : ${this.fcfa.transform(total)}` : undefined;
     });
 
     profitTone = computed(() => {

@@ -62,5 +62,12 @@
                 {{ hint() }}
             </div>
         }
+        @if (extra()) {
+            @if (money()) {
+                <div class="extra" appMoney>{{ extra() }}</div>
+            } @else {
+                <div class="extra">{{ extra() }}</div>
+            }
+        }
     }
 </div>

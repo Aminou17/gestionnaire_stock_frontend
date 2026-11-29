@@ -28,8 +28,8 @@
                         {{
                             movement.created_at | date: (showDate() ? "d MMMM 'à' HH:mm" : "HH:mm")
                         }}
-                        @if (movement.user_name) {
-                            · {{ movement.user_name }}
+                        @if (movement.user_short_name) {
+                            · {{ movement.user_short_name }}
                         }
                     </small>
                 </div>
@@ -54,7 +54,7 @@
                     <dt>Date</dt>
                     <dd>{{ movement.created_at | date: "d MMMM y 'à' HH:mm" }}</dd>
                 </div>
-                @if (movement.user_name) {
+                @if (movement.user_short_name) {
                     <div>
                         <dt>Par</dt>
                         <dd>{{ movement.user_name }}</dd>

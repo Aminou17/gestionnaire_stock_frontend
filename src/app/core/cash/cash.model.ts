@@ -9,6 +9,8 @@ export interface CashMovement {
     amount: number;
     user_id: number;
     user_name: string | null;
+    // Prénom de l'auteur, null quand la boutique n'a qu'un compte
+    user_short_name?: string | null;
     // "sale" pour une vente, "SALE_CANCELLATION" pour un remboursement, autre valeur pour une saisie manuelle
     reference_type: string | null;
     reference_id: number | null;

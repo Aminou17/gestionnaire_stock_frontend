@@ -32,6 +32,7 @@ const closed: CashSessionDetail = {
             amount: 7000,
             user_id: 2,
             user_name: "Adam K.",
+            user_short_name: "Adam",
             reference_type: "sale",
             reference_id: 8,
             sale_number: 108,

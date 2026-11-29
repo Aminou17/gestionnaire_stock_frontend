@@ -529,7 +529,7 @@
                     <!-- Client et paiement partiel se règlent dans une fenêtre à part -->
                     <div class="credit-recap" role="group" aria-label="Client et paiement">
                         <div class="credit-recap-text">
-                            <strong>{{
+                            <strong class="clamp-2">{{
                                 customer()?.name || customerText().trim() || "Sans client"
                             }}</strong>
                             @if (showDeposit()) {
@@ -603,7 +603,7 @@
             }
         </span>
         <span class="scan-text">
-            <strong>{{ card.name }}</strong>
+            <strong class="clamp-2">{{ card.name }}</strong>
             <small>{{ card.price | fcfa }}</small>
         </span>
         <span class="scan-qty"><app-icon name="check" [size]="16" /> ×{{ card.qty }}</span>
@@ -670,7 +670,7 @@
                         initials(chosen.name)
                     }}</span>
                     <span class="picked-text">
-                        <strong>{{ chosen.name }}</strong>
+                        <strong class="clamp-2">{{ chosen.name }}</strong>
                         <small class="muted">{{
                             chosen.phone ? formatPhone(chosen.phone) : "Sans téléphone"
                         }}</small>
@@ -735,7 +735,7 @@
                                             >{{ initials(found.name) }}</span
                                         >
                                         <span class="picked-text">
-                                            <strong>{{ found.name }}</strong>
+                                            <strong class="clamp-2">{{ found.name }}</strong>
                                             <small class="muted">{{
                                                 found.phone
                                                     ? formatPhone(found.phone)

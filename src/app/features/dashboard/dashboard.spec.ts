@@ -84,7 +84,7 @@ describe("Dashboard", () => {
             lowStockCount: isAdmin ? 5 : null,
             todayProfit: isAdmin ? 86000 : null,
             todayMargin: isAdmin ? 40 : null,
-            todayCredit: isAdmin ? { amount: 12000, count: 2 } : null,
+            todayCredit: isAdmin ? { amount: 12000, count: 2, totalDue: 45000 } : null,
         };
 
         await TestBed.configureTestingModule({
@@ -313,6 +313,7 @@ describe("Dashboard", () => {
         expect(text()).toContain("Crédit du jour");
         expect(text()).toContain("12 000 F");
         expect(text()).toContain("2 ventes non réglées");
+        expect(text()).toContain("Total dû : 45 000 F");
     });
 
     it("should show the number of sales today without any percentage", async () => {

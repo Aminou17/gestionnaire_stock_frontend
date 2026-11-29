@@ -56,6 +56,7 @@ const detail = (overrides: Partial<CashSessionDetail> = {}): CashSessionDetail =
             amount: 4500,
             user_id: 2,
             user_name: "Adam K.",
+            user_short_name: "Adam",
             reference_type: "sale",
             reference_id: 12,
             sale_number: 112,
@@ -400,7 +401,7 @@ describe("Cash", () => {
 
         expect(text()).toContain("ComptéparKevinBakala");
         expect(text()).not.toContain("Suividescaisses");
-        expect(text()).toContain("AdamK.");
+        expect(text()).toContain("·Adam");
     });
 
     it("should show an error with a retry button instead of a fake closed cash", async () => {

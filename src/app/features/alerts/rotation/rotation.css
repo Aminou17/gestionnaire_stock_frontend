@@ -153,13 +153,10 @@
 
 .name {
     min-width: 0;
-    overflow: hidden;
     color: var(--text);
     font-size: var(--fs-body);
     font-weight: var(--fw-semibold);
     text-decoration: none;
-    text-overflow: ellipsis;
-    white-space: nowrap;
 }
 
 .name:hover {

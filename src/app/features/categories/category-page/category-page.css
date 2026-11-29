@@ -204,11 +204,8 @@ dd {
 }
 
 .preview-name {
-    overflow: hidden;
     font-size: var(--fs-body);
     font-weight: var(--fw-semibold);
-    text-overflow: ellipsis;
-    white-space: nowrap;
 }
 
 .preview strong {

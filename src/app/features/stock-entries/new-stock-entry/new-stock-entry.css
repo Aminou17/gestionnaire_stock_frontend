@@ -130,12 +130,6 @@ app-page-header {
     min-width: 0;
 }
 
-.result-text strong {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
 .result-text small,
 .result-stock {
     font-size: var(--fs-small);
@@ -254,12 +248,6 @@ app-page-header {
     flex: 1;
     min-width: 0;
     gap: 2px;
-}
-
-.line-text strong {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
 }
 
 .line-stock {

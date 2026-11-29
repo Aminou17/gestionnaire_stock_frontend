@@ -632,12 +632,6 @@
 }
 
 .picked-text strong,
-.picked-text small {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
 .picked-text strong {
     font-size: var(--fs-body);
     font-weight: var(--fw-semibold);
@@ -914,12 +908,6 @@
 .credit-recap-text {
     display: grid;
     min-width: 0;
-}
-
-.credit-recap-text strong {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
 }
 
 /* Fenêtre : client, paiement partiel */

@@ -33,7 +33,7 @@
                             >{{ stock(alert) }}</span
                         >
                         <div class="product">
-                            <strong>{{ alert.name }}</strong>
+                            <strong class="clamp-2">{{ alert.name }}</strong>
                             <small>Seuil : {{ alert.min_stock }}</small>
                         </div>
                         @if (alert.status === "OUT_OF_STOCK") {

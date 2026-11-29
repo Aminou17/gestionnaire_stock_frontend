@@ -113,10 +113,7 @@ app-page-header {
 }
 
 .result-text strong {
-    overflow: hidden;
     font-weight: var(--fw-medium);
-    text-overflow: ellipsis;
-    white-space: nowrap;
 }
 
 .result-text small {

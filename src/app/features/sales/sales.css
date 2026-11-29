@@ -444,11 +444,8 @@ app-page-header {
 
 .sale-sub {
     margin: 0;
-    overflow: hidden;
     color: var(--text-muted);
     font-size: var(--fs-small);
-    text-overflow: ellipsis;
-    white-space: nowrap;
 }
 
 .sale-end {

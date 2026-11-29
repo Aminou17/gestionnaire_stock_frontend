@@ -10,6 +10,7 @@ const movement = (overrides: Partial<CashMovement>): CashMovement => ({
     amount: 3000,
     user_id: 2,
     user_name: "Adam K.",
+    user_short_name: "Adam",
     reference_type: "sale",
     reference_id: 12,
     reason: null,
@@ -80,8 +81,14 @@ describe("CashMovementList", () => {
     it("should show the time and who made the movement", async () => {
         await render([movement({})]);
 
-        expect(text()).toContain("09:30");
-        expect(text()).toContain("Adam K.");
+        expect(text()).toContain("09:30 · Adam");
+        expect(text()).not.toContain("Adam K.");
+    });
+
+    it("should not name the author when the shop has a single account", async () => {
+        await render([movement({ user_short_name: null })]);
+
+        expect(el.querySelector("small")!.textContent!.trim()).toBe("09:30");
     });
 
     it("should open the details of a manual movement", async () => {
