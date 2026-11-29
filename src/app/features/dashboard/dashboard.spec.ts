@@ -6,6 +6,7 @@ import { signal } from "@angular/core";
 import { of, throwError } from "rxjs";
 
 import { NetworkService } from "../../core/offline/network.service";
+import { OfflineCopiesService } from "../../core/offline/offline-copies";
 import { Dashboard } from "./dashboard";
 import { DashboardService } from "./dashboard.service";
 import { DailySales, DashboardSummary } from "./dashboard.model";
@@ -200,6 +201,19 @@ describe("Dashboard", () => {
         expect(text()).toContain("Nouvelle vente");
         expect(el.querySelector("app-stat-card")).toBeNull();
         expect(el.querySelector(".alert-error")).toBeNull();
+    });
+
+    it("should not date the offline banner when the home page shows no figures", async () => {
+        await render({ summaryFails: true });
+        const copies = TestBed.inject(OfflineCopiesService);
+        TestBed.inject(NetworkService).online.set(false);
+        await fixture.whenStable();
+
+        // La copie des dernières ventes peut arriver après l'écran vide
+        copies.markShown("2026-11-11T08:00:00.000Z");
+        await fixture.whenStable();
+
+        expect(copies.shownAt()).toBeNull();
     });
 
     it("should show the stock cards to the admin", async () => {

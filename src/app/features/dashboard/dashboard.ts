@@ -1,5 +1,5 @@
 import { DOCUMENT, formatDate } from "@angular/common";
-import { Component, DestroyRef, LOCALE_ID, computed, inject } from "@angular/core";
+import { Component, DestroyRef, LOCALE_ID, computed, effect, inject } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
 import { ActivatedRoute, RouterLink } from "@angular/router";
 import { EMPTY } from "rxjs";
@@ -12,6 +12,7 @@ import { Icon } from "../../shared/icon/icon";
 import { EmptyState } from "../../shared/empty-state/empty-state";
 import { OfflineEmpty } from "../../shared/offline-empty/offline-empty";
 import { NetworkService } from "../../core/offline/network.service";
+import { OfflineCopiesService } from "../../core/offline/offline-copies";
 import { RevealToggle } from "../../shared/secret/reveal-toggle";
 import { SecretValues } from "../../shared/secret/secret-values";
 import type { IconName } from "../../shared/icon/icons";
@@ -62,6 +63,7 @@ export class Dashboard {
 
     private document = inject(DOCUMENT);
     private network = inject(NetworkService);
+    private copies = inject(OfflineCopiesService);
 
     constructor() {
         // L'accueil suit la boutique tout seul : toutes les 30 secondes, et dès qu'on revient dessus
@@ -70,6 +72,11 @@ export class Dashboard {
         this.document.addEventListener("visibilitychange", onVisible);
         const view = this.document.defaultView;
         view?.addEventListener("online", onVisible);
+
+        // L'écran vide ne montre aucun chiffre : le bandeau ne doit pas annoncer la date d'une copie
+        effect(() => {
+            if (this.offlineEmpty() && this.copies.shownAt()) this.copies.shownAt.set(null);
+        });
 
         inject(DestroyRef).onDestroy(() => {
             clearInterval(timer);
