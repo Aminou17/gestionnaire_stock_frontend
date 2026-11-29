@@ -96,8 +96,11 @@ export class OfflineCatalogService {
         await this.save();
     }
 
-    // Une vente faite sans internet fait baisser le stock affiché tout de suite
+    // Une vente, envoyée ou en attente, fait baisser le stock gardé sur l'appareil
     async takeStock(lines: { productId: number; quantity: number }[]) {
+        // Catalogue pas encore lu : l'enregistrer remplacerait la copie de l'appareil par une liste vide
+        if (this.products().length === 0) return;
+
         const sold = new Map(lines.map((line) => [line.productId, line.quantity]));
         this.products.update((products) =>
             products.map((product) =>

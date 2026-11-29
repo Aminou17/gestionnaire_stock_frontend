@@ -65,4 +65,13 @@ describe("OfflineCatalogService", () => {
 
         expect(service.products().find((p) => p.id === 2)?.theoretical_stock).toBe(3);
     });
+
+    it("n'enregistre pas un catalogue vide quand rien n'est encore chargé", async () => {
+        await refresh();
+        const other = TestBed.runInInjectionContext(() => new OfflineCatalogService());
+        await other.takeStock([{ productId: 2, quantity: 1 }]);
+
+        await other.load();
+        expect(other.products().length).toBe(2);
+    });
 });

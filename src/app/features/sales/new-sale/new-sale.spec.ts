@@ -58,6 +58,8 @@ describe("NewSale", () => {
     let fixture: ComponentFixture<NewSale>;
     let el: HTMLElement;
     let createSale: ReturnType<typeof vi.fn>;
+    let getProducts: ReturnType<typeof vi.fn>;
+    let takeStock: ReturnType<typeof vi.fn>;
 
     // La plupart des tests passent par les carreaux ; sans choix mémorisé la vue dépend des photos
     beforeEach(() => localStorage.setItem("new-sale-view", "grid"));
@@ -90,6 +92,9 @@ describe("NewSale", () => {
                   : of({ id: 9 }),
         );
 
+        getProducts = vi.fn(() => of({ data: [riz, bazin, savon], total: 3, counters: {} }));
+        takeStock = vi.fn(async () => {});
+
         await TestBed.configureTestingModule({
             imports: [NewSale],
             providers: [
@@ -104,6 +109,7 @@ describe("NewSale", () => {
                         savedAt: signal(null),
                         load: async () => {},
                         refresh: async () => {},
+                        takeStock,
                     },
                 },
                 { provide: SaleOutboxService, useValue: { add: vi.fn(), count: signal(0) } },
@@ -128,8 +134,7 @@ describe("NewSale", () => {
                 {
                     provide: ProductService,
                     useValue: {
-                        getProducts: () =>
-                            of({ data: [riz, bazin, savon], total: 3, counters: {} }),
+                        getProducts,
                         getProduct: () => of(preselected),
                     },
                 },
@@ -373,6 +378,31 @@ describe("NewSale", () => {
         qty.dispatchEvent(new Event("change"));
         await fixture.whenStable();
         expect(qty.value).toBe("1");
+    });
+
+    it("should lower the shown stock after a sale without downloading the list again", async () => {
+        await render();
+        const loads = getProducts.mock.calls.length;
+        await add(0);
+        submitBtn().click();
+        await fixture.whenStable();
+
+        expect(getProducts).toHaveBeenCalledTimes(loads);
+        expect(takeStock).toHaveBeenCalledWith([{ productId: 3, quantity: 1 }]);
+        const sold = fixture.componentInstance.results().find((p) => p.id === 3)!;
+        expect(sold.theoretical_stock).toBe(9);
+        expect(sold.stock_status).toBe("OK");
+        expect(riz.theoretical_stock).toBe(10);
+    });
+
+    it("should download the list again when the sale is refused", async () => {
+        await render({ createFails: true });
+        const loads = getProducts.mock.calls.length;
+        await add(0);
+        submitBtn().click();
+        await fixture.whenStable();
+
+        expect(getProducts.mock.calls.length).toBeGreaterThan(loads);
     });
 
     it("should send the sale only once on a double click", async () => {

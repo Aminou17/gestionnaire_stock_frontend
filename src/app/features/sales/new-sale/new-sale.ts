@@ -635,6 +635,42 @@ export class NewSale {
         }
     }
 
+    // Baisse le stock affiché sans recharger toute la liste et ses photos : les forfaits internet sont petits
+    private takeSoldStock(items: { productId: number; quantity: number }[]) {
+        void this.catalog.takeStock(items).catch(() => {});
+
+        // Une liste en cours de chargement peut dater d'avant la vente, on la redemande
+        if (this.products.isLoading() || !this.products.hasValue()) {
+            this.products.reload();
+            return;
+        }
+
+        const sold = new Map(items.map((item) => [item.productId, item.quantity]));
+        this.products.update(
+            (page) =>
+                page && {
+                    ...page,
+                    data: page.data.map((product) => {
+                        const quantity = sold.get(product.id);
+                        if (!quantity) return product;
+
+                        const stock = product.theoretical_stock - quantity;
+                        const min = product.effective_min_stock;
+                        return {
+                            ...product,
+                            theoretical_stock: stock,
+                            stock_status:
+                                stock <= 0
+                                    ? "OUT_OF_STOCK"
+                                    : min !== null && stock <= min
+                                      ? "LOW"
+                                      : "OK",
+                        };
+                    }),
+                },
+        );
+    }
+
     // Confirmation courte : on reste sur la caisse pour la vente suivante
     private showDone(done: { kind: "sent" | "queued"; total: number; id?: number }) {
         clearTimeout(this.doneTimer);
@@ -738,7 +774,7 @@ export class NewSale {
                 next: (sale) => {
                     this.saving.set(false);
                     this.stockAlerts.alerts.reload();
-                    this.products.reload();
+                    this.takeSoldStock(items);
                     this.showDone({ kind: "sent", total, id: sale.id });
                     this.resetSale();
                 },
