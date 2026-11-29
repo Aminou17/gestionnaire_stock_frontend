@@ -7,6 +7,7 @@ import { CashSession, CashSessionPage } from "../../../core/cash/cash.model";
 import { CashSessionFilters, CashSessionService } from "../../../core/cash/cash-session.service";
 import { PageHeader } from "../../../layout/page-header/page-header";
 import { ExportFormat } from "../../../core/export-format";
+import { getDayLabel } from "../../../shared/day-label";
 import { ExportMenu } from "../../../shared/export-menu/export-menu";
 import { PeriodFilter, PeriodRange } from "../../../shared/period-filter/period-filter";
 import { Icon } from "../../../shared/icon/icon";
@@ -117,11 +118,18 @@ export class CashSessions {
         return { tone: gap < 0 ? "danger" : "warning", label };
     }
 
-    // Horaires : "08:00 - 18:30", ou "Ouverte à 08:00" tant qu'elle n'est pas comptée
+    // Horaires : "08:00 - 18:30", ou "Ouverte à 08:00" tant qu'elle n'est pas comptée.
+    // Comptée un autre jour : "15:25 - Hier 15:04", sinon la fin semblerait avant le début
     hours(session: CashSession) {
         const start = formatDate(session.opened_at, "HH:mm", this.locale);
         const end = session.closed_at ? formatDate(session.closed_at, "HH:mm", this.locale) : "";
-        return end ? `${start} - ${end}` : `Ouverte à ${start}`;
+        if (!session.closed_at) return `Ouverte à ${start}`;
+
+        const opened = new Date(session.opened_at);
+        const closed = new Date(session.closed_at);
+        if (opened.toDateString() === closed.toDateString()) return `${start} - ${end}`;
+
+        return `${start} - ${getDayLabel(closed, this.locale)} ${end}`;
     }
 
     // Une ligne : les horaires, puis le prénom de la personne qui a compté
