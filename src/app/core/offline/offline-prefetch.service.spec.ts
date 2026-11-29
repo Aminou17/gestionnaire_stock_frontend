@@ -52,6 +52,14 @@ describe("OfflinePrefetchService", () => {
         expect(urls.some((url) => url.startsWith("/api/sales?"))).toBe(true);
     });
 
+    it("should ask for today's cash register, then its movements", () => {
+        setup().run();
+
+        httpMock.expectOne("/api/dashboard/summary").flush({ cash: { id: 9 } });
+
+        expect(asked()).toContain("/api/cash_sessions/9");
+    });
+
     it("should follow the page size chosen on the list", () => {
         localStorage.setItem("page-size-products", "50");
         setup().run();

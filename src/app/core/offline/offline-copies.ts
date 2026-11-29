@@ -23,8 +23,8 @@ const INDEX = "index";
 // Au-delà, les copies les plus anciennes sont effacées : l'appareil ne se remplit pas
 export const MAX_COPIES = 150;
 
-// Seules ces lectures sont gardées : ce que les pages Produits, Clients et Ventes affichent déjà,
-// plus l'en-tête du ticket. Jamais les rapports, l'audit, les réglages ni les exports.
+// Seules ces lectures sont gardées : ce que les pages Produits, Clients, Ventes, Caisse et Alertes
+// affichent déjà, plus l'en-tête du ticket. Jamais les rapports, l'audit, les réglages ni les exports.
 const READABLE = [
     /^\/products$/,
     /^\/products\/\d+$/,
@@ -36,13 +36,18 @@ const READABLE = [
     /^\/sales\/\d+$/,
     /^\/shop-settings$/,
     /^\/sales-settings$/,
+    /^\/dashboard\/summary$/,
+    /^\/cash_sessions\/\d+$/,
+    /^\/low-stock-alerts$/,
 ];
 
-// Pages proposées quand une page n'a pas de copie
+// Pages proposées quand une page n'a pas de copie ; data : la lecture qui permet de l'afficher
 const PAGES = [
-    { path: "/products", label: "Produits" },
-    { path: "/customers", label: "Clients" },
-    { path: "/sales", label: "Ventes" },
+    { path: "/products", data: "/products", label: "Produits" },
+    { path: "/customers", data: "/customers", label: "Clients" },
+    { path: "/sales", data: "/sales", label: "Ventes" },
+    { path: "/cash", data: "/dashboard/summary", label: "Caisse" },
+    { path: "/alerts", data: "/low-stock-alerts", label: "Alertes" },
 ];
 
 const pathOf = (url: string) => url.slice(API_URL.length).split("?")[0];
@@ -61,12 +66,25 @@ export function isReadable(req: HttpRequest<unknown>) {
     return READABLE.some((rule) => rule.test(path));
 }
 
-// Réglages chargés par toutes les pages (nom de la boutique, catégories) : leur copie ne fait pas
-// annoncer "données du …", seul le contenu de la page le fait
-const SHARED = ["/shop-settings", "/sales-settings", "/categories"];
+// Chargés par toutes les pages (nom de la boutique, catégories, alertes de la cloche) : leur copie ne
+// fait pas annoncer "données du …", seul le contenu de la page le fait
+const SHARED = ["/shop-settings", "/sales-settings", "/categories", "/low-stock-alerts"];
 
 export function isPageContent(req: HttpRequest<unknown>) {
     return !SHARED.includes(pathOf(req.url));
+}
+
+// Le résumé sert à la caisse : le bénéfice, la valeur du stock et le crédit ne restent pas sur l'appareil
+export function bodyToCopy(req: HttpRequest<unknown>, body: unknown) {
+    if (pathOf(req.url) !== "/dashboard/summary") return body;
+
+    return {
+        ...(body as object),
+        stockValue: null,
+        todayProfit: null,
+        todayMargin: null,
+        totalCredit: null,
+    };
 }
 
 // Une copie par compte : un employé ne relit jamais ce que l'admin a vu. Un compte n'appartient qu'à
@@ -135,6 +153,12 @@ export class OfflineCopiesService {
         if (!current || savedAt < current) this.shownAt.set(savedAt);
     }
 
+    // Données déjà en mémoire relues par une page : la copie dit de quand elles datent
+    async showDateOf(userId: number, dataPath: string) {
+        const copy = await readCopy(`${userId}:${dataPath}`);
+        if (copy) this.markShown(copy.savedAt);
+    }
+
     // Pages de ce compte qu'on peut ouvrir sans internet
     async availablePages(userId: number) {
         const prefix = `${userId}:`;
@@ -142,6 +166,9 @@ export class OfflineCopiesService {
             .filter((key) => key.startsWith(prefix))
             .map((key) => key.slice(prefix.length).split("?")[0]);
 
-        return PAGES.filter((page) => paths.includes(page.path));
+        return PAGES.filter((page) => paths.includes(page.data)).map(({ path, label }) => ({
+            path,
+            label,
+        }));
     }
 }

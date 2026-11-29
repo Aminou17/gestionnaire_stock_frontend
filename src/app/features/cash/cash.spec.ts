@@ -4,6 +4,7 @@ import { provideRouter } from "@angular/router";
 import { of, throwError } from "rxjs";
 
 import { Cash } from "./cash";
+import { NetworkService } from "../../core/offline/network.service";
 import { AuthService } from "../../core/auth/auth.service";
 import { CashSessionDetail, CashToday } from "../../core/cash/cash.model";
 import { CashSessionService } from "../../core/cash/cash-session.service";
@@ -410,5 +411,18 @@ describe("Cash", () => {
         expect(text()).toContain("Impossibledechargerl'étatdelacaisse.");
         expect(text()).not.toContain("Caissedujour");
         expect(buttons()).toContain("Réessayer");
+    });
+
+    it("should only show the figures offline, without any action", async () => {
+        await render();
+
+        TestBed.inject(NetworkService).online.set(false);
+        await fixture.whenStable();
+
+        expect(el.textContent).toContain("Consultation seulement");
+        expect(el.querySelector(".quick")).toBeNull();
+        expect(el.querySelector(".status .actions button")).toBeNull();
+        expect(el.querySelector(".status")).not.toBeNull();
+        TestBed.inject(NetworkService).online.set(true);
     });
 });

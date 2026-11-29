@@ -14,6 +14,10 @@
             }
         </section>
     </div>
+} @else if (!data() && !online()) {
+    <section class="card">
+        <app-offline-empty />
+    </section>
 } @else if (!data()) {
     <section class="card empty">
         <p>{{ errorMessage() }}</p>
@@ -86,7 +90,9 @@
                 <div class="summary-actions">
                     <!-- L'admin rectifie un comptage ; chacun peut compter sa propre caisse passée -->
                     @if (
-                        cash.status === "UNCOUNTED" || (cash.status === "CLOSED" && auth.isAdmin())
+                        online() &&
+                        (cash.status === "UNCOUNTED" ||
+                            (cash.status === "CLOSED" && auth.isAdmin()))
                     ) {
                         <button
                             type="button"

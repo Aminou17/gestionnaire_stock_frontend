@@ -1,8 +1,9 @@
 import { Injectable, inject } from "@angular/core";
-import { Observable } from "rxjs";
+import { EMPTY, Observable, switchMap } from "rxjs";
 
 import { savedPageSize } from "../../shared/pagination/pagination";
 import { AuthService } from "../auth/auth.service";
+import { CashSessionService } from "../cash/cash-session.service";
 import { CustomerService } from "../customers/customer.service";
 import { SaleService } from "../sales/sale.service";
 import { CategoryService } from "../stock/category.service";
@@ -12,7 +13,7 @@ import { NetworkService } from "./network.service";
 // Pas plus d'une préparation toutes les 10 minutes : les forfaits internet sont petits
 const EVERY = 10 * 60_000;
 
-// Produits, clients et ventes sont lisibles hors ligne sans avoir été ouverts : on demande en avance
+// Produits, clients, ventes et caisse sont lisibles hors ligne sans avoir été ouverts : on demande en avance
 // la première vue de chaque page, et l'intercepteur des copies garde les réponses sur l'appareil.
 @Injectable({ providedIn: "root" })
 export class OfflinePrefetchService {
@@ -22,6 +23,7 @@ export class OfflinePrefetchService {
     private categories = inject(CategoryService);
     private customers = inject(CustomerService);
     private sales = inject(SaleService);
+    private cash = inject(CashSessionService);
 
     private doneFor: number | null = null;
     private doneAt = 0;
@@ -60,10 +62,18 @@ export class OfflinePrefetchService {
                 page: 1,
                 limit: savedPageSize("sales"),
             }),
+            this.cashView(),
         ];
 
         // Une page refusée (fonction non ouverte à la boutique) ne gêne pas les autres
         for (const request of requests) request.subscribe({ error: () => {} });
+    }
+
+    // Les alertes ne sont pas demandées ici : la cloche les charge déjà à chaque ouverture
+    private cashView() {
+        return this.cash
+            .getToday()
+            .pipe(switchMap((today) => (today.cash ? this.cash.getSession(today.cash.id) : EMPTY)));
     }
 
     // La liste, les deux compteurs de ses puces, puis la vue des crédits

@@ -11,6 +11,7 @@ import { AuthService } from "../auth/auth.service";
 import { isUnreachable } from "./network.interceptor";
 import {
     OfflineCopiesService,
+    bodyToCopy,
     copyKey,
     isPageContent,
     isReadable,
@@ -21,7 +22,7 @@ import {
 // En-tête ajouté aux réponses servies depuis l'appareil, avec la date de la copie
 export const COPY_HEADER = "X-Offline-Copy";
 
-// Pages de lecture (produits, clients, ventes) : la réponse reçue en ligne est gardée sur l'appareil,
+// Pages de lecture (produits, clients, ventes, caisse, alertes) : la réponse reçue en ligne est gardée sur l'appareil,
 // et ressortie quand le serveur ne répond pas. Les autres requêtes passent sans rien changer.
 export const offlineCopyInterceptor: HttpInterceptorFn = (req, next) => {
     if (!isReadable(req)) return next(req);
@@ -41,7 +42,7 @@ export const offlineCopyInterceptor: HttpInterceptorFn = (req, next) => {
             // Déconnexion ou changement de compte pendant la requête : la réponse n'est plus à lui
             if (auth.user()?.id !== user.id) return;
 
-            void saveCopy(key, event.body);
+            void saveCopy(key, bodyToCopy(req, event.body));
         }),
         catchError((error: HttpErrorResponse) => {
             if (!isUnreachable(error.status)) return throwError(() => error);

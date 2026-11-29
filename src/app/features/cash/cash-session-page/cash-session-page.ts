@@ -8,8 +8,10 @@ import { map } from "rxjs";
 import { getBackLink } from "../../../core/back-link";
 import { CashSessionService } from "../../../core/cash/cash-session.service";
 import { summarizeMovements } from "../../../core/cash/cash-movements";
+import { NetworkService } from "../../../core/offline/network.service";
 import { PageHeader } from "../../../layout/page-header/page-header";
 import { Icon } from "../../../shared/icon/icon";
+import { OfflineEmpty } from "../../../shared/offline-empty/offline-empty";
 import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
 import { CashMovementList } from "../cash-movement-list/cash-movement-list";
 import { CountCashDialog } from "../count-cash-dialog/count-cash-dialog";
@@ -28,6 +30,7 @@ import { MoneyToggle } from "../../../shared/money/money-toggle";
         FcfaPipe,
         CashMovementList,
         CountCashDialog,
+        OfflineEmpty,
     ],
     templateUrl: "./cash-session-page.html",
     styleUrl: "./cash-session-page.css",
@@ -36,6 +39,7 @@ import { MoneyToggle } from "../../../shared/money/money-toggle";
 export class CashSessionPage {
     private cashService = inject(CashSessionService);
     protected auth = inject(AuthService);
+    protected online = inject(NetworkService).online;
     protected shopName = inject(ShopSettingsService).shopName;
 
     private router = inject(Router);

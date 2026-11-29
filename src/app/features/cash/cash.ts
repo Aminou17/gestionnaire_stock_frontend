@@ -6,8 +6,11 @@ import { RouterLink } from "@angular/router";
 import { AuthService } from "../../core/auth/auth.service";
 import { CashSessionService } from "../../core/cash/cash-session.service";
 import { summarizeMovements } from "../../core/cash/cash-movements";
+import { NetworkService } from "../../core/offline/network.service";
+import { SaleOutboxService } from "../../core/offline/sale-outbox.service";
 import { PageHeader } from "../../layout/page-header/page-header";
 import { Icon } from "../../shared/icon/icon";
+import { OfflineEmpty } from "../../shared/offline-empty/offline-empty";
 import { FcfaPipe } from "../../shared/pipes/fcfa.pipe";
 import { CashMovementDialog } from "./cash-movement-dialog/cash-movement-dialog";
 import { CashMovementList } from "./cash-movement-list/cash-movement-list";
@@ -31,6 +34,7 @@ const COUNTING_REMINDER_HOUR = 19;
         CashMovementDialog,
         CountCashDialog,
         UncountedCashNotice,
+        OfflineEmpty,
     ],
     templateUrl: "./cash.html",
     styleUrl: "./cash.css",
@@ -41,6 +45,9 @@ export class Cash {
 
     private cashService = inject(CashSessionService);
     protected auth = inject(AuthService);
+    // Hors ligne la caisse se consulte seulement : compter et ajouter un mouvement demandent internet
+    protected online = inject(NetworkService).online;
+    protected outbox = inject(SaleOutboxService);
 
     today = rxResource({ stream: () => this.cashService.getToday() });
 

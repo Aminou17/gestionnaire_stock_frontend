@@ -8,19 +8,24 @@ import {
     Injector,
     afterNextRender,
     computed,
+    effect,
     inject,
     signal,
+    untracked,
 } from "@angular/core";
 import { rxResource, takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { ActivatedRoute, Router, RouterLink } from "@angular/router";
 
 import { AuthService } from "../../core/auth/auth.service";
 import { BackState } from "../../core/back-link";
+import { NetworkService } from "../../core/offline/network.service";
+import { OfflineCopiesService } from "../../core/offline/offline-copies";
 import { LowStockAlert, SnoozeDays } from "../../core/stock/low-stock-alert.model";
 import { LowStockAlertService } from "../../core/stock/low-stock-alert.service";
 import { ProductService } from "../../core/stock/product.service";
 import { PageHeader } from "../../layout/page-header/page-header";
 import { Icon } from "../../shared/icon/icon";
+import { OfflineEmpty } from "../../shared/offline-empty/offline-empty";
 import { ScanButton } from "../../shared/scan-button/scan-button";
 import { Pagination, clientPaging } from "../../shared/pagination/pagination";
 import { DaysLeftPipe } from "../../shared/pipes/days-left.pipe";
@@ -45,7 +50,16 @@ interface AlertGroup {
 
 @Component({
     selector: "app-alerts",
-    imports: [RouterLink, DatePipe, PageHeader, Icon, DaysLeftPipe, Pagination, ScanButton],
+    imports: [
+        RouterLink,
+        DatePipe,
+        PageHeader,
+        Icon,
+        DaysLeftPipe,
+        Pagination,
+        ScanButton,
+        OfflineEmpty,
+    ],
     templateUrl: "./alerts.html",
     styleUrl: "./alerts.css",
     host: {
@@ -71,6 +85,19 @@ export class Alerts {
     private router = inject(Router);
     private params = inject(ActivatedRoute).snapshot.queryParamMap;
     protected auth = inject(AuthService);
+    protected online = inject(NetworkService).online;
+    private copies = inject(OfflineCopiesService);
+    // Hors ligne la page se consulte seulement
+    protected canAct = computed(() => this.auth.isAdmin() && this.online());
+
+    constructor() {
+        // La liste est partagée avec la cloche : c'est ici que le bandeau apprend de quand elle date
+        effect(() => {
+            if (this.online() || !this.alerts.hasValue()) return;
+            const user = untracked(() => this.auth.user());
+            if (user) void this.copies.showDateOf(user.id, "/low-stock-alerts");
+        });
+    }
 
     // Même requête que la cloche et la sidebar
     alerts = this.alertService.alerts;

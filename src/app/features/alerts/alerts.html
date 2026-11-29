@@ -1,6 +1,6 @@
 <app-page-header title="Alertes de stock" section="Plus d'outils" />
 
-<section class="list-card" [class.readonly]="!auth.isAdmin()">
+<section class="list-card" [class.readonly]="!canAct()">
     @if (snoozedNotice(); as notice) {
         <div class="notice" role="status">
             <span>
@@ -121,6 +121,8 @@
                 <div class="skeleton row-skeleton"></div>
             }
         </div>
+    } @else if (alerts.error() && !online()) {
+        <app-offline-empty current="/alerts" />
     } @else if (alerts.error()) {
         <div class="empty card" role="alert">
             {{ errorMessage() }}
@@ -155,7 +157,7 @@
                     @if (auth.isAdmin()) {
                         <header class="group-head">
                             <div class="group-title">
-                                @if (group.key !== "none") {
+                                @if (group.key !== "none" && online()) {
                                     <a
                                         class="group-name"
                                         [routerLink]="['/alerts/supplier', group.key]"
@@ -173,7 +175,7 @@
                                     {{ group.total === 1 ? "produit" : "produits" }}
                                 </span>
                             </div>
-                            @if (group.key !== "none") {
+                            @if (group.key !== "none" && online()) {
                                 <a
                                     class="btn btn-outline btn-sm order-btn"
                                     [routerLink]="['/alerts/supplier', group.key]"
@@ -230,7 +232,7 @@
                                     <span>À commander</span>
                                 </p>
 
-                                @if (auth.isAdmin()) {
+                                @if (canAct()) {
                                     <div class="end">
                                         <a
                                             class="btn btn-outline btn-sm restock"
@@ -343,7 +345,7 @@
                                     </div>
                                 }
 
-                                @if (auth.isAdmin() && editingId() === alert.id) {
+                                @if (canAct() && editingId() === alert.id) {
                                     <div class="edit-row">
                                         <label [for]="'seuil-' + alert.id">Nouveau seuil</label>
                                         <input
@@ -378,21 +380,27 @@
         <p class="note">Pour réapprovisionner, prévenez l'administrateur.</p>
     }
 
-    <div class="foot">
-        @if (toClearCount() > 0) {
-            <a class="clear-link" routerLink="/alerts/rotation" [queryParams]="{ vue: 'solder' }">
-                À solder : {{ toClearCount() }}
-                {{ toClearCount() === 1 ? "produit" : "produits" }} sans vente depuis 60 jours
+    @if (online()) {
+        <div class="foot">
+            @if (toClearCount() > 0) {
+                <a
+                    class="clear-link"
+                    routerLink="/alerts/rotation"
+                    [queryParams]="{ vue: 'solder' }"
+                >
+                    À solder : {{ toClearCount() }}
+                    {{ toClearCount() === 1 ? "produit" : "produits" }} sans vente depuis 60 jours
+                </a>
+            }
+            <a class="rotation-link" routerLink="/alerts/rotation">
+                <app-icon name="trending-up" [size]="16" />
+                Vitesse de vente
             </a>
-        }
-        <a class="rotation-link" routerLink="/alerts/rotation">
-            <app-icon name="trending-up" [size]="16" />
-            Vitesse de vente
-        </a>
-    </div>
+        </div>
+    }
 </section>
 
-@if (auth.isAdmin() && snoozed().length > 0) {
+@if (canAct() && snoozed().length > 0) {
     <section class="card snoozed-card" aria-labelledby="snoozed-title">
         <h2 id="snoozed-title" class="snoozed-title">En sourdine ({{ snoozed().length }})</h2>
         <ul class="rows">

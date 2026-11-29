@@ -191,6 +191,11 @@ a.group-name:hover {
     border-bottom: 1px solid var(--border);
 }
 
+/* Sans bouton au bout de la ligne, la quantité ne doit pas toucher le bord */
+.readonly .row {
+    padding-right: 16px;
+}
+
 .row:last-child {
     border-bottom: 0;
 }

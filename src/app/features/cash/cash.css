@@ -524,3 +524,8 @@ app-page-header {
         display: none;
     }
 }
+
+.offline-note {
+    margin: 0 0 12px;
+    font-size: var(--fs-small);
+}

@@ -31,7 +31,7 @@ const get = (url: string, params: Record<string, string> = {}) =>
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 describe("isReadable", () => {
-    it("garde les pages Produits, Clients et Ventes", () => {
+    it("garde les pages Produits, Clients, Ventes, Caisse et Alertes", () => {
         for (const url of [
             "/api/products",
             "/api/products/12",
@@ -42,6 +42,9 @@ describe("isReadable", () => {
             "/api/sales",
             "/api/sales/31",
             "/api/shop-settings",
+            "/api/dashboard/summary",
+            "/api/cash_sessions/4",
+            "/api/low-stock-alerts",
         ]) {
             expect(isReadable(get(url)), url).toBe(true);
         }
@@ -55,7 +58,10 @@ describe("isReadable", () => {
             "/api/shop-settings/pricing",
             "/api/products/export",
             "/api/sales/export",
-            "/api/cash/sessions",
+            "/api/cash_sessions",
+            "/api/cash_sessions/export",
+            "/api/dashboard/daily-sales",
+            "/api/low-stock-alerts/rotation",
             "/api/stock_movements",
         ]) {
             expect(isReadable(get(url)), url).toBe(false);
@@ -143,6 +149,37 @@ describe("offlineCopyInterceptor", () => {
         expect(res.body).toEqual({ id: 5, name: "Riz" });
         expect(res.headers.get(COPY_HEADER)).toBeTruthy();
         expect(TestBed.inject(OfflineCopiesService).shownAt()).toBe(res.headers.get(COPY_HEADER));
+    });
+
+    it("ne laisse ni bénéfice ni valeur du stock sur l'appareil", async () => {
+        await visitOnline("/api/dashboard/summary", {
+            cash: { id: 4, balance: 9500 },
+            stockValue: 4860000,
+            todayProfit: 86000,
+            todayMargin: 40,
+            totalCredit: { amount: 12000, count: 2 },
+        });
+
+        const res = await visitOffline("/api/dashboard/summary");
+
+        expect(res.body).toEqual({
+            cash: { id: 4, balance: 9500 },
+            stockValue: null,
+            todayProfit: null,
+            todayMargin: null,
+            totalCredit: null,
+        });
+    });
+
+    it("ne date pas le bandeau pour les alertes de la cloche, sauf sur leur page", async () => {
+        await visitOnline("/api/low-stock-alerts", []);
+        await visitOffline("/api/low-stock-alerts");
+        const copies = TestBed.inject(OfflineCopiesService);
+        expect(copies.shownAt()).toBeNull();
+
+        await copies.showDateOf(7, "/low-stock-alerts");
+
+        expect(copies.shownAt()).toBeTruthy();
     });
 
     it("n'annonce pas de date pour les réglages chargés par toutes les pages", async () => {

@@ -6,6 +6,7 @@ import { provideRouter } from "@angular/router";
 import { of, throwError } from "rxjs";
 
 import { Alerts } from "./alerts";
+import { NetworkService } from "../../core/offline/network.service";
 import { AuthService } from "../../core/auth/auth.service";
 import {
     LowStockAlert,
@@ -570,5 +571,18 @@ describe("Alerts", () => {
         expect(rows[0].querySelector(".thumb img")).not.toBeNull();
         expect(rows[1].querySelector(".thumb img")).toBeNull();
         expect(rows[1].querySelector(".thumb")!.textContent!.trim()).toMatch(/^[A-Z]{2}$/);
+    });
+
+    it("should only list the alerts offline, without any action", async () => {
+        await render({ value: [tissu, pagne] });
+
+        TestBed.inject(NetworkService).online.set(false);
+        await fixture.whenStable();
+
+        expect(el.textContent).toContain("Bazin riche bleu");
+        expect(el.querySelector(".restock")).toBeNull();
+        expect(el.querySelector(".order-btn")).toBeNull();
+        expect(el.querySelector(".foot")).toBeNull();
+        TestBed.inject(NetworkService).online.set(true);
     });
 });
