@@ -26,7 +26,7 @@ export interface Balance {
         categories: StockCategory[];
     };
     period: { from: string; to: string };
-    sales: { count: number; revenue: number; cost: number; grossProfit: number };
+    sales: { count: number; revenue: number; credit: number; cost: number; grossProfit: number };
     expenses: { total: number; count: number; categories: ExpenseByCategory[] };
     losses: { count: number; units: number; value: number };
     netProfit: number;

@@ -102,7 +102,7 @@ export class Dashboard {
     dailySales = rxResource({ stream: () => this.dashboard.getDailySales(!this.auth.isAdmin()) });
     activity = rxResource({ stream: () => this.dashboard.getRecentActivity(5) });
     sales = rxResource({ stream: () => this.saleService.getSales(5) });
-    // Une page d'une vente suffit : on ne lit que les compteurs (reste à encaisser)
+    // Une vente suffit : elle dit si la boutique a déjà vendu
     salesPage = rxResource({
         stream: () =>
             this.auth.isAdmin()
@@ -142,15 +142,11 @@ export class Dashboard {
         return { out, low: alerts.length - out, total: alerts.length };
     });
 
-    // Ce que les clients doivent encore : acomptes pas soldés
-    dueTotal = computed(() =>
-        this.salesPage.hasValue() ? (this.salesPage.value().counters?.due_total ?? 0) : 0,
-    );
-    dueHint = computed(() => {
-        const count = this.salesPage.hasValue()
-            ? (this.salesPage.value().counters?.unpaid ?? 0)
-            : 0;
-        if (count === 0) return "Tout est encaissé";
+    // Ce qui reste à encaisser sur les ventes du jour
+    todayCredit = computed(() => this.summaryData()?.todayCredit?.amount ?? 0);
+    creditHint = computed(() => {
+        const count = this.summaryData()?.todayCredit?.count ?? 0;
+        if (count === 0) return "Aucune vente à crédit";
         return `${count} vente${count > 1 ? "s" : ""} non réglée${count > 1 ? "s" : ""}`;
     });
 

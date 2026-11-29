@@ -80,7 +80,7 @@
                 @for (row of breakdown(); track row.category) {
                     <span
                         [style.flex-grow]="share(row.total)"
-                        [style.opacity]="1 - $index * 0.16"
+                        [style.background]="row.look.color"
                     ></span>
                 }
             </div>

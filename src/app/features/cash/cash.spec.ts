@@ -242,7 +242,7 @@ describe("Cash", () => {
         await render();
 
         const tiles = [...el.querySelectorAll(".quick-tile strong")].map((t) => t.textContent);
-        expect(tiles).toEqual(["Ajout", "Dépense", "Retrait"]);
+        expect(tiles).toEqual(["Ajouter", "Dépenser", "Retirer"]);
         // La dépense se saisit sur sa propre page
         expect(el.querySelector(".quick-tile[href='/expenses/new']")).not.toBeNull();
     });
@@ -251,7 +251,7 @@ describe("Cash", () => {
         await render({ isAdmin: false });
 
         const tiles = [...el.querySelectorAll(".quick-tile strong")].map((t) => t.textContent);
-        expect(tiles).toEqual(["Ajout", "Dépense", "Retrait"]);
+        expect(tiles).toEqual(["Ajouter", "Dépenser", "Retirer"]);
         expect(el.querySelector(".quick-tile[href='/expenses/new']")).toBeNull();
     });
 

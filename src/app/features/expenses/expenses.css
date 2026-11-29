@@ -87,7 +87,7 @@ app-page-header {
     font-size: var(--fs-body);
 }
 
-/* La part de chaque motif dans le total : une seule couleur, de plus en plus pâle */
+/* Une barre de couleurs : la part de chaque motif dans le total, dans la couleur de son motif */
 .share-bar {
     display: flex;
     gap: 2px;
@@ -99,7 +99,6 @@ app-page-header {
 .share-bar span {
     flex-basis: 0;
     min-width: 4px;
-    background: var(--primary);
 }
 
 .list-head h2 {
@@ -158,7 +157,7 @@ app-page-header {
     margin: 0;
 }
 
-/* Pastille d'icône neutre : le nom du motif suffit, sans arc-en-ciel */
+/* Pastille à la couleur du motif : elle sert de légende à la barre */
 .cat-icon {
     display: grid;
     flex: none;
@@ -166,15 +165,17 @@ app-page-header {
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    background: var(--neutral-soft);
-    color: var(--text-muted);
+    background: color-mix(in srgb, var(--cat) 14%, var(--surface));
+    color: var(--cat);
 }
 
-/* Liste */
-.list-card {
+/* Liste : pas de grand cadre, une carte par jour comme dans Ventes */
+.card.list-card {
     min-width: 0;
     padding: 0;
-    overflow: hidden;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
 }
 
 .list-head {
@@ -182,8 +183,7 @@ app-page-header {
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 16px 16px 12px;
-    border-bottom: 1px solid var(--border);
+    padding: 4px 0;
 }
 
 .search {
@@ -255,8 +255,8 @@ app-page-header {
 /* Chaque jour est un bloc séparé : son titre est au-dessus de la carte, les lignes dedans */
 .days {
     display: grid;
-    gap: 24px;
-    padding: 8px 16px 16px;
+    gap: 20px;
+    padding: 12px 0 16px;
 }
 
 .day-head {
@@ -282,12 +282,13 @@ app-page-header {
     font-variant-numeric: tabular-nums;
 }
 
-/* Les lignes sont déjà dans la carte Historique : pas de deuxième cadre */
 .rows {
     margin: 0;
     padding: 0;
     overflow: hidden;
     list-style: none;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
     background: var(--surface);
 }
 

@@ -291,22 +291,32 @@
             </section>
 
             <!-- Un mouvement ouvre ou rouvre la caisse du jour tout seul -->
-            <!-- Trois boutons sobres de même style : la couleur reste pour la carte du solde -->
+            <!-- Carreaux colorés : vert l'argent qui entre, rouge et violet celui qui sort -->
             <section class="quick" aria-label="Mouvements de caisse">
-                <button type="button" class="quick-tile" (click)="movementDialog.open('DEPOSIT')">
+                <button
+                    type="button"
+                    class="quick-tile"
+                    data-tone="success"
+                    (click)="movementDialog.open('DEPOSIT')"
+                >
                     <span class="quick-icon"><app-icon name="arrow-down" [size]="18" /></span>
                     <span class="quick-text">
-                        <strong>Ajout</strong>
+                        <strong>Ajouter</strong>
                         <small>Monnaie, apport</small>
                     </span>
                 </button>
 
                 <!-- L'admin garde la page complète (reçu en photo), le gérant passe par la fenêtre -->
                 @if (auth.isAdmin()) {
-                    <a routerLink="/expenses/new" [state]="backState" class="quick-tile">
+                    <a
+                        routerLink="/expenses/new"
+                        [state]="backState"
+                        class="quick-tile"
+                        data-tone="danger"
+                    >
                         <span class="quick-icon"><app-icon name="receipt" [size]="18" /></span>
                         <span class="quick-text">
-                            <strong>Dépense</strong>
+                            <strong>Dépenser</strong>
                             <small>Payer un achat</small>
                         </span>
                     </a>
@@ -314,11 +324,12 @@
                     <button
                         type="button"
                         class="quick-tile"
+                        data-tone="danger"
                         (click)="movementDialog.open('EXPENSE')"
                     >
                         <span class="quick-icon"><app-icon name="receipt" [size]="18" /></span>
                         <span class="quick-text">
-                            <strong>Dépense</strong>
+                            <strong>Dépenser</strong>
                             <small>Payer un achat</small>
                         </span>
                     </button>
@@ -327,11 +338,12 @@
                 <button
                     type="button"
                     class="quick-tile"
+                    data-tone="violet"
                     (click)="movementDialog.open('WITHDRAWAL')"
                 >
                     <span class="quick-icon"><app-icon name="arrow-up-right" [size]="18" /></span>
                     <span class="quick-text">
-                        <strong>Retrait</strong>
+                        <strong>Retirer</strong>
                         <small>Banque, coffre</small>
                     </span>
                 </button>

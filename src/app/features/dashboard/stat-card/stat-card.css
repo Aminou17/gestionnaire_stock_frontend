@@ -32,7 +32,15 @@
     --tone: var(--violet);
 }
 
-/* Cartes blanches : la couleur ne reste que dans la petite pastille d'icône */
+/* Dégradé léger de la couleur vers le blanc, comme les cartes de Stripe ou de Linear */
+.stat[data-tone] {
+    background: linear-gradient(
+        145deg,
+        color-mix(in srgb, var(--tone) 13%, var(--surface)) 0%,
+        var(--surface) 75%
+    );
+    border-color: color-mix(in srgb, var(--tone) 22%, var(--border));
+}
 
 .label {
     grid-area: label;
@@ -41,12 +49,12 @@
     color: var(--text-muted);
 }
 
-/* Pastille d'icône ronde, en teinte pâle de la couleur de la carte */
+/* Pastille d'icône pleine : c'est elle qui donne la couleur de la carte */
 .icon {
     grid-area: icon;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
     display: grid;
     place-items: center;
     background: var(--neutral-soft);
@@ -62,8 +70,9 @@
 }
 
 .stat[data-tone] .icon {
-    background: color-mix(in srgb, var(--tone) 12%, var(--surface));
-    color: var(--tone);
+    background: linear-gradient(145deg, var(--tone), color-mix(in srgb, var(--tone) 70%, #000));
+    color: #fff;
+    box-shadow: 0 4px 10px color-mix(in srgb, var(--tone) 35%, transparent);
 }
 
 .value {

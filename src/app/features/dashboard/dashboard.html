@@ -105,16 +105,16 @@
             />
 
             <app-stat-card
-                [tone]="dueTotal() > 0 ? 'warning' : 'success'"
-                label="Crédits clients"
+                [tone]="todayCredit() > 0 ? 'warning' : 'success'"
+                label="Crédit du jour"
                 [money]="true"
                 link="/sales"
-                [linkParams]="{ filter: 'unpaid' }"
+                [linkParams]="{ filter: 'unpaid', period: 'today' }"
                 icon="wallet"
-                [loading]="salesPage.status() === 'loading'"
-                [error]="!!salesPage.error()"
-                [value]="dueTotal() | fcfa"
-                [hint]="dueHint()"
+                [loading]="summary.status() === 'loading'"
+                [error]="!!summary.error()"
+                [value]="todayCredit() | fcfa"
+                [hint]="creditHint()"
             />
 
             <app-stat-card

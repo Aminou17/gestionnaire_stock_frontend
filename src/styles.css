@@ -171,6 +171,11 @@
         U+0329, U+2000-206f, U+20ac, U+2122, U+2191, U+2193, U+2212, U+2215, U+feff, U+fffd;
 }
 
+/* Pas de voile bleu du navigateur quand on touche un élément */
+html {
+    -webkit-tap-highlight-color: transparent;
+}
+
 *,
 *::before,
 *::after {
@@ -815,8 +820,14 @@ select.chip {
 }
 
 .money-hidden {
+    min-width: 4.6em !important;
+    white-space: nowrap;
     color: transparent !important;
     user-select: none;
+}
+
+.money-hidden:is(span) {
+    display: inline-block;
 }
 
 .money-hidden::after {
@@ -959,5 +970,159 @@ app-owner-layout .card {
 
     body.selling app-main-layout main {
         padding-bottom: calc(96px + env(safe-area-inset-bottom)) !important;
+    }
+}
+
+/*
+ * Petits textes gris (sous-textes, heures, précisions) : une seule règle pour toute l'application,
+ * 12 px sur téléphone et 13 px sur ordinateur. Les titres, les noms, les montants, les boutons,
+ * les liens et les champs gardent leur taille.
+ * « !important » donne à cette liste le pas sur les tailles écrites dans chaque composant.
+ */
+@media (max-width: 767px) {
+    :root app-admin-space .note,
+    :root app-alerts .group-sub,
+    :root app-alerts .order span,
+    :root app-audit-logs .note,
+    :root app-audit-logs .time,
+    :root app-cash-movement-list .muted,
+    :root app-cash-session-page .steps-line,
+    :root app-cash-sessions .session-sub,
+    :root app-categories .muted,
+    :root app-customer-page .stats span,
+    :root app-customer-page .month-title,
+    :root app-customer-page .muted,
+    :root app-customer-page .nowrap,
+    :root app-customers .meta,
+    :root app-customers .meta-last,
+    :root app-customers .last,
+    :root app-expenses .total-label,
+    :root app-expenses .total-count,
+    :root app-expenses .day-total,
+    :root app-expenses .row-text small,
+    :root app-inventories .result,
+    :root app-new-expense .muted,
+    :root app-new-sale .gstock,
+    :root app-new-stock-entry .muted,
+    :root app-page-header .titles p,
+    :root app-period-filter .muted,
+    :root app-product-movements .when,
+    :root app-product-movements .after,
+    :root app-product-page .muted,
+    :root app-product-page .kpi-label,
+    :root app-product-page .kpi-note,
+    :root app-products .muted,
+    :root app-products .sub,
+    :root app-recent-activity .text small,
+    :root app-recent-sales .main small,
+    :root app-rotation .days,
+    :root app-rotation .figure-label,
+    :root app-rotation .meta,
+    :root app-sale-page .muted,
+    :root app-sales .summary-note,
+    :root app-sales .sale-sub,
+    :root app-settings .muted,
+    :root app-settings .status,
+    :root app-settings .foot,
+    :root app-settings-export .muted,
+    :root app-settings-history .history,
+    :root app-settings-shop .country-name,
+    :root app-settings-shop .muted,
+    :root app-stat-card .hint,
+    :root app-stock-alerts .product small,
+    :root app-stock-entries .meta,
+    :root app-stock-entries .muted,
+    :root app-stock-entries .mobile-count,
+    :root app-stock-entries .stat-label,
+    :root app-stock-movements .meta,
+    :root app-stock-movements .origin,
+    :root app-subscription .extra span,
+    :root app-subscription .muted,
+    :root app-supplier-page .stats span,
+    :root app-supplier-page .muted,
+    :root app-suppliers .muted,
+    :root app-suppliers .phone-number,
+    :root app-user-page .muted,
+    :root app-user-page .times,
+    :root app-users .muted {
+        font-size: var(--fs-caption) !important;
+    }
+}
+
+@media (min-width: 768px) {
+    :root app-admin-space .note,
+    :root app-alerts .group-sub,
+    :root app-alerts .order span,
+    :root app-audit-logs .note,
+    :root app-audit-logs .time,
+    :root app-cash-movement-list .muted,
+    :root app-cash-session-page .lines dt,
+    :root app-cash-session-page .total dt,
+    :root app-cash-session-page .steps-line,
+    :root app-cash-sessions .session-sub,
+    :root app-categories .muted,
+    :root app-customer-page .stats span,
+    :root app-customer-page .month-title,
+    :root app-customer-page .muted,
+    :root app-customer-page .nowrap,
+    :root app-customers .meta,
+    :root app-customers .meta-last,
+    :root app-customers .last,
+    :root app-expense-page .card dt,
+    :root app-expense-page .long dt,
+    :root app-expenses .total-label,
+    :root app-expenses .total-count,
+    :root app-expenses .day-total,
+    :root app-expenses .row-text small,
+    :root app-inventories .result,
+    :root app-new-expense .muted,
+    :root app-new-expense .summary-lines dt,
+    :root app-new-sale .gstock,
+    :root app-new-stock-entry .muted,
+    :root app-page-header .titles p,
+    :root app-period-filter .muted,
+    :root app-product-movements .when,
+    :root app-product-movements .after,
+    :root app-product-page .muted,
+    :root app-product-page .kpi-label,
+    :root app-product-page .kpi-note,
+    :root app-products .muted,
+    :root app-products .sub,
+    :root app-recent-activity .text small,
+    :root app-recent-sales .main small,
+    :root app-rotation .days,
+    :root app-rotation .figure-label,
+    :root app-rotation .meta,
+    :root app-sale-page .muted,
+    :root app-sale-page .payment dt,
+    :root app-sales .summary-note,
+    :root app-sales .sale-sub,
+    :root app-settings .muted,
+    :root app-settings .status,
+    :root app-settings .foot,
+    :root app-settings-export .muted,
+    :root app-settings-history .history,
+    :root app-settings-shop .country-name,
+    :root app-settings-shop .muted,
+    :root app-stat-card .hint,
+    :root app-stock-alerts .product small,
+    :root app-stock-entries .meta,
+    :root app-stock-entries .muted,
+    :root app-stock-entries .mobile-count,
+    :root app-stock-entries .stat-label,
+    :root app-stock-movements .meta,
+    :root app-stock-movements .origin,
+    :root app-subscription .extra span,
+    :root app-subscription .muted,
+    :root app-supplier-page .card dt,
+    :root app-supplier-page .stats span,
+    :root app-supplier-page .muted,
+    :root app-suppliers .muted,
+    :root app-suppliers .phone-number,
+    :root app-user-page .card dt,
+    :root app-user-page .muted,
+    :root app-user-page .times,
+    :root app-users .muted {
+        font-size: var(--fs-small) !important;
     }
 }

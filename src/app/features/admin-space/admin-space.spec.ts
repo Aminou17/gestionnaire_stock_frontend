@@ -36,7 +36,7 @@ const balance = (overrides: Partial<Balance> = {}): Balance => ({
         ],
     },
     period: { from: "2026-11-21", to: "2026-11-21" },
-    sales: { count: 2, revenue: 20000, cost: 12000, grossProfit: 8000 },
+    sales: { count: 2, revenue: 20000, credit: 3000, cost: 12000, grossProfit: 8000 },
     expenses: { total: 3000, count: 1, categories: [{ category: "FOOD", count: 1, total: 3000 }] },
     losses: { count: 0, units: 0, value: 0 },
     netProfit: 5000,

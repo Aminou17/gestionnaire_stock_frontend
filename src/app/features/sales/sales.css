@@ -411,10 +411,9 @@ app-page-header {
     border-radius: 50%;
 }
 
-/* Vente normale : icône neutre ; la couleur reste pour ce qui demande de l'attention */
 .sale-icon.success {
-    background: var(--neutral-soft);
-    color: var(--text-muted);
+    background: var(--success-soft);
+    color: var(--success);
 }
 
 .sale-icon.warning {
@@ -422,10 +421,9 @@ app-page-header {
     color: var(--warning);
 }
 
-/* Remboursée : une seule marque discrète, en gris */
 .sale-icon.danger {
-    background: var(--neutral-soft);
-    color: var(--text-muted);
+    background: var(--danger-soft);
+    color: var(--danger);
 }
 
 .refunded {
@@ -735,4 +733,25 @@ app-page-header {
         grid-area: period;
         font-size: var(--fs-caption);
     }
+}
+
+/* Carte « Encaissé » : fond teinté de sa couleur et icône pleine, comme avant la refonte */
+.summary.tinted {
+    background: linear-gradient(
+        145deg,
+        color-mix(in srgb, var(--tone) 12%, var(--surface)) 0%,
+        var(--surface) 72%
+    );
+    border-color: color-mix(in srgb, var(--tone) 22%, var(--border));
+}
+
+.summary .tone-icon {
+    border-radius: 11px;
+    background: linear-gradient(
+        145deg,
+        var(--tone, var(--primary)),
+        color-mix(in srgb, var(--tone, var(--primary)) 70%, #000)
+    );
+    color: #fff;
+    box-shadow: 0 4px 10px color-mix(in srgb, var(--tone, var(--primary)) 32%, transparent);
 }
