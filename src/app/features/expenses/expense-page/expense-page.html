@@ -18,7 +18,7 @@
         <span class="hero-icon"><app-icon [name]="look().icon" [size]="24" /></span>
         <span class="hero-category">{{ look().label }}</span>
         <strong class="hero-amount" [class.cancelled]="item.cancelled"
-            >−{{ item.amount | fcfa }}</strong
+            >{{ item.amount | fcfa }}</strong
         >
         @if (item.cancelled) {
             <span class="badge badge-danger">Annulée : l'argent est revenu dans la caisse</span>
