@@ -43,23 +43,17 @@ interface Tab {
     text: string;
 }
 
-// Une partie du menu de l'application
-interface Menu {
-    title: string;
-    icon: IconName;
-    screen: string;
-    label: string;
-    text: string;
-}
-
 // Ce qu'un rôle voit, et ce qui lui reste caché
 interface Role {
     title: string;
     icon: IconName;
-    screen: string;
-    label: string;
     allowed: string[];
     denied: string[];
+}
+
+interface Question {
+    question: string;
+    answer: string;
 }
 
 interface Step {
@@ -221,6 +215,24 @@ export class Landing {
             screen: "alertes",
             text: "Préparez vos commandes, fournisseur par fournisseur.",
         },
+        {
+            label: "Employé",
+            icon: "user",
+            screen: "employe",
+            text: "L'employé voit la caisse et ses propres ventes.",
+        },
+        {
+            label: "Menu",
+            icon: "menu",
+            screen: "menu",
+            text: "Les pages de tous les jours restent à portée de main.",
+        },
+        {
+            label: "Plus d'outils",
+            icon: "more",
+            screen: "outils",
+            text: "Dix outils en plus : inventaires, fournisseurs, employés, historique des actions…",
+        },
     ];
 
     customerItems = [
@@ -229,29 +241,10 @@ export class Landing {
         "Les paiements, en une ou plusieurs fois",
     ];
 
-    menus: Menu[] = [
-        {
-            title: "Le menu principal",
-            icon: "menu",
-            screen: "menu",
-            label: "Menu principal : Accueil, Ventes, Produits, Clients et crédits, Caisse, Dépenses, Bilan et Plus d'outils",
-            text: "Les pages de tous les jours restent à portée de main, des ventes au bilan.",
-        },
-        {
-            title: "Plus d'outils",
-            icon: "more",
-            screen: "outils",
-            label: "Plus d'outils : entrées de stock, alertes, inventaires, correction des quantités, catégories, fournisseurs, historique du stock, vitesse de vente, employés et historique des actions",
-            text: "Dix outils pour aller plus loin : approvisionner et contrôler le stock, gérer l'équipe et savoir qui a fait quoi.",
-        },
-    ];
-
     roles: Role[] = [
         {
             title: "Administrateur",
             icon: "shield",
-            screen: "accueil",
-            label: "Accueil de l'administrateur : ventes, caisse, crédits et bénéfice",
             allowed: [
                 "Le menu complet",
                 "Les ventes de toute l'équipe",
@@ -266,8 +259,6 @@ export class Landing {
         {
             title: "Employé",
             icon: "user",
-            screen: "employe",
-            label: "Accueil de l'employé : la caisse et ses propres ventes",
             allowed: [
                 "Ses propres ventes",
                 "Les produits et leur stock",
@@ -279,6 +270,26 @@ export class Landing {
                 "Le bilan et les dépenses",
                 "Les réglages de la boutique",
             ],
+        },
+    ];
+
+    // Réponses vérifiées dans le logiciel : les revoir si ces règles changent
+    questions: Question[] = [
+        {
+            question: "Et sans connexion ?",
+            answer: "Vous continuez à vendre. Ouvrez d'abord la page de vente une fois avec internet : ensuite, les ventes faites sans connexion sont gardées sur l'appareil, puis envoyées au retour du réseau. D'autres actions, comme modifier un produit, demandent internet.",
+        },
+        {
+            question: "Mes données sont-elles protégées ?",
+            answer: "Oui. La connexion est chiffrée, les mots de passe ne sont jamais conservés en clair et les données de chaque boutique sont séparées. Une sauvegarde est prévue chaque jour.",
+        },
+        {
+            question: "Mon employé voit-il mes bénéfices ?",
+            answer: "Non. Les bénéfices de la boutique, les prix d'achat et le bilan sont réservés à l'administrateur.",
+        },
+        {
+            question: "Puis-je utiliser mon téléphone et mon ordinateur ?",
+            answer: "Oui. Connectez-vous avec le même compte sur les deux. Une vente faite sans connexion apparaît sur l'autre appareil après son envoi.",
         },
     ];
 
@@ -306,6 +317,12 @@ export class Landing {
 
     tryDemo() {
         this.demo.start(this.website());
+    }
+
+    // Ouvre l'aperçu directement sur « Plus d'outils »
+    showTools() {
+        this.tabIndex.set(this.tabs.findIndex((tab) => tab.screen === "outils"));
+        this.scrollTo("apercu");
     }
 
     // Chaque bloc marqué "reveal" s'affiche une seule fois, quand il entre dans l'écran

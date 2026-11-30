@@ -9,9 +9,7 @@
             <button type="button" (click)="scrollTo('raisons')">Fonctionnalités</button>
             <button type="button" (click)="scrollTo('credits')">Crédits</button>
             <button type="button" (click)="scrollTo('apercu')">Aperçu</button>
-            <button type="button" (click)="scrollTo('outils')">Outils</button>
             <button type="button" (click)="scrollTo('equipe')">Équipe</button>
-            <button type="button" (click)="scrollTo('demarrer')">Démarrer</button>
         </nav>
 
         <div class="top-actions">
@@ -145,7 +143,7 @@
                     </li>
                 }
             </ul>
-            <button type="button" class="more" (click)="scrollTo('outils')">
+            <button type="button" class="more" (click)="showTools()">
                 Voir tous les outils <app-icon name="chevron-right" [size]="16" />
             </button>
         </div>
@@ -213,29 +211,7 @@
         </div>
     </section>
 
-    <section id="outils" class="section band">
-        <div class="wrap">
-            <div class="head reveal">
-                <span class="kicker">Outils</span>
-                <h2>Tous vos outils dans un seul menu</h2>
-                <p>Chaque outil est à sa place, facile à retrouver au quotidien.</p>
-            </div>
-
-            <div class="menus">
-                @for (menu of menus; track menu.screen) {
-                    <article class="feature menu">
-                        <div class="feature-text reveal">
-                            <h3><app-icon [name]="menu.icon" [size]="22" /> {{ menu.title }}</h3>
-                            <p>{{ menu.text }}</p>
-                        </div>
-                        <app-screen-show class="reveal" [name]="menu.screen" [label]="menu.label" />
-                    </article>
-                }
-            </div>
-        </div>
-    </section>
-
-    <section id="equipe" class="section">
+    <section id="equipe" class="section band">
         <div class="wrap">
             <div class="head reveal">
                 <span class="kicker">Équipe</span>
@@ -264,42 +240,50 @@
                                 </li>
                             }
                         </ul>
-                        <app-screen-show [name]="role.screen" [label]="role.label" />
                     </article>
                 }
             </div>
         </div>
     </section>
 
-    <section id="demarrer" class="section band">
+    <section id="questions" class="section">
         <div class="wrap">
             <div class="head reveal">
-                <span class="kicker">Démarrer</span>
-                <h2>Lancez-vous en trois étapes</h2>
+                <span class="kicker">Questions</span>
+                <h2>Vos questions, nos réponses</h2>
             </div>
+
+            <div class="questions reveal">
+                @for (item of questions; track item.question) {
+                    <details class="question">
+                        <summary>
+                            {{ item.question }}
+                            <app-icon name="chevron-down" [size]="18" />
+                        </summary>
+                        <p>{{ item.answer }}</p>
+                    </details>
+                }
+            </div>
+        </div>
+    </section>
+
+    <section id="demarrer" class="final">
+        <div class="wrap final-inner reveal">
+            <h2>Lancez-vous en trois étapes</h2>
 
             <ol class="steps">
                 @for (step of steps; track step.title; let i = $index) {
-                    <li class="step reveal" [style.--i]="i">
+                    <li class="step">
                         <span class="step-num">{{ i + 1 }}</span>
                         <h3>{{ step.title }}</h3>
                         <p>{{ step.text }}</p>
                     </li>
                 }
             </ol>
-        </div>
-    </section>
 
-    <section class="final">
-        <div class="wrap final-inner reveal">
-            <h2>Simplifiez la gestion de votre boutique</h2>
-            <p>
-                @if (free()) {
-                    Totalement gratuit, sans carte bancaire.
-                } @else {
-                    Créez votre boutique ou découvrez d'abord la boutique d'exemple.
-                }
-            </p>
+            @if (free()) {
+                <p>Totalement gratuit, sans carte bancaire.</p>
+            }
             <div #finalCta class="cta cta-center">
                 <a routerLink="/register" class="cta-main">
                     <app-icon name="store" [size]="20" />
@@ -310,6 +294,9 @@
                     Essayer sans compte
                 </button>
             </div>
+            <a routerLink="/contact" class="ask">
+                <app-icon name="message" [size]="18" /> Une question ? Contactez-nous
+            </a>
         </div>
     </section>
 </main>

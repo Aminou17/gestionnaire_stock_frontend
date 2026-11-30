@@ -142,6 +142,7 @@ ol {
 .top-nav button:focus-visible,
 .link-login:focus-visible,
 .btn-top:focus-visible,
+.ask:focus-visible,
 .cta :focus-visible {
     outline: 2px solid #93c5fd;
     outline-offset: 2px;
@@ -306,8 +307,8 @@ h1 .accent {
     width: 100%;
     overflow: hidden;
     border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 14px 14px 0 0;
-    background: #fff;
+    border-radius: 14px;
+    background: #e8ecf3;
     box-shadow:
         0 40px 80px -20px rgba(0, 0, 0, 0.6),
         0 0 0 1px rgba(255, 255, 255, 0.04);
@@ -363,9 +364,10 @@ h1 .accent {
         0 30px 60px -12px rgba(0, 0, 0, 0.55);
 }
 
-/* Sections */
+/* Sections : la marge garde le titre sous la barre fixe après un clic sur un lien */
 .section {
-    padding: 64px 0;
+    scroll-margin-top: 40px;
+    padding: 48px 0;
 }
 
 .band {
@@ -378,7 +380,7 @@ h1 .accent {
     justify-items: center;
     gap: 10px;
     max-width: 640px;
-    margin: 0 auto 40px;
+    margin: 0 auto 28px;
     text-align: center;
 }
 
@@ -449,7 +451,6 @@ h1 .accent {
 .stack {
     position: relative;
     overflow: hidden;
-    border-radius: inherit;
 }
 
 .slides-pc {
@@ -505,7 +506,7 @@ h1 .accent {
     }
 }
 
-/* Choix de la page montrée : trois par ligne sur téléphone */
+/* Choix de la page montrée : trois par ligne, sans icône sur téléphone */
 .pages {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -531,6 +532,12 @@ h1 .accent {
     cursor: pointer;
 }
 
+@media (max-width: 639px) {
+    .page app-icon {
+        display: none;
+    }
+}
+
 .page:hover {
     border-color: var(--primary);
     color: var(--text);
@@ -544,7 +551,7 @@ h1 .accent {
 
 .page-text {
     min-height: 3em;
-    margin-bottom: 12px;
+    margin-bottom: 8px;
     color: var(--text-muted);
     font-size: var(--fs-lead);
     line-height: 1.5;
@@ -611,28 +618,6 @@ h1 .accent {
     outline-offset: 2px;
 }
 
-/* Menu principal, puis « Plus d'outils » */
-.menus {
-    display: grid;
-    gap: 48px;
-}
-
-.menu {
-    gap: 20px;
-}
-
-.menu h3 {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: clamp(20px, 2.4vw, 26px);
-    font-weight: var(--fw-bold);
-}
-
-.menu h3 app-icon {
-    color: var(--primary-text);
-}
-
 /* Équipe : coche verte pour ce qui est visible, croix rouge pour ce qui ne l'est pas */
 .roles {
     display: grid;
@@ -641,7 +626,7 @@ h1 .accent {
 
 .role {
     display: grid;
-    grid-template-rows: auto 1fr auto;
+    align-content: start;
     gap: 18px;
     min-width: 0;
     padding: 20px 14px;
@@ -696,9 +681,116 @@ h1 .accent {
     color: var(--danger);
 }
 
+/* Questions : une réponse s'ouvre au toucher */
+.questions {
+    display: grid;
+    gap: 10px;
+    max-width: 760px;
+    margin: 0 auto;
+}
+
+.question {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+}
+
+.question summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 52px;
+    padding: 8px 16px;
+    border-radius: 14px;
+    font-size: var(--fs-body);
+    font-weight: var(--fw-semibold);
+    list-style: none;
+    cursor: pointer;
+}
+
+.question summary::-webkit-details-marker {
+    display: none;
+}
+
+.question summary:focus-visible,
+.page:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+.question app-icon {
+    flex: none;
+    color: var(--text-muted);
+}
+
+.question[open] app-icon {
+    transform: rotate(180deg);
+}
+
+.question p {
+    padding: 0 16px 16px;
+    color: var(--text-muted);
+    font-size: var(--fs-body);
+    line-height: 1.6;
+}
+
+/* Appel final */
+.final {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    padding: 48px 0;
+    background: #0b1730;
+    color: #fff;
+    text-align: center;
+}
+
+.final-inner {
+    display: grid;
+    justify-items: center;
+    gap: 14px;
+}
+
+.final h2 {
+    font-size: clamp(26px, 4.4vw, 38px);
+    line-height: 1.15;
+    font-weight: var(--fw-bold);
+    letter-spacing: -0.025em;
+}
+
+.final p {
+    max-width: 30em;
+    color: rgba(226, 232, 240, 0.8);
+    font-size: var(--fs-lead);
+    line-height: 1.55;
+}
+
+.final .cta {
+    margin-top: 12px;
+}
+
+.ask {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    color: #bfdbfe;
+    font-size: var(--fs-body);
+    font-weight: var(--fw-semibold);
+    text-decoration: none;
+}
+
+.ask:hover {
+    text-decoration: underline;
+}
+
 /* Étapes reliées par une ligne */
 .steps {
     display: grid;
+    width: 100%;
+    margin-top: 16px;
+    text-align: left;
 }
 
 .step {
@@ -716,7 +808,7 @@ h1 .accent {
     bottom: 0;
     left: 19px;
     width: 2px;
-    background: color-mix(in srgb, var(--primary) 25%, var(--border));
+    background: rgba(147, 197, 253, 0.35);
 }
 
 .step-num {
@@ -736,44 +828,9 @@ h1 .accent {
     font-weight: var(--fw-semibold);
 }
 
-.step p {
-    color: var(--text-muted);
+.final .step p {
     font-size: var(--fs-body);
     line-height: 1.55;
-}
-
-/* Appel final */
-.final {
-    position: relative;
-    overflow: hidden;
-    isolation: isolate;
-    padding: 64px 0;
-    background: #0b1730;
-    color: #fff;
-    text-align: center;
-}
-
-.final-inner {
-    display: grid;
-    justify-items: center;
-    gap: 14px;
-}
-
-.final h2 {
-    font-size: clamp(28px, 5vw, 40px);
-    font-weight: var(--fw-bold);
-    letter-spacing: -0.025em;
-}
-
-.final p {
-    max-width: 30em;
-    color: rgba(226, 232, 240, 0.8);
-    font-size: var(--fs-lead);
-    line-height: 1.55;
-}
-
-.final .cta {
-    margin-top: 12px;
 }
 
 .foot {
@@ -814,21 +871,20 @@ h1 .accent {
 .atouts {
     position: relative;
     z-index: 1;
-    margin-top: 32px;
+    margin-top: 24px;
 }
 
 .atouts-list {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 12px;
+    gap: 8px;
 }
 
 .atout {
     display: flex;
-    flex-direction: column;
     align-items: flex-start;
     gap: 10px;
-    padding: 14px;
+    padding: 10px;
     border: 1px solid var(--border);
     border-radius: 16px;
     background: var(--surface);
@@ -839,9 +895,9 @@ h1 .accent {
     display: grid;
     flex: none;
     place-items: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 12px;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
     background: var(--primary-soft);
     color: var(--primary-text, var(--primary));
 }
@@ -855,7 +911,6 @@ h1 .accent {
 }
 
 .atout-text strong {
-    font-size: var(--fs-body);
     font-weight: var(--fw-semibold);
 }
 
@@ -973,13 +1028,13 @@ h1 .accent {
         grid-template-columns: repeat(2, 1fr);
     }
 
-    .pages {
-        grid-template-columns: repeat(6, 1fr);
-    }
-
     .page-text {
         min-height: 0;
         margin-bottom: 20px;
+    }
+
+    .roles {
+        grid-template-columns: repeat(2, 1fr);
     }
 
     .role {
@@ -1019,12 +1074,17 @@ h1 .accent {
     }
 
     .atout {
-        flex-direction: row;
         align-items: center;
+        padding: 14px;
     }
 
-    .roles {
-        grid-template-columns: repeat(2, 1fr);
+    .atout-icon {
+        width: 40px;
+        height: 40px;
+    }
+
+    .atout-text strong {
+        font-size: var(--fs-body);
     }
 }
 
@@ -1032,6 +1092,16 @@ h1 .accent {
 @media (min-width: 1024px) {
     .top-nav {
         display: flex;
+    }
+
+    .pages {
+        display: flex;
+        justify-content: center;
+        max-width: none;
+    }
+
+    .page {
+        padding: 0 12px;
     }
 
     .hero {
@@ -1082,18 +1152,14 @@ h1 .accent {
         gap: 64px;
     }
 
-    /* Une image à droite, puis une image à gauche */
-    .menu:nth-child(even) {
-        grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
-    }
-
-    .menu:nth-child(even) .feature-text {
-        order: 1;
+    #credits app-screen-show {
+        max-width: 600px;
+        justify-self: end;
     }
 
     .section,
     .final {
-        padding: 88px 0;
+        padding: 64px 0;
     }
 }
 

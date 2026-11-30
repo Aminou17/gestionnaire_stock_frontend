@@ -110,8 +110,8 @@ describe("Landing", () => {
     it("should show every page with the computer then phone slideshow", async () => {
         const page = await render();
 
-        // Crédits, aperçu, les deux menus, administrateur et employé
-        expect(page.querySelectorAll("app-screen-show").length).toBe(6);
+        // Crédits et aperçu
+        expect(page.querySelectorAll("app-screen-show").length).toBe(2);
         expect(page.querySelector("#credits app-screen-show img")!.getAttribute("src")).toBe(
             "/landing/ecran-credits-ordi.webp",
         );
@@ -121,7 +121,7 @@ describe("Landing", () => {
         const page = await render();
         const pages = page.querySelectorAll<HTMLButtonElement>(".page");
 
-        expect(pages.length).toBe(6);
+        expect(pages.length).toBe(9);
         pages[3].click();
         await fixture.whenStable();
 
@@ -131,26 +131,61 @@ describe("Landing", () => {
         expect(pages[3].getAttribute("aria-pressed")).toBe("true");
     });
 
-    it("should show the main menu and the extra tools", async () => {
+    it("should show the employee, the main menu and the extra tools in the preview", async () => {
         const page = await render();
-        const pictures = Array.from(page.querySelectorAll("#outils .computer img"));
+        const pages = Array.from(page.querySelectorAll<HTMLButtonElement>(".page"));
+        const shown: (string | null)[] = [];
 
-        expect(pictures.map((picture) => picture.getAttribute("src"))).toEqual([
+        for (const button of pages.slice(-3)) {
+            button.click();
+            await fixture.whenStable();
+            shown.push(page.querySelector("#apercu .computer img")!.getAttribute("src"));
+        }
+
+        expect(shown).toEqual([
+            "/landing/ecran-employe-ordi.webp",
             "/landing/ecran-menu-ordi.webp",
             "/landing/ecran-outils-ordi.webp",
         ]);
     });
 
-    it("should lead from the key features to all the tools", async () => {
+    it("should lead from the key features to the extra tools in the preview", async () => {
         const page = await render();
         const scroll = vi.fn();
-        page.querySelector<HTMLElement>("#outils")!.scrollIntoView = scroll;
+        page.querySelector<HTMLElement>("#apercu")!.scrollIntoView = scroll;
         document.body.append(page);
 
         page.querySelector<HTMLButtonElement>("#raisons .more")!.click();
+        await fixture.whenStable();
 
         expect(scroll).toHaveBeenCalled();
+        expect(page.querySelector(".page.on")!.textContent).toContain("Plus d'outils");
         page.remove();
+    });
+
+    it("should link every menu entry to an existing section", async () => {
+        const page = await render();
+        const links = Array.from(page.querySelectorAll(".top-nav button"));
+
+        expect(links.map((link) => link.textContent!.trim())).toEqual([
+            "Fonctionnalités",
+            "Crédits",
+            "Aperçu",
+            "Équipe",
+        ]);
+        for (const id of ["raisons", "credits", "apercu", "equipe"]) {
+            expect(page.querySelector(`#${id}`)).not.toBeNull();
+        }
+    });
+
+    it("should answer four questions and offer to contact us", async () => {
+        const page = await render();
+
+        expect(page.querySelectorAll(".question").length).toBe(4);
+        for (const answer of Array.from(page.querySelectorAll(".question p"))) {
+            expect(answer.textContent!.length).toBeGreaterThan(40);
+        }
+        expect(page.querySelector(".final .ask")!.getAttribute("href")).toBe("/contact");
     });
 
     it("should mark with a cross what the employee cannot see", async () => {

@@ -94,4 +94,23 @@ describe("ScreenShow", () => {
         show.detectChanges();
         expect(host.querySelector(".computer")!.classList).toContain("on");
     });
+
+    it("should show the phone first on a small screen, without moving on by itself", async () => {
+        const observe = vi.fn();
+        vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("max-width") }));
+        vi.stubGlobal(
+            "IntersectionObserver",
+            class {
+                observe = observe;
+                disconnect() {}
+            },
+        );
+        const show = TestBed.createComponent(ScreenShow);
+        show.componentRef.setInput("name", "caisse");
+        show.componentRef.setInput("label", "Caisse");
+        await show.whenStable();
+
+        expect(show.nativeElement.querySelector(".phone").classList).toContain("on");
+        expect(observe).not.toHaveBeenCalled();
+    });
 });

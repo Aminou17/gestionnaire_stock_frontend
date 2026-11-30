@@ -17,7 +17,8 @@ type Device = "computer" | "phone";
 
 const DELAY_MS = 5000;
 
-// Une même page du logiciel, montrée sur ordinateur puis sur téléphone, une seule image à la fois
+// Une même page du logiciel, une seule image à la fois : ordinateur puis téléphone en alternance.
+// Sur un petit écran, le téléphone d'abord, sans alternance : la page ne bouge pas toute seule.
 @Component({
     selector: "app-screen-show",
     imports: [Icon],
@@ -32,7 +33,10 @@ export class ScreenShow {
     name = input.required<string>();
     label = input.required<string>();
 
-    protected device = signal<Device>("computer");
+    private small = window.matchMedia?.("(max-width: 639px)").matches ?? false;
+    private first: Device = this.small ? "phone" : "computer";
+
+    protected device = signal<Device>(this.first);
     protected playing = signal(false);
     protected zoomed = signal(false);
     protected path = computed(() => `/landing/ecran-${this.name()}`);
@@ -43,10 +47,10 @@ export class ScreenShow {
     private picked = false;
 
     constructor() {
-        // Une autre page est choisie : on repart de l'ordinateur
+        // Une autre page est choisie : on repart du premier appareil
         effect(() => {
             this.name();
-            this.device.set("computer");
+            this.device.set(this.first);
             this.restart();
         });
 
@@ -69,7 +73,7 @@ export class ScreenShow {
 
     // Le diaporama avance seulement quand il est à l'écran, et s'arrête dès que le visiteur choisit
     private watchVisibility() {
-        if (typeof IntersectionObserver === "undefined") return;
+        if (this.small || typeof IntersectionObserver === "undefined") return;
         if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
 
         const observer = new IntersectionObserver(
