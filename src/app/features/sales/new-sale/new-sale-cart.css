@@ -63,7 +63,7 @@
 }
 
 .clear:focus-visible,
-.icon-btn:focus-visible,
+.remove:focus-visible,
 .method:focus-visible,
 .free-link:focus-visible,
 .picker-row:focus-visible,
@@ -225,21 +225,31 @@
     display: inline-flex;
     flex-shrink: 0;
     align-items: center;
-    height: 44px;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    overflow: hidden;
+    height: 32px;
+    border: 1px solid color-mix(in srgb, var(--text-muted) 45%, var(--border));
+    border-radius: 999px;
+    background: var(--surface);
 }
 
 .stepper button {
-    width: 40px;
+    position: relative;
+    width: 34px;
     height: 100%;
     display: grid;
     place-items: center;
+    padding: 0;
     border: 0;
-    background: var(--surface);
+    border-radius: 999px;
+    background: transparent;
     color: var(--text);
     cursor: pointer;
+}
+
+/* Le doigt dispose de 44 px de haut, sans grossir le dessin */
+.stepper button::after {
+    content: "";
+    position: absolute;
+    inset: -7px 0;
 }
 
 .stepper button:hover:not(:disabled) {
@@ -248,18 +258,19 @@
 
 .stepper button:disabled {
     color: var(--text-muted);
-    opacity: 0.5;
+    opacity: 0.4;
     cursor: default;
 }
 
 .stepper input {
-    width: 44px;
+    width: 36px;
     height: 100%;
+    padding: 0;
     border: 0;
-    border-inline: 1px solid var(--border);
-    background: var(--surface);
+    background: transparent;
     color: var(--text);
     font: inherit;
+    font-size: var(--fs-small);
     font-weight: var(--fw-semibold);
     text-align: center;
     -moz-appearance: textfield;
@@ -271,28 +282,31 @@
     margin: 0;
 }
 
-/* Suppression discrète : grise, rouge seulement au survol */
-.icon-btn {
-    width: 44px;
-    height: 44px;
-    margin-left: auto;
+/* Suppression écrite en toutes lettres, en rouge : on la trouve sans chercher */
+.remove {
+    display: inline-flex;
     flex-shrink: 0;
-    display: grid;
-    place-items: center;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    margin-left: auto;
+    padding: 0 10px;
     border: 0;
     border-radius: 10px;
     background: transparent;
-    color: var(--text-muted);
+    color: var(--danger);
+    font: inherit;
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
     cursor: pointer;
 }
 
-.price-link ~ .icon-btn {
+.price-link ~ .remove {
     margin-left: 0;
 }
 
-.icon-btn:hover {
+.remove:hover {
     background: var(--danger-soft);
-    color: var(--danger);
 }
 
 /* Sections du panier : client, paiement */

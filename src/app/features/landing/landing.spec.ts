@@ -198,7 +198,7 @@ describe("Landing", () => {
         for (const item of denied) expect(item.textContent).toContain("Non visible");
         expect(denied[0].textContent).toContain("Les bénéfices");
         expect(employee.querySelector("li:not(.denied)")!.textContent).toContain(
-            "Ses propres ventes",
+            "Leurs propres ventes",
         );
     });
 

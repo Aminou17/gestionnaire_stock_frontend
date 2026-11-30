@@ -216,10 +216,10 @@ export class Landing {
             text: "Préparez vos commandes, fournisseur par fournisseur.",
         },
         {
-            label: "Employé",
+            label: "Employés",
             icon: "user",
             screen: "employe",
-            text: "L'employé voit la caisse et ses propres ventes.",
+            text: "Vos employés voient la caisse et leurs propres ventes.",
         },
         {
             label: "Menu",
@@ -257,10 +257,10 @@ export class Landing {
             denied: [],
         },
         {
-            title: "Employé",
+            title: "Employés",
             icon: "user",
             allowed: [
-                "Ses propres ventes",
+                "Leurs propres ventes",
                 "Les produits et leur stock",
                 "Les clients et leurs crédits",
             ],
@@ -281,10 +281,10 @@ export class Landing {
         },
         {
             question: "Mes données sont-elles protégées ?",
-            answer: "Oui. La connexion est chiffrée, les mots de passe ne sont jamais conservés en clair et les données de chaque boutique sont séparées. Une sauvegarde est prévue chaque jour.",
+            answer: "Oui. La connexion est chiffrée, les mots de passe ne sont jamais conservés en clair et les données de chaque boutique sont séparées. Vos données sont sauvegardées chaque jour.",
         },
         {
-            question: "Mon employé voit-il mes bénéfices ?",
+            question: "Mes employés voient-ils mes bénéfices ?",
             answer: "Non. Les bénéfices de la boutique, les prix d'achat et le bilan sont réservés à l'administrateur.",
         },
         {

@@ -820,16 +820,17 @@ describe("NewSale", () => {
             };
             await tap();
             await tap();
-            expect(el.querySelector(".tile .add")!.textContent).toContain("2");
+            expect(el.querySelector(".tile .qty")!.textContent).toContain("2");
             expect(el.querySelector(".stepper input")).toHaveProperty("value", "2");
 
             el.querySelector<HTMLButtonElement>(".tile .minus")!.click();
             await fixture.whenStable();
-            expect(el.querySelector(".tile .add")!.textContent).toContain("1");
+            expect(el.querySelector(".tile .qty")!.textContent).toContain("1");
 
             el.querySelector<HTMLButtonElement>(".tile .minus")!.click();
             await fixture.whenStable();
-            expect(el.querySelector(".tile .minus")).toBeNull();
+            expect(el.querySelector(".tile .qty")).toBeNull();
+            expect(el.querySelector(".tile .add")).not.toBeNull();
             expect(el.querySelectorAll(".line").length).toBe(0);
         });
 
@@ -845,6 +846,12 @@ describe("NewSale", () => {
 
             expect(tiles()[0].querySelector(".gqty")!.textContent).toContain("2");
             expect(el.querySelector(".stepper input")).toHaveProperty("value", "2");
+
+            tiles()[0].querySelectorAll<HTMLButtonElement>(".gqty button")[1].click();
+            await fixture.whenStable();
+            expect(tiles()[0].querySelector(".gqty")!.textContent).toContain("3");
+            tiles()[0].querySelector<HTMLButtonElement>(".gqty button")!.click();
+            await fixture.whenStable();
 
             tiles()[0].querySelector<HTMLButtonElement>(".gqty button")!.click();
             await fixture.whenStable();

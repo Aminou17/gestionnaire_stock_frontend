@@ -235,6 +235,8 @@ app-page-header {
     }
 }
 
+.figure.credit dt,
+.figure.credit dd,
 .figure.loss dd {
     color: var(--danger);
 }
