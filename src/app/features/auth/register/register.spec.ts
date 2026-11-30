@@ -19,7 +19,6 @@ describe("Register", () => {
         registerWithGoogle: ReturnType<typeof vi.fn>;
         googleSignup: ReturnType<typeof signal<GoogleSignup | null>>;
         isOwner: () => boolean;
-        isFree: ReturnType<typeof vi.fn>;
     };
     let router: Router;
 
@@ -31,7 +30,6 @@ describe("Register", () => {
             registerWithGoogle: vi.fn(() => of({})),
             googleSignup: signal<GoogleSignup | null>(null),
             isOwner: () => false,
-            isFree: vi.fn(() => of(true)),
         };
 
         await TestBed.configureTestingModule({
@@ -82,14 +80,8 @@ describe("Register", () => {
         expect(el.querySelector(".legal")?.textContent).toContain("conditions d'utilisation");
     });
 
-    it("should say the software is free only while it is", async () => {
-        expect(el.querySelector(".reassurance")?.textContent).toContain("Gratuit");
-
-        auth.isFree.mockReturnValue(of(false));
-        const paid = TestBed.createComponent(Register);
-        await paid.whenStable();
-
-        expect(paid.nativeElement.querySelector(".reassurance")).toBeNull();
+    it("should never say the software is free", () => {
+        expect(el.textContent).not.toMatch(/gratuit/i);
     });
 
     it("should warn while typing when the phone number is already used", async () => {

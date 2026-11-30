@@ -144,10 +144,10 @@ describe("Subscription", () => {
         expect(pay.querySelector("a.paid")?.getAttribute("href")).toContain("/support/new");
     });
 
-    it("dit simplement que c'est gratuit quand les abonnements sont désactivés", async () => {
+    it("dit qu'il n'y a rien à régler quand les abonnements sont désactivés", async () => {
         const el = await render({ paying: false });
 
-        expect(norm(el.textContent)).toContain("gratuit en ce moment");
+        expect(norm(el.textContent)).toContain("Aucun abonnement à régler");
         expect(el.querySelector(".plan")).toBeNull();
         expect(el.querySelector(".pay")).toBeNull();
     });
@@ -156,7 +156,7 @@ describe("Subscription", () => {
         const el = await render({ access: trial(9.5) });
         expect(el.querySelector(".trial .days")?.textContent?.trim()).toBe("10");
         expect(norm(el.querySelector(".trial")?.textContent)).toContain("jours restants");
-        expect(norm(el.textContent)).toContain("Essai gratuit");
+        expect(norm(el.textContent)).toContain("Période d'essai");
     });
 
     it("affiche un abonnement payé", async () => {

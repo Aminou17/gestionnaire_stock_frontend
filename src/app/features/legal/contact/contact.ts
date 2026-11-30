@@ -1,5 +1,4 @@
 import { Component, computed, inject } from "@angular/core";
-import { toSignal } from "@angular/core/rxjs-interop";
 import { RouterLink } from "@angular/router";
 
 import { AuthService } from "../../../core/auth/auth.service";
@@ -32,12 +31,6 @@ const QUESTIONS: Question[] = [
     },
 ];
 
-// Affichée seulement quand les abonnements sont désactivés ; activés, aucun mot sur le prix
-const FREE_QUESTION: Question = {
-    question: `${PRODUCT_NAME} est-il gratuit ?`,
-    answer: "Oui, totalement gratuit, sans carte bancaire.",
-};
-
 @Component({
     selector: "app-contact",
     imports: [LegalPage, Icon, RouterLink],
@@ -49,7 +42,6 @@ export class Contact {
     protected support = inject(SupportService);
 
     protected productName = PRODUCT_NAME;
-    private free = toSignal(this.auth.isFree(), { initialValue: false });
 
     // Seuls l'administrateur et les employés écrivent au support dans l'application
     protected canWriteSupport = computed(() => {
@@ -57,7 +49,7 @@ export class Contact {
         return this.auth.isLoggedIn() && (user?.role === "admin" || user?.role === "manager");
     });
 
-    protected questions = computed(() => (this.free() ? [...QUESTIONS, FREE_QUESTION] : QUESTIONS));
+    protected questions = QUESTIONS;
     constructor() {
         if (this.canWriteSupport()) this.support.refreshUnread("user");
     }

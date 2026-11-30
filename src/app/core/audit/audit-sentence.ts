@@ -341,7 +341,7 @@ export const getAuditSentence = (log: AuditLog): AuditSentence => {
             return { verb: "a créé la boutique", object: text(d["name"]) ?? name };
         case "SHOP_TRIAL_CHANGED":
             return {
-                verb: "a changé l'essai gratuit de",
+                verb: "a changé la période d'essai de",
                 object: text(d["name"]) ?? name,
                 note: d["trialDays"] ? `${d["trialDays"]} jours` : undefined,
             };

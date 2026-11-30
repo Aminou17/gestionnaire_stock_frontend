@@ -23,11 +23,6 @@
     <section class="hero">
         <div class="wrap hero-inner">
             <div class="hero-text">
-                @if (free()) {
-                    <span class="pill rise" style="--i: 0">
-                        <app-icon name="check" [size]="14" /> Totalement gratuit
-                    </span>
-                }
                 <h1 class="rise" style="--i: 1">
                     Fini le cahier.
                     <span class="accent">Gérez toute votre boutique facilement.</span>
@@ -278,9 +273,6 @@
                 }
             </ol>
 
-            @if (free()) {
-                <p>Totalement gratuit, sans carte bancaire.</p>
-            }
             <div #finalCta class="cta cta-center">
                 <a routerLink="/register" class="cta-main">
                     <app-icon name="store" [size]="20" />

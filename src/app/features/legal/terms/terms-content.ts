@@ -32,9 +32,9 @@ export const TERMS_SECTIONS: LegalSection[] = [
     },
     {
         id: "essai",
-        title: "Essai gratuit",
+        title: "Période d'essai",
         body: [
-            `${PRODUCT_NAME} est proposé avec une période d'essai gratuite, pendant laquelle toutes les fonctionnalités sont disponibles. Sa durée est indiquée dans la page Abonnement de l'application.`,
+            `${PRODUCT_NAME} est proposé avec une période d'essai, pendant laquelle toutes les fonctionnalités sont disponibles. Sa durée est indiquée dans la page Abonnement de l'application.`,
             [
                 "Nous vous prévenons 7 jours puis 1 jour avant la fin, par e-mail et dans l'application.",
                 "Après la fin, vous gardez 3 jours de grâce pendant lesquels tout fonctionne encore.",

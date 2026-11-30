@@ -8,7 +8,7 @@ import { SupportService } from "../../../core/support/support.service";
 import { Contact } from "./contact";
 
 describe("Contact", () => {
-    async function render(user: { role: string; name: string } | null = null, free = false) {
+    async function render(user: { role: string; name: string } | null = null) {
         await TestBed.configureTestingModule({
             imports: [Contact],
             providers: [
@@ -18,7 +18,6 @@ describe("Contact", () => {
                     useValue: {
                         isLoggedIn: () => !!user,
                         user: () => user,
-                        isFree: () => of(free),
                     },
                 },
                 { provide: ShopSettingsService, useValue: { shopName: () => "Chez Fatou" } },
@@ -40,16 +39,10 @@ describe("Contact", () => {
         expect(el.textContent).not.toContain("@");
     });
 
-    it("ne parle de gratuité que si les abonnements sont désactivés", async () => {
+    it("ne parle jamais de gratuité", async () => {
         const { el } = await render();
 
         expect(el.textContent).not.toContain("gratuit");
-    });
-
-    it("abonnements désactivés : annonce que c'est totalement gratuit", async () => {
-        const { el } = await render(null, true);
-
-        expect(el.textContent).toContain("est-il gratuit ?");
     });
 
     it("connecté : propose d'écrire au support dans l'application", async () => {

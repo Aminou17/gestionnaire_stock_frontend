@@ -3,21 +3,16 @@ import { ActivatedRoute, convertToParamMap, provideRouter } from "@angular/route
 import { of } from "rxjs";
 
 import { Landing } from "./landing";
-import { AuthService } from "../../core/auth/auth.service";
 import { DemoService } from "../../core/demo/demo.service";
 
 describe("Landing", () => {
     let fixture: ComponentFixture<Landing>;
 
-    async function render(free = true) {
+    async function render() {
         await TestBed.configureTestingModule({
             imports: [Landing],
             providers: [
                 provideRouter([]),
-                {
-                    provide: AuthService,
-                    useValue: { isFree: () => of(free) },
-                },
             ],
         }).compileComponents();
 
@@ -66,14 +61,8 @@ describe("Landing", () => {
         expect(page.querySelector(".hero")!.textContent).toContain("Démonstration terminée");
     });
 
-    it("should announce the software as free while subscriptions are off", async () => {
+    it("should show neither a price nor a free mention", async () => {
         const page = await render();
-
-        expect(page.textContent).toContain("Totalement gratuit");
-    });
-
-    it("should show neither a price nor a free mention once subscriptions are on", async () => {
-        const page = await render(false);
 
         expect(page.textContent).not.toMatch(/gratuit|par mois|abonnement/i);
         expect(page.querySelector(".hero .pill")).toBeNull();
@@ -226,13 +215,6 @@ describe("Landing", () => {
 
         expect(page.querySelectorAll(".atout").length).toBe(4);
         expect(page.querySelector(".atout")!.textContent).toContain("Ordinateur et téléphone");
-    });
-
-    it("should not leave a stray character under the badge", async () => {
-        const page = await render();
-        const text = page.querySelector(".hero-text")!.textContent!;
-
-        expect(text).not.toMatch(/gratuit\s*>/);
     });
 
     it("should offer a fixed create button for phones, hidden at first", async () => {

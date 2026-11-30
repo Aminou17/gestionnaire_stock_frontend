@@ -47,7 +47,7 @@ export class AccessBanner {
         ) {
             if (this.hiddenOn() === today()) return null;
 
-            const what = access.state === "trial" ? "Votre essai gratuit" : "Votre abonnement";
+            const what = access.state === "trial" ? "Votre essai" : "Votre abonnement";
             const when = days <= 1 ? "demain" : `dans ${days} jours`;
             return {
                 tone: "warning" as const,

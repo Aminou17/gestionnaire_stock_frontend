@@ -7,10 +7,8 @@ import {
     signal,
     viewChild,
 } from "@angular/core";
-import { toSignal } from "@angular/core/rxjs-interop";
 import { ActivatedRoute, RouterLink } from "@angular/router";
 
-import { AuthService } from "../../core/auth/auth.service";
 import { COMPANY_NAME, PRODUCT_NAME } from "../../core/brand";
 import { DemoService } from "../../core/demo/demo.service";
 import { DemoOverlay } from "../../shared/demo-overlay/demo-overlay";
@@ -96,9 +94,6 @@ export class Landing {
 
     // Page choisie dans l'aperçu
     tabIndex = signal(0);
-
-    // "Totalement gratuit" seulement si les abonnements sont désactivés ; activés, rien ne s'affiche
-    protected free = toSignal(inject(AuthService).isFree(), { initialValue: false });
 
     atouts: Atout[] = [
         {

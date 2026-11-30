@@ -132,7 +132,7 @@ export class Subscription {
                     ? "Abonnement actif"
                     : access.state === "grace"
                       ? "Échéance passée"
-                      : "Essai gratuit",
+                      : "Période d'essai",
         };
     });
 }

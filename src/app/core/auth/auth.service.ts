@@ -88,15 +88,6 @@ export interface GoogleRegisterData {
     country: string;
 }
 
-// Ce que la page d'accueil peut annoncer, sans être connecté
-export interface PublicOffer {
-    free: boolean;
-    // Prix d'un mois ; null quand c'est gratuit
-    priceFrom: number | null;
-}
-
-const NO_OFFER: PublicOffer = { free: false, priceFrom: null };
-
 @Injectable({ providedIn: "root" })
 export class AuthService {
     private http = inject(HttpClient);
@@ -291,18 +282,6 @@ export class AuthService {
 
     resendCode(email: string) {
         return this.http.post<{ message: string }>(`${API_URL}/auth/resend-code`, { email });
-    }
-
-    // Gratuit en ce moment, sinon le prix d'un mois. Sans réponse du serveur, rien n'est promis
-    getOffer() {
-        return this.http.get<PublicOffer>(`${API_URL}/auth/offer`).pipe(
-            map((offer) => ({ free: offer.free, priceFrom: offer.priceFrom ?? null })),
-            catchError(() => of(NO_OFFER)),
-        );
-    }
-
-    isFree() {
-        return this.getOffer().pipe(map((offer) => offer.free));
     }
 
     // Le numéro est-il déjà celui d'une autre boutique ?

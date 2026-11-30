@@ -224,7 +224,7 @@ export class ShopPage {
                 (new Date(shop.access_ends_at).getTime() - Date.now()) / 86_400_000,
             );
             const left = `encore ${days} jour${days > 1 ? "s" : ""}`;
-            note = state.state === "paid" ? `Payée, ${left}` : `Essai gratuit, ${left}`;
+            note = state.state === "paid" ? `Payée, ${left}` : `Essai, ${left}`;
         } else if (state.state === "suspended") {
             note = "Suspendue : plus personne ne peut s'y connecter";
         } else if (state.detail) {

@@ -69,7 +69,7 @@
         <h2 id="faq-title">Questions fréquentes</h2>
 
         <div class="card faq-list">
-            @for (item of questions(); track item.question; let i = $index) {
+            @for (item of questions; track item.question; let i = $index) {
                 <div class="item">
                     <h3>
                         <button
