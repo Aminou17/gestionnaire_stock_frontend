@@ -33,8 +33,8 @@
                     <span class="accent">Gérez toute votre boutique facilement.</span>
                 </h1>
                 <p class="lead rise" style="--i: 2">
-                    Ventes, stock, caisse, crédits clients et bien d'autres outils, sur ordinateur
-                    et sur téléphone.
+                    Ventes, stock, caisse, crédits clients et bien d'autres outils (sur ordinateur
+                    et sur téléphone).
                 </p>
 
                 @if (demoEnded()) {
@@ -47,16 +47,13 @@
                 <div class="cta rise" style="--i: 3">
                     <a #heroCta routerLink="/register" class="cta-main">
                         <app-icon name="store" [size]="20" />
-                        Créer ma boutique
+                        Commencer
                     </a>
                     <button type="button" class="cta-second" (click)="tryDemo()">
                         <app-icon name="zap" [size]="18" />
                         Essayer sans compte
                     </button>
                 </div>
-                <p class="cta-hint rise" style="--i: 4">
-                    Découvrez une boutique d'exemple, sans inscription.
-                </p>
                 <!-- Piège à robots : invisible pour une personne -->
                 <input
                     class="trap"
