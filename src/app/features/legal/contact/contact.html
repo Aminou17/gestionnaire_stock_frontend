@@ -34,39 +34,42 @@
                 <app-icon name="chevron-right" [size]="18" class="way-arrow" />
             </a>
         } @else {
-            <a class="card way main" [href]="mailto">
+            <a class="card way main" routerLink="/help" [queryParams]="{ from: 'contact' }">
                 <span class="way-icon mail"><app-icon name="mail" [size]="22" /></span>
                 <span class="way-text">
-                    <strong>Écrire par e-mail</strong>
-                    <small class="muted">{{ contact.email }}</small>
-                </span>
-                <app-icon name="arrow-up-right" [size]="16" class="way-arrow" />
-            </a>
-
-            <a class="card way" routerLink="/login">
-                <span class="way-icon support"><app-icon name="message" [size]="20" /></span>
-                <span class="way-text">
-                    <strong>Déjà client ?</strong>
+                    <strong>Envoyer un message</strong>
                     <small class="muted">
-                        Connectez-vous pour écrire au support depuis l'application.
+                        Laissez votre adresse e-mail : nous vous répondons par e-mail.
                     </small>
                 </span>
                 <app-icon name="chevron-right" [size]="18" class="way-arrow" />
             </a>
+
+            @if (!auth.isLoggedIn()) {
+                <a class="card way" routerLink="/login">
+                    <span class="way-icon support"><app-icon name="message" [size]="20" /></span>
+                    <span class="way-text">
+                        <strong>Déjà client ?</strong>
+                        <small class="muted">
+                            Connectez-vous pour écrire au support depuis l'application.
+                        </small>
+                    </span>
+                    <app-icon name="chevron-right" [size]="18" class="way-arrow" />
+                </a>
+            }
         }
     </div>
 
     <p class="hours muted">
         <app-icon name="clock" [size]="14" />
-        Réponse en moins de 3 h en général, et vous gardez tout l'historique de vos échanges. Ce
-        délai est indicatif et sans engagement.
+        Réponse en moins de 3 h en général. Ce délai est indicatif.
     </p>
 
     <section class="faq" aria-labelledby="faq-title">
         <h2 id="faq-title">Questions fréquentes</h2>
 
         <div class="card faq-list">
-            @for (item of questions; track item.question; let i = $index) {
+            @for (item of questions(); track item.question; let i = $index) {
                 <div class="item">
                     <h3>
                         <button

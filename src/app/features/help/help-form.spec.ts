@@ -1,18 +1,29 @@
 import { TestBed } from "@angular/core/testing";
-import { provideRouter } from "@angular/router";
+import { ActivatedRoute, convertToParamMap, provideRouter } from "@angular/router";
 import { of, throwError } from "rxjs";
 
+import { AuthService } from "../../core/auth/auth.service";
 import { HelpService } from "../../core/help/help.service";
 import { HelpForm } from "./help-form";
 
 describe("HelpForm", () => {
     let service: { send: ReturnType<typeof vi.fn> };
 
-    const render = async () => {
+    const render = async (from?: string, user: { name: string; email: string } | null = null) => {
         service = { send: vi.fn(() => of({ message: "ok" })) };
         await TestBed.configureTestingModule({
             imports: [HelpForm],
-            providers: [provideRouter([]), { provide: HelpService, useValue: service }],
+            providers: [
+                provideRouter([]),
+                { provide: HelpService, useValue: service },
+                { provide: AuthService, useValue: { user: () => user } },
+                {
+                    provide: ActivatedRoute,
+                    useValue: {
+                        snapshot: { queryParamMap: convertToParamMap(from ? { from } : {}) },
+                    },
+                },
+            ],
         }).compileComponents();
         const fixture = TestBed.createComponent(HelpForm);
         fixture.detectChanges();
@@ -80,5 +91,22 @@ describe("HelpForm", () => {
 
         expect(fixture.componentInstance.error()).toBe("Trop de messages envoyés.");
         expect(fixture.componentInstance.sentTo()).toBeNull();
+    });
+
+    it("depuis la page Contact : retour vers Contact et motif « Autre question »", async () => {
+        const fixture = await render("contact");
+
+        expect(fixture.componentInstance.form.controls.reason.value).toBe("other");
+        expect(fixture.componentInstance.origin.back).toBe("/contact");
+    });
+
+    it("accès terminé : nom et adresse déjà remplis, motif paiement", async () => {
+        const fixture = await render("payment", { name: "Fatou", email: "fatou@exemple.com" });
+
+        expect(fixture.componentInstance.form.getRawValue()).toMatchObject({
+            reason: "payment",
+            name: "Fatou",
+            email: "fatou@exemple.com",
+        });
     });
 });

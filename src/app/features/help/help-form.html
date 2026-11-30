@@ -4,15 +4,15 @@
         <h1>Message envoyé</h1>
         <p>
             Nous vous répondons à <strong>{{ email }}</strong
-            >, en moins de 3 h en général. Pensez aux courriers indésirables.
+            >. Pensez aux courriers indésirables.
         </p>
     </div>
 
-    <a routerLink="/login" class="btn btn-primary btn-block">Retour à la connexion</a>
+    <a [routerLink]="origin.back" class="btn btn-primary btn-block">Retour</a>
 } @else {
-    <a routerLink="/login" class="back">
+    <a [routerLink]="origin.back" class="back">
         <app-icon name="chevron-left" [size]="16" />
-        Connexion
+        {{ origin.label }}
     </a>
 
     <div class="heading">

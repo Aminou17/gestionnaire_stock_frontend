@@ -28,7 +28,7 @@
             <h2 id="pay-title">Rouvrir la boutique</h2>
             <p class="muted">Écrivez au support, réponse en moins de 3 h en général.</p>
             <div class="actions">
-                <a class="btn btn-primary" [href]="mail">
+                <a class="btn btn-primary" routerLink="/help" [queryParams]="{ from: 'suspended' }">
                     <app-icon name="mail" [size]="18" />
                     Écrire au support
                 </a>
@@ -61,7 +61,7 @@
             }
 
             <div class="actions">
-                <a class="btn btn-primary" [href]="mail">
+                <a class="btn btn-primary" routerLink="/help" [queryParams]="{ from: 'payment' }">
                     <app-icon name="mail" [size]="18" />
                     {{ canPay() ? "Prévenir le support" : "Écrire au support" }}
                 </a>

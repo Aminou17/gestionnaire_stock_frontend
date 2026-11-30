@@ -1,4 +1,3 @@
-import { CONTACT } from "../../../core/contact";
 import { COMPANY_NAME, PRODUCT_NAME } from "../../../core/brand";
 import { LegalSection } from "../legal-page/legal-section";
 
@@ -116,7 +115,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
                 "vous opposer à certains traitements ;",
                 "récupérer vos données dans un format réutilisable (portabilité).",
             ],
-            `Pour exercer un droit, écrivez-nous à ${CONTACT.email}. Nous pouvons vous demander de confirmer votre identité. Si vous êtes client d'une boutique, adressez-vous d'abord au commerçant, responsable de vos données.`,
+            `Pour exercer un droit, écrivez-nous depuis la page Contact de l'application. Nous pouvons vous demander de confirmer votre identité. Si vous êtes client d'une boutique, adressez-vous d'abord au commerçant, responsable de vos données.`,
         ],
     },
     {
@@ -150,7 +149,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
         id: "contact",
         title: "Contact",
         body: [
-            `Une question sur vos données ? Écrivez à ${CONTACT.email} ou depuis la page Contact de l'application, où vous trouverez tous les moyens de nous joindre.`,
+            `Une question sur vos données ? Écrivez-nous depuis la page Contact de l'application.`,
         ],
     },
 ];

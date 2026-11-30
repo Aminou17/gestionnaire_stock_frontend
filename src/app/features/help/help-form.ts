@@ -6,13 +6,22 @@ import {
     ReactiveFormsModule,
     Validators,
 } from "@angular/forms";
-import { RouterLink } from "@angular/router";
+import { ActivatedRoute, RouterLink } from "@angular/router";
 
-import { HELP_REASONS } from "../../core/help/help.model";
+import { AuthService } from "../../core/auth/auth.service";
+import { HELP_REASONS, HelpReason } from "../../core/help/help.model";
 import { HelpService } from "../../core/help/help.service";
 import { Icon } from "../../shared/icon/icon";
 
-// Page publique, ouverte depuis la connexion : pour qui ne peut plus entrer dans son compte.
+// D'où vient la personne : le lien de retour et le motif proposé en dépendent
+const ORIGINS: Record<string, { back: string; label: string; reason: HelpReason }> = {
+    login: { back: "/login", label: "Connexion", reason: "login" },
+    contact: { back: "/contact", label: "Contact", reason: "other" },
+    payment: { back: "/access-ended", label: "Retour", reason: "payment" },
+    suspended: { back: "/access-ended", label: "Retour", reason: "blocked" },
+};
+
+// Page publique : pour écrire au support sans passer par l'application.
 // La réponse part par e-mail, à l'adresse laissée ici.
 // les claviers de téléphone ajoutent souvent une espace après l'adresse : elle ne doit pas la rendre invalide
 const trimmedEmail = (control: AbstractControl) =>
@@ -29,13 +38,20 @@ export class HelpForm {
     private fb = inject(NonNullableFormBuilder);
     // Temps passé sur le formulaire : un robot l'envoie en quelques instants
     private openedAt = Date.now();
+    private from = inject(ActivatedRoute).snapshot.queryParamMap.get("from") ?? "login";
+    // Déjà connu quand l'accès est fermé : la personne n'a pas à le saisir de nouveau
+    private user = inject(AuthService).user();
 
+    origin = ORIGINS[this.from] ?? ORIGINS["login"];
     reasons = HELP_REASONS;
 
     form = this.fb.group({
-        reason: this.fb.control<"login" | "blocked" | "payment" | "other">("login"),
-        name: ["", [Validators.required, Validators.maxLength(80)]],
-        email: ["", [Validators.required, trimmedEmail, Validators.maxLength(100)]],
+        reason: this.fb.control<HelpReason>(this.origin.reason),
+        name: [this.user?.name ?? "", [Validators.required, Validators.maxLength(80)]],
+        email: [
+            this.user?.email ?? "",
+            [Validators.required, trimmedEmail, Validators.maxLength(100)],
+        ],
         shopName: ["", [Validators.maxLength(80)]],
         message: ["", [Validators.required, Validators.minLength(10), Validators.maxLength(2000)]],
         // Champ caché : seuls les robots le remplissent

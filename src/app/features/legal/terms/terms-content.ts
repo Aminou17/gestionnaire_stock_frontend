@@ -1,5 +1,4 @@
 import { COMPANY_NAME, PRODUCT_NAME } from "../../../core/brand";
-import { CONTACT } from "../../../core/contact";
 import { LegalSection } from "../legal-page/legal-section";
 
 export const TERMS_UPDATED = "Dernière mise à jour : 20 novembre 2026";
@@ -139,7 +138,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
         id: "contact",
         title: "Contact",
         body: [
-            `Une question sur ces conditions ? Écrivez-nous à ${CONTACT.email} ou depuis la page Contact de l'application.`,
+            `Une question sur ces conditions ? Écrivez-nous depuis la page Contact de l'application.`,
         ],
     },
 ];

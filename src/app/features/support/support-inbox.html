@@ -1,8 +1,4 @@
-<app-page-header
-    [title]="title()"
-    [subtitle]="subtitle()"
-    [section]="isOwner ? 'Espace propriétaire' : undefined"
->
+<app-page-header [title]="title()" [section]="isOwner ? 'Espace propriétaire' : undefined">
     @if (isOwner && tab() === "envoyes") {
         <a routerLink="/owner/announcements/new" class="btn btn-primary btn-sm">
             <app-icon name="plus" [size]="16" />
@@ -107,11 +103,7 @@
                             ? 'Aucune conversation en cours'
                             : 'Aucune conversation terminée'
                     "
-                    [text]="
-                        isOwner
-                            ? ''
-                            : 'Une question ? Écrivez-nous, réponse en moins de 3 h en général.'
-                    "
+                    [text]="isOwner ? '' : 'Une question ? Écrivez-nous.'"
                 />
             } @else {
                 <ul class="threads">
@@ -303,11 +295,7 @@
                             ? 'Choisissez une conversation'
                             : 'Une question ? Écrivez au support'
                     "
-                    [text]="
-                        isOwner
-                            ? ''
-                            : 'Nous répondons ici et par e-mail, en moins de 3 h en général.'
-                    "
+                    [text]="isOwner ? '' : 'Nous répondons ici et par e-mail.'"
                 />
             }
         </section>

@@ -1,9 +1,9 @@
 import { Component, computed, inject } from "@angular/core";
+import { toSignal } from "@angular/core/rxjs-interop";
 import { RouterLink } from "@angular/router";
 
 import { AuthService } from "../../../core/auth/auth.service";
 import { PRODUCT_NAME } from "../../../core/brand";
-import { CONTACT, mailtoLink } from "../../../core/contact";
 import { SupportService } from "../../../core/support/support.service";
 import { Icon } from "../../../shared/icon/icon";
 import { LegalPage } from "../legal-page/legal-page";
@@ -24,17 +24,19 @@ const QUESTIONS: Question[] = [
     },
     {
         question: "Mes données sont-elles en sécurité ?",
-        answer: `Oui. La connexion est chiffrée, les mots de passe sont protégés, les données de chaque boutique sont séparées de celles des autres et sauvegardées régulièrement. Tous les détails sont dans la politique de confidentialité.`,
+        answer: `Oui. La connexion est chiffrée, les mots de passe sont protégés, les données de chaque boutique sont séparées de celles des autres. Vos données sont sauvegardées chaque jour. Tous les détails sont dans la politique de confidentialité.`,
     },
     {
-        question: "Comment fonctionne l'essai gratuit ?",
-        answer: `Pendant l'essai, vous profitez de toutes les fonctionnalités sans frais et sans carte bancaire. Nous vous préviendrons bien avant la fin, et rien n'est facturé sans votre accord.`,
-    },
-    {
-        question: "Comment ajouter un employé ?",
+        question: "Comment ajouter mes employés ?",
         answer: `Dans le menu, ouvrez « Employés » puis « Nouvel employé ». Donnez son nom et son e-mail et choisissez son rôle : il reçoit ses accès et ne voit que ce que son rôle autorise. Cette page est réservée à l'administrateur.`,
     },
 ];
+
+// Affichée seulement quand les abonnements sont désactivés ; activés, aucun mot sur le prix
+const FREE_QUESTION: Question = {
+    question: `${PRODUCT_NAME} est-il gratuit ?`,
+    answer: "Oui, totalement gratuit, sans carte bancaire.",
+};
 
 @Component({
     selector: "app-contact",
@@ -43,12 +45,11 @@ const QUESTIONS: Question[] = [
     styleUrl: "./contact.css",
 })
 export class Contact {
-    private auth = inject(AuthService);
+    protected auth = inject(AuthService);
     protected support = inject(SupportService);
 
     protected productName = PRODUCT_NAME;
-    protected contact = CONTACT;
-    protected mailto = mailtoLink();
+    private free = toSignal(this.auth.isFree(), { initialValue: false });
 
     // Seuls l'administrateur et les employés écrivent au support dans l'application
     protected canWriteSupport = computed(() => {
@@ -56,7 +57,7 @@ export class Contact {
         return this.auth.isLoggedIn() && (user?.role === "admin" || user?.role === "manager");
     });
 
-    protected questions = QUESTIONS;
+    protected questions = computed(() => (this.free() ? [...QUESTIONS, FREE_QUESTION] : QUESTIONS));
     constructor() {
         if (this.canWriteSupport()) this.support.refreshUnread("user");
     }

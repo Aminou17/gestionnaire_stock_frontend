@@ -158,10 +158,6 @@ export class SupportInbox {
         return this.isOwner || this.showTabs ? "Messages" : "Assistance";
     }
 
-    protected subtitle() {
-        return this.isOwner || this.showTabs ? undefined : "Réponse en moins de 3 h en général";
-    }
-
     private fail(err: HttpErrorResponse) {
         this.sending.set(false);
         this.error.set(

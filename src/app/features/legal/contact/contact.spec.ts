@@ -1,21 +1,25 @@
 import { TestBed } from "@angular/core/testing";
 import { provideRouter } from "@angular/router";
+import { of } from "rxjs";
 
 import { AuthService } from "../../../core/auth/auth.service";
 import { ShopSettingsService } from "../../../core/shop/shop-settings.service";
 import { SupportService } from "../../../core/support/support.service";
-import { CONTACT } from "../../../core/contact";
 import { Contact } from "./contact";
 
 describe("Contact", () => {
-    async function render(user: { role: string; name: string } | null = null) {
+    async function render(user: { role: string; name: string } | null = null, free = false) {
         await TestBed.configureTestingModule({
             imports: [Contact],
             providers: [
                 provideRouter([]),
                 {
                     provide: AuthService,
-                    useValue: { isLoggedIn: () => !!user, user: () => user },
+                    useValue: {
+                        isLoggedIn: () => !!user,
+                        user: () => user,
+                        isFree: () => of(free),
+                    },
                 },
                 { provide: ShopSettingsService, useValue: { shopName: () => "Chez Fatou" } },
                 { provide: SupportService, useValue: { unread: () => 2, refreshUnread: () => {} } },
@@ -27,12 +31,25 @@ describe("Contact", () => {
         return { fixture, el: fixture.nativeElement as HTMLElement };
     }
 
-    it("sans session : propose l'e-mail et la connexion", async () => {
+    it("sans session : mène au formulaire et à la connexion, sans montrer d'adresse", async () => {
         const { el } = await render();
-        const first = el.querySelector(".way.main");
 
-        expect(first?.getAttribute("href")).toBe(`mailto:${CONTACT.email}`);
-        expect(el.querySelector('a[href="/support/new"]')).toBeNull();
+        expect(el.querySelector(".way.main")?.getAttribute("href")).toBe("/help?from=contact");
+        expect(el.querySelector('a[href="/login"].way')).not.toBeNull();
+        expect(el.querySelector('a[href^="mailto:"]')).toBeNull();
+        expect(el.textContent).not.toContain("@");
+    });
+
+    it("ne parle de gratuité que si les abonnements sont désactivés", async () => {
+        const { el } = await render();
+
+        expect(el.textContent).not.toContain("gratuit");
+    });
+
+    it("abonnements désactivés : annonce que c'est totalement gratuit", async () => {
+        const { el } = await render(null, true);
+
+        expect(el.textContent).toContain("est-il gratuit ?");
     });
 
     it("connecté : propose d'écrire au support dans l'application", async () => {
@@ -46,7 +63,7 @@ describe("Contact", () => {
         const { el } = await render();
 
         expect(el.querySelector('a[href*="wa.me"]')).toBeNull();
-        expect(el.textContent).toContain("moins de 3 h");
+        expect(el.textContent!.match(/moins de 3 h/g)).toHaveLength(1);
     });
 
     it("ouvre une seule réponse à la fois", async () => {

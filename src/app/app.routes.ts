@@ -58,6 +58,18 @@ export const routes: Routes = [
         loadComponent: () => import("./features/legal/contact/contact").then((m) => m.Contact),
     },
     {
+        // Écrire au support sans compte, ou quand l'accès à la boutique est fermé
+        path: "help",
+        component: AuthLayout,
+        children: [
+            {
+                path: "",
+                title: "Contacter le support",
+                loadComponent: () => import("./features/help/help-form").then((m) => m.HelpForm),
+            },
+        ],
+    },
+    {
         path: "",
         component: AuthLayout,
         canActivate: [guestGuard],
@@ -78,11 +90,6 @@ export const routes: Routes = [
                 title: "Confirmez votre adresse",
                 loadComponent: () =>
                     import("./features/auth/verify-email/verify-email").then((m) => m.VerifyEmail),
-            },
-            {
-                path: "help",
-                title: "Contacter le support",
-                loadComponent: () => import("./features/help/help-form").then((m) => m.HelpForm),
             },
             {
                 path: "forgot-password",

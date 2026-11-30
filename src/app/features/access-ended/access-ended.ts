@@ -1,12 +1,11 @@
 import { DatePipe } from "@angular/common";
 import { Component, DestroyRef, computed, inject, signal } from "@angular/core";
 import { rxResource, takeUntilDestroyed } from "@angular/core/rxjs-interop";
-import { Router } from "@angular/router";
+import { Router, RouterLink } from "@angular/router";
 import { Observable, of } from "rxjs";
 
 import { AuthService } from "../../core/auth/auth.service";
 import { PRODUCT_NAME } from "../../core/brand";
-import { mailtoLink } from "../../core/contact";
 import { DURATIONS, hasPaymentNumber } from "../../core/pricing/pricing";
 import { ShopSettingsService } from "../../core/shop/shop-settings.service";
 import { Icon } from "../../shared/icon/icon";
@@ -16,7 +15,7 @@ import { PaySteps } from "../subscription/pay-steps/pay-steps";
 
 @Component({
     selector: "app-access-ended",
-    imports: [DatePipe, Icon, PaySteps, FcfaPipe],
+    imports: [DatePipe, RouterLink, Icon, PaySteps, FcfaPipe],
     templateUrl: "./access-ended.html",
     styleUrls: ["../auth/auth-form.css", "./access-ended.css"],
 })
@@ -30,8 +29,6 @@ export class AccessEnded {
     protected access = this.auth.access;
     protected suspended = computed(() => this.access()?.state === "suspended");
     protected wasPaid = computed(() => this.access()?.lastPeriod === "paid");
-
-    protected mail = mailtoLink();
 
     // Prix et numéros de paiement : l'API les donne encore quand l'accès est terminé, mais seulement
     // à l'admin. Un vendeur ne les demande pas : la route lui répondrait par un refus inutile.
