@@ -28,12 +28,6 @@
     font-weight: var(--fw-medium);
 }
 
-.field em {
-    color: var(--text-muted);
-    font-style: normal;
-    font-weight: var(--fw-regular);
-}
-
 textarea.input {
     min-height: 120px;
     resize: vertical;

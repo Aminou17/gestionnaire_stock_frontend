@@ -52,7 +52,6 @@ export class HelpForm {
             this.user?.email ?? "",
             [Validators.required, trimmedEmail, Validators.maxLength(100)],
         ],
-        shopName: ["", [Validators.maxLength(80)]],
         message: ["", [Validators.required, Validators.minLength(10), Validators.maxLength(2000)]],
         // Champ caché : seuls les robots le remplissent
         website: [""],
@@ -84,7 +83,6 @@ export class HelpForm {
                 reason: value.reason,
                 name: value.name.trim(),
                 email,
-                shopName: value.shopName.trim() || undefined,
                 message: value.message.trim(),
                 website: value.website,
                 elapsedMs: Date.now() - this.openedAt,

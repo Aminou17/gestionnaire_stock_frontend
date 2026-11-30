@@ -3,7 +3,6 @@ export type HelpReason = "login" | "blocked" | "payment" | "other";
 export interface HelpRequestInput {
     name: string;
     email: string;
-    shopName?: string;
     reason: HelpReason;
     message: string;
     // Pièges à robots : champ caché et temps passé sur le formulaire

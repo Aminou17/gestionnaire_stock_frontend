@@ -35,7 +35,7 @@
         </label>
 
         <label class="field">
-            <span>Votre nom</span>
+            <span>Votre nom ou nom de votre boutique</span>
             <input
                 class="input"
                 type="text"
@@ -50,7 +50,7 @@
         </label>
 
         <label class="field">
-            <span>E-mail où vous répondre</span>
+            <span>Votre E-mail</span>
             <input
                 class="input"
                 type="email"
@@ -64,11 +64,6 @@
             } @else if (hasError("email", "email")) {
                 <small class="field-error" role="alert">L'adresse e-mail n'est pas valide.</small>
             }
-        </label>
-
-        <label class="field">
-            <span>Nom de votre boutique <em>(facultatif)</em></span>
-            <input class="input" type="text" formControlName="shopName" maxlength="80" />
         </label>
 
         <label class="field">

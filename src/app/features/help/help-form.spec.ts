@@ -34,7 +34,6 @@ describe("HelpForm", () => {
         fixture.componentInstance.form.patchValue({
             name: "Adam Traoré",
             email: "Adam@Exemple.com ",
-            shopName: " Chez Adam ",
             reason: "blocked",
             message: "Mon compte est bloqué depuis ce matin.",
         });
@@ -43,7 +42,7 @@ describe("HelpForm", () => {
         const fixture = await render();
         const text = (fixture.nativeElement as HTMLElement).textContent;
 
-        expect(text).toContain("E-mail où vous répondre");
+        expect(text).toContain("Votre E-mail");
         expect(text).toContain("moins de 3 h");
     });
 
@@ -63,7 +62,6 @@ describe("HelpForm", () => {
 
         const sent = service.send.mock.calls[0][0];
         expect(sent.email).toBe("adam@exemple.com");
-        expect(sent.shopName).toBe("Chez Adam");
         expect(sent.reason).toBe("blocked");
         expect(typeof sent.elapsedMs).toBe("number");
     });
