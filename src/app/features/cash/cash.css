@@ -294,6 +294,21 @@ app-page-header {
     margin-top: 8px;
 }
 
+/* Deux colonnes serrées : icône au-dessus du nom pour ne rien couper */
+@media (min-width: 1024px) and (max-width: 1279px) {
+    .quick-tile {
+        flex-direction: column;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px 8px;
+        text-align: center;
+    }
+
+    .quick-text small {
+        display: none;
+    }
+}
+
 @media (max-width: 767px) {
     .btn-sm {
         height: 44px;

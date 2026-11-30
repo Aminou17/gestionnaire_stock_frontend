@@ -8,7 +8,6 @@ import {
     signal,
     viewChild,
 } from "@angular/core";
-import { NgTemplateOutlet } from "@angular/common";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { ActivatedRoute, RouterLink } from "@angular/router";
 
@@ -20,21 +19,18 @@ import { Icon } from "../../shared/icon/icon";
 import { FcfaPipe } from "../../shared/pipes/fcfa.pipe";
 import type { IconName } from "../../shared/icon/icons";
 
-interface Reason {
+interface Fact {
     icon: IconName;
     title: string;
     text: string;
 }
 
-interface Atout {
-    icon: IconName;
-    title: string;
-    text: string;
-}
-
-interface Slide {
-    src: string;
-    alt: string;
+// Produit de l'exemple de bénéfice, avec ses prix dans la boutique de démonstration
+interface ProfitExample {
+    name: string;
+    image: string;
+    purchasePrice: number;
+    salePrice: number;
 }
 
 // Une page montrée sur ordinateur et sur téléphone
@@ -43,9 +39,14 @@ interface Tab {
     icon: IconName;
     pc: string;
     tel: string;
-    title: string;
+    text: string;
     pcAlt: string;
     telAlt: string;
+}
+
+interface AccessRow {
+    label: string;
+    employee: boolean;
 }
 
 interface Step {
@@ -53,10 +54,17 @@ interface Step {
     text: string;
 }
 
+interface Question {
+    question: string;
+    answer: string;
+}
+
+const MAX_QUANTITY = 99;
+
 // Page d'accueil publique : choisir entre se connecter et créer sa boutique
 @Component({
     selector: "app-landing",
-    imports: [RouterLink, Icon, NgTemplateOutlet, FcfaPipe, DemoOverlay],
+    imports: [RouterLink, Icon, FcfaPipe, DemoOverlay],
     templateUrl: "./landing.html",
     styleUrl: "./landing.css",
     host: { "[class.animated]": "animated" },
@@ -90,12 +98,6 @@ export class Landing {
     tabIndex = signal(0);
     private picked = false;
 
-    also = [
-        "Plusieurs boutiques dans un compte",
-        "Export de vos données",
-        "Installation comme une application",
-    ];
-
     // La mention "gratuit" ou le prix de départ suivent l'interrupteur des abonnements
     protected offer = toSignal(inject(AuthService).getOffer(), {
         initialValue: { free: false, priceFrom: null },
@@ -103,87 +105,39 @@ export class Landing {
     protected free = computed(() => this.offer().free);
     protected priceFrom = computed(() => (this.offer().free ? null : this.offer().priceFrom));
 
-    atouts = computed<Atout[]>(() => [
-        this.free()
-            ? { icon: "check", title: "Gratuit", text: "Sans carte bancaire" }
-            : { icon: "phone", title: "Sur téléphone", text: "Et aussi sur ordinateur" },
-        { icon: "zap", title: "Sans internet", text: "Les ventes partent au retour du réseau" },
-        { icon: "message", title: "Ticket WhatsApp", text: "Envoyé au client en un geste" },
-        { icon: "banknote", title: "Mobile Money", text: "Avec les espèces, dans la caisse" },
-    ]);
+    facts: Fact[] = [
+        { icon: "monitor", title: "Ordinateur et téléphone", text: "Le même compte sur les deux" },
+        { icon: "wifi-off", title: "Même sans internet", text: "Vous continuez à vendre" },
+        { icon: "message", title: "Reçu par WhatsApp", text: "Envoyé au client après la vente" },
+        { icon: "banknote", title: "Espèces et Mobile Money", text: "Suivis séparément" },
+    ];
 
-    reasons: Reason[] = [
+    examples: ProfitExample[] = [
         {
-            icon: "cart",
-            title: "Vendez en quelques secondes",
-            text: "Scannez ou touchez un produit, encaissez en espèces ou en Mobile Money, envoyez le ticket par WhatsApp.",
+            name: "Huile Dinor 5 L",
+            image: "/demo/huile-dinor-5l.jpg",
+            purchasePrice: 7200,
+            salePrice: 8000,
         },
         {
-            icon: "box",
-            title: "Un stock toujours juste",
-            text: "Chaque vente met le stock à jour. Alertes avant la rupture, entrées de stock, inventaires et fournisseurs au même endroit.",
+            name: "Riz Royal Umbrella 25 kg",
+            image: "/demo/riz-royal-umbrella.jpg",
+            purchasePrice: 15000,
+            salePrice: 16500,
         },
         {
-            icon: "banknote",
-            title: "Une caisse sans mauvaise surprise",
-            text: "Ouverture et clôture de la caisse, dépenses, retraits, et l'écart du jour calculé pour vous.",
-        },
-        {
-            icon: "users",
-            title: "Vos clients et leurs crédits",
-            text: "Qui doit quoi, acomptes et ventes à payer plus tard, avec le téléphone du client pour le relancer.",
-        },
-        {
-            icon: "shield",
-            title: "Votre équipe sous contrôle",
-            text: "Administrateur et vendeurs, remises limitées par vous, et un journal de toutes les actions.",
-        },
-        {
-            icon: "zap",
-            title: "Continuez sans internet",
-            text: "Les ventes faites sans réseau restent sur le téléphone et partent dès le retour de la connexion.",
+            name: "Lait Nido 400 g",
+            image: "/demo/lait-nido.jpg",
+            purchasePrice: 2700,
+            salePrice: 3200,
         },
     ];
 
-    // En-tête sur ordinateur : les pages défilent dans le navigateur
-    heroPc: Slide[] = [
-        {
-            src: "/landing/pc-accueil.webp",
-            alt: "Accueil sur ordinateur : ventes du jour, argent en caisse, bénéfice et graphique de la semaine",
-        },
-        {
-            src: "/landing/pc-vente.webp",
-            alt: "Nouvelle vente sur ordinateur : produits en images, panier, total et bouton Encaisser",
-        },
-        {
-            src: "/landing/pc-produits.webp",
-            alt: "Liste des produits sur ordinateur avec photo, prix, marge et stock de chaque produit",
-        },
-        {
-            src: "/landing/pc-caisse.webp",
-            alt: "Caisse du jour sur ordinateur : solde du tiroir et mouvements de la journée",
-        },
-    ];
-
-    // En-tête sur téléphone : une vente, du premier produit à l'encaissement
-    heroTel: Slide[] = [
-        {
-            src: "/landing/tel-vente-1.webp",
-            alt: "Vente sur téléphone, étape 1 : le catalogue avec la photo et le prix de chaque produit",
-        },
-        {
-            src: "/landing/tel-vente-2.webp",
-            alt: "Vente sur téléphone, étape 2 : les produits touchés s'ajoutent, avec le total en bas",
-        },
-        {
-            src: "/landing/tel-vente-3.webp",
-            alt: "Vente sur téléphone, étape 3 : le panier, le mode de paiement et le bouton Encaisser",
-        },
-        {
-            src: "/landing/tel-vente-4.webp",
-            alt: "Vente sur téléphone, étape 4 : la vente est encaissée, le ticket part par WhatsApp",
-        },
-    ];
+    protected example = signal(this.examples[0]);
+    protected quantity = signal(10);
+    protected unitProfit = computed(() => this.example().salePrice - this.example().purchasePrice);
+    protected totalProfit = computed(() => this.unitProfit() * this.quantity());
+    protected maxQuantity = MAX_QUANTITY;
 
     tabs: Tab[] = [
         {
@@ -191,78 +145,89 @@ export class Landing {
             icon: "cart",
             pc: "/landing/pc-vente.webp",
             tel: "/landing/tel-vente-3.webp",
-            title: "Un panier clair, le paiement en un geste",
+            text: "Touchez ou scannez les produits, puis encaissez. Le total se calcule tout seul.",
             pcAlt: "Nouvelle vente sur ordinateur : catalogue en images, panier, total et bouton Encaisser",
             telAlt: "Panier de vente sur téléphone : produits, total, espèces ou Mobile Money, bouton Encaisser",
         },
         {
-            label: "Accueil",
-            icon: "dashboard",
-            pc: "/landing/pc-accueil.webp",
-            tel: "/landing/tel-accueil.webp",
-            title: "Vos ventes, votre bénéfice, votre caisse",
-            pcAlt: "Accueil sur ordinateur : ventes du jour, caisse, crédits clients, bénéfice et graphique de la semaine",
-            telAlt: "Accueil sur téléphone : ventes du jour, caisse, crédits, bénéfice et graphique de la semaine",
-        },
-        {
-            label: "Produits",
+            label: "Stock",
             icon: "package",
-            pc: "/landing/pc-produits.webp",
-            tel: "/landing/tel-produits.webp",
-            title: "Chaque produit avec sa photo, son prix et son stock",
-            pcAlt: "Liste des produits sur ordinateur avec photo, catégorie, prix, marge et stock",
-            telAlt: "Liste des produits sur téléphone avec photo, catégorie, prix et niveau de stock",
+            pc: "/landing/pc-alertes.webp",
+            tel: "/landing/tel-alertes.webp",
+            text: "Voyez ce qui va manquer et combien commander à chaque fournisseur.",
+            pcAlt: "Alertes de stock sur ordinateur : produits presque épuisés, regroupés par fournisseur",
+            telAlt: "Alertes de stock sur téléphone : produits presque épuisés, regroupés par fournisseur",
         },
         {
             label: "Caisse",
             icon: "banknote",
             pc: "/landing/pc-caisse.webp",
             tel: "/landing/tel-caisse.webp",
-            title: "L'argent du tiroir, mouvement par mouvement",
+            text: "Suivez l'argent qui entre et qui sort. Le soir, comptez et voyez s'il y a un écart.",
             pcAlt: "Caisse du jour sur ordinateur : solde du tiroir, ajouts, dépenses, retraits et mouvements",
             telAlt: "Caisse du jour sur téléphone : solde du tiroir, ajout, dépense, retrait et mouvements",
         },
         {
-            label: "Clients",
-            icon: "user",
+            label: "Crédits",
+            icon: "users",
             pc: "/landing/pc-clients.webp",
             tel: "/landing/tel-clients.webp",
-            title: "Qui vous doit de l'argent, et depuis quand",
-            pcAlt: "Clients et crédits sur ordinateur : la liste des clients avec le total dépensé de chacun",
-            telAlt: "Clients et crédits sur téléphone : la liste des clients avec le total dépensé de chacun",
+            text: "Sachez qui vous doit de l'argent, combien et depuis quand.",
+            pcAlt: "Crédits clients sur ordinateur : ce que chaque client doit, depuis quand, et le rappel WhatsApp",
+            telAlt: "Crédits clients sur téléphone : ce que chaque client doit, depuis quand, et le rappel WhatsApp",
         },
         {
             label: "Bilan",
-            icon: "shield",
+            icon: "trending-up",
             pc: "/landing/pc-bilan.webp",
             tel: "/landing/tel-bilan.webp",
-            title: "Votre bénéfice du jour, du mois ou de la période",
+            text: "Votre bénéfice du jour, du mois ou des dates de votre choix, dépenses retirées.",
             pcAlt: "Bilan sur ordinateur : bénéfice net, ventes de la période, dépenses et valeur du stock",
             telAlt: "Bilan sur téléphone : bénéfice net, ventes de la période, dépenses et valeur du stock",
         },
-        {
-            label: "Alertes",
-            icon: "alert",
-            pc: "/landing/pc-alertes.webp",
-            tel: "/landing/tel-alertes.webp",
-            title: "Les produits à commander, par fournisseur",
-            pcAlt: "Alertes de stock sur ordinateur : produits presque épuisés, regroupés par fournisseur",
-            telAlt: "Alertes de stock sur téléphone : produits presque épuisés, regroupés par fournisseur",
-        },
+    ];
+
+    // Ce que voit l'employé ; l'administrateur voit tout
+    access: AccessRow[] = [
+        { label: "Vendre et encaisser", employee: true },
+        { label: "Voir ses ventes", employee: true },
+        { label: "Voir toutes les ventes", employee: false },
+        { label: "Voir les bénéfices", employee: false },
+        { label: "Voir les prix d'achat", employee: false },
+        { label: "Changer les réglages", employee: false },
     ];
 
     steps: Step[] = [
         {
             title: "Créez votre boutique",
-            text: "Un nom, un téléphone, un mot de passe : c'est prêt en deux minutes.",
+            text: "Votre nom, votre numéro, votre adresse e-mail et un mot de passe suffisent.",
         },
         {
             title: "Ajoutez vos produits",
-            text: "Avec leur prix et leur stock de départ, à la main ou en scannant le code-barres.",
+            text: "Indiquez le prix d'achat, le prix de vente et la quantité en stock.",
         },
         {
-            title: "Ouvrez la caisse et vendez",
-            text: "Le stock, la caisse et vos chiffres se mettent à jour à chaque vente.",
+            title: "Faites votre première vente",
+            text: "Le stock, la caisse et le bénéfice se mettent à jour à chaque vente.",
+        },
+    ];
+
+    questions: Question[] = [
+        {
+            question: "Faut-il un ordinateur ?",
+            answer: "Non. Boutiki marche sur téléphone, tablette et ordinateur. Vous pouvez en utiliser un seul ou passer de l'un à l'autre avec le même compte.",
+        },
+        {
+            question: "Que se passe-t-il si internet coupe ?",
+            answer: "Si vous avez déjà ouvert Boutiki avec internet sur cet appareil, vous pouvez continuer à vendre. Les ventes y sont gardées, puis envoyées au retour du réseau. Certaines autres actions demandent internet.",
+        },
+        {
+            question: "Comment le bénéfice est-il calculé ?",
+            answer: "Pour chaque vente, Boutiki retire le prix d'achat du prix vraiment payé, remise comprise. Le Bilan retire aussi vos dépenses.",
+        },
+        {
+            question: "Puis-je gérer plusieurs boutiques ?",
+            answer: "Oui, avec le même compte. Chaque boutique garde ses produits, ses ventes et sa caisse.",
         },
     ];
 
@@ -315,17 +280,17 @@ export class Landing {
         this.destroyRef.onDestroy(() => observer.disconnect());
     }
 
-    // Les appareils s'inclinent vers la souris (--mx, --my) et prennent de la profondeur
-    // quand on fait défiler la page, y compris au doigt sur téléphone (--p)
+    // Le téléphone glisse légèrement avec la souris (--mx, --my) et le défilement (--p),
+    // sans rotation : les captures restent nettes
     private watchMotion() {
         const stages = Array.from(
-            this.host.nativeElement.querySelectorAll<HTMLElement>(".hero-devices, .pair"),
+            this.host.nativeElement.querySelectorAll<HTMLElement>(".devices"),
         );
         const cleanups: Array<() => void> = [];
 
         for (const stage of stages) {
             const move = (event: PointerEvent) => {
-                // Seule la souris incline : au doigt, c'est le défilement qui anime
+                // Au doigt, c'est le défilement qui anime
                 if (event.pointerType !== "mouse") return;
 
                 const box = stage.getBoundingClientRect();
@@ -373,13 +338,22 @@ export class Landing {
     }
 
     selectTab(index: number) {
-        this.picked = true;
+        this.stopRotation();
         this.tabIndex.set(index);
+    }
+
+    // Le visiteur regarde ou utilise l'aperçu : il ne doit plus changer sous ses yeux
+    stopRotation() {
+        this.picked = true;
+    }
+
+    changeQuantity(step: number) {
+        this.quantity.update((value) => Math.min(MAX_QUANTITY, Math.max(1, value + step)));
     }
 
     // L'aperçu passe à la page suivante toutes les 5 secondes, seulement s'il est à l'écran
     private rotateTabs() {
-        const stage = this.host.nativeElement.querySelector("#apercu .pair");
+        const stage = this.host.nativeElement.querySelector("#apercu .devices");
         if (!stage) return;
 
         let visible = false;

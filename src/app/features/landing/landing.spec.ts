@@ -40,9 +40,7 @@ describe("Landing", () => {
         );
         // Se connecter reste dans la barre du haut
         expect(page.querySelector(".top .link-login")!.getAttribute("href")).toBe("/login");
-        expect(hero.querySelector("h1")!.textContent).toContain(
-            "Fini le cahier. Votre boutique tient dans votre poche.",
-        );
+        expect(hero.querySelector("h1")!.textContent).toContain("ce que vous gagnez.");
     });
 
     it("should start the demo from the hero button, with the robot trap value", async () => {
@@ -93,66 +91,85 @@ describe("Landing", () => {
         expect(hrefs(page, ".top-actions a")).toEqual(["/login", "/register"]);
     });
 
-    it("should list six reasons and three steps", async () => {
+    it("should describe the application pictures for screen readers", async () => {
         const page = await render();
+        const images = Array.from(
+            page.querySelectorAll<HTMLImageElement>(".browser img, .phone img"),
+        );
 
-        expect(page.querySelectorAll(".reason").length).toBe(6);
-        expect(page.querySelectorAll(".step").length).toBe(3);
-    });
-
-    it("should describe every picture of the product for screen readers", async () => {
-        const page = await render();
-        const images = Array.from(page.querySelectorAll<HTMLImageElement>("main img"));
-
-        expect(images.length).toBe(30);
+        expect(images.length).toBe(14);
         for (const image of images) expect(image.alt.length).toBeGreaterThan(20);
     });
 
-    it("should show the sale step by step on the phone and four pages on the computer", async () => {
+    it("should show a computer and a phone in the hero", async () => {
         const page = await render();
 
-        expect(page.querySelectorAll(".slides-tel img").length).toBe(4);
-        expect(page.querySelectorAll(".slides-pc img").length).toBe(4);
+        expect(page.querySelector(".hero .browser img")).not.toBeNull();
+        expect(page.querySelector(".hero .phone img")).not.toBeNull();
+    });
+
+    it("should calculate the profit for the chosen product and quantity", async () => {
+        const page = await render();
+        const gain = () => page.querySelector(".gain strong")!.textContent!.replace(/\s/g, " ");
+
+        expect(gain()).toBe("8 000 F");
+
+        page.querySelectorAll<HTMLButtonElement>(".stepper button")[1].click();
+        fixture.detectChanges();
+        expect(gain()).toBe("8 800 F");
+
+        page.querySelectorAll<HTMLButtonElement>(".pick")[1].click();
+        fixture.detectChanges();
+        expect(gain()).toBe("16 500 F");
+    });
+
+    it("should keep the example quantity between 1 and 99", async () => {
+        const page = await render();
+        const [less, more] = Array.from(
+            page.querySelectorAll<HTMLButtonElement>(".stepper button"),
+        );
+
+        fixture.componentInstance.changeQuantity(-50);
+        fixture.detectChanges();
+        expect(page.querySelector(".stepper strong")!.textContent).toBe("1");
+        expect(less.disabled).toBe(true);
+
+        fixture.componentInstance.changeQuantity(500);
+        fixture.detectChanges();
+        expect(page.querySelector(".stepper strong")!.textContent).toBe("99");
+        expect(more.disabled).toBe(true);
     });
 
     it("should show the same page on a computer and a phone, and switch with the tabs", async () => {
         const page = await render();
-        const tabs = page.querySelectorAll<HTMLButtonElement>(".tab");
+        const tabs = page.querySelectorAll<HTMLButtonElement>(".tour-tab");
 
-        expect(tabs.length).toBe(7);
-        expect(page.querySelector(".stack-pc img.on")!.getAttribute("src")).toBe(
-            "/landing/pc-vente.webp",
-        );
-        expect(page.querySelector(".stack-tel img.on")!.getAttribute("src")).toBe(
-            "/landing/tel-vente-3.webp",
-        );
-
-        tabs[2].click();
+        expect(tabs.length).toBe(5);
+        tabs[3].click();
         fixture.detectChanges();
-        await fixture.whenStable();
 
+        expect(page.querySelectorAll(".stack-pc img.on").length).toBe(1);
         expect(page.querySelector(".stack-pc img.on")!.getAttribute("src")).toBe(
-            "/landing/pc-produits.webp",
+            "/landing/pc-clients.webp",
         );
         expect(page.querySelector(".stack-tel img.on")!.getAttribute("src")).toBe(
-            "/landing/tel-produits.webp",
+            "/landing/tel-clients.webp",
         );
-        expect(tabs[2].getAttribute("aria-pressed")).toBe("true");
-        expect(page.querySelector(".pair-caption")!.textContent).toContain("photo");
+        expect(tabs[3].getAttribute("aria-pressed")).toBe("true");
     });
 
-    it("should explain what the administrator and the employee see, with both screens", async () => {
+    it("should explain that employees do not see profits or purchase prices", async () => {
         const page = await render();
-        const who = page.querySelectorAll(".who");
+        const rows = Array.from(page.querySelectorAll(".access tbody tr"));
+        const employee = (label: string) =>
+            rows
+                .find((row) => row.textContent!.includes(label))!
+                .querySelector("td:last-child")!
+                .textContent!.trim();
 
-        expect(who.length).toBe(2);
-        expect(who[0].textContent).toContain("administrateur");
-        expect(who[1].textContent).toContain("Ni bénéfices");
-        for (const card of Array.from(who)) {
-            expect(card.querySelectorAll(".browser").length).toBe(1);
-            expect(card.querySelectorAll(".phone").length).toBe(1);
-        }
-        expect(page.querySelectorAll(".feature").length).toBe(2);
+        expect(employee("Vendre et encaisser")).toBe("Oui");
+        expect(employee("Voir les bénéfices")).toBe("Non");
+        expect(employee("Voir les prix d'achat")).toBe("Non");
     });
 
     it("should link to the legal pages in the footer", async () => {
@@ -163,7 +180,7 @@ describe("Landing", () => {
 
     it("should scroll to a section when its link is used", async () => {
         const page = await render();
-        const target = page.querySelector<HTMLElement>("#raisons")!;
+        const target = page.querySelector<HTMLElement>("#benefice")!;
         const scroll = vi.fn();
         target.scrollIntoView = scroll;
         document.body.append(page);
@@ -174,17 +191,11 @@ describe("Landing", () => {
         page.remove();
     });
 
-    it("should show four strengths under the hero", async () => {
+    it("should present the computer and the phone together in the strengths", async () => {
         const page = await render();
 
-        expect(page.querySelectorAll(".atout").length).toBe(4);
-    });
-
-    it("should not leave a stray character under the badge", async () => {
-        const page = await render();
-        const text = page.querySelector(".hero-text")!.textContent!;
-
-        expect(text).not.toMatch(/gratuit\s*>/);
+        expect(page.querySelectorAll(".fact").length).toBe(4);
+        expect(page.querySelector(".fact")!.textContent).toContain("Ordinateur et téléphone");
     });
 
     it("should offer a fixed create button for phones, hidden at first", async () => {

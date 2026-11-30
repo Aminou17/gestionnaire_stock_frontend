@@ -22,7 +22,7 @@ export const routes: Routes = [
         // Visiteur : la page d'accueil ; déjà connecté : directement le tableau de bord
         path: "",
         pathMatch: "full",
-        title: "Boutiki · Gérez votre boutique, sans prise de tête",
+        title: "Boutiki · Ventes, stock, caisse et bénéfice de votre boutique",
         canActivate: [guestGuard],
         loadComponent: () => import("./features/landing/landing").then((m) => m.Landing),
     },

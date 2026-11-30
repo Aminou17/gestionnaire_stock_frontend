@@ -6,10 +6,10 @@
         </a>
 
         <nav class="top-nav" aria-label="Sur cette page">
-            <button type="button" (click)="scrollTo('raisons')">Pourquoi {{ productName }}</button>
+            <button type="button" (click)="scrollTo('benefice')">Bénéfice</button>
             <button type="button" (click)="scrollTo('apercu')">Aperçu</button>
-            <button type="button" (click)="scrollTo('equipe')">Votre équipe</button>
-            <button type="button" (click)="scrollTo('demarrer')">Démarrer</button>
+            <button type="button" (click)="scrollTo('equipe')">Équipe</button>
+            <button type="button" (click)="scrollTo('questions')">Questions</button>
         </nav>
 
         <div class="top-actions">
@@ -21,44 +21,40 @@
 
 <main>
     <section class="hero">
+        <div class="awning" aria-hidden="true"></div>
+
         <div class="wrap hero-inner">
             <div class="hero-text">
-                @if (free()) {
-                    <span class="pill rise" style="--i: 0">
-                        <app-icon name="check" [size]="14" /> Totalement gratuit
-                    </span>
-                } @else if (priceFrom(); as price) {
-                    <span class="pill rise" style="--i: 0">
-                        <app-icon name="tag" [size]="14" /> À partir de {{ price | fcfa }} par mois
-                    </span>
-                }
-                <h1 class="rise" style="--i: 1">
-                    Fini le cahier.
-                    <span class="accent">Votre boutique tient dans votre poche.</span>
+                <h1 class="rise" style="--i: 0">
+                    <span>Fini le cahier.</span>
+                    <span>Sachez chaque jour</span>
+                    <span class="accent">ce que vous gagnez.</span>
                 </h1>
-                <p class="lead rise" style="--i: 2">
-                    Ventes, caisse et stock au même endroit, avec des alertes avant la rupture.
+                <p class="lead rise" style="--i: 1">
+                    Ventes, stock, caisse et crédits clients au même endroit, sur ordinateur et sur
+                    téléphone.
                 </p>
 
                 @if (demoEnded()) {
-                    <p class="pill rise" style="--i: 2" role="status">
-                        <app-icon name="clock" [size]="14" /> Démonstration terminée : créez votre
+                    <p class="notice rise" style="--i: 1" role="status">
+                        <app-icon name="clock" [size]="16" /> Démonstration terminée : créez votre
                         boutique pour continuer.
                     </p>
                 }
 
-                <div class="cta rise" style="--i: 3">
-                    <a #heroCta routerLink="/register" class="cta-main">
-                        <app-icon name="store" [size]="20" />
-                        Créer ma boutique
-                    </a>
+                <div #heroCta class="cta rise" style="--i: 2">
+                    <a routerLink="/register" class="cta-main">Créer ma boutique</a>
                     <button type="button" class="cta-second" (click)="tryDemo()">
-                        <app-icon name="zap" [size]="18" />
                         Essayer sans compte
                     </button>
                 </div>
-                <p class="cta-hint rise" style="--i: 4">
-                    Une boutique d'exemple remplie, sans e-mail ni mot de passe.
+                <p class="offer rise" style="--i: 3">
+                    @if (free()) {
+                        Totalement gratuit, sans carte bancaire.
+                    } @else if (priceFrom(); as price) {
+                        À partir de {{ price | fcfa }} par mois.
+                    }
+                    L'essai ouvre une boutique d'exemple.
                 </p>
                 <!-- Piège à robots : invisible pour une personne -->
                 <input
@@ -72,266 +68,304 @@
                 />
             </div>
 
-            <div class="hero-art rise" style="--i: 3">
-                <div class="hero-devices">
-                    <div class="browser">
-                        <div class="browser-bar" aria-hidden="true">
-                            <span></span><span></span><span></span>
-                        </div>
-                        <div class="stack slides slides-pc">
-                            @for (slide of heroPc; track slide.src; let i = $index) {
-                                <img
-                                    [src]="slide.src"
-                                    width="2000"
-                                    height="1250"
-                                    [alt]="slide.alt"
-                                    [style.--i]="i"
-                                    [attr.loading]="i === 0 ? null : 'lazy'"
-                                />
-                            }
-                        </div>
+            <div class="devices hero-devices rise" style="--i: 2">
+                <div class="browser">
+                    <div class="browser-bar" aria-hidden="true">
+                        <span></span><span></span><span></span>
                     </div>
-                    <div class="phone phone-hero">
-                        <div class="stack slides slides-tel">
-                            @for (slide of heroTel; track slide.src; let i = $index) {
-                                <img
-                                    [src]="slide.src"
-                                    width="900"
-                                    height="1948"
-                                    [alt]="slide.alt"
-                                    [style.--i]="i"
-                                    [attr.loading]="i === 0 ? null : 'lazy'"
-                                />
-                            }
-                        </div>
-                    </div>
+                    <img
+                        src="/landing/pc-accueil.webp"
+                        width="2000"
+                        height="1250"
+                        fetchpriority="high"
+                        alt="Accueil sur ordinateur : ventes du jour, argent en caisse, crédits clients et bénéfice"
+                    />
+                </div>
+                <div class="phone">
+                    <img
+                        src="/landing/tel-vente-2.webp"
+                        width="900"
+                        height="1948"
+                        alt="Vente sur téléphone : les produits en photo, la quantité choisie et le total à encaisser"
+                    />
                 </div>
             </div>
         </div>
     </section>
 
-    <section class="atouts" aria-label="Les points forts">
-        <ul class="wrap atouts-list">
-            @for (atout of atouts(); track atout.title; let i = $index) {
-                <li class="atout reveal" [style.--i]="i">
-                    <span class="atout-icon"><app-icon [name]="atout.icon" [size]="20" /></span>
-                    <span class="atout-text">
-                        <strong>{{ atout.title }}</strong>
-                        <span>{{ atout.text }}</span>
+    <section class="facts" aria-label="Les points forts">
+        <ul class="wrap facts-list">
+            @for (fact of facts; track fact.title) {
+                <li class="fact">
+                    <app-icon [name]="fact.icon" [size]="24" />
+                    <span>
+                        <strong>{{ fact.title }}</strong>
+                        {{ fact.text }}
                     </span>
                 </li>
             }
         </ul>
     </section>
 
-    <section id="raisons" class="section">
-        <div class="wrap">
-            <div class="head reveal">
-                <span class="kicker">Pourquoi {{ productName }}</span>
-                <h2>Tout ce qu'il faut pour tenir une boutique</h2>
+    <section id="benefice" class="section">
+        <div class="wrap profit">
+            <div class="text reveal">
+                <h2>Le bénéfice se calcule tout seul</h2>
                 <p>
-                    Pas de tableur à recopier, pas de cahier à relire le soir. Chaque vente met tout
-                    à jour.
+                    Indiquez le prix d'achat et le prix de vente de vos produits. À chaque vente,
+                    {{ productName }} calcule ce que vous avez gagné.
                 </p>
+                <p>Essayez avec un de ces produits.</p>
+
+                <div class="picker" role="group" aria-label="Produit de l'exemple">
+                    @for (item of examples; track item.name) {
+                        <button
+                            type="button"
+                            class="pick"
+                            [class.on]="item === example()"
+                            [attr.aria-pressed]="item === example()"
+                            [attr.aria-label]="item.name"
+                            (click)="example.set(item)"
+                        >
+                            <img [src]="item.image" alt="" width="64" height="64" loading="lazy" />
+                        </button>
+                    }
+                </div>
             </div>
 
-            <ul class="reasons">
-                @for (reason of reasons; track reason.title; let i = $index) {
-                    <li class="reason reveal" [style.--i]="i % 3">
-                        <span class="reason-icon"
-                            ><app-icon [name]="reason.icon" [size]="22"
-                        /></span>
-                        <h3>{{ reason.title }}</h3>
-                        <p>{{ reason.text }}</p>
-                    </li>
-                }
-            </ul>
+            <div class="calc reveal" style="--i: 1">
+                <div class="calc-head">
+                    <img
+                        [src]="example().image"
+                        [alt]="'Photo du produit : ' + example().name"
+                        width="112"
+                        height="112"
+                        loading="lazy"
+                    />
+                    <h3>{{ example().name }}</h3>
+                </div>
 
-            <ul class="also reveal" aria-label="Et aussi">
-                @for (item of also; track item) {
-                    <li>{{ item }}</li>
-                }
-            </ul>
+                <dl class="prices">
+                    <div>
+                        <dt>Prix d'achat</dt>
+                        <dd>{{ example().purchasePrice | fcfa }}</dd>
+                    </div>
+                    <div>
+                        <dt>Prix de vente</dt>
+                        <dd>{{ example().salePrice | fcfa }}</dd>
+                    </div>
+                    <div>
+                        <dt>Bénéfice par produit</dt>
+                        <dd>{{ unitProfit() | fcfa }}</dd>
+                    </div>
+                </dl>
+
+                <div class="quantity">
+                    <span>Quantité vendue</span>
+                    <div class="stepper">
+                        <button
+                            type="button"
+                            aria-label="Diminuer la quantité"
+                            [disabled]="quantity() === 1"
+                            (click)="changeQuantity(-1)"
+                        >
+                            <app-icon name="minus" [size]="18" />
+                        </button>
+                        <strong>{{ quantity() }}</strong>
+                        <button
+                            type="button"
+                            aria-label="Augmenter la quantité"
+                            [disabled]="quantity() === maxQuantity"
+                            (click)="changeQuantity(1)"
+                        >
+                            <app-icon name="plus" [size]="18" />
+                        </button>
+                    </div>
+                </div>
+
+                <p class="gain" aria-live="polite">
+                    <span>Vous gagnez</span>
+                    <strong>{{ totalProfit() | fcfa }}</strong>
+                </p>
+            </div>
         </div>
     </section>
 
     <section id="apercu" class="section band">
         <div class="wrap">
             <div class="head reveal">
-                <span class="kicker">Aperçu</span>
-                <h2>Sur ordinateur comme sur téléphone</h2>
+                <h2>Toute la boutique, sur vos deux écrans</h2>
                 <p>
-                    Le même logiciel s'adapte à l'écran : un ordinateur au comptoir, un téléphone
-                    dans la poche.
+                    Un ordinateur au comptoir, un téléphone avec vous : les chiffres sont les mêmes.
                 </p>
             </div>
 
-            <div class="tabs reveal" role="group" aria-label="Pages de l'application">
-                @for (tab of tabs; track tab.label; let i = $index) {
-                    <button
-                        type="button"
-                        class="tab"
-                        [class.on]="i === tabIndex()"
-                        [attr.aria-pressed]="i === tabIndex()"
-                        (click)="selectTab(i)"
-                    >
-                        <app-icon [name]="tab.icon" [size]="16" />
-                        {{ tab.label }}
-                    </button>
-                }
-            </div>
+            <div class="tour reveal" (mouseenter)="stopRotation()" (focusin)="stopRotation()">
+                <div class="tour-tabs" role="group" aria-label="Pages de l'application">
+                    @for (tab of tabs; track tab.label; let i = $index) {
+                        <button
+                            type="button"
+                            class="tour-tab"
+                            [class.on]="i === tabIndex()"
+                            [attr.aria-pressed]="i === tabIndex()"
+                            (click)="selectTab(i)"
+                        >
+                            <app-icon [name]="tab.icon" [size]="20" />
+                            <span class="tab-label">{{ tab.label }}</span>
+                            <span class="tab-text">{{ tab.text }}</span>
+                        </button>
+                    }
+                </div>
 
-            <div class="pair reveal">
-                <div class="browser">
-                    <div class="browser-bar" aria-hidden="true">
-                        <span></span><span></span><span></span>
+                <p class="tour-text">{{ tabs[tabIndex()].text }}</p>
+
+                <div class="devices tour-devices">
+                    <div class="browser">
+                        <div class="browser-bar" aria-hidden="true">
+                            <span></span><span></span><span></span>
+                        </div>
+                        <div class="stack stack-pc">
+                            @for (tab of tabs; track tab.label; let i = $index) {
+                                <img
+                                    [src]="tab.pc"
+                                    width="2000"
+                                    height="1250"
+                                    loading="lazy"
+                                    [alt]="tab.pcAlt"
+                                    [class.on]="i === tabIndex()"
+                                />
+                            }
+                        </div>
                     </div>
-                    <div class="stack stack-pc">
-                        @for (tab of tabs; track tab.label; let i = $index) {
-                            <img
-                                [src]="tab.pc"
-                                width="2000"
-                                height="1250"
-                                [alt]="tab.pcAlt"
-                                [class.on]="i === tabIndex()"
-                                [attr.loading]="i === 0 ? null : 'lazy'"
-                            />
-                        }
-                    </div>
-                </div>
-                <div class="phone">
-                    <div class="stack stack-tel">
-                        @for (tab of tabs; track tab.label; let i = $index) {
-                            <img
-                                [src]="tab.tel"
-                                width="900"
-                                height="1948"
-                                [alt]="tab.telAlt"
-                                [class.on]="i === tabIndex()"
-                                [attr.loading]="i === 0 ? null : 'lazy'"
-                            />
-                        }
+                    <div class="phone">
+                        <div class="stack stack-tel">
+                            @for (tab of tabs; track tab.label; let i = $index) {
+                                <img
+                                    [src]="tab.tel"
+                                    width="900"
+                                    height="1948"
+                                    loading="lazy"
+                                    [alt]="tab.telAlt"
+                                    [class.on]="i === tabIndex()"
+                                />
+                            }
+                        </div>
                     </div>
                 </div>
             </div>
-            <p class="pair-caption" aria-live="polite">{{ tabs[tabIndex()].title }}</p>
         </div>
     </section>
 
     <section id="equipe" class="section">
-        <div class="wrap">
-            <div class="head reveal">
-                <span class="kicker">Votre équipe</span>
-                <h2>Chacun voit ce qu'il doit voir</h2>
+        <div class="wrap team">
+            <div class="team-phones reveal">
+                <figure>
+                    <div class="phone">
+                        <img
+                            src="/landing/tel-accueil.webp"
+                            width="900"
+                            height="1948"
+                            loading="lazy"
+                            alt="Accueil de l'administrateur : ventes, caisse, crédits, bénéfice et valeur du stock"
+                        />
+                    </div>
+                    <figcaption>Votre écran</figcaption>
+                </figure>
+                <figure>
+                    <div class="phone">
+                        <img
+                            src="/landing/tel-employe-accueil.webp"
+                            width="900"
+                            height="1948"
+                            loading="lazy"
+                            alt="Accueil de l'employé : la caisse et ses propres ventes, sans le bénéfice"
+                        />
+                    </div>
+                    <figcaption>L'écran de l'employé</figcaption>
+                </figure>
+            </div>
+
+            <div class="text reveal" style="--i: 1">
+                <h2>Vos employés vendent, vos bénéfices restent privés</h2>
                 <p>
-                    Vous gardez les chiffres sensibles pour vous. Vos employés vendent et
-                    encaissent, sans voir vos bénéfices ni vos prix d'achat.
+                    Donnez un compte à chaque employé. Il voit seulement ce qu'il faut pour vendre.
                 </p>
-            </div>
 
-            <div class="compare">
-                <article class="who reveal">
-                    <h3><app-icon name="shield" [size]="20" /> Vous, l'administrateur</h3>
-                    <ng-container
-                        *ngTemplateOutlet="
-                            device;
-                            context: {
-                                pc: '/landing/pc-accueil.webp',
-                                tel: '/landing/tel-accueil.webp',
-                                label: 'Accueil de l’administrateur : ventes, bénéfice, caisse et crédits',
-                            }
-                        "
-                    />
-                    <ul class="ticks">
-                        <li>Les ventes, le bénéfice et la valeur du stock</li>
-                        <li>Les crédits clients, le bilan et les dépenses</li>
-                        <li>Les employés, les fournisseurs et les réglages</li>
-                    </ul>
-                </article>
-
-                <article class="who reveal" [style.--i]="1">
-                    <h3><app-icon name="user" [size]="20" /> Votre employé</h3>
-                    <ng-container
-                        *ngTemplateOutlet="
-                            device;
-                            context: {
-                                pc: '/landing/pc-employe-accueil.webp',
-                                tel: '/landing/tel-employe-accueil.webp',
-                                label: 'Accueil de l’employé : ses ventes du jour et sa caisse, sans les chiffres sensibles',
-                            }
-                        "
-                    />
-                    <ul class="ticks">
-                        <li>Il vend et encaisse, simplement</li>
-                        <li>Il ne voit que ses propres ventes</li>
-                        <li>Ni bénéfices, ni prix d'achat, ni réglages</li>
-                    </ul>
-                </article>
-            </div>
-
-            <div class="feature reveal">
-                <div class="feature-text">
-                    <h3>Ajoutez un employé en un instant</h3>
-                    <p>
-                        Un nom, une adresse e-mail et un rôle : c'est tout. Un mot de passe
-                        provisoire est préparé pour vous, à donner à la personne.
-                    </p>
-                    <ul class="ticks">
-                        <li>Employé ou administrateur, au choix</li>
-                        <li>Vous retirez ou rétablissez son accès quand vous voulez</li>
-                        <li>Un journal garde la trace de chaque action</li>
-                    </ul>
-                </div>
-                <ng-container
-                    *ngTemplateOutlet="
-                        device;
-                        context: {
-                            pc: '/landing/pc-employe-nouveau.webp',
-                            tel: '/landing/tel-employe-nouveau.webp',
-                            label: 'Création d’un employé : prénom, nom, e-mail, rôle et mot de passe provisoire',
+                <table class="access">
+                    <thead>
+                        <tr>
+                            <th scope="col"><span class="sr-only">Action</span></th>
+                            <th scope="col">Vous</th>
+                            <th scope="col">Employé</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (row of access; track row.label) {
+                            <tr>
+                                <th scope="row">{{ row.label }}</th>
+                                <td class="yes">
+                                    <app-icon name="check" [size]="18" />
+                                    <span class="sr-only">Oui</span>
+                                </td>
+                                <td [class.yes]="row.employee">
+                                    <app-icon
+                                        [name]="row.employee ? 'check' : 'minus'"
+                                        [size]="18"
+                                    />
+                                    <span class="sr-only">{{ row.employee ? "Oui" : "Non" }}</span>
+                                </td>
+                            </tr>
                         }
-                    "
-                />
-            </div>
-
-            <div class="feature flip reveal">
-                <div class="feature-text">
-                    <h3>Plus d'outils, à un geste</h3>
-                    <p>
-                        Entrées de stock, inventaires, fournisseurs, historique : tout le reste est
-                        rangé dans un seul menu, en grosses touches faciles à toucher.
-                    </p>
-                    <ul class="ticks">
-                        <li>Un menu clair, pour ne pas se perdre</li>
-                        <li>Chaque employé n'y trouve que ce qui le concerne</li>
-                        <li>Le même menu sur ordinateur et sur téléphone</li>
-                    </ul>
-                </div>
-                <ng-container
-                    *ngTemplateOutlet="
-                        device;
-                        context: {
-                            pc: '/landing/pc-outils.webp',
-                            tel: '/landing/tel-outils.webp',
-                            label: 'Le menu Plus d’outils : entrées de stock, alertes, inventaires, fournisseurs et employés',
-                        }
-                    "
-                />
+                    </tbody>
+                </table>
             </div>
         </div>
     </section>
 
-    <section id="demarrer" class="section">
+    <section class="section daily-section" aria-label="Sans internet et avec WhatsApp">
+        <div class="wrap daily">
+            <article class="offline reveal">
+                <h2>Internet coupe ? Vendez quand même.</h2>
+                <p>Vos ventes restent sur l'appareil, puis partent au retour du réseau.</p>
+
+                <ul class="queue" aria-label="Exemple de ventes faites sans internet">
+                    <li>
+                        <span>Riz Royal Umbrella 25 kg</span>
+                        <strong>{{ 16500 | fcfa }}</strong>
+                    </li>
+                    <li>
+                        <span>Huile Dinor 5 L</span>
+                        <strong>{{ 8000 | fcfa }}</strong>
+                    </li>
+                    <li class="queue-state">
+                        <app-icon name="wifi-off" [size]="18" /> 2 ventes en attente du réseau
+                    </li>
+                </ul>
+            </article>
+
+            <article class="reminder reveal" style="--i: 1">
+                <h2>Rappelez un crédit par WhatsApp</h2>
+                <p>Le message est déjà écrit avec le montant. Vous n'avez plus qu'à l'envoyer.</p>
+
+                <p class="bubble">
+                    Bonjour Salimata, c'est de la boutique Le Bon Samaritain. Il vous reste
+                    {{ 18200 | fcfa }} à régler pour vos achats. Vous pouvez passer ou nous répondre
+                    ici quand cela vous arrange. Merci !
+                </p>
+            </article>
+        </div>
+    </section>
+
+    <section id="demarrer" class="section band">
         <div class="wrap">
             <div class="head reveal">
-                <span class="kicker">Démarrer</span>
-                <h2>Démarrez en trois étapes</h2>
+                <h2>Commencez en trois étapes</h2>
             </div>
 
             <ol class="steps">
                 @for (step of steps; track step.title; let i = $index) {
                     <li class="step reveal" [style.--i]="i">
-                        <span class="step-num">{{ i + 1 }}</span>
+                        <span class="step-num" aria-hidden="true">{{ i + 1 }}</span>
                         <h3>{{ step.title }}</h3>
                         <p>{{ step.text }}</p>
                     </li>
@@ -340,25 +374,41 @@
         </div>
     </section>
 
+    <section id="questions" class="section">
+        <div class="wrap faq">
+            <h2 class="reveal">Vos questions</h2>
+
+            <div class="reveal" style="--i: 1">
+                @for (item of questions; track item.question) {
+                    <details class="question">
+                        <summary>
+                            {{ item.question }}
+                            <app-icon name="chevron-down" [size]="20" />
+                        </summary>
+                        <p>{{ item.answer }}</p>
+                    </details>
+                }
+            </div>
+        </div>
+    </section>
+
     <section class="final">
-        <div class="wrap final-inner reveal">
-            <h2>Envie d'essayer ?</h2>
+        <div class="awning" aria-hidden="true"></div>
+
+        <div class="wrap final-inner">
+            <h2>Prêt à ranger le cahier ?</h2>
             <p>
                 @if (free()) {
                     Totalement gratuit, sans carte bancaire.
                 } @else if (priceFrom(); as price) {
-                    À partir de {{ price | fcfa }} par mois, tout compris.
+                    À partir de {{ price | fcfa }} par mois.
                 } @else {
-                    Créez votre boutique en quelques minutes.
+                    Créez votre boutique ou regardez d'abord la boutique d'exemple.
                 }
             </p>
-            <div #finalCta class="cta cta-center">
-                <a routerLink="/register" class="cta-main">
-                    <app-icon name="store" [size]="20" />
-                    Créer ma boutique
-                </a>
+            <div #finalCta class="cta">
+                <a routerLink="/register" class="cta-main">Créer ma boutique</a>
                 <button type="button" class="cta-second" (click)="tryDemo()">
-                    <app-icon name="zap" [size]="18" />
                     Essayer sans compte
                 </button>
             </div>
@@ -385,35 +435,7 @@
     [attr.tabindex]="showSticky() ? null : -1"
     [attr.aria-hidden]="showSticky() ? null : true"
 >
-    <app-icon name="store" [size]="20" />
     Créer ma boutique
 </a>
 
 <app-demo-overlay />
-
-<!-- Ordinateur et téléphone côte à côte, pour une même page -->
-<ng-template #device let-pc="pc" let-tel="tel" let-label="label">
-    <div class="pair">
-        <div class="browser">
-            <div class="browser-bar" aria-hidden="true">
-                <span></span><span></span><span></span>
-            </div>
-            <img
-                [src]="pc"
-                width="2000"
-                height="1250"
-                loading="lazy"
-                [alt]="label + ' (ordinateur)'"
-            />
-        </div>
-        <div class="phone">
-            <img
-                [src]="tel"
-                width="900"
-                height="1948"
-                loading="lazy"
-                [alt]="label + ' (téléphone)'"
-            />
-        </div>
-    </div>
-</ng-template>
