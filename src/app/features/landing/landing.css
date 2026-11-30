@@ -400,48 +400,6 @@ h1 .accent {
     line-height: 1.55;
 }
 
-/* Fonctionnalités : icône à côté du texte sur téléphone, au-dessus sur grand écran */
-.reasons {
-    display: grid;
-    gap: 12px;
-}
-
-.reason {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    align-content: start;
-    gap: 4px 16px;
-    padding: 18px;
-    border: 1px solid var(--border);
-    border-radius: 18px;
-    background: var(--surface);
-    box-shadow: var(--shadow-card);
-    grid-template-rows: auto 1fr;
-}
-
-.reason-icon {
-    display: grid;
-    grid-row: 1 / span 2;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    border-radius: 13px;
-    background: linear-gradient(145deg, #3b82f6, #1d4ed8);
-    color: #fff;
-}
-
-.reason h3 {
-    align-self: start;
-    font-size: var(--fs-heading);
-    font-weight: var(--fw-semibold);
-}
-
-.reason p {
-    color: var(--text-muted);
-    font-size: var(--fs-body);
-    line-height: 1.55;
-}
-
 /* Images empilées : une seule se voit à la fois, les autres s'effacent */
 .stack {
     position: relative;
@@ -587,62 +545,6 @@ h1 .accent {
     border-radius: 14px;
 }
 
-/* Lien vers le menu complet */
-.more {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    min-height: 44px;
-    margin: 20px auto 0;
-    padding: 0 14px;
-    border: 0;
-    border-radius: 10px;
-    background: transparent;
-    color: var(--primary-text);
-    font: inherit;
-    font-weight: var(--fw-semibold);
-    cursor: pointer;
-}
-
-.more:hover {
-    background: var(--primary-soft);
-}
-
-.more:focus-visible {
-    outline: 2px solid var(--primary);
-    outline-offset: 2px;
-}
-
-/* Équipe : coche verte pour ce qui est visible, croix rouge pour ce qui ne l'est pas */
-.roles {
-    display: grid;
-    gap: 20px;
-}
-
-.role {
-    display: grid;
-    align-content: start;
-    gap: 18px;
-    min-width: 0;
-    padding: 20px 14px;
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    background: var(--surface);
-    box-shadow: var(--shadow-card);
-}
-
-.role h3 {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: var(--fs-heading);
-    font-weight: var(--fw-semibold);
-}
-
-.role h3 app-icon {
-    color: var(--primary-text);
-}
-
 .access {
     display: grid;
     align-content: start;
@@ -665,15 +567,6 @@ h1 .accent {
     border-radius: 50%;
     background: var(--success-soft);
     color: var(--success);
-}
-
-.access .denied {
-    color: var(--text-muted);
-}
-
-.access .denied app-icon {
-    background: var(--danger-soft);
-    color: var(--danger);
 }
 
 /* Questions : une réponse s'ouvre au toucher */
@@ -754,13 +647,6 @@ h1 .accent {
     letter-spacing: -0.025em;
 }
 
-.final p {
-    max-width: 30em;
-    color: rgba(226, 232, 240, 0.8);
-    font-size: var(--fs-lead);
-    line-height: 1.55;
-}
-
 .final .cta {
     margin-top: 12px;
 }
@@ -778,54 +664,6 @@ h1 .accent {
 
 .ask:hover {
     text-decoration: underline;
-}
-
-/* Étapes reliées par une ligne */
-.steps {
-    display: grid;
-    width: 100%;
-    margin-top: 16px;
-    text-align: left;
-}
-
-.step {
-    position: relative;
-    display: grid;
-    grid-template-columns: 40px 1fr;
-    gap: 4px 16px;
-    padding-bottom: 28px;
-}
-
-.step:not(:last-child)::before {
-    content: "";
-    position: absolute;
-    top: 40px;
-    bottom: 0;
-    left: 19px;
-    width: 2px;
-    background: rgba(147, 197, 253, 0.35);
-}
-
-.step-num {
-    display: grid;
-    grid-row: span 2;
-    place-items: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: var(--primary);
-    color: #fff;
-    font-weight: var(--fw-bold);
-}
-
-.step h3 {
-    font-size: var(--fs-heading);
-    font-weight: var(--fw-semibold);
-}
-
-.final .step p {
-    font-size: var(--fs-body);
-    line-height: 1.55;
 }
 
 .foot {
@@ -867,6 +705,7 @@ h1 .accent {
     position: relative;
     z-index: 1;
     margin-top: 24px;
+    padding-bottom: 32px;
 }
 
 .atouts-list {
@@ -1019,47 +858,9 @@ h1 .accent {
         justify-content: center;
     }
 
-    .reasons {
-        grid-template-columns: repeat(2, 1fr);
-    }
-
     .page-text {
         min-height: 0;
         margin-bottom: 20px;
-    }
-
-    .roles {
-        grid-template-columns: repeat(2, 1fr);
-    }
-
-    .role {
-        padding: 24px;
-    }
-
-    .steps {
-        grid-template-columns: repeat(3, 1fr);
-        gap: 24px;
-    }
-
-    .step {
-        grid-template-columns: 1fr;
-        align-content: start;
-        gap: 8px;
-        padding-bottom: 0;
-    }
-
-    .step:not(:last-child)::before {
-        top: 19px;
-        right: -24px;
-        bottom: auto;
-        left: 40px;
-        width: auto;
-        height: 2px;
-    }
-
-    .step-num {
-        grid-row: auto;
-        margin-bottom: 6px;
     }
 }
 
@@ -1122,24 +923,6 @@ h1 .accent {
     /* Sur ordinateur, la maquette seule : le téléphone chargeait le haut de page */
     .phone-hero {
         display: none;
-    }
-
-    .reasons {
-        grid-template-columns: repeat(4, 1fr);
-        gap: 20px;
-    }
-
-    .reason {
-        grid-template-rows: none;
-        grid-template-columns: 1fr;
-        align-content: start;
-        gap: 10px;
-        padding: 24px;
-    }
-
-    .reason-icon {
-        grid-row: auto;
-        margin-bottom: 4px;
     }
 
     .feature {

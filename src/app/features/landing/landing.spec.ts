@@ -35,7 +35,7 @@ describe("Landing", () => {
         );
         // Se connecter reste dans la barre du haut
         expect(page.querySelector(".top .link-login")!.getAttribute("href")).toBe("/login");
-        expect(hero.querySelector("h1")!.textContent).toContain(
+        expect(hero.querySelector("h1")!.textContent!.replace(/\s+/g, " ")).toContain(
             "Fini les calculs à la main. Gérez facilement tout votre commerce.",
         );
     });
@@ -72,13 +72,6 @@ describe("Landing", () => {
         const page = await render();
 
         expect(hrefs(page, ".top-actions a")).toEqual(["/login", "/register"]);
-    });
-
-    it("should list four features and three steps", async () => {
-        const page = await render();
-
-        expect(page.querySelectorAll(".reason").length).toBe(4);
-        expect(page.querySelectorAll(".step").length).toBe(3);
     });
 
     it("should describe every picture of the product for screen readers", async () => {
@@ -138,57 +131,28 @@ describe("Landing", () => {
         ]);
     });
 
-    it("should lead from the key features to the extra tools in the preview", async () => {
-        const page = await render();
-        const scroll = vi.fn();
-        page.querySelector<HTMLElement>("#apercu")!.scrollIntoView = scroll;
-        document.body.append(page);
-
-        page.querySelector<HTMLButtonElement>("#raisons .more")!.click();
-        await fixture.whenStable();
-
-        expect(scroll).toHaveBeenCalled();
-        expect(page.querySelector(".page.on")!.textContent).toContain("Plus d'outils");
-        page.remove();
-    });
-
     it("should link every menu entry to an existing section", async () => {
         const page = await render();
         const links = Array.from(page.querySelectorAll(".top-nav button"));
 
         expect(links.map((link) => link.textContent!.trim())).toEqual([
-            "Fonctionnalités",
             "Crédits",
             "Aperçu",
-            "Équipe",
+            "Questions",
         ]);
-        for (const id of ["raisons", "credits", "apercu", "equipe"]) {
+        for (const id of ["credits", "apercu", "questions"]) {
             expect(page.querySelector(`#${id}`)).not.toBeNull();
         }
     });
 
-    it("should answer four questions and offer to contact us", async () => {
+    it("should answer three questions and offer to contact us", async () => {
         const page = await render();
 
-        expect(page.querySelectorAll(".question").length).toBe(4);
+        expect(page.querySelectorAll(".question").length).toBe(3);
         for (const answer of Array.from(page.querySelectorAll(".question p"))) {
             expect(answer.textContent!.length).toBeGreaterThan(40);
         }
         expect(page.querySelector(".final .ask")!.getAttribute("href")).toBe("/contact");
-    });
-
-    it("should mark with a cross what the employee cannot see", async () => {
-        const page = await render();
-        const [admin, employee] = Array.from(page.querySelectorAll(".role"));
-        const denied = Array.from(employee.querySelectorAll(".denied"));
-
-        expect(admin.querySelector(".denied")).toBeNull();
-        expect(denied.length).toBe(4);
-        for (const item of denied) expect(item.textContent).toContain("Non visible");
-        expect(denied[0].textContent).toContain("Les bénéfices");
-        expect(employee.querySelector("li:not(.denied)")!.textContent).toContain(
-            "Leurs propres ventes",
-        );
     });
 
     it("should link to the legal pages in the footer", async () => {
@@ -199,7 +163,7 @@ describe("Landing", () => {
 
     it("should scroll to a section when its link is used", async () => {
         const page = await render();
-        const target = page.querySelector<HTMLElement>("#raisons")!;
+        const target = page.querySelector<HTMLElement>("#credits")!;
         const scroll = vi.fn();
         target.scrollIntoView = scroll;
         document.body.append(page);

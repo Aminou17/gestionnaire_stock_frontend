@@ -16,12 +16,6 @@ import { Icon } from "../../shared/icon/icon";
 import { ScreenShow } from "./screen-show/screen-show";
 import type { IconName } from "../../shared/icon/icons";
 
-interface Reason {
-    icon: IconName;
-    title: string;
-    text: string;
-}
-
 interface Atout {
     icon: IconName;
     title: string;
@@ -41,22 +35,9 @@ interface Tab {
     text: string;
 }
 
-// Ce qu'un rôle voit, et ce qui lui reste caché
-interface Role {
-    title: string;
-    icon: IconName;
-    allowed: string[];
-    denied: string[];
-}
-
 interface Question {
     question: string;
     answer: string;
-}
-
-interface Step {
-    title: string;
-    text: string;
 }
 
 // Page d'accueil publique : choisir entre se connecter et créer sa boutique
@@ -108,29 +89,6 @@ export class Landing {
         },
         { icon: "message", title: "Ticket par WhatsApp", text: "Partagé après la vente" },
         { icon: "shield", title: "Données sauvegardées", text: "Une copie chaque jour" },
-    ];
-
-    reasons: Reason[] = [
-        {
-            icon: "cart",
-            title: "Ventes rapides",
-            text: "Scannez ou touchez un produit, puis encaissez en espèces ou par Mobile Money.",
-        },
-        {
-            icon: "box",
-            title: "Stock à jour",
-            text: "Chaque vente ajuste le stock. Les alertes signalent les produits à commander.",
-        },
-        {
-            icon: "banknote",
-            title: "Caisse maîtrisée",
-            text: "Suivez les entrées et les sorties d'argent, puis vérifiez l'écart au comptage.",
-        },
-        {
-            icon: "trending-up",
-            title: "Bénéfice calculé",
-            text: "Consultez la marge de vos produits et votre bénéfice, dépenses déduites.",
-        },
     ];
 
     // En-tête sur ordinateur : les pages défilent dans le navigateur
@@ -214,7 +172,7 @@ export class Landing {
             label: "Employés",
             icon: "user",
             screen: "employe",
-            text: "Vos employés voient la caisse et leurs propres ventes.",
+            text: "Vos employés voient leurs propres ventes, jamais vos bénéfices.",
         },
         {
             label: "Menu",
@@ -236,38 +194,6 @@ export class Landing {
         "Les paiements, en une ou plusieurs fois",
     ];
 
-    roles: Role[] = [
-        {
-            title: "Administrateur",
-            icon: "shield",
-            allowed: [
-                "Le menu complet",
-                "Les ventes de toute l'équipe",
-                "Les bénéfices et les prix d'achat",
-                "Le bilan et les dépenses",
-                "Les fournisseurs et les entrées de stock",
-                "L'historique des actions",
-                "Les réglages de la boutique",
-            ],
-            denied: [],
-        },
-        {
-            title: "Employés",
-            icon: "user",
-            allowed: [
-                "Leurs propres ventes",
-                "Les produits et leur stock",
-                "Les clients et leurs crédits",
-            ],
-            denied: [
-                "Les bénéfices",
-                "Les prix d'achat",
-                "Le bilan et les dépenses",
-                "Les réglages de la boutique",
-            ],
-        },
-    ];
-
     // Réponses vérifiées dans le logiciel : les revoir si ces règles changent
     questions: Question[] = [
         {
@@ -282,25 +208,6 @@ export class Landing {
             question: "Mes employés voient-ils mes bénéfices ?",
             answer: "Non. Les bénéfices de la boutique, les prix d'achat et le bilan sont réservés à l'administrateur.",
         },
-        {
-            question: "Puis-je utiliser mon téléphone et mon ordinateur ?",
-            answer: "Oui. Connectez-vous avec le même compte sur les deux. Une vente faite sans connexion apparaît sur l'autre appareil après son envoi.",
-        },
-    ];
-
-    steps: Step[] = [
-        {
-            title: "Créez votre compte",
-            text: "Indiquez votre nom, votre numéro, votre adresse e-mail et un mot de passe.",
-        },
-        {
-            title: "Ajoutez vos produits",
-            text: "Renseignez leurs prix et leur stock de départ.",
-        },
-        {
-            title: "Enregistrez une vente",
-            text: "Le stock se met à jour automatiquement.",
-        },
     ];
 
     constructor() {
@@ -312,12 +219,6 @@ export class Landing {
 
     tryDemo() {
         this.demo.start(this.website());
-    }
-
-    // Ouvre l'aperçu directement sur « Plus d'outils »
-    showTools() {
-        this.tabIndex.set(this.tabs.findIndex((tab) => tab.screen === "outils"));
-        this.scrollTo("apercu");
     }
 
     // Chaque bloc marqué "reveal" s'affiche une seule fois, quand il entre dans l'écran

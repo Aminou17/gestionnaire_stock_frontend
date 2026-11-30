@@ -6,10 +6,9 @@
         </a>
 
         <nav class="top-nav" aria-label="Sur cette page">
-            <button type="button" (click)="scrollTo('raisons')">Fonctionnalités</button>
             <button type="button" (click)="scrollTo('credits')">Crédits</button>
             <button type="button" (click)="scrollTo('apercu')">Aperçu</button>
-            <button type="button" (click)="scrollTo('equipe')">Équipe</button>
+            <button type="button" (click)="scrollTo('questions')">Questions</button>
         </nav>
 
         <div class="top-actions">
@@ -24,7 +23,7 @@
         <div class="wrap hero-inner">
             <div class="hero-text">
                 <h1 class="rise" style="--i: 1">
-                    Fini les calculs à la main.
+                    Fini les calculs à&nbsp;la&nbsp;main.
                     <span class="accent">Gérez facilement tout votre commerce.</span>
                 </h1>
                 <p class="lead rise" style="--i: 2">
@@ -113,34 +112,6 @@
         </ul>
     </section>
 
-    <section id="raisons" class="section">
-        <div class="wrap">
-            <div class="head reveal">
-                <span class="kicker">Fonctionnalités</span>
-                <h2>Bien plus qu'un outil de vente</h2>
-                <p>
-                    Voici quatre fonctions clés. Dépenses, inventaires, fournisseurs, employés : le
-                    menu en contient bien d'autres.
-                </p>
-            </div>
-
-            <ul class="reasons">
-                @for (reason of reasons; track reason.title; let i = $index) {
-                    <li class="reason reveal" [style.--i]="i % 3">
-                        <span class="reason-icon"
-                            ><app-icon [name]="reason.icon" [size]="22"
-                        /></span>
-                        <h3>{{ reason.title }}</h3>
-                        <p>{{ reason.text }}</p>
-                    </li>
-                }
-            </ul>
-            <button type="button" class="more" (click)="showTools()">
-                Voir tous les outils <app-icon name="chevron-right" [size]="16" />
-            </button>
-        </div>
-    </section>
-
     <section id="credits" class="section band">
         <div class="wrap feature">
             <div class="feature-text reveal">
@@ -175,8 +146,8 @@
                 <span class="kicker">Aperçu</span>
                 <h2>Une interface claire sur tous vos écrans</h2>
                 <p>
-                    Voici quelques pages du logiciel. Vos données sont les mêmes sur ordinateur et
-                    sur téléphone.
+                    Voici quelques pages du logiciel. Dépenses, inventaires, fournisseurs : le menu
+                    contient bien d'autres outils.
                 </p>
             </div>
 
@@ -203,42 +174,7 @@
         </div>
     </section>
 
-    <section id="equipe" class="section band">
-        <div class="wrap">
-            <div class="head reveal">
-                <span class="kicker">Équipe</span>
-                <h2>Des accès adaptés à chaque rôle</h2>
-                <p>
-                    Chacun dispose des outils utiles à son travail. Vos bénéfices et vos prix
-                    d'achat restent confidentiels. Voici les principaux accès.
-                </p>
-            </div>
-
-            <div class="roles">
-                @for (role of roles; track role.title; let i = $index) {
-                    <article class="role reveal" [style.--i]="i">
-                        <h3><app-icon [name]="role.icon" [size]="20" /> {{ role.title }}</h3>
-                        <ul class="access">
-                            @for (item of role.allowed; track item) {
-                                <li>
-                                    <app-icon name="check" [size]="16" />
-                                    <span class="sr-only">Visible :</span> {{ item }}
-                                </li>
-                            }
-                            @for (item of role.denied; track item) {
-                                <li class="denied">
-                                    <app-icon name="close" [size]="16" />
-                                    <span class="sr-only">Non visible :</span> {{ item }}
-                                </li>
-                            }
-                        </ul>
-                    </article>
-                }
-            </div>
-        </div>
-    </section>
-
-    <section id="questions" class="section">
+    <section id="questions" class="section band">
         <div class="wrap">
             <div class="head reveal">
                 <span class="kicker">Questions</span>
@@ -261,17 +197,7 @@
 
     <section id="demarrer" class="final">
         <div class="wrap final-inner reveal">
-            <h2>Lancez-vous en trois étapes</h2>
-
-            <ol class="steps">
-                @for (step of steps; track step.title; let i = $index) {
-                    <li class="step">
-                        <span class="step-num">{{ i + 1 }}</span>
-                        <h3>{{ step.title }}</h3>
-                        <p>{{ step.text }}</p>
-                    </li>
-                }
-            </ol>
+            <h2>Prêt à vous lancer ?</h2>
 
             <div #finalCta class="cta cta-center">
                 <a routerLink="/register" class="cta-main">
