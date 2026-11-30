@@ -9,14 +9,14 @@ import { DemoService } from "../../core/demo/demo.service";
 describe("Landing", () => {
     let fixture: ComponentFixture<Landing>;
 
-    async function render(free = true, priceFrom: number | null = null) {
+    async function render(free = true) {
         await TestBed.configureTestingModule({
             imports: [Landing],
             providers: [
                 provideRouter([]),
                 {
                     provide: AuthService,
-                    useValue: { getOffer: () => of({ free, priceFrom: free ? null : priceFrom }) },
+                    useValue: { isFree: () => of(free) },
                 },
             ],
         }).compileComponents();
@@ -72,19 +72,11 @@ describe("Landing", () => {
         expect(page.textContent).toContain("Totalement gratuit");
     });
 
-    it("should not promise it is free once subscriptions are on", async () => {
+    it("should show neither a price nor a free mention once subscriptions are on", async () => {
         const page = await render(false);
 
-        expect(page.textContent).not.toMatch(/gratuit/i);
-    });
-
-    it("should give the price of one month once subscriptions are on", async () => {
-        // L'API renvoie le prix d'un mois, pas l'année ramenée au mois
-        const page = await render(false, 5000);
-        const text = (page.textContent ?? "").replace(/\u00a0/g, " ");
-
-        expect(text).toContain("À partir de 5 000 F par mois");
-        expect(text).not.toMatch(/gratuit/i);
+        expect(page.textContent).not.toMatch(/gratuit|par mois|abonnement/i);
+        expect(page.querySelector(".hero .pill")).toBeNull();
     });
 
     it("should keep a sign in link in the header", async () => {

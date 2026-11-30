@@ -292,16 +292,8 @@ h1 .accent {
 
 /* Ordinateur et téléphone côte à côte */
 .hero-art {
-    position: relative;
     display: grid;
     justify-items: center;
-    max-height: 460px;
-    overflow-y: clip;
-}
-
-/* Le bas des appareils s'efface doucement dans le fond, sans bande de couleur */
-.hero-art {
-    mask-image: linear-gradient(180deg, #000 55%, transparent 98%);
 }
 
 .browser {
@@ -357,8 +349,13 @@ h1 .accent {
     background: #fff;
 }
 
+/* Cadre plus clair que le fond bleu nuit, pour bien voir le contour */
 .phone-hero {
-    max-width: 250px;
+    max-width: 264px;
+    background: #24324d;
+    box-shadow:
+        0 0 0 1.5px #5b6b88,
+        0 30px 60px -12px rgba(0, 0, 0, 0.55);
 }
 
 /* Sections */
@@ -1076,11 +1073,8 @@ h1 .accent {
 
     /* La maquette est montrée en entier : plus de découpe ni de fondu */
     .hero-art {
-        max-height: none;
         justify-items: end;
         align-self: center;
-        overflow: visible;
-        mask-image: none;
         padding-bottom: 48px;
     }
 

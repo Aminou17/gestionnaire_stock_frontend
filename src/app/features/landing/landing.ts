@@ -3,7 +3,6 @@ import {
     Component,
     DestroyRef,
     ElementRef,
-    computed,
     inject,
     signal,
     viewChild,
@@ -17,7 +16,6 @@ import { COMPANY_NAME, PRODUCT_NAME } from "../../core/brand";
 import { DemoService } from "../../core/demo/demo.service";
 import { DemoOverlay } from "../../shared/demo-overlay/demo-overlay";
 import { Icon } from "../../shared/icon/icon";
-import { FcfaPipe } from "../../shared/pipes/fcfa.pipe";
 import type { IconName } from "../../shared/icon/icons";
 
 interface Reason {
@@ -56,7 +54,7 @@ interface Step {
 // Page d'accueil publique : choisir entre se connecter et créer sa boutique
 @Component({
     selector: "app-landing",
-    imports: [RouterLink, Icon, NgTemplateOutlet, FcfaPipe, DemoOverlay],
+    imports: [RouterLink, Icon, NgTemplateOutlet, DemoOverlay],
     templateUrl: "./landing.html",
     styleUrl: "./landing.css",
     host: { "[class.animated]": "animated" },
@@ -96,12 +94,8 @@ export class Landing {
         "Installation comme une application",
     ];
 
-    // La mention "gratuit" ou le prix de départ suivent l'interrupteur des abonnements
-    protected offer = toSignal(inject(AuthService).getOffer(), {
-        initialValue: { free: false, priceFrom: null },
-    });
-    protected free = computed(() => this.offer().free);
-    protected priceFrom = computed(() => (this.offer().free ? null : this.offer().priceFrom));
+    // "Totalement gratuit" seulement si les abonnements sont désactivés ; activés, rien ne s'affiche
+    protected free = toSignal(inject(AuthService).isFree(), { initialValue: false });
 
     atouts: Atout[] = [
         {

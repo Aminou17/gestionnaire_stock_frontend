@@ -28,10 +28,6 @@
                     <span class="pill rise" style="--i: 0">
                         <app-icon name="check" [size]="14" /> Totalement gratuit
                     </span>
-                } @else if (priceFrom(); as price) {
-                    <span class="pill rise" style="--i: 0">
-                        <app-icon name="tag" [size]="14" /> À partir de {{ price | fcfa }} par mois
-                    </span>
                 }
                 <h1 class="rise" style="--i: 1">
                     Fini le cahier.
@@ -359,8 +355,6 @@
             <p>
                 @if (free()) {
                     Totalement gratuit, sans carte bancaire.
-                } @else if (priceFrom(); as price) {
-                    À partir de {{ price | fcfa }} par mois, tout compris.
                 } @else {
                     Créez votre boutique en quelques minutes.
                 }
