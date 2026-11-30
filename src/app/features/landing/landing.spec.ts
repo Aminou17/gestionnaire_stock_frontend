@@ -41,7 +41,7 @@ describe("Landing", () => {
         // Se connecter reste dans la barre du haut
         expect(page.querySelector(".top .link-login")!.getAttribute("href")).toBe("/login");
         expect(hero.querySelector("h1")!.textContent).toContain(
-            "Gérez votre boutique, sans prise de tête.",
+            "Fini le cahier. Votre boutique tient dans votre poche.",
         );
     });
 

@@ -12,22 +12,14 @@
     }
 
     <div class="phone-inputs">
-        <div class="code">
-            <span class="plus" aria-hidden="true">+</span>
-            <input
-                class="input"
-                type="text"
-                inputmode="numeric"
-                maxlength="4"
-                autocomplete="off"
-                aria-label="Indicatif du pays"
-                [value]="code()"
-                [disabled]="disabled()"
-                [class.invalid]="invalid()"
-                (input)="onCodeInput($any($event.target))"
-                (blur)="onBlur(number)"
-            />
-        </div>
+        <app-country-picker
+            class="code"
+            [code]="code()"
+            [disabled]="disabled()"
+            [invalid]="invalid()"
+            (picked)="onCodePicked($event)"
+            (closed)="number.focus()"
+        />
 
         <input
             #number

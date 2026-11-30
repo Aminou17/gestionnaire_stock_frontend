@@ -76,8 +76,14 @@ describe("CustomerForm", () => {
         expect(text()).toContain("Le nom est obligatoire.");
     });
 
-    const codeInput = () =>
-        el.querySelector<HTMLInputElement>("input[aria-label='Indicatif du pays']")!;
+    const dial = () => el.querySelector("app-country-picker .dial")!.textContent!.trim();
+    const pickCountry = async (query: string) => {
+        el.querySelector<HTMLButtonElement>("app-country-picker .trigger")!.click();
+        await fixture.whenStable();
+        await type(el.querySelector<HTMLInputElement>("app-country-picker input")!, query);
+        el.querySelector<HTMLButtonElement>("app-country-picker button.country")!.click();
+        await fixture.whenStable();
+    };
     const numberInput = () => el.querySelector<HTMLInputElement>("input[type='tel']")!;
     const type = async (input: HTMLInputElement, value: string) => {
         input.value = value;
@@ -90,7 +96,7 @@ describe("CustomerForm", () => {
         fixture.componentInstance.openNew();
         await fixture.whenStable();
 
-        expect(codeInput().value).toBe("242");
+        expect(dial()).toBe("+242");
         expect(form().controls.phone.value).toBe("");
     });
 
@@ -113,10 +119,10 @@ describe("CustomerForm", () => {
     it("should use another country code when the user changes it", async () => {
         await render();
         fixture.componentInstance.openNew();
-        await type(codeInput(), "+226");
+        await pickCountry("+226");
         await type(numberInput(), "66099060");
 
-        expect(codeInput().value).toBe("226");
+        expect(dial()).toBe("+226");
         expect(form().controls.phone.value).toBe("+226 66 09 90 60");
     });
 
@@ -125,7 +131,7 @@ describe("CustomerForm", () => {
         fixture.componentInstance.openNew();
         await type(numberInput(), "+226 66 09 90 60");
 
-        expect(codeInput().value).toBe("226");
+        expect(dial()).toBe("+226");
         expect(numberInput().value).toBe("66 09 90 60");
         expect(form().controls.phone.value).toBe("+226 66 09 90 60");
     });
@@ -135,7 +141,7 @@ describe("CustomerForm", () => {
         fixture.componentInstance.openEdit({ ...adam, phone: "+226 66 09 90 60" });
         await fixture.whenStable();
 
-        expect(codeInput().value).toBe("226");
+        expect(dial()).toBe("+226");
         expect(numberInput().value).toBe("66 09 90 60");
     });
 

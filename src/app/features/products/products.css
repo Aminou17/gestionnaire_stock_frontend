@@ -93,7 +93,7 @@ app-page-header {
     min-width: 0;
 }
 
-.search app-icon {
+.search > app-icon {
     position: absolute;
     top: 50%;
     left: 14px;
@@ -925,12 +925,13 @@ td.num small {
     height: 38px;
     border: 0;
     border-radius: 8px;
-    background: transparent;
+    background: var(--primary);
+    color: var(--on-primary);
     transform: translateY(-50%);
 }
 
 .search .scan-btn:hover {
-    background: var(--primary-soft);
+    background: var(--primary-hover);
 }
 
 .summary-line {

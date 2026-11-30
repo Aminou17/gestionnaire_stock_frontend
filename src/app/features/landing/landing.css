@@ -225,6 +225,13 @@ h1 {
     line-height: 1.08;
 }
 
+h1 .accent {
+    display: block;
+    background: linear-gradient(90deg, #60a5fa, #67e8f9);
+    background-clip: text;
+    color: transparent;
+}
+
 .lead {
     max-width: 32em;
     color: rgba(226, 232, 240, 0.82);

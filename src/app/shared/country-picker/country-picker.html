@@ -1,0 +1,90 @@
+<button
+    type="button"
+    class="trigger"
+    [class.invalid]="invalid()"
+    [disabled]="disabled()"
+    [attr.aria-label]="buttonLabel()"
+    aria-haspopup="dialog"
+    (click)="show()"
+>
+    @if (flag(); as src) {
+        <img class="flag" [src]="src" alt="" width="22" height="16" />
+    }
+    <span class="dial">+{{ code() }}</span>
+    <app-icon name="chevron-down" [size]="14" />
+</button>
+
+<!-- Les clics sur le fond ferment la fenêtre ; au clavier, Échap fait la même chose -->
+<dialog
+    #box
+    class="sheet"
+    [attr.aria-labelledby]="titleId"
+    (click)="onBackdrop($event)"
+    (cancel)="close()"
+    (close)="close()"
+>
+    @if (open()) {
+        <div class="panel">
+            <div class="top">
+                <h2 [id]="titleId">Choisir un pays</h2>
+                <button type="button" class="close" aria-label="Fermer" (click)="close()">
+                    <app-icon name="close" [size]="18" />
+                </button>
+            </div>
+
+            <div class="search-line">
+                <app-icon name="search" [size]="18" />
+                <input
+                    #searchBox
+                    type="search"
+                    autocomplete="off"
+                    placeholder="Pays ou indicatif"
+                    aria-label="Chercher un pays ou un indicatif"
+                    (input)="search.set($any($event.target).value)"
+                    (keydown.enter)="onEnter($event)"
+                />
+            </div>
+
+            <div class="results">
+                @for (group of groups(); track group.title) {
+                    @if (group.title) {
+                        <p class="group">{{ group.title }}</p>
+                    }
+                    @for (country of group.countries; track country.code) {
+                        <button
+                            type="button"
+                            class="country"
+                            [class.selected]="country.code === code()"
+                            [attr.aria-current]="country.code === code() || null"
+                            (click)="choose(country.code)"
+                        >
+                            <img
+                                class="flag"
+                                [src]="country.flag"
+                                alt=""
+                                width="28"
+                                height="20"
+                                loading="lazy"
+                            />
+                            <span class="name">{{ country.name }}</span>
+                            <span class="dial muted">+{{ country.code }}</span>
+                            <span class="mark">
+                                @if (country.code === code()) {
+                                    <app-icon name="check" [size]="16" />
+                                }
+                            </span>
+                        </button>
+                    }
+                } @empty {
+                    @if (customCode(); as custom) {
+                        <button type="button" class="country" (click)="choose(custom)">
+                            <span class="name">Utiliser l'indicatif +{{ custom }}</span>
+                        </button>
+                    } @else {
+                        <p class="none muted">Aucun pays trouvé.</p>
+                    }
+                }
+            </div>
+        </div>
+    }
+</dialog>

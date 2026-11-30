@@ -18,13 +18,25 @@ describe("PhoneField", () => {
     let el: HTMLElement;
     let shopCode: ReturnType<typeof signal<string>>;
 
-    const codeInput = () =>
-        el.querySelector<HTMLInputElement>("input[aria-label='Indicatif du pays']")!;
+    const codeButton = () => el.querySelector<HTMLButtonElement>("app-country-picker .trigger")!;
+    const dial = () => codeButton().querySelector(".dial")!.textContent!.trim();
     const numberInput = () => el.querySelector<HTMLInputElement>("input[type='tel']")!;
 
     const type = (input: HTMLInputElement, value: string) => {
         input.value = value;
         input.dispatchEvent(new Event("input"));
+        fixture.detectChanges();
+    };
+
+    const openList = (query: string) => {
+        codeButton().click();
+        fixture.detectChanges();
+        type(el.querySelector<HTMLInputElement>("input[type='search']")!, query);
+    };
+
+    const pick = (query: string) => {
+        openList(query);
+        el.querySelector<HTMLButtonElement>("button.country")!.click();
         fixture.detectChanges();
     };
 
@@ -42,7 +54,7 @@ describe("PhoneField", () => {
     });
 
     it("should start with the shop country code and no number", () => {
-        expect(codeInput().value).toBe("242");
+        expect(dial()).toBe("+242");
         expect(numberInput().value).toBe("");
         expect(fixture.componentInstance.phone.value).toBe("");
     });
@@ -60,15 +72,27 @@ describe("PhoneField", () => {
         expect(fixture.componentInstance.phone.value).toBe("");
     });
 
-    it("should keep only 4 digits without a leading zero in the code", () => {
-        type(codeInput(), "0226789");
+    it("should find a country by name without accents", () => {
+        openList("cote");
 
-        expect(codeInput().value).toBe("2267");
+        expect(el.querySelector("button.country")!.textContent).toContain("Côte d'Ivoire");
     });
 
-    it("should use the typed code for the value", () => {
-        type(codeInput(), "226");
+    it("should accept a code that is not in the list", () => {
+        pick("+998");
+
+        expect(dial()).toBe("+998");
+    });
+
+    it("should say when no country matches", () => {
+        openList("zzz");
+
+        expect(el.textContent).toContain("Aucun pays trouvé");
+    });
+
+    it("should use the picked code for the value", () => {
         type(numberInput(), "66099060");
+        pick("burkina");
 
         expect(fixture.componentInstance.phone.value).toBe("+226 66 09 90 60");
     });
@@ -76,7 +100,7 @@ describe("PhoneField", () => {
     it("should fill both fields with a pasted international number", () => {
         type(numberInput(), "+33 6 12 34 56 78");
 
-        expect(codeInput().value).toBe("33");
+        expect(dial()).toBe("+33");
         expect(numberInput().value).toBe("6 12 34 56 78");
         expect(fixture.componentInstance.phone.value).toBe("+33 6 12 34 56 78");
     });
@@ -85,7 +109,7 @@ describe("PhoneField", () => {
         fixture.componentInstance.phone.setValue("+226 66 09 90 60");
         fixture.detectChanges();
 
-        expect(codeInput().value).toBe("226");
+        expect(dial()).toBe("+226");
         expect(numberInput().value).toBe("66 09 90 60");
     });
 
@@ -94,29 +118,29 @@ describe("PhoneField", () => {
         fixture.componentInstance.phone.setValue("66099060");
         fixture.detectChanges();
 
-        expect(codeInput().value).toBe("226");
+        expect(dial()).toBe("+226");
         expect(numberInput().value).toBe("66 09 90 60");
     });
 
     it("should go back to the shop code when the form is reset", () => {
-        type(codeInput(), "226");
+        pick("226");
         fixture.componentInstance.phone.setValue("");
         fixture.detectChanges();
 
-        expect(codeInput().value).toBe("242");
+        expect(dial()).toBe("+242");
     });
 
     it("should show the country name of the code", () => {
-        type(codeInput(), "226");
+        pick("226");
 
         expect(el.textContent).toContain("Burkina Faso");
     });
 
-    it("should disable both inputs when the control is disabled", () => {
+    it("should disable the code and the number when the control is disabled", () => {
         fixture.componentInstance.phone.disable();
         fixture.detectChanges();
 
-        expect(codeInput().disabled).toBe(true);
+        expect(codeButton().disabled).toBe(true);
         expect(numberInput().disabled).toBe(true);
     });
 });

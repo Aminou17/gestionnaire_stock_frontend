@@ -3,6 +3,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
 
 import { ShopSettingsService } from "../../core/shop/shop-settings.service";
 import { countryName } from "../country-codes";
+import { CountryPicker } from "../country-picker/country-picker";
 import { groupNational, splitPhone, toInternational } from "../phone";
 
 let nextId = 0;
@@ -11,6 +12,7 @@ let nextId = 0;
 // (+226 66 09 90 60), ou vide quand aucun numéro n'est saisi.
 @Component({
     selector: "app-phone-field",
+    imports: [CountryPicker],
     templateUrl: "./phone-field.html",
     styleUrl: "./phone-field.css",
     providers: [
@@ -72,11 +74,8 @@ export class PhoneField implements ControlValueAccessor {
         this.disabled.set(disabled);
     }
 
-    protected onCodeInput(input: HTMLInputElement) {
-        // 4 chiffres au plus, jamais de 0 au début
-        const digits = input.value.replace(/\D/g, "").replace(/^0+/, "").slice(0, 4);
-        input.value = digits;
-        this.chosenCode.set(digits);
+    protected onCodePicked(code: string) {
+        this.chosenCode.set(code);
         this.emit();
     }
 
@@ -99,9 +98,6 @@ export class PhoneField implements ControlValueAccessor {
     }
 
     protected onBlur(numberInput: HTMLInputElement) {
-        // Un indicatif vidé revient à celui de la boutique
-        if (!this.chosenCode()) this.chosenCode.set(null);
-
         const grouped = groupNational(this.national().replace(/\D/g, ""));
         this.national.set(grouped);
         numberInput.value = grouped;

@@ -210,7 +210,7 @@ form {
 }
 
 :host ::ng-deep app-phone-field .phone-inputs {
-    grid-template-columns: 76px 1fr;
+    grid-template-columns: auto minmax(0, 1fr);
     gap: 0;
     height: var(--field-h);
     border: 1px solid var(--field-border);
@@ -253,14 +253,16 @@ form {
     border-right: 1px solid var(--field-border);
 }
 
-:host ::ng-deep app-phone-field .code .input {
-    padding-left: 26px;
+:host ::ng-deep app-phone-field .code .trigger {
+    height: 100%;
+    padding: 0 12px 0 14px;
+    border: 0;
+    border-radius: calc(var(--field-radius) - 1px) 0 0 calc(var(--field-radius) - 1px);
+    background: transparent;
 }
 
-:host ::ng-deep app-phone-field .plus {
-    left: 14px;
-    color: var(--text);
-    font-size: var(--field-font);
+:host ::ng-deep app-phone-field .code .trigger:hover:not(:disabled) {
+    background: var(--surface-hover);
 }
 
 /* --- Messages sous les champs */

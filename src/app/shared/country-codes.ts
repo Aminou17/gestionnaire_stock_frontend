@@ -55,6 +55,73 @@ export const COUNTRY_NAMES: Record<string, string> = {
     "971": "Émirats arabes unis",
 };
 
+// Code ISO de chaque indicatif : nom du fichier du drapeau dans public/flags
+const FLAG_CODES: Record<string, string> = {
+    "1": "us",
+    "20": "eg",
+    "27": "za",
+    "32": "be",
+    "33": "fr",
+    "34": "es",
+    "39": "it",
+    "41": "ch",
+    "44": "gb",
+    "49": "de",
+    "86": "cn",
+    "90": "tr",
+    "91": "in",
+    "212": "ma",
+    "213": "dz",
+    "216": "tn",
+    "220": "gm",
+    "221": "sn",
+    "222": "mr",
+    "223": "ml",
+    "224": "gn",
+    "225": "ci",
+    "226": "bf",
+    "227": "ne",
+    "228": "tg",
+    "229": "bj",
+    "230": "mu",
+    "231": "lr",
+    "232": "sl",
+    "233": "gh",
+    "234": "ng",
+    "235": "td",
+    "236": "cf",
+    "237": "cm",
+    "238": "cv",
+    "239": "st",
+    "240": "gq",
+    "241": "ga",
+    "242": "cg",
+    "243": "cd",
+    "244": "ao",
+    "245": "gw",
+    "250": "rw",
+    "251": "et",
+    "253": "dj",
+    "254": "ke",
+    "255": "tz",
+    "256": "ug",
+    "257": "bi",
+    "261": "mg",
+    "351": "pt",
+    "352": "lu",
+    "971": "ae",
+};
+
+export const flagUrl = (code: string) =>
+    FLAG_CODES[code] ? `/flags/${FLAG_CODES[code]}.svg` : null;
+
+export const COUNTRY_LIST = Object.entries(COUNTRY_NAMES)
+    .map(([code, name]) => ({ code, name, flag: `/flags/${FLAG_CODES[code]}.svg` }))
+    .sort((a, b) => a.name.localeCompare(b.name, "fr"));
+
+// Burkina Faso et pays proches, proposés en tête de liste
+export const FREQUENT_CODES = ["226", "225", "223", "227", "228", "229", "233", "221"];
+
 export const countryName = (code: string) => COUNTRY_NAMES[code] ?? null;
 
 // Noms de pays proposés dans les formulaires, dans l'ordre alphabétique
