@@ -16,7 +16,7 @@ import { Icon } from "../../shared/icon/icon";
 // D'où vient la personne : le lien de retour et le motif proposé en dépendent
 const ORIGINS: Record<string, { back: string; label: string; reason: HelpReason }> = {
     login: { back: "/login", label: "Connexion", reason: "login" },
-    contact: { back: "/contact", label: "Contact", reason: "other" },
+    contact: { back: "/contact", label: "Contact", reason: "login" },
     payment: { back: "/access-ended", label: "Retour", reason: "payment" },
     suspended: { back: "/access-ended", label: "Retour", reason: "blocked" },
 };

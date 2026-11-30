@@ -91,10 +91,10 @@ describe("HelpForm", () => {
         expect(fixture.componentInstance.sentTo()).toBeNull();
     });
 
-    it("depuis la page Contact : retour vers Contact et motif « Autre question »", async () => {
+    it("depuis la page Contact : retour vers Contact et motif « connexion »", async () => {
         const fixture = await render("contact");
 
-        expect(fixture.componentInstance.form.controls.reason.value).toBe("other");
+        expect(fixture.componentInstance.form.controls.reason.value).toBe("login");
         expect(fixture.componentInstance.origin.back).toBe("/contact");
     });
 
