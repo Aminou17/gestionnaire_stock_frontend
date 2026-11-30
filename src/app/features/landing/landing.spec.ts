@@ -110,8 +110,8 @@ describe("Landing", () => {
     it("should show every page with the computer then phone slideshow", async () => {
         const page = await render();
 
-        // Crédits, aperçu, administrateur et employé
-        expect(page.querySelectorAll("app-screen-show").length).toBe(4);
+        // Crédits, aperçu, les deux menus, administrateur et employé
+        expect(page.querySelectorAll("app-screen-show").length).toBe(6);
         expect(page.querySelector("#credits app-screen-show img")!.getAttribute("src")).toBe(
             "/landing/ecran-credits-ordi.webp",
         );
@@ -131,13 +131,35 @@ describe("Landing", () => {
         expect(pages[3].getAttribute("aria-pressed")).toBe("true");
     });
 
+    it("should show the main menu and the extra tools", async () => {
+        const page = await render();
+        const pictures = Array.from(page.querySelectorAll("#outils .computer img"));
+
+        expect(pictures.map((picture) => picture.getAttribute("src"))).toEqual([
+            "/landing/ecran-menu-ordi.webp",
+            "/landing/ecran-outils-ordi.webp",
+        ]);
+    });
+
+    it("should lead from the key features to all the tools", async () => {
+        const page = await render();
+        const scroll = vi.fn();
+        page.querySelector<HTMLElement>("#outils")!.scrollIntoView = scroll;
+        document.body.append(page);
+
+        page.querySelector<HTMLButtonElement>("#raisons .more")!.click();
+
+        expect(scroll).toHaveBeenCalled();
+        page.remove();
+    });
+
     it("should mark with a cross what the employee cannot see", async () => {
         const page = await render();
         const [admin, employee] = Array.from(page.querySelectorAll(".role"));
         const denied = Array.from(employee.querySelectorAll(".denied"));
 
         expect(admin.querySelector(".denied")).toBeNull();
-        expect(denied.length).toBe(3);
+        expect(denied.length).toBe(4);
         for (const item of denied) expect(item.textContent).toContain("Non visible");
         expect(denied[0].textContent).toContain("Les bénéfices");
         expect(employee.querySelector("li:not(.denied)")!.textContent).toContain(

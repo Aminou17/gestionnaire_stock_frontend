@@ -22,6 +22,11 @@ ol {
     margin: 0;
 }
 
+/* Pas de mot seul sur la dernière ligne */
+p {
+    text-wrap: pretty;
+}
+
 ul,
 ol {
     padding: 0;
@@ -580,6 +585,54 @@ h1 .accent {
     border-radius: 14px;
 }
 
+/* Lien vers le menu complet */
+.more {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    margin: 20px auto 0;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--primary-text);
+    font: inherit;
+    font-weight: var(--fw-semibold);
+    cursor: pointer;
+}
+
+.more:hover {
+    background: var(--primary-soft);
+}
+
+.more:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+/* Menu principal, puis « Plus d'outils » */
+.menus {
+    display: grid;
+    gap: 48px;
+}
+
+.menu {
+    gap: 20px;
+}
+
+.menu h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: clamp(20px, 2.4vw, 26px);
+    font-weight: var(--fw-bold);
+}
+
+.menu h3 app-icon {
+    color: var(--primary-text);
+}
+
 /* Équipe : coche verte pour ce qui est visible, croix rouge pour ce qui ne l'est pas */
 .roles {
     display: grid;
@@ -961,10 +1014,6 @@ h1 .accent {
 }
 
 @media (min-width: 900px) {
-    .top-nav {
-        display: flex;
-    }
-
     .atouts-list {
         grid-template-columns: repeat(4, 1fr);
     }
@@ -981,6 +1030,10 @@ h1 .accent {
 
 /* Ordinateur : texte à gauche, capture à droite */
 @media (min-width: 1024px) {
+    .top-nav {
+        display: flex;
+    }
+
     .hero {
         padding: 72px 0 56px;
     }
@@ -1027,6 +1080,15 @@ h1 .accent {
     .feature {
         grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
         gap: 64px;
+    }
+
+    /* Une image à droite, puis une image à gauche */
+    .menu:nth-child(even) {
+        grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+    }
+
+    .menu:nth-child(even) .feature-text {
+        order: 1;
     }
 
     .section,

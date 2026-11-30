@@ -9,6 +9,7 @@
             <button type="button" (click)="scrollTo('raisons')">Fonctionnalités</button>
             <button type="button" (click)="scrollTo('credits')">Crédits</button>
             <button type="button" (click)="scrollTo('apercu')">Aperçu</button>
+            <button type="button" (click)="scrollTo('outils')">Outils</button>
             <button type="button" (click)="scrollTo('equipe')">Équipe</button>
             <button type="button" (click)="scrollTo('demarrer')">Démarrer</button>
         </nav>
@@ -34,8 +35,8 @@
                     <span class="accent">Gérez toute votre boutique facilement.</span>
                 </h1>
                 <p class="lead rise" style="--i: 2">
-                    Ventes, stock, caisse et crédits clients : tout est réuni dans un seul logiciel,
-                    sur ordinateur et sur téléphone.
+                    Ventes, stock, caisse, crédits clients et bien d'autres outils, réunis dans un
+                    seul logiciel, sur ordinateur et sur téléphone.
                 </p>
 
                 @if (demoEnded()) {
@@ -126,8 +127,11 @@
         <div class="wrap">
             <div class="head reveal">
                 <span class="kicker">Fonctionnalités</span>
-                <h2>L'essentiel pour gérer votre boutique</h2>
-                <p>À chaque vente, vos chiffres se mettent à jour automatiquement.</p>
+                <h2>Bien plus qu'un outil de vente</h2>
+                <p>
+                    Voici quatre fonctions clés. Dépenses, inventaires, fournisseurs, employés : le
+                    menu en contient bien d'autres.
+                </p>
             </div>
 
             <ul class="reasons">
@@ -141,6 +145,9 @@
                     </li>
                 }
             </ul>
+            <button type="button" class="more" (click)="scrollTo('outils')">
+                Voir tous les outils <app-icon name="chevron-right" [size]="16" />
+            </button>
         </div>
     </section>
 
@@ -149,13 +156,11 @@
             <div class="feature-text reveal">
                 <span class="kicker">Clients et crédits</span>
                 <h2>Suivez chaque crédit client</h2>
-                <p>
-                    Consultez le montant dû, l'ancienneté du crédit et l'historique des achats de
-                    chaque client.
-                </p>
+                <p>Chaque client a sa propre fiche. Vous y retrouvez notamment :</p>
                 <ul class="access">
-                    <li><app-icon name="check" [size]="16" /> Total des crédits à récupérer</li>
-                    <li><app-icon name="check" [size]="16" /> Paiement en une ou plusieurs fois</li>
+                    @for (item of customerItems; track item) {
+                        <li><app-icon name="check" [size]="16" /> {{ item }}</li>
+                    }
                 </ul>
                 <img
                     class="zoom"
@@ -179,7 +184,10 @@
             <div class="head reveal">
                 <span class="kicker">Aperçu</span>
                 <h2>Une interface claire sur tous vos écrans</h2>
-                <p>Retrouvez les mêmes données sur ordinateur et sur téléphone.</p>
+                <p>
+                    Voici quelques pages du logiciel. Vos données sont les mêmes sur ordinateur et
+                    sur téléphone.
+                </p>
             </div>
 
             <div class="pages reveal" role="group" aria-label="Pages de l'application">
@@ -205,14 +213,36 @@
         </div>
     </section>
 
-    <section id="equipe" class="section band">
+    <section id="outils" class="section band">
+        <div class="wrap">
+            <div class="head reveal">
+                <span class="kicker">Outils</span>
+                <h2>Tous vos outils dans un seul menu</h2>
+                <p>Chaque outil est à sa place, facile à retrouver au quotidien.</p>
+            </div>
+
+            <div class="menus">
+                @for (menu of menus; track menu.screen) {
+                    <article class="feature menu">
+                        <div class="feature-text reveal">
+                            <h3><app-icon [name]="menu.icon" [size]="22" /> {{ menu.title }}</h3>
+                            <p>{{ menu.text }}</p>
+                        </div>
+                        <app-screen-show class="reveal" [name]="menu.screen" [label]="menu.label" />
+                    </article>
+                }
+            </div>
+        </div>
+    </section>
+
+    <section id="equipe" class="section">
         <div class="wrap">
             <div class="head reveal">
                 <span class="kicker">Équipe</span>
                 <h2>Des accès adaptés à chaque rôle</h2>
                 <p>
-                    Vos employés enregistrent les ventes. Vos bénéfices et vos prix d'achat restent
-                    confidentiels.
+                    Chacun dispose des outils utiles à son travail. Vos bénéfices et vos prix
+                    d'achat restent confidentiels. Voici les principaux accès.
                 </p>
             </div>
 
@@ -241,7 +271,7 @@
         </div>
     </section>
 
-    <section id="demarrer" class="section">
+    <section id="demarrer" class="section band">
         <div class="wrap">
             <div class="head reveal">
                 <span class="kicker">Démarrer</span>

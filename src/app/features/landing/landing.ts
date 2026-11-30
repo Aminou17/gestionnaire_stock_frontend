@@ -43,6 +43,15 @@ interface Tab {
     text: string;
 }
 
+// Une partie du menu de l'application
+interface Menu {
+    title: string;
+    icon: IconName;
+    screen: string;
+    label: string;
+    text: string;
+}
+
 // Ce qu'un rôle voit, et ce qui lui reste caché
 interface Role {
     title: string;
@@ -214,6 +223,29 @@ export class Landing {
         },
     ];
 
+    customerItems = [
+        "Le montant dû et l'ancienneté du crédit",
+        "L'historique des achats",
+        "Les paiements, en une ou plusieurs fois",
+    ];
+
+    menus: Menu[] = [
+        {
+            title: "Le menu principal",
+            icon: "menu",
+            screen: "menu",
+            label: "Menu principal : Accueil, Ventes, Produits, Clients et crédits, Caisse, Dépenses, Bilan et Plus d'outils",
+            text: "Les pages de tous les jours restent à portée de main, des ventes au bilan.",
+        },
+        {
+            title: "Plus d'outils",
+            icon: "more",
+            screen: "outils",
+            label: "Plus d'outils : entrées de stock, alertes, inventaires, correction des quantités, catégories, fournisseurs, historique du stock, vitesse de vente, employés et historique des actions",
+            text: "Dix outils pour aller plus loin : approvisionner et contrôler le stock, gérer l'équipe et savoir qui a fait quoi.",
+        },
+    ];
+
     roles: Role[] = [
         {
             title: "Administrateur",
@@ -221,9 +253,12 @@ export class Landing {
             screen: "accueil",
             label: "Accueil de l'administrateur : ventes, caisse, crédits et bénéfice",
             allowed: [
-                "Toutes les ventes",
-                "Les bénéfices",
-                "Les prix d'achat",
+                "Le menu complet",
+                "Les ventes de toute l'équipe",
+                "Les bénéfices et les prix d'achat",
+                "Le bilan et les dépenses",
+                "Les fournisseurs et les entrées de stock",
+                "L'historique des actions",
                 "Les réglages de la boutique",
             ],
             denied: [],
@@ -233,8 +268,17 @@ export class Landing {
             icon: "user",
             screen: "employe",
             label: "Accueil de l'employé : la caisse et ses propres ventes",
-            allowed: ["Ses propres ventes"],
-            denied: ["Les bénéfices", "Les prix d'achat", "Les réglages de la boutique"],
+            allowed: [
+                "Ses propres ventes",
+                "Les produits et leur stock",
+                "Les clients et leurs crédits",
+            ],
+            denied: [
+                "Les bénéfices",
+                "Les prix d'achat",
+                "Le bilan et les dépenses",
+                "Les réglages de la boutique",
+            ],
         },
     ];
 
