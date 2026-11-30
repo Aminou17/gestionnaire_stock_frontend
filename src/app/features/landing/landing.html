@@ -6,10 +6,10 @@
         </a>
 
         <nav class="top-nav" aria-label="Sur cette page">
+            <button type="button" (click)="scrollTo('credits')">Crédits</button>
             <button type="button" (click)="scrollTo('benefice')">Bénéfice</button>
             <button type="button" (click)="scrollTo('apercu')">Aperçu</button>
             <button type="button" (click)="scrollTo('equipe')">Équipe</button>
-            <button type="button" (click)="scrollTo('questions')">Questions</button>
         </nav>
 
         <div class="top-actions">
@@ -34,13 +34,12 @@
                     </span>
                 }
                 <h1 class="rise" style="--i: 0">
-                    <span>Fini le cahier.</span>
-                    <span>Sachez chaque jour</span>
-                    <span class="accent">ce que vous gagnez.</span>
+                    <span>Ventes, stock, crédits :</span>
+                    <span class="accent">tout est sous contrôle.</span>
                 </h1>
                 <p class="lead rise" style="--i: 1">
-                    Ventes, stock, caisse et crédits clients au même endroit, sur ordinateur et sur
-                    téléphone.
+                    Encaissez vite, suivez votre stock et sachez qui vous doit de l'argent, sur
+                    ordinateur et sur téléphone.
                 </p>
 
                 @if (demoEnded()) {
@@ -112,91 +111,57 @@
         </ul>
     </section>
 
-    <section id="benefice" class="section">
-        <div class="wrap profit">
-            <div class="text reveal">
-                <h2>Le bénéfice se calcule tout seul</h2>
-                <p>
-                    Indiquez le prix d'achat et le prix de vente de vos produits. À chaque vente,
-                    {{ productName }} calcule ce que vous avez gagné.
-                </p>
-                <p>Essayez avec un de ces produits.</p>
+    @for (item of highlights; track item.id; let odd = $odd) {
+        <section class="section" [id]="item.id" [class.band]="odd">
+            <div class="wrap highlight" [class.flip]="odd">
+                <div class="text reveal">
+                    <h2>{{ item.title }}</h2>
+                    <p>{{ item.text }}</p>
+                    <ul class="ticks">
+                        @for (point of item.points; track point) {
+                            <li><app-icon name="check" [size]="18" /> {{ point }}</li>
+                        }
+                    </ul>
+                    <img
+                        class="zoom"
+                        [src]="item.zoom.src"
+                        width="972"
+                        [attr.height]="item.zoom.height"
+                        loading="lazy"
+                        [alt]="item.zoom.alt"
+                    />
+                </div>
 
-                <div class="picker" role="group" aria-label="Produit de l'exemple">
-                    @for (item of examples; track item.name) {
-                        <button
-                            type="button"
-                            class="pick"
-                            [class.on]="item === example()"
-                            [attr.aria-pressed]="item === example()"
-                            [attr.aria-label]="item.name"
-                            (click)="example.set(item)"
-                        >
-                            <img [src]="item.image" alt="" width="64" height="64" loading="lazy" />
-                        </button>
+                <div class="devices reveal" style="--i: 1">
+                    <div class="browser">
+                        <div class="browser-bar" aria-hidden="true">
+                            <span></span><span></span><span></span>
+                        </div>
+                        <img
+                            [src]="item.pc.src"
+                            width="2000"
+                            height="1250"
+                            loading="lazy"
+                            [alt]="item.pc.alt"
+                        />
+                    </div>
+                    @for (phone of item.phones; track phone.src) {
+                        <div class="phone">
+                            <img
+                                [src]="phone.src"
+                                width="900"
+                                height="1948"
+                                loading="lazy"
+                                [alt]="phone.alt"
+                            />
+                        </div>
                     }
                 </div>
             </div>
+        </section>
+    }
 
-            <div class="calc reveal" style="--i: 1">
-                <div class="calc-head">
-                    <img
-                        [src]="example().image"
-                        [alt]="'Photo du produit : ' + example().name"
-                        width="112"
-                        height="112"
-                        loading="lazy"
-                    />
-                    <h3>{{ example().name }}</h3>
-                </div>
-
-                <dl class="prices">
-                    <div>
-                        <dt>Prix d'achat</dt>
-                        <dd>{{ example().purchasePrice | fcfa }}</dd>
-                    </div>
-                    <div>
-                        <dt>Prix de vente</dt>
-                        <dd>{{ example().salePrice | fcfa }}</dd>
-                    </div>
-                    <div>
-                        <dt>Bénéfice par produit</dt>
-                        <dd>{{ unitProfit() | fcfa }}</dd>
-                    </div>
-                </dl>
-
-                <div class="quantity">
-                    <span>Quantité vendue</span>
-                    <div class="stepper">
-                        <button
-                            type="button"
-                            aria-label="Diminuer la quantité"
-                            [disabled]="quantity() === 1"
-                            (click)="changeQuantity(-1)"
-                        >
-                            <app-icon name="minus" [size]="18" />
-                        </button>
-                        <strong>{{ quantity() }}</strong>
-                        <button
-                            type="button"
-                            aria-label="Augmenter la quantité"
-                            [disabled]="quantity() === maxQuantity"
-                            (click)="changeQuantity(1)"
-                        >
-                            <app-icon name="plus" [size]="18" />
-                        </button>
-                    </div>
-                </div>
-
-                <p class="gain" aria-live="polite">
-                    <span>Vous gagnez</span>
-                    <strong>{{ totalProfit() | fcfa }}</strong>
-                </p>
-            </div>
-        </div>
-    </section>
-
-    <section id="apercu" class="section band">
+    <section id="apercu" class="section">
         <div class="wrap">
             <div class="head reveal">
                 <h2>Toute la boutique, sur vos deux écrans</h2>
@@ -261,7 +226,7 @@
         </div>
     </section>
 
-    <section id="equipe" class="section">
+    <section id="equipe" class="section band">
         <div class="wrap team">
             <div class="team-phones reveal">
                 <figure>
@@ -296,72 +261,19 @@
                     Donnez un compte à chaque employé. Il voit seulement ce qu'il faut pour vendre.
                 </p>
 
-                <table class="access">
-                    <thead>
-                        <tr>
-                            <th scope="col"><span class="sr-only">Action</span></th>
-                            <th scope="col">Vous</th>
-                            <th scope="col">Employé</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @for (row of access; track row.label) {
-                            <tr>
-                                <th scope="row">{{ row.label }}</th>
-                                <td class="yes">
-                                    <app-icon name="check" [size]="18" />
-                                    <span class="sr-only">Oui</span>
-                                </td>
-                                <td [class.yes]="row.employee">
-                                    <app-icon
-                                        [name]="row.employee ? 'check' : 'minus'"
-                                        [size]="18"
-                                    />
-                                    <span class="sr-only">{{ row.employee ? "Oui" : "Non" }}</span>
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
+                <ul class="ticks">
+                    <li><app-icon name="check" [size]="18" /> Il vend et encaisse</li>
+                    <li><app-icon name="check" [size]="18" /> Il ne voit que ses propres ventes</li>
+                    <li>
+                        <app-icon name="check" [size]="18" /> Les bénéfices et les prix d'achat
+                        restent cachés
+                    </li>
+                </ul>
             </div>
         </div>
     </section>
 
-    <section class="section daily-section" aria-label="Sans internet et avec WhatsApp">
-        <div class="wrap daily">
-            <article class="offline reveal">
-                <h2>Internet coupe ? Vendez quand même.</h2>
-                <p>Vos ventes restent sur l'appareil, puis partent au retour du réseau.</p>
-
-                <ul class="queue" aria-label="Exemple de ventes faites sans internet">
-                    <li>
-                        <span>Riz Royal Umbrella 25 kg</span>
-                        <strong>{{ 16500 | fcfa }}</strong>
-                    </li>
-                    <li>
-                        <span>Huile Dinor 5 L</span>
-                        <strong>{{ 8000 | fcfa }}</strong>
-                    </li>
-                    <li class="queue-state">
-                        <app-icon name="wifi-off" [size]="18" /> 2 ventes en attente du réseau
-                    </li>
-                </ul>
-            </article>
-
-            <article class="reminder reveal" style="--i: 1">
-                <h2>Rappelez un crédit par WhatsApp</h2>
-                <p>Le message est déjà écrit avec le montant. Vous n'avez plus qu'à l'envoyer.</p>
-
-                <p class="bubble">
-                    Bonjour Salimata, c'est de la boutique Le Bon Samaritain. Il vous reste
-                    {{ 18200 | fcfa }} à régler pour vos achats. Vous pouvez passer ou nous répondre
-                    ici quand cela vous arrange. Merci !
-                </p>
-            </article>
-        </div>
-    </section>
-
-    <section id="demarrer" class="section band">
+    <section id="demarrer" class="section">
         <div class="wrap">
             <div class="head reveal">
                 <h2>Commencez en trois étapes</h2>
@@ -379,27 +291,9 @@
         </div>
     </section>
 
-    <section id="questions" class="section">
-        <div class="wrap faq">
-            <h2 class="reveal">Vos questions</h2>
-
-            <div class="reveal" style="--i: 1">
-                @for (item of questions; track item.question) {
-                    <details class="question">
-                        <summary>
-                            {{ item.question }}
-                            <app-icon name="chevron-down" [size]="20" />
-                        </summary>
-                        <p>{{ item.answer }}</p>
-                    </details>
-                }
-            </div>
-        </div>
-    </section>
-
     <section class="final">
         <div class="wrap final-inner">
-            <h2>Prêt à ranger le cahier ?</h2>
+            <h2>Prêt à essayer ?</h2>
             <p>
                 @if (free()) {
                     Totalement gratuit, sans carte bancaire.

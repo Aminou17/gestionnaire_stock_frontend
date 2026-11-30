@@ -25,12 +25,21 @@ interface Fact {
     text: string;
 }
 
-// Produit de l'exemple de bénéfice, avec ses prix dans la boutique de démonstration
-interface ProfitExample {
-    name: string;
-    image: string;
-    purchasePrice: number;
-    salePrice: number;
+interface Picture {
+    src: string;
+    alt: string;
+}
+
+// Un point fort, expliqué uniquement avec de vraies captures
+interface Highlight {
+    id: string;
+    title: string;
+    text: string;
+    points: string[];
+    pc: Picture;
+    // La première est posée sur l'ordinateur ; sur petit écran, les deux sont côte à côte
+    phones: Picture[];
+    zoom: Picture & { height: number };
 }
 
 // Une page montrée sur ordinateur et sur téléphone
@@ -44,22 +53,10 @@ interface Tab {
     telAlt: string;
 }
 
-interface AccessRow {
-    label: string;
-    employee: boolean;
-}
-
 interface Step {
     title: string;
     text: string;
 }
-
-interface Question {
-    question: string;
-    answer: string;
-}
-
-const MAX_QUANTITY = 99;
 
 // Page d'accueil publique : choisir entre se connecter et créer sa boutique
 @Component({
@@ -112,32 +109,66 @@ export class Landing {
         { icon: "banknote", title: "Espèces et Mobile Money", text: "Suivis séparément" },
     ];
 
-    examples: ProfitExample[] = [
+    highlights: Highlight[] = [
         {
-            name: "Huile Dinor 5 L",
-            image: "/demo/huile-dinor-5l.jpg",
-            purchasePrice: 7200,
-            salePrice: 8000,
+            id: "credits",
+            title: "Sachez qui vous doit de l'argent",
+            text: "Chaque crédit est lié à un client. Vous voyez le montant, depuis quand, et tous ses achats.",
+            points: [
+                "Le total des crédits à récupérer",
+                "Les paiements, même en plusieurs fois",
+                "Un bouton pour relancer le client",
+            ],
+            pc: {
+                src: "/landing/pc-clients.webp",
+                alt: "Crédits clients sur ordinateur : le total à récupérer et ce que chaque client doit",
+            },
+            phones: [
+                {
+                    src: "/landing/tel-client.webp",
+                    alt: "Fiche d'une cliente sur téléphone : son crédit, les boutons et ses achats",
+                },
+                {
+                    src: "/landing/tel-clients.webp",
+                    alt: "Crédits clients sur téléphone : le total à récupérer et chaque client",
+                },
+            ],
+            zoom: {
+                src: "/landing/zoom-credit.webp",
+                alt: "Crédit de 18 200 F avec les boutons Encaisser et Relancer sur WhatsApp",
+                height: 567,
+            },
         },
         {
-            name: "Riz Royal Umbrella 25 kg",
-            image: "/demo/riz-royal-umbrella.jpg",
-            purchasePrice: 15000,
-            salePrice: 16500,
-        },
-        {
-            name: "Lait Nido 400 g",
-            image: "/demo/lait-nido.jpg",
-            purchasePrice: 2700,
-            salePrice: 3200,
+            id: "benefice",
+            title: "Voyez ce que vous gagnez",
+            text: "Chaque produit affiche son prix d'achat, son prix de vente et sa marge. Le Bilan donne votre bénéfice.",
+            points: [
+                "La marge de chaque produit",
+                "Le bénéfice du jour, du mois ou de vos dates",
+                "Les dépenses déjà retirées",
+            ],
+            pc: {
+                src: "/landing/pc-bilan.webp",
+                alt: "Bilan sur ordinateur : bénéfice net, ventes de la période, crédit et dépenses",
+            },
+            phones: [
+                {
+                    src: "/landing/tel-produit.webp",
+                    alt: "Fiche d'un produit sur téléphone : prix de vente, prix d'achat, marge et stock",
+                },
+                {
+                    src: "/landing/tel-bilan.webp",
+                    alt: "Bilan sur téléphone : bénéfice net, ventes de la période et valeur du stock",
+                },
+            ],
+            zoom: {
+                src: "/landing/zoom-marge.webp",
+                alt: "Prix de vente 8 000 F, prix d'achat 7 200 F, marge 800 F et 22 en stock",
+                height: 420,
+            },
         },
     ];
-
-    protected example = signal(this.examples[0]);
-    protected quantity = signal(10);
-    protected unitProfit = computed(() => this.example().salePrice - this.example().purchasePrice);
-    protected totalProfit = computed(() => this.unitProfit() * this.quantity());
-    protected maxQuantity = MAX_QUANTITY;
 
     tabs: Tab[] = [
         {
@@ -150,8 +181,26 @@ export class Landing {
             telAlt: "Panier de vente sur téléphone : produits, total, espèces ou Mobile Money, bouton Encaisser",
         },
         {
-            label: "Stock",
+            label: "Ticket",
+            icon: "receipt",
+            pc: "/landing/pc-ticket.webp",
+            tel: "/landing/tel-ticket.webp",
+            text: "Après la vente, ouvrez le ticket ou envoyez-le au client par WhatsApp.",
+            pcAlt: "Vente payée sur ordinateur : le montant et les boutons Ticket et Ticket WhatsApp",
+            telAlt: "Vente payée sur téléphone : le montant et les boutons Ticket et Ticket WhatsApp",
+        },
+        {
+            label: "Produits",
             icon: "package",
+            pc: "/landing/pc-produits.webp",
+            tel: "/landing/tel-produits.webp",
+            text: "Retrouvez chaque produit avec sa photo, son prix et son stock.",
+            pcAlt: "Liste des produits sur ordinateur avec photo, catégorie, prix, marge et stock",
+            telAlt: "Liste des produits sur téléphone avec photo, catégorie, prix et stock",
+        },
+        {
+            label: "Alertes",
+            icon: "alert",
             pc: "/landing/pc-alertes.webp",
             tel: "/landing/tel-alertes.webp",
             text: "Voyez ce qui va manquer et combien commander à chaque fournisseur.",
@@ -167,34 +216,6 @@ export class Landing {
             pcAlt: "Caisse du jour sur ordinateur : solde du tiroir, ajouts, dépenses, retraits et mouvements",
             telAlt: "Caisse du jour sur téléphone : solde du tiroir, ajout, dépense, retrait et mouvements",
         },
-        {
-            label: "Crédits",
-            icon: "users",
-            pc: "/landing/pc-clients.webp",
-            tel: "/landing/tel-clients.webp",
-            text: "Sachez qui vous doit de l'argent, combien et depuis quand.",
-            pcAlt: "Crédits clients sur ordinateur : ce que chaque client doit, depuis quand, et le rappel WhatsApp",
-            telAlt: "Crédits clients sur téléphone : ce que chaque client doit, depuis quand, et le rappel WhatsApp",
-        },
-        {
-            label: "Bilan",
-            icon: "trending-up",
-            pc: "/landing/pc-bilan.webp",
-            tel: "/landing/tel-bilan.webp",
-            text: "Votre bénéfice du jour, du mois ou des dates de votre choix, dépenses retirées.",
-            pcAlt: "Bilan sur ordinateur : bénéfice net, ventes de la période, dépenses et valeur du stock",
-            telAlt: "Bilan sur téléphone : bénéfice net, ventes de la période, dépenses et valeur du stock",
-        },
-    ];
-
-    // Ce que voit l'employé ; l'administrateur voit tout
-    access: AccessRow[] = [
-        { label: "Vendre et encaisser", employee: true },
-        { label: "Voir ses ventes", employee: true },
-        { label: "Voir toutes les ventes", employee: false },
-        { label: "Voir les bénéfices", employee: false },
-        { label: "Voir les prix d'achat", employee: false },
-        { label: "Changer les réglages", employee: false },
     ];
 
     steps: Step[] = [
@@ -209,25 +230,6 @@ export class Landing {
         {
             title: "Faites votre première vente",
             text: "Le stock, la caisse et le bénéfice se mettent à jour à chaque vente.",
-        },
-    ];
-
-    questions: Question[] = [
-        {
-            question: "Faut-il un ordinateur ?",
-            answer: "Non. Boutiki marche sur téléphone, tablette et ordinateur. Vous pouvez en utiliser un seul ou passer de l'un à l'autre avec le même compte.",
-        },
-        {
-            question: "Que se passe-t-il si internet coupe ?",
-            answer: "Si vous avez déjà ouvert Boutiki avec internet sur cet appareil, vous pouvez continuer à vendre. Les ventes y sont gardées, puis envoyées au retour du réseau. Certaines autres actions demandent internet.",
-        },
-        {
-            question: "Comment le bénéfice est-il calculé ?",
-            answer: "Pour chaque vente, Boutiki retire le prix d'achat du prix vraiment payé, remise comprise. Le Bilan retire aussi vos dépenses.",
-        },
-        {
-            question: "Puis-je gérer plusieurs boutiques ?",
-            answer: "Oui, avec le même compte. Chaque boutique garde ses produits, ses ventes et sa caisse.",
         },
     ];
 
@@ -345,10 +347,6 @@ export class Landing {
     // Le visiteur regarde ou utilise l'aperçu : il ne doit plus changer sous ses yeux
     stopRotation() {
         this.picked = true;
-    }
-
-    changeQuantity(step: number) {
-        this.quantity.update((value) => Math.min(MAX_QUANTITY, Math.max(1, value + step)));
     }
 
     // L'aperçu passe à la page suivante toutes les 5 secondes, seulement s'il est à l'écran

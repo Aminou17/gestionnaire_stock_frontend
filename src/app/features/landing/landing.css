@@ -43,13 +43,12 @@ h2 {
 }
 
 h2 {
-    font-size: clamp(26px, 3.4vw, 40px);
+    font-size: clamp(24px, 2.8vw, 36px);
     line-height: 1.15;
 }
 
 a:focus-visible,
-button:focus-visible,
-summary:focus-visible {
+button:focus-visible {
     outline: 3px solid var(--primary);
     outline-offset: 2px;
 }
@@ -197,7 +196,7 @@ summary:focus-visible {
 }
 
 h1 {
-    font-size: clamp(31px, 3.5vw, 56px);
+    font-size: clamp(26px, 7.2vw, 36px);
     line-height: 1.1;
 }
 
@@ -467,149 +466,68 @@ h1 .accent {
     line-height: 1.6;
 }
 
-/* Bénéfice : un vrai produit, ses prix et le gain */
-.profit,
-.team,
-.faq {
+/* Crédits et bénéfice : le texte, un gros plan réel et les écrans */
+.highlight,
+.team {
     display: grid;
     gap: 32px;
 }
 
-.picker {
-    display: flex;
-    gap: 12px;
-}
-
-.pick {
-    padding: 5px;
-    border: 2px solid var(--border);
-    border-radius: 16px;
-    background: #fff;
-    cursor: pointer;
-}
-
-.pick:hover,
-.pick.on {
-    border-color: var(--primary);
-}
-
-.pick img {
-    display: block;
-    border-radius: 10px;
-    object-fit: cover;
-}
-
-.calc {
+.ticks {
     display: grid;
-    overflow: hidden;
+    gap: 10px;
+    font-size: 15px;
+    line-height: 1.45;
+}
+
+.ticks li {
+    display: flex;
+    gap: 10px;
+}
+
+.ticks app-icon {
+    flex: none;
+    color: var(--success);
+}
+
+.zoom {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 380px;
+    height: auto;
+    margin-top: 8px;
+    padding: 16px;
     border: 1px solid var(--border);
     border-radius: 20px;
-    background: var(--surface);
-    box-shadow: 0 24px 48px -28px rgba(13, 47, 158, 0.45);
-}
-
-.calc-head {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    padding: 20px 20px 8px;
-}
-
-.calc-head img {
-    width: 80px;
-    height: 80px;
-    border-radius: 14px;
     background: #fff;
-    object-fit: cover;
+    box-shadow: var(--shadow-card);
 }
 
-.calc-head h3 {
-    font-size: 18px;
-    font-weight: var(--fw-semibold);
+.highlight .phone + .phone {
+    display: none;
 }
 
-.prices {
-    padding: 0 20px;
-}
+/* Petit écran : les deux pages du téléphone côte à côte, plus lisibles que l'ordinateur réduit */
+@media (max-width: 767px) {
+    .highlight .devices {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        padding: 0;
+    }
 
-.prices div,
-.quantity {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    min-height: 52px;
-    border-bottom: 1px solid var(--border);
-    font-size: 15px;
-}
+    .highlight .browser {
+        display: none;
+    }
 
-.prices dt,
-.quantity > span {
-    color: var(--text-muted);
-}
-
-.prices dd {
-    font-weight: var(--fw-semibold);
-}
-
-.prices dd,
-.stepper strong,
-.gain strong {
-    font-variant-numeric: tabular-nums;
-}
-
-.quantity {
-    min-height: 68px;
-    padding: 0 20px;
-    border: 0;
-}
-
-.stepper {
-    display: flex;
-    align-items: center;
-}
-
-.stepper strong {
-    min-width: 44px;
-    text-align: center;
-}
-
-.stepper button {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    background: var(--surface);
-    color: var(--text);
-    cursor: pointer;
-}
-
-.stepper button:hover:not(:disabled) {
-    border-color: var(--primary);
-}
-
-.stepper button:disabled {
-    opacity: 0.4;
-    cursor: default;
-}
-
-.gain {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 18px 20px;
-    background: var(--success-soft);
-    color: var(--success);
-    font-weight: var(--fw-semibold);
-}
-
-.gain strong {
-    font-size: clamp(26px, 3vw, 34px);
-    font-weight: var(--fw-bold);
-    letter-spacing: -0.02em;
+    .highlight .devices .phone,
+    .highlight .phone + .phone {
+        display: block;
+        position: static;
+        width: auto;
+        transform: none;
+    }
 }
 
 /* Aperçu */
@@ -720,7 +638,7 @@ h1 .accent {
     }
 }
 
-/* Équipe : le haut des deux écrans, là où ils sont différents */
+/* Équipe : les deux écrans en entier */
 .team-phones {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -733,132 +651,10 @@ h1 .accent {
     min-width: 0;
 }
 
-.team-phones img {
-    aspect-ratio: 900 / 1680;
-    object-fit: cover;
-    object-position: top;
-}
-
 .team-phones figcaption {
     font-size: var(--fs-body);
     font-weight: var(--fw-semibold);
     text-align: center;
-}
-
-.access {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 15px;
-}
-
-.access th,
-.access td {
-    height: 46px;
-    padding: 0;
-    border-bottom: 1px solid var(--border);
-    color: var(--text-muted);
-    text-align: center;
-}
-
-.access thead th {
-    width: 64px;
-    font-size: var(--fs-small);
-    font-weight: var(--fw-semibold);
-}
-
-.access thead th:first-child {
-    width: auto;
-}
-
-.access tbody th {
-    color: var(--text);
-    font-weight: var(--fw-medium);
-    text-align: left;
-}
-
-.access app-icon {
-    display: flex;
-    justify-content: center;
-}
-
-.access .yes {
-    color: var(--success);
-}
-
-/* Sans internet et WhatsApp */
-.daily-section {
-    padding-top: 0;
-}
-
-.daily {
-    display: grid;
-    gap: 16px;
-}
-
-.daily article {
-    display: grid;
-    align-content: start;
-    gap: 12px;
-    padding: 28px 24px;
-    border-radius: 20px;
-}
-
-.daily h2 {
-    font-size: clamp(22px, 2.4vw, 28px);
-}
-
-.daily article > p:not(.bubble) {
-    font-size: var(--fs-lead);
-    line-height: 1.5;
-}
-
-.offline {
-    background: var(--ink);
-    color: #fff;
-}
-
-.offline > p {
-    color: #c7d2e5;
-}
-
-.reminder {
-    background: var(--success-soft);
-}
-
-.queue {
-    align-self: end;
-    margin-top: 12px;
-    font-size: 15px;
-}
-
-.queue li {
-    display: flex;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 13px 0;
-    border-top: 1px solid rgba(255, 255, 255, 0.16);
-}
-
-.queue strong {
-    white-space: nowrap;
-}
-
-.queue .queue-state {
-    align-items: center;
-    justify-content: flex-start;
-    gap: 10px;
-    color: #93c5fd;
-    font-weight: var(--fw-semibold);
-}
-
-.bubble {
-    max-width: 30em;
-    margin-top: 12px;
-    padding: 16px 18px;
-    border-radius: 16px 16px 4px;
-    background: var(--surface);
-    font-size: 15px;
-    line-height: 1.55;
 }
 
 /* Étapes */
@@ -896,45 +692,6 @@ h1 .accent {
     color: var(--text-muted);
     font-size: 15px;
     line-height: 1.55;
-}
-
-/* Questions */
-.question {
-    border-bottom: 1px solid var(--border);
-}
-
-.question summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    min-height: 60px;
-    font-size: var(--fs-lead);
-    font-weight: var(--fw-semibold);
-    list-style: none;
-    cursor: pointer;
-}
-
-.question summary::-webkit-details-marker {
-    display: none;
-}
-
-.question summary app-icon {
-    flex: none;
-    color: var(--text-muted);
-    transition: transform 0.2s;
-}
-
-.question[open] summary app-icon {
-    transform: rotate(180deg);
-}
-
-.question p {
-    max-width: 38em;
-    padding-bottom: 20px;
-    color: var(--text-muted);
-    font-size: 15px;
-    line-height: 1.6;
 }
 
 /* Bas de page */
@@ -1065,14 +822,6 @@ h1 .accent {
         min-height: 0;
     }
 
-    .daily {
-        grid-template-columns: 1fr 1fr;
-    }
-
-    .daily article {
-        padding: 36px;
-    }
-
     .steps {
         grid-template-columns: repeat(3, 1fr);
     }
@@ -1087,7 +836,6 @@ h1 .accent {
         margin-bottom: 8px;
     }
 
-    .profit,
     .team {
         grid-template-columns: 1fr 1fr;
         align-items: center;
@@ -1118,17 +866,30 @@ h1 .accent {
         padding: 96px 0;
     }
 
-    .daily-section {
-        padding-top: 0;
-    }
-
     .head {
         margin-bottom: 48px;
     }
 
-    .profit,
+    h1 {
+        font-size: clamp(30px, 2.9vw, 46px);
+    }
+
     .team {
         gap: 88px;
+    }
+
+    .highlight {
+        grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+        align-items: center;
+        gap: 64px;
+    }
+
+    .highlight.flip {
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    }
+
+    .highlight.flip .text {
+        order: 2;
     }
 
     .team-phones {
@@ -1174,11 +935,6 @@ h1 .accent {
         gap: 56px;
     }
 
-    .faq {
-        grid-template-columns: 0.6fr 1fr;
-        gap: 88px;
-    }
-
     .final-inner {
         padding-block: 72px 88px;
     }
@@ -1200,8 +956,7 @@ h1 .accent {
     }
 
     .devices .phone,
-    .sticky-cta,
-    .question summary app-icon {
+    .sticky-cta {
         transition: none;
     }
 }
