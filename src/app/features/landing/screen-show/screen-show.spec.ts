@@ -95,13 +95,16 @@ describe("ScreenShow", () => {
         expect(host.querySelector(".computer")!.classList).toContain("on");
     });
 
-    it("should show the phone first on a small screen, without moving on by itself", async () => {
-        const observe = vi.fn();
+    it("should show the phone first on a small screen, then the computer", async () => {
+        let notify: (entries: { isIntersecting: boolean }[]) => void = () => undefined;
         vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("max-width") }));
         vi.stubGlobal(
             "IntersectionObserver",
             class {
-                observe = observe;
+                constructor(callback: typeof notify) {
+                    notify = callback;
+                }
+                observe() {}
                 disconnect() {}
             },
         );
@@ -109,8 +112,13 @@ describe("ScreenShow", () => {
         show.componentRef.setInput("name", "caisse");
         show.componentRef.setInput("label", "Caisse");
         await show.whenStable();
+        const host: HTMLElement = show.nativeElement;
+        expect(host.querySelector(".phone")!.classList).toContain("on");
 
-        expect(show.nativeElement.querySelector(".phone").classList).toContain("on");
-        expect(observe).not.toHaveBeenCalled();
+        vi.useFakeTimers();
+        notify([{ isIntersecting: true }]);
+        vi.advanceTimersByTime(5000);
+        show.detectChanges();
+        expect(host.querySelector(".computer")!.classList).toContain("on");
     });
 });

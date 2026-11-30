@@ -17,8 +17,8 @@ type Device = "computer" | "phone";
 
 const DELAY_MS = 5000;
 
-// Une même page du logiciel, une seule image à la fois : ordinateur puis téléphone en alternance.
-// Sur un petit écran, le téléphone d'abord, sans alternance : la page ne bouge pas toute seule.
+// Une même page du logiciel, une seule image à la fois, en alternance.
+// L'appareil du visiteur passe en premier : le téléphone sur un petit écran.
 @Component({
     selector: "app-screen-show",
     imports: [Icon],
@@ -33,8 +33,9 @@ export class ScreenShow {
     name = input.required<string>();
     label = input.required<string>();
 
-    private small = window.matchMedia?.("(max-width: 639px)").matches ?? false;
-    private first: Device = this.small ? "phone" : "computer";
+    private first: Device = window.matchMedia?.("(max-width: 639px)").matches
+        ? "phone"
+        : "computer";
 
     protected device = signal<Device>(this.first);
     protected playing = signal(false);
@@ -73,7 +74,7 @@ export class ScreenShow {
 
     // Le diaporama avance seulement quand il est à l'écran, et s'arrête dès que le visiteur choisit
     private watchVisibility() {
-        if (this.small || typeof IntersectionObserver === "undefined") return;
+        if (typeof IntersectionObserver === "undefined") return;
         if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
 
         const observer = new IntersectionObserver(

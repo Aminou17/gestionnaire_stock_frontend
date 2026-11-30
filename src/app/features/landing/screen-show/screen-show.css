@@ -205,28 +205,9 @@ img {
     color: #0f172a;
 }
 
-/* Téléphone : la hauteur suit l'image choisie, sans vide autour */
 @media (max-width: 639px) {
     :host {
         gap: 10px;
-    }
-
-    .stage {
-        min-height: 0;
-    }
-
-    .computer:not(.on),
-    .phone:not(.on) {
-        display: none;
-    }
-
-    .phone {
-        position: static;
-    }
-
-    .phone img {
-        width: 230px;
-        height: auto;
     }
 }
 
