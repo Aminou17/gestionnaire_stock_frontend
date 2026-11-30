@@ -84,7 +84,7 @@
                                     · {{ dueAge() }}
                                 }
                             </span>
-                            <strong class="due-amount">−{{ customer.due_amount | fcfa }}</strong>
+                            <strong class="due-amount">{{ customer.due_amount | fcfa }}</strong>
                         </div>
                         <div class="due-actions">
                             <button
@@ -232,7 +232,7 @@
                                                 <span class="badge badge-danger">Remboursée</span>
                                             } @else if (due(sale) > 0) {
                                                 <span class="badge badge-warning"
-                                                    >−{{ due(sale) | fcfa }}</span
+                                                    >{{ due(sale) | fcfa }}</span
                                                 >
                                             }
                                         </span>

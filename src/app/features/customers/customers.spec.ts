@@ -41,12 +41,19 @@ describe("Customers", () => {
     let el: HTMLElement;
     let getCustomers: ReturnType<typeof vi.fn>;
 
-    async function render({ admin = true, rows = [adam, jean], dueTotal = 0 } = {}) {
+    async function render({ admin = true, rows = [adam, jean], dueTotal = 0, debtors = 0 } = {}) {
         HTMLDialogElement.prototype.showModal = vi.fn();
         HTMLDialogElement.prototype.close = vi.fn();
 
-        getCustomers = vi.fn(() =>
-            of({ rows, total: rows.length, due_total: dueTotal, page: 1, limit: 20 }),
+        // La demande d'une seule ligne en vue crédits sert à compter les débiteurs
+        getCustomers = vi.fn((params: { unpaid?: boolean; limit?: number }) =>
+            of({
+                rows,
+                total: params.unpaid && params.limit === 1 ? debtors : rows.length,
+                due_total: dueTotal,
+                page: 1,
+                limit: 20,
+            }),
         );
 
         await TestBed.configureTestingModule({
@@ -218,8 +225,8 @@ describe("Customers", () => {
 
         expect(el.querySelector(".spent")).toBeNull();
         expect(el.querySelector(".head-spent")).toBeNull();
-        expect(el.querySelector(".due-amount")!.textContent!.replace(/\s/g, " ")).toContain(
-            "−6 500 F",
+        expect(el.querySelector(".due-amount")!.textContent!.replace(/\s/g, " ").trim()).toBe(
+            "6 500 F",
         );
         expect(el.querySelector(".row")!.textContent).not.toContain("45 000");
         expect(el.querySelector(".row")!.textContent).not.toContain("Crédit");
@@ -263,5 +270,29 @@ describe("Customers", () => {
 
         expect(avatars[0].classList).toContain("owes");
         expect(avatars[1].classList).not.toContain("owes");
+    });
+
+    it("should open on the debts when a customer owes money, with that chip first", async () => {
+        await render({ debtors: 1 });
+
+        expect(el.querySelector(".phone-bar .chip")!.classList).toContain("due-chip");
+        expect(el.querySelector(".due-chip")!.getAttribute("aria-pressed")).toBe("true");
+        expect(getCustomers).toHaveBeenLastCalledWith(
+            expect.objectContaining({ unpaid: true, sort: "due", limit: expect.any(Number) }),
+        );
+    });
+
+    it("should search every customer from the debts, then come back to them", async () => {
+        await render({ debtors: 1 });
+        vi.useFakeTimers();
+
+        fixture.componentInstance.onSearch("Jean");
+        vi.advanceTimersByTime(300);
+        expect(fixture.componentInstance.unpaid()).toBe(false);
+
+        fixture.componentInstance.onSearch("");
+        vi.advanceTimersByTime(300);
+        expect(fixture.componentInstance.unpaid()).toBe(true);
+        vi.useRealTimers();
     });
 });

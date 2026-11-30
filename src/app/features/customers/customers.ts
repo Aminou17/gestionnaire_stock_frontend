@@ -7,6 +7,7 @@ import {
     inject,
     linkedSignal,
     signal,
+    untracked,
     viewChild,
 } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
@@ -87,15 +88,23 @@ export class Customers {
 
     private searchTimer?: ReturnType<typeof setTimeout>;
 
+    // La liste attend de savoir sur quelle vue ouvrir la page
+    private ready = signal(false);
+    // Une recherche lancée depuis les crédits porte sur tous les clients, puis on y revient
+    private backToDebts = false;
+
     customers = rxResource({
-        params: () => ({
-            search: this.search(),
-            status: this.status(),
-            unpaid: this.unpaid(),
-            sort: this.sort(),
-            page: this.page(),
-            limit: this.pageSize(),
-        }),
+        params: () =>
+            this.ready()
+                ? {
+                      search: this.search(),
+                      status: this.status(),
+                      unpaid: this.unpaid(),
+                      sort: this.sort(),
+                      page: this.page(),
+                      limit: this.pageSize(),
+                  }
+                : undefined,
         stream: ({ params }) => this.customerService.getCustomers(params),
     });
 
@@ -144,7 +153,7 @@ export class Customers {
         return `depuis ${days} jour${days > 1 ? "s" : ""}`;
     }
 
-    firstLoad = computed(() => this.customers.isLoading() && !this.last());
+    firstLoad = computed(() => !this.ready() || (this.customers.isLoading() && !this.last()));
 
     // Le tri par défaut suit la puce : les plus grosses dettes d'abord quand on relance
     defaultSort = computed<CustomerSort>(() => (this.unpaid() ? "due" : "recent"));
@@ -165,6 +174,16 @@ export class Customers {
     });
 
     constructor() {
+        // La page ouvre sur les crédits dès qu'un client doit de l'argent
+        effect(() => {
+            if (this.ready()) return;
+            if (this.unpaidTotals.hasValue()) {
+                const owed = this.unpaidTotals.value() > 0;
+                untracked(() => (owed ? this.selectUnpaid(true) : this.ready.set(true)));
+            } else if (this.unpaidTotals.error()) {
+                this.ready.set(true);
+            }
+        });
         this.destroyRef.onDestroy(() => clearTimeout(this.searchTimer));
     }
 
@@ -173,13 +192,32 @@ export class Customers {
         this.searchTimer = setTimeout(() => {
             this.search.set(value);
             this.page.set(1);
+            if (!value.trim()) {
+                this.restoreDebts();
+            } else if (this.unpaid()) {
+                this.selectUnpaid(false);
+                this.backToDebts = true;
+            }
         }, 300);
+    }
+
+    clearSearch() {
+        const toDebts = this.backToDebts;
+        this.search.set("");
+        this.resetFilters();
+        if (toDebts) this.selectUnpaid(true);
+    }
+
+    private restoreDebts() {
+        if (this.backToDebts) this.selectUnpaid(true);
     }
 
     selectUnpaid(value: boolean) {
         // Un tri choisi à la main est gardé, sinon on suit le tri par défaut de la puce
         const wasDefault =
             this.sort() === this.defaultSort() || (this.unpaid() && this.sort() === "oldest_due");
+        this.backToDebts = false;
+        this.ready.set(true);
         this.unpaid.set(value);
         if (wasDefault) this.sort.set(this.defaultSort());
         this.page.set(1);
@@ -201,6 +239,7 @@ export class Customers {
     }
 
     resetFilters() {
+        this.backToDebts = false;
         this.unpaid.set(false);
         this.status.set("active");
         this.sort.set("recent");
