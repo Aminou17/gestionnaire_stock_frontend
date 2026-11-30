@@ -31,34 +31,37 @@ describe("PayDialog", () => {
         expect(host.dialog().method()).toBe("CASH");
     });
 
-    it("should offer the notes below the balance, then the balance", () => {
+    it("should offer only the notes below the balance", () => {
         expect(host.dialog().quickAmounts()).toEqual([2000, 5000, 10000]);
-        expect(el.querySelector(".chip-balance")!.textContent).toContain("Solde");
+        expect(el.querySelectorAll(".chip").length).toBe(3);
+        expect(el.textContent).not.toContain("Solde");
+        expect(el.textContent).not.toContain("Montant reçu");
     });
 
     it("should emit the choice when the amount is valid", () => {
         host.dialog().amount.set(5000);
-        host.dialog().received.set(6000);
         host.dialog().submit();
 
-        expect(host.choices).toEqual([{ method: "CASH", amount: 5000, received: 6000 }]);
-        expect(host.dialog().change()).toBe(1000);
+        expect(host.choices).toEqual([{ method: "CASH", amount: 5000, received: 5000 }]);
     });
 
-    it("should refuse an amount above the balance", () => {
+    it("espèces au-dessus du reste : affiche la monnaie et n'encaisse que le reste", () => {
+        host.dialog().amount.set(15000);
+        fixture.detectChanges();
+        expect(el.querySelector(".change")!.textContent).toContain("Monnaie à rendre");
+        expect(host.dialog().change()).toBe(3000);
+
+        host.dialog().submit();
+
+        expect(host.choices).toEqual([{ method: "CASH", amount: 12000, received: 15000 }]);
+    });
+
+    it("should refuse an amount above the balance by Mobile Money", () => {
+        host.dialog().method.set("MOBILE_MONEY");
         host.dialog().amount.set(12001);
         host.dialog().submit();
 
         expect(host.choices.length).toBe(0);
         expect(host.dialog().formError()).toContain("12000");
-    });
-
-    it("should refuse a received amount below the payment", () => {
-        host.dialog().amount.set(5000);
-        host.dialog().received.set(4000);
-        host.dialog().submit();
-
-        expect(host.choices.length).toBe(0);
-        expect(host.dialog().formError()).toContain("5000");
     });
 });

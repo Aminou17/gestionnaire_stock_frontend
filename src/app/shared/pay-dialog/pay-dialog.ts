@@ -7,8 +7,8 @@ import { FcfaPipe } from "../pipes/fcfa.pipe";
 export interface PayChoice {
     method: PaymentMethod;
     amount: number;
-    // Espèces seulement : ce que le client a tendu, pour la monnaie
-    received: number | null;
+    // Ce que le client a tendu : plus que le montant encaissé quand il y a de la monnaie
+    received: number;
 }
 
 // Fenêtre d'encaissement d'un reste à payer, pour une vente comme pour un client.
@@ -30,27 +30,24 @@ export class PayDialog {
 
     method = signal<PaymentMethod>("CASH");
     amount = signal<number | null>(null);
-    received = signal<number | null>(null);
     formError = signal<string | null>(null);
 
-    // En Afrique on pense en billets, pas en pourcentages : les coupures sous le reste, puis le solde
+    // En Afrique on pense en billets, pas en pourcentages : les coupures sous le reste
     quickAmounts = computed(() => {
         const notes = [500, 1000, 2000, 5000, 10000, 25000, 50000, 100000];
         return notes.filter((note) => note < this.due()).slice(-3);
     });
 
-    // Monnaie à rendre, seulement quand le client a donné un montant en espèces
+    // En espèces, un montant au-dessus du reste est ce que le client a tendu : on rend la différence
     change = computed(() => {
-        const received = this.received();
         const amount = this.amount();
-        if (this.method() !== "CASH" || received === null || amount === null) return null;
-        return received - amount;
+        if (this.method() !== "CASH" || amount === null) return 0;
+        return Math.max(amount - this.due(), 0);
     });
 
     open() {
         this.method.set("CASH");
         this.amount.set(this.due());
-        this.received.set(null);
         this.formError.set(null);
         this.dialog().nativeElement.showModal();
     }
@@ -89,19 +86,17 @@ export class PayDialog {
     }
 
     submit() {
-        const amount = this.amount();
-        if (amount === null || amount > this.due()) {
+        const typed = this.amount();
+        if (typed === null || (this.method() !== "CASH" && typed > this.due())) {
             this.formError.set(`Le montant doit être compris entre 1 et ${this.due()} F.`);
             return;
         }
 
-        const received = this.received();
-        if (this.method() === "CASH" && received !== null && received < amount) {
-            this.formError.set(`Le montant reçu est inférieur à ${amount} F.`);
-            return;
-        }
-
         this.formError.set(null);
-        this.confirmed.emit({ method: this.method(), amount, received });
+        this.confirmed.emit({
+            method: this.method(),
+            amount: Math.min(typed, this.due()),
+            received: typed,
+        });
     }
 }

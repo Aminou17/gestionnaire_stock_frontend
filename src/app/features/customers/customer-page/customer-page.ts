@@ -291,7 +291,7 @@ export class CustomerPage {
                 paymentMethod: choice.method,
                 amountPaid: choice.amount,
                 ...(choice.method === "CASH"
-                    ? { amountReceived: choice.received ?? choice.amount }
+                    ? { amountReceived: choice.received }
                     : {}),
             })
             .pipe(takeUntilDestroyed(this.destroyRef))

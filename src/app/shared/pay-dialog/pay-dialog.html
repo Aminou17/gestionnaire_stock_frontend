@@ -44,29 +44,12 @@
                     {{ note | fcfa }}
                 </button>
             }
-            <button type="button" class="chip chip-balance" (click)="amount.set(due())">
-                Solde · {{ due() | fcfa }}
-            </button>
         </div>
 
-        @if (method() === "CASH") {
-            <label class="field">
-                <span>Montant reçu <small class="muted">(facultatif)</small></span>
-                <input
-                    #receivedInput
-                    class="input"
-                    type="text"
-                    inputmode="numeric"
-                    autocomplete="off"
-                    [value]="money(received())"
-                    (input)="received.set(readNumber(receivedInput))"
-                />
-            </label>
-            @if (change(); as change) {
-                @if (change > 0) {
-                    <p class="muted">Monnaie à rendre : {{ change | fcfa }}</p>
-                }
-            }
+        @if (change(); as change) {
+            <p class="change" role="status">
+                Monnaie à rendre <strong>{{ change | fcfa }}</strong>
+            </p>
         }
 
         @if (formError() || error()) {

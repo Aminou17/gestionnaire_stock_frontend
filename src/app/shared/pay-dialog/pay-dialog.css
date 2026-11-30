@@ -23,6 +23,14 @@
     gap: 8px;
 }
 
-.chip-balance {
+.change {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0;
+    padding: 12px;
+    border-radius: 10px;
+    background: var(--success-soft);
+    color: var(--success);
     font-weight: var(--fw-semibold);
 }
