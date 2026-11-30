@@ -17,9 +17,12 @@ describe("PayDialog", () => {
     let host: Host;
     let el: HTMLElement;
 
+    let render: () => void;
+
     beforeEach(() => {
         const fixture = TestBed.createComponent(Host);
         fixture.detectChanges();
+        render = () => fixture.detectChanges();
         host = fixture.componentInstance;
         el = fixture.nativeElement;
         host.dialog().open();
@@ -47,7 +50,7 @@ describe("PayDialog", () => {
 
     it("espèces au-dessus du reste : affiche la monnaie et n'encaisse que le reste", () => {
         host.dialog().amount.set(15000);
-        fixture.detectChanges();
+        render();
         expect(el.querySelector(".change")!.textContent).toContain("Monnaie à rendre");
         expect(host.dialog().change()).toBe(3000);
 
