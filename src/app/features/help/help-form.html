@@ -27,11 +27,19 @@
 
         <label class="field">
             <span>Votre demande</span>
-            <select class="input" formControlName="reason">
+            <select
+                class="input"
+                formControlName="reason"
+                [class.invalid]="hasError('reason', 'required')"
+            >
+                <option value="" disabled>Choisissez votre demande</option>
                 @for (reason of reasons; track reason.value) {
                     <option [value]="reason.value">{{ reason.label }}</option>
                 }
             </select>
+            @if (hasError("reason", "required")) {
+                <small class="field-error" role="alert">Choisissez votre demande.</small>
+            }
         </label>
 
         <label class="field">

@@ -14,9 +14,9 @@ import { HelpService } from "../../core/help/help.service";
 import { Icon } from "../../shared/icon/icon";
 
 // D'où vient la personne : le lien de retour et le motif proposé en dépendent
-const ORIGINS: Record<string, { back: string; label: string; reason: HelpReason }> = {
+const ORIGINS: Record<string, { back: string; label: string; reason: HelpReason | "" }> = {
     login: { back: "/login", label: "Connexion", reason: "login" },
-    contact: { back: "/contact", label: "Contact", reason: "login" },
+    contact: { back: "/contact", label: "Contact", reason: "" },
     payment: { back: "/access-ended", label: "Retour", reason: "payment" },
     suspended: { back: "/access-ended", label: "Retour", reason: "blocked" },
 };
@@ -46,7 +46,7 @@ export class HelpForm {
     reasons = HELP_REASONS;
 
     form = this.fb.group({
-        reason: this.fb.control<HelpReason>(this.origin.reason),
+        reason: this.fb.control<HelpReason | "">(this.origin.reason, Validators.required),
         name: [this.user?.name ?? "", [Validators.required, Validators.maxLength(80)]],
         email: [
             this.user?.email ?? "",
@@ -61,7 +61,7 @@ export class HelpForm {
     error = signal<string | null>(null);
     sentTo = signal<string | null>(null);
 
-    hasError(name: "name" | "email" | "message", code: string) {
+    hasError(name: "reason" | "name" | "email" | "message", code: string) {
         const control = this.form.controls[name];
         return control.touched && control.hasError(code);
     }
@@ -80,7 +80,7 @@ export class HelpForm {
 
         this.help
             .send({
-                reason: value.reason,
+                reason: value.reason as HelpReason,
                 name: value.name.trim(),
                 email,
                 message: value.message.trim(),
