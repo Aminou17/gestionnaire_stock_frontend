@@ -1,14 +1,12 @@
-/* Page d'accueil publique : bleu et jaune du logo, l'auvent de la boutique comme signature.
-   Le haut et le bas de page gardent ces couleurs, les autres sections suivent le thème */
+/* Page d'accueil publique : l'en-tête, le haut et le bas de page restent bleu nuit,
+   les autres sections suivent le thème */
 :host {
-    --brand: #1546d8;
-    --brand-deep: #0d2f9e;
-    --sun: #ffc83d;
     --ink: #0b1730;
+    --blue: linear-gradient(180deg, #3b82f6, #2563eb);
     --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
     display: block;
-    background: var(--surface);
+    background: var(--bg);
     color: var(--text);
 }
 
@@ -61,7 +59,8 @@ summary:focus-visible {
     position: sticky;
     top: 0;
     z-index: 20;
-    background: var(--surface);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    background: var(--ink);
 }
 
 .top-inner {
@@ -76,8 +75,8 @@ summary:focus-visible {
     align-items: center;
     gap: 10px;
     min-height: 44px;
-    color: var(--text);
-    font-size: 19px;
+    color: #fff;
+    font-size: 18px;
     font-weight: var(--fw-bold);
     letter-spacing: -0.02em;
     text-decoration: none;
@@ -102,7 +101,7 @@ summary:focus-visible {
     border: 0;
     border-radius: 10px;
     background: transparent;
-    color: var(--text);
+    color: rgba(255, 255, 255, 0.8);
     font: inherit;
     font-size: var(--fs-body);
     font-weight: var(--fw-medium);
@@ -113,7 +112,8 @@ summary:focus-visible {
 
 .top-nav button:hover,
 .link-login:hover {
-    background: var(--primary-soft);
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
 }
 
 .top-actions {
@@ -124,49 +124,64 @@ summary:focus-visible {
 }
 
 .link-login {
+    color: #fff;
     font-weight: var(--fw-semibold);
 }
 
 /* Téléphone : les boutons de la page et celui du bas suffisent */
 .btn-top {
     display: none;
-    background: var(--brand);
-    color: #fff;
+    background: #fff;
+    color: #1d4ed8;
     font-weight: var(--fw-semibold);
 }
 
 .btn-top:hover {
-    background: var(--brand-deep);
+    background: #e8effd;
 }
 
-/* Auvent : bandes arrondies en bas, blanches et jaunes */
-.awning {
-    --band: 36px;
-
-    height: 30px;
-    background:
-        radial-gradient(circle at 50% 0, #fff 17.5px, transparent 18px) 0 12px /
-            calc(var(--band) * 2) 18px repeat-x,
-        radial-gradient(circle at 50% 0, var(--sun) 17.5px, transparent 18px) var(--band) 12px /
-            calc(var(--band) * 2) 18px repeat-x,
-        repeating-linear-gradient(90deg, var(--sun) 0 18px, #fff 18px 54px, var(--sun) 54px 72px) 0
-            0 / 100% 12px no-repeat;
-    transform-origin: top;
-    animation: unroll 0.7s var(--ease) both;
-}
-
-@keyframes unroll {
-    from {
-        transform: scaleY(0);
-    }
-}
-
-/* Présentation */
+/* Haut et bas de page : lueurs qui dérivent et fine grille */
 .hero,
 .final {
+    position: relative;
     overflow: hidden;
-    background: linear-gradient(180deg, var(--brand), var(--brand-deep));
+    isolation: isolate;
+    background: var(--ink);
     color: #fff;
+}
+
+.hero::before,
+.final::before {
+    content: "";
+    position: absolute;
+    inset: -25%;
+    z-index: -2;
+    background:
+        radial-gradient(38% 32% at 18% 10%, rgba(59, 130, 246, 0.5), transparent 70%),
+        radial-gradient(34% 30% at 82% 22%, rgba(37, 99, 235, 0.45), transparent 70%),
+        radial-gradient(40% 30% at 55% 100%, rgba(14, 165, 233, 0.24), transparent 70%);
+    animation: aurora 20s ease-in-out infinite alternate;
+    pointer-events: none;
+}
+
+.hero::after,
+.final::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(90% 90% at 50% 0%, #000 20%, transparent 75%);
+    pointer-events: none;
+}
+
+@keyframes aurora {
+    to {
+        transform: translate3d(3%, 4%, 0) scale(1.08);
+    }
 }
 
 .hero-inner {
@@ -191,12 +206,28 @@ h1 span {
 }
 
 h1 .accent {
-    color: var(--sun);
+    background: linear-gradient(90deg, #60a5fa, #67e8f9);
+    background-clip: text;
+    color: transparent;
+}
+
+.pill {
+    display: inline-flex;
+    justify-self: start;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px 6px 10px;
+    border: 1px solid rgba(147, 197, 253, 0.35);
+    border-radius: 999px;
+    background: rgba(59, 130, 246, 0.16);
+    color: #bfdbfe;
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
 }
 
 .lead {
     max-width: 30em;
-    color: #e3eaff;
+    color: rgba(226, 232, 240, 0.85);
     font-size: clamp(16px, 1.5vw, 19px);
     line-height: 1.5;
 }
@@ -223,6 +254,7 @@ h1 .accent {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: 10px;
     min-height: 50px;
     padding: 0 24px;
     border-radius: 12px;
@@ -232,23 +264,28 @@ h1 .accent {
     text-decoration: none;
     white-space: nowrap;
     cursor: pointer;
-    transition: background 0.15s;
+    transition:
+        background 0.15s,
+        filter 0.15s;
 }
 
 .cta-main,
 .sticky-cta {
-    background: var(--sun);
-    color: var(--ink);
+    background: var(--blue);
+    color: #fff;
+    box-shadow:
+        0 10px 24px rgba(37, 99, 235, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 
 .cta-main:hover,
 .sticky-cta:hover {
-    background: #ffd96f;
+    filter: brightness(1.08);
 }
 
 .cta-second {
-    border: 1px solid rgba(255, 255, 255, 0.6);
-    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.06);
     color: #fff;
 }
 
@@ -261,8 +298,8 @@ h1 .accent {
     outline-color: #fff;
 }
 
-.offer {
-    color: #d3deff;
+.cta-hint {
+    color: #a3acba;
     font-size: var(--fs-body);
     line-height: 1.5;
 }
@@ -284,11 +321,21 @@ h1 .accent {
     box-shadow: 0 28px 60px -18px rgba(5, 16, 60, 0.5);
 }
 
+.hero-devices .browser {
+    animation: float 7s ease-in-out infinite;
+}
+
+@keyframes float {
+    50% {
+        transform: translateY(-8px);
+    }
+}
+
 .browser-bar {
     display: flex;
     gap: 6px;
     padding: 9px 12px;
-    background: #e4e9f4;
+    background: #d3dceb;
 }
 
 .browser-bar span {
@@ -345,26 +392,36 @@ h1 .accent {
 
 /* Points forts */
 .facts {
-    border-bottom: 1px solid var(--border);
+    padding-top: 32px;
 }
 
 .facts-list {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 24px 16px;
-    padding-block: 28px;
+    gap: 12px;
 }
 
 .fact {
     display: grid;
     align-content: start;
-    gap: 8px;
+    gap: 10px;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
     color: var(--text-muted);
     font-size: var(--fs-small);
     line-height: 1.4;
 }
 
-.fact app-icon {
+.fact-icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--primary-soft);
     color: var(--primary-text);
 }
 
@@ -382,14 +439,17 @@ h1 .accent {
 }
 
 .band {
-    background: var(--bg);
+    border-block: 1px solid color-mix(in srgb, var(--primary) 10%, var(--border));
+    background: color-mix(in srgb, var(--primary) 5%, var(--bg));
 }
 
 .head {
     display: grid;
+    justify-items: center;
     gap: 12px;
     max-width: 720px;
-    margin-bottom: 32px;
+    margin: 0 auto 32px;
+    text-align: center;
 }
 
 .text {
@@ -586,8 +646,8 @@ h1 .accent {
 }
 
 .tour-tab.on {
-    border-color: var(--brand);
-    background: var(--brand);
+    border-color: var(--primary);
+    background: var(--primary);
     color: #fff;
 }
 
@@ -787,7 +847,7 @@ h1 .accent {
     align-items: center;
     justify-content: flex-start;
     gap: 10px;
-    color: var(--sun);
+    color: #93c5fd;
     font-weight: var(--fw-semibold);
 }
 
@@ -820,8 +880,9 @@ h1 .accent {
     width: 44px;
     height: 44px;
     border-radius: 50%;
-    background: var(--sun);
-    color: var(--ink);
+    background: linear-gradient(145deg, #3b82f6, #1d4ed8);
+    color: #fff;
+    box-shadow: 0 6px 14px rgba(37, 99, 235, 0.3);
     font-size: 18px;
     font-weight: var(--fw-bold);
 }
@@ -896,7 +957,7 @@ h1 .accent {
 
 .foot {
     padding: 20px 0 calc(84px + env(safe-area-inset-bottom));
-    background: var(--ink);
+    background: #081226;
     color: #b9c5da;
     font-size: var(--fs-small);
 }
@@ -933,7 +994,6 @@ h1 .accent {
     bottom: calc(12px + env(safe-area-inset-bottom));
     left: 16px;
     z-index: 30;
-    box-shadow: 0 10px 28px rgba(5, 16, 60, 0.35);
     opacity: 0;
     transform: translateY(24px);
     pointer-events: none;
@@ -1063,7 +1123,7 @@ h1 .accent {
     }
 
     .head {
-        margin-bottom: 44px;
+        margin-bottom: 48px;
     }
 
     .profit,
@@ -1131,7 +1191,9 @@ h1 .accent {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .awning,
+    .hero::before,
+    .final::before,
+    .devices .browser,
     .rise,
     .stack img.on {
         animation: none;

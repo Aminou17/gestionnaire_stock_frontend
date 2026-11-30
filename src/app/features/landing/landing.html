@@ -21,10 +21,18 @@
 
 <main>
     <section class="hero">
-        <div class="awning" aria-hidden="true"></div>
-
         <div class="wrap hero-inner">
             <div class="hero-text">
+                <!-- Abonnements désactivés : aucun prix -->
+                @if (free()) {
+                    <span class="pill rise" style="--i: 0">
+                        <app-icon name="check" [size]="14" /> Totalement gratuit
+                    </span>
+                } @else if (priceFrom(); as price) {
+                    <span class="pill rise" style="--i: 0">
+                        <app-icon name="tag" [size]="14" /> À partir de {{ price | fcfa }} par mois
+                    </span>
+                }
                 <h1 class="rise" style="--i: 0">
                     <span>Fini le cahier.</span>
                     <span>Sachez chaque jour</span>
@@ -43,18 +51,15 @@
                 }
 
                 <div #heroCta class="cta rise" style="--i: 2">
-                    <a routerLink="/register" class="cta-main">Créer ma boutique</a>
+                    <a routerLink="/register" class="cta-main"
+                        ><app-icon name="store" [size]="20" /> Créer ma boutique</a
+                    >
                     <button type="button" class="cta-second" (click)="tryDemo()">
-                        Essayer sans compte
+                        <app-icon name="zap" [size]="18" /> Essayer sans compte
                     </button>
                 </div>
-                <p class="offer rise" style="--i: 3">
-                    @if (free()) {
-                        Totalement gratuit, sans carte bancaire.
-                    } @else if (priceFrom(); as price) {
-                        À partir de {{ price | fcfa }} par mois.
-                    }
-                    L'essai ouvre une boutique d'exemple.
+                <p class="cta-hint rise" style="--i: 3">
+                    Une boutique d'exemple déjà remplie, sans e-mail ni mot de passe.
                 </p>
                 <!-- Piège à robots : invisible pour une personne -->
                 <input
@@ -97,7 +102,7 @@
         <ul class="wrap facts-list">
             @for (fact of facts; track fact.title) {
                 <li class="fact">
-                    <app-icon [name]="fact.icon" [size]="24" />
+                    <span class="fact-icon"><app-icon [name]="fact.icon" [size]="20" /></span>
                     <span>
                         <strong>{{ fact.title }}</strong>
                         {{ fact.text }}
@@ -393,8 +398,6 @@
     </section>
 
     <section class="final">
-        <div class="awning" aria-hidden="true"></div>
-
         <div class="wrap final-inner">
             <h2>Prêt à ranger le cahier ?</h2>
             <p>
@@ -407,9 +410,11 @@
                 }
             </p>
             <div #finalCta class="cta">
-                <a routerLink="/register" class="cta-main">Créer ma boutique</a>
+                <a routerLink="/register" class="cta-main"
+                    ><app-icon name="store" [size]="20" /> Créer ma boutique</a
+                >
                 <button type="button" class="cta-second" (click)="tryDemo()">
-                    Essayer sans compte
+                    <app-icon name="zap" [size]="18" /> Essayer sans compte
                 </button>
             </div>
         </div>
@@ -435,7 +440,7 @@
     [attr.tabindex]="showSticky() ? null : -1"
     [attr.aria-hidden]="showSticky() ? null : true"
 >
-    Créer ma boutique
+    <app-icon name="store" [size]="20" /> Créer ma boutique
 </a>
 
 <app-demo-overlay />
