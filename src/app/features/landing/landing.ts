@@ -7,7 +7,6 @@ import {
     signal,
     viewChild,
 } from "@angular/core";
-import { NgTemplateOutlet } from "@angular/common";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { ActivatedRoute, RouterLink } from "@angular/router";
 
@@ -16,6 +15,7 @@ import { COMPANY_NAME, PRODUCT_NAME } from "../../core/brand";
 import { DemoService } from "../../core/demo/demo.service";
 import { DemoOverlay } from "../../shared/demo-overlay/demo-overlay";
 import { Icon } from "../../shared/icon/icon";
+import { ScreenShow } from "./screen-show/screen-show";
 import type { IconName } from "../../shared/icon/icons";
 
 interface Reason {
@@ -35,15 +35,22 @@ interface Slide {
     alt: string;
 }
 
-// Une page montrée sur ordinateur et sur téléphone
+// Une page de l'aperçu ; "screen" est le nom des captures
 interface Tab {
     label: string;
     icon: IconName;
-    pc: string;
-    tel: string;
+    screen: string;
+    text: string;
+}
+
+// Ce qu'un rôle voit, et ce qui lui reste caché
+interface Role {
     title: string;
-    pcAlt: string;
-    telAlt: string;
+    icon: IconName;
+    screen: string;
+    label: string;
+    allowed: string[];
+    denied: string[];
 }
 
 interface Step {
@@ -54,7 +61,7 @@ interface Step {
 // Page d'accueil publique : choisir entre se connecter et créer sa boutique
 @Component({
     selector: "app-landing",
-    imports: [RouterLink, Icon, NgTemplateOutlet, DemoOverlay],
+    imports: [RouterLink, Icon, DemoOverlay, ScreenShow],
     templateUrl: "./landing.html",
     styleUrl: "./landing.css",
     host: { "[class.animated]": "animated" },
@@ -84,15 +91,8 @@ export class Landing {
     // Les sections ne sont cachées avant leur apparition que si le navigateur sait les révéler
     animated = canAnimate();
 
-    // Page montrée dans l'aperçu ; elle change seule tant que le visiteur n'a pas choisi
+    // Page choisie dans l'aperçu
     tabIndex = signal(0);
-    private picked = false;
-
-    also = [
-        "Plusieurs boutiques dans un compte",
-        "Export de vos données",
-        "Installation comme une application",
-    ];
 
     // "Totalement gratuit" seulement si les abonnements sont désactivés ; activés, rien ne s'affiche
     protected free = toSignal(inject(AuthService).isFree(), { initialValue: false });
@@ -101,43 +101,37 @@ export class Landing {
         {
             icon: "monitor",
             title: "Ordinateur et téléphone",
-            text: "Le même compte sur les deux",
+            text: "Un seul compte pour les deux",
         },
-        { icon: "zap", title: "Sans internet", text: "Les ventes partent au retour du réseau" },
-        { icon: "message", title: "Ticket WhatsApp", text: "Envoyé au client en un geste" },
-        { icon: "banknote", title: "Mobile Money", text: "Suivi à part des espèces" },
+        {
+            icon: "wifi-off",
+            title: "Ventes hors ligne",
+            text: "Envoyées au retour du réseau",
+        },
+        { icon: "message", title: "Ticket par WhatsApp", text: "Partagé après la vente" },
+        { icon: "store", title: "Plusieurs boutiques", text: "Réunies dans un même compte" },
     ];
 
     reasons: Reason[] = [
         {
             icon: "cart",
-            title: "Vendez en quelques secondes",
-            text: "Scannez ou touchez un produit, encaissez en espèces ou en Mobile Money, envoyez le ticket par WhatsApp.",
+            title: "Ventes rapides",
+            text: "Scannez ou touchez un produit, puis encaissez en espèces ou par Mobile Money.",
         },
         {
             icon: "box",
-            title: "Un stock toujours juste",
-            text: "Chaque vente met le stock à jour. Alertes avant la rupture, entrées de stock, inventaires et fournisseurs au même endroit.",
+            title: "Stock à jour",
+            text: "Chaque vente ajuste le stock. Les alertes signalent les produits à commander.",
         },
         {
             icon: "banknote",
-            title: "Une caisse sans mauvaise surprise",
-            text: "Ouverture et clôture de la caisse, dépenses, retraits, et l'écart du jour calculé pour vous.",
-        },
-        {
-            icon: "users",
-            title: "Vos clients et leurs crédits",
-            text: "Qui doit quoi, acomptes et ventes à payer plus tard, avec le téléphone du client pour le relancer.",
+            title: "Caisse maîtrisée",
+            text: "Suivez les entrées et les sorties d'argent, puis vérifiez l'écart au comptage.",
         },
         {
             icon: "trending-up",
-            title: "Votre bénéfice, calculé pour vous",
-            text: "La marge de chaque produit, et votre bénéfice du jour ou du mois, dépenses retirées dans le Bilan.",
-        },
-        {
-            icon: "shield",
-            title: "Votre équipe sous contrôle",
-            text: "Administrateur et vendeurs, remises limitées par vous, et un journal de toutes les actions.",
+            title: "Bénéfice calculé",
+            text: "Consultez la marge de vos produits et votre bénéfice, dépenses déduites.",
         },
     ];
 
@@ -183,92 +177,85 @@ export class Landing {
 
     tabs: Tab[] = [
         {
-            label: "Vendre",
+            label: "Vente",
             icon: "cart",
-            pc: "/landing/pc-vente.webp",
-            tel: "/landing/tel-vente-3.webp",
-            title: "Un panier clair, le paiement en un geste",
-            pcAlt: "Nouvelle vente sur ordinateur : catalogue en images, panier, total et bouton Encaisser",
-            telAlt: "Panier de vente sur téléphone : produits, total, espèces ou Mobile Money, bouton Encaisser",
+            screen: "vente",
+            text: "Ajoutez les produits au panier, puis encaissez.",
         },
         {
             label: "Accueil",
             icon: "dashboard",
-            pc: "/landing/pc-accueil.webp",
-            tel: "/landing/tel-accueil.webp",
-            title: "Vos ventes, votre bénéfice, votre caisse",
-            pcAlt: "Accueil sur ordinateur : ventes du jour, caisse, crédits clients, bénéfice et graphique de la semaine",
-            telAlt: "Accueil sur téléphone : ventes du jour, caisse, crédits, bénéfice et graphique de la semaine",
+            screen: "accueil",
+            text: "Retrouvez les chiffres essentiels de la journée.",
         },
         {
             label: "Produits",
             icon: "package",
-            pc: "/landing/pc-produits.webp",
-            tel: "/landing/tel-produits.webp",
-            title: "Chaque produit avec sa photo, son prix et son stock",
-            pcAlt: "Liste des produits sur ordinateur avec photo, catégorie, prix, marge et stock",
-            telAlt: "Liste des produits sur téléphone avec photo, catégorie, prix et niveau de stock",
+            screen: "produits",
+            text: "Consultez les prix et le stock de chaque produit.",
         },
         {
             label: "Caisse",
             icon: "banknote",
-            pc: "/landing/pc-caisse.webp",
-            tel: "/landing/tel-caisse.webp",
-            title: "L'argent du tiroir, mouvement par mouvement",
-            pcAlt: "Caisse du jour sur ordinateur : solde du tiroir, ajouts, dépenses, retraits et mouvements",
-            telAlt: "Caisse du jour sur téléphone : solde du tiroir, ajout, dépense, retrait et mouvements",
-        },
-        {
-            label: "Crédits",
-            icon: "users",
-            pc: "/landing/pc-clients.webp",
-            tel: "/landing/tel-clients.webp",
-            title: "Qui vous doit de l'argent, et depuis quand",
-            pcAlt: "Crédits sur ordinateur : le total à récupérer et ce que chaque client doit",
-            telAlt: "Crédits sur téléphone : le total à récupérer et ce que chaque client doit",
+            screen: "caisse",
+            text: "Suivez le solde et chaque mouvement de la journée.",
         },
         {
             label: "Bilan",
-            icon: "shield",
-            pc: "/landing/pc-bilan.webp",
-            tel: "/landing/tel-bilan.webp",
-            title: "Votre bénéfice du jour, du mois ou de la période",
-            pcAlt: "Bilan sur ordinateur : bénéfice net, ventes de la période, dépenses et valeur du stock",
-            telAlt: "Bilan sur téléphone : bénéfice net, ventes de la période, dépenses et valeur du stock",
+            icon: "trending-up",
+            screen: "bilan",
+            text: "Analysez vos ventes, vos dépenses et votre bénéfice.",
         },
         {
             label: "Alertes",
             icon: "alert",
-            pc: "/landing/pc-alertes.webp",
-            tel: "/landing/tel-alertes.webp",
-            title: "Les produits à commander, par fournisseur",
-            pcAlt: "Alertes de stock sur ordinateur : produits presque épuisés, regroupés par fournisseur",
-            telAlt: "Alertes de stock sur téléphone : produits presque épuisés, regroupés par fournisseur",
+            screen: "alertes",
+            text: "Préparez vos commandes, fournisseur par fournisseur.",
+        },
+    ];
+
+    roles: Role[] = [
+        {
+            title: "Administrateur",
+            icon: "shield",
+            screen: "accueil",
+            label: "Accueil de l'administrateur : ventes, caisse, crédits et bénéfice",
+            allowed: [
+                "Toutes les ventes",
+                "Les bénéfices",
+                "Les prix d'achat",
+                "Les réglages de la boutique",
+            ],
+            denied: [],
+        },
+        {
+            title: "Employé",
+            icon: "user",
+            screen: "employe",
+            label: "Accueil de l'employé : la caisse et ses propres ventes",
+            allowed: ["Ses propres ventes"],
+            denied: ["Les bénéfices", "Les prix d'achat", "Les réglages de la boutique"],
         },
     ];
 
     steps: Step[] = [
         {
-            title: "Créez votre boutique",
-            text: "Votre nom, votre numéro, votre adresse e-mail et un mot de passe suffisent.",
+            title: "Créez votre compte",
+            text: "Indiquez votre nom, votre numéro, votre adresse e-mail et un mot de passe.",
         },
         {
             title: "Ajoutez vos produits",
-            text: "Avec leur prix et leur stock de départ, à la main ou en scannant le code-barres.",
+            text: "Renseignez leurs prix et leur stock de départ.",
         },
         {
-            title: "Ouvrez la caisse et vendez",
-            text: "Le stock, la caisse et vos chiffres se mettent à jour à chaque vente.",
+            title: "Enregistrez une vente",
+            text: "Le stock se met à jour automatiquement.",
         },
     ];
 
     constructor() {
         afterNextRender(() => {
-            if (this.animated) {
-                this.watchSections();
-                this.rotateTabs();
-                this.watchMotion();
-            }
+            if (this.animated) this.watchSections();
             this.watchButtons();
         });
     }
@@ -309,90 +296,6 @@ export class Landing {
             if (button) observer.observe(button.nativeElement);
         }
         this.destroyRef.onDestroy(() => observer.disconnect());
-    }
-
-    // Les appareils s'inclinent vers la souris (--mx, --my) et prennent de la profondeur
-    // quand on fait défiler la page, y compris au doigt sur téléphone (--p)
-    private watchMotion() {
-        const stages = Array.from(
-            this.host.nativeElement.querySelectorAll<HTMLElement>(".hero-devices, .pair"),
-        );
-        const cleanups: Array<() => void> = [];
-
-        for (const stage of stages) {
-            const move = (event: PointerEvent) => {
-                // Seule la souris incline : au doigt, c'est le défilement qui anime
-                if (event.pointerType !== "mouse") return;
-
-                const box = stage.getBoundingClientRect();
-                const x = ((event.clientX - box.left) / box.width) * 2 - 1;
-                const y = ((event.clientY - box.top) / box.height) * 2 - 1;
-                stage.style.setProperty("--mx", x.toFixed(3));
-                stage.style.setProperty("--my", y.toFixed(3));
-            };
-            const leave = () => {
-                stage.style.setProperty("--mx", "0");
-                stage.style.setProperty("--my", "0");
-            };
-
-            stage.addEventListener("pointermove", move);
-            stage.addEventListener("pointerleave", leave);
-            cleanups.push(() => {
-                stage.removeEventListener("pointermove", move);
-                stage.removeEventListener("pointerleave", leave);
-            });
-        }
-
-        let waiting = false;
-        const update = () => {
-            waiting = false;
-            for (const stage of stages) {
-                const box = stage.getBoundingClientRect();
-                const middle = box.top + box.height / 2;
-                const progress = (middle - window.innerHeight / 2) / window.innerHeight;
-                stage.style.setProperty("--p", Math.max(-1, Math.min(1, progress)).toFixed(3));
-            }
-        };
-        const onScroll = () => {
-            if (waiting) return;
-            waiting = true;
-            requestAnimationFrame(update);
-        };
-
-        window.addEventListener("scroll", onScroll, { passive: true });
-        update();
-
-        this.destroyRef.onDestroy(() => {
-            window.removeEventListener("scroll", onScroll);
-            for (const cleanup of cleanups) cleanup();
-        });
-    }
-
-    selectTab(index: number) {
-        this.picked = true;
-        this.tabIndex.set(index);
-    }
-
-    // L'aperçu passe à la page suivante toutes les 5 secondes, seulement s'il est à l'écran
-    private rotateTabs() {
-        const stage = this.host.nativeElement.querySelector("#apercu .pair");
-        if (!stage) return;
-
-        let visible = false;
-        const observer = new IntersectionObserver((entries) => {
-            visible = entries.some((entry) => entry.isIntersecting);
-        });
-        observer.observe(stage);
-
-        const timer = setInterval(() => {
-            if (!visible || this.picked) return;
-            this.tabIndex.update((index) => (index + 1) % this.tabs.length);
-        }, 5000);
-
-        this.destroyRef.onDestroy(() => {
-            clearInterval(timer);
-            observer.disconnect();
-        });
     }
 
     scrollTo(id: string) {

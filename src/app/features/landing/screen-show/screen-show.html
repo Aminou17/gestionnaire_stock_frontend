@@ -1,0 +1,65 @@
+<div class="switch" role="group" [attr.aria-label]="'Affichage : ' + label()">
+    <button
+        type="button"
+        [class.on]="device() === 'computer'"
+        [class.playing]="playing()"
+        [attr.aria-pressed]="device() === 'computer'"
+        (click)="select('computer')"
+    >
+        <app-icon name="monitor" [size]="16" /> Sur ordinateur
+    </button>
+    <button
+        type="button"
+        [class.on]="device() === 'phone'"
+        [class.playing]="playing()"
+        [attr.aria-pressed]="device() === 'phone'"
+        (click)="select('phone')"
+    >
+        <app-icon name="smartphone" [size]="16" /> Sur téléphone
+    </button>
+</div>
+
+<div class="stage">
+    <div class="computer" [class.on]="device() === 'computer'">
+        <div class="bar" aria-hidden="true"><span></span><span></span><span></span></div>
+        <img
+            [src]="path() + '-ordi.webp'"
+            [attr.srcset]="path() + '-ordi-1024.webp 1024w, ' + path() + '-ordi.webp 2048w'"
+            sizes="(min-width: 1024px) 720px, 100vw"
+            width="2048"
+            height="1600"
+            loading="lazy"
+            [alt]="label() + ' (ordinateur)'"
+        />
+    </div>
+    <div class="phone" [class.on]="device() === 'phone'">
+        <img
+            [src]="path() + '-tel.webp'"
+            [attr.srcset]="path() + '-tel-390.webp 390w, ' + path() + '-tel.webp 1170w'"
+            sizes="300px"
+            width="1170"
+            height="2532"
+            loading="lazy"
+            [alt]="label() + ' (téléphone)'"
+        />
+    </div>
+</div>
+
+<button type="button" class="enlarge" (click)="openZoom()">
+    <app-icon name="search" [size]="16" /> Agrandir l'image
+</button>
+
+<dialog #zoom class="zoom" [attr.aria-label]="label()" (close)="zoomed.set(false)">
+    <button type="button" class="zoom-close" aria-label="Fermer l'image" (click)="zoom.close()">
+        <app-icon name="close" [size]="22" />
+    </button>
+    @if (zoomed()) {
+        <div class="zoom-scroll" tabindex="0">
+            <img
+                [class.zoom-phone]="device() === 'phone'"
+                [src]="path() + (device() === 'phone' ? '-tel.webp' : '-ordi.webp')"
+                [alt]="label()"
+            />
+        </div>
+    }
+</dialog>

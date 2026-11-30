@@ -1,0 +1,221 @@
+:host {
+    display: grid;
+    justify-items: center;
+    gap: 14px;
+    width: 100%;
+    min-width: 0;
+}
+
+button {
+    font: inherit;
+    cursor: pointer;
+}
+
+button:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+/* Petit message et choix de l'appareil */
+.switch {
+    display: inline-flex;
+    padding: 4px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+}
+
+.switch button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 14px;
+    overflow: hidden;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+    white-space: nowrap;
+}
+
+.switch .on {
+    background: var(--primary-soft);
+    color: var(--primary-text);
+}
+
+/* Temps restant avant l'image suivante (même durée que DELAY_MS) */
+.switch .on.playing::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 2px;
+    background: var(--primary);
+    transform-origin: left;
+    animation: progress 5s linear;
+}
+
+@keyframes progress {
+    from {
+        transform: scaleX(0);
+    }
+}
+
+/* Même hauteur pour les deux appareils : la page ne bouge pas quand l'image change */
+.stage {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    max-width: 720px;
+    min-height: 500px;
+}
+
+.computer,
+.phone {
+    visibility: hidden;
+}
+
+/* L'ancienne image disparaît d'un coup : les deux ne se mélangent jamais */
+.computer.on,
+.phone.on {
+    visibility: visible;
+    animation: arrive 0.35s ease-out;
+}
+
+@keyframes arrive {
+    from {
+        opacity: 0;
+    }
+}
+
+.computer {
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: #f4f6fa;
+    box-shadow: 0 20px 40px -20px rgba(15, 23, 42, 0.35);
+}
+
+.bar {
+    display: flex;
+    gap: 6px;
+    padding: 9px 12px;
+    background: #d9e0ec;
+}
+
+.bar span {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #aeb9cc;
+}
+
+img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.phone {
+    position: absolute;
+    inset: 0;
+    width: fit-content;
+    margin: 0 auto;
+    padding: 7px;
+    border-radius: 34px;
+    background: #0f172a;
+    box-shadow:
+        0 0 0 1px rgba(148, 163, 184, 0.5),
+        0 20px 40px -20px rgba(15, 23, 42, 0.45);
+}
+
+.phone img {
+    width: auto;
+    height: 100%;
+    border-radius: 27px;
+}
+
+.enlarge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--primary-text);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+}
+
+.enlarge:hover {
+    background: var(--primary-soft);
+}
+
+/* Image agrandie : taille réelle, à faire glisser sur un petit écran */
+.zoom {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    padding: 0;
+    border: 0;
+    background: rgba(8, 18, 38, 0.94);
+}
+
+.zoom-scroll {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    padding: 72px 16px 16px;
+    overflow: auto;
+}
+
+.zoom-scroll img {
+    width: 1024px;
+    max-width: none;
+    margin: auto;
+    border-radius: 12px;
+}
+
+.zoom-scroll .zoom-phone {
+    width: min(390px, 100%);
+}
+
+.zoom-close {
+    position: fixed;
+    top: 14px;
+    right: 14px;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+    color: #0f172a;
+}
+
+/* Téléphone : image plus large et moins de vide autour de l'ordinateur */
+@media (max-width: 639px) {
+    .stage {
+        width: calc(100% + 24px);
+        min-height: 450px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .computer.on,
+    .phone.on {
+        animation: none;
+    }
+}

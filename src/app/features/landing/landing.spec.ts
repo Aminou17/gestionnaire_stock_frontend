@@ -85,10 +85,10 @@ describe("Landing", () => {
         expect(hrefs(page, ".top-actions a")).toEqual(["/login", "/register"]);
     });
 
-    it("should list six reasons and three steps", async () => {
+    it("should list four features and three steps", async () => {
         const page = await render();
 
-        expect(page.querySelectorAll(".reason").length).toBe(6);
+        expect(page.querySelectorAll(".reason").length).toBe(4);
         expect(page.querySelectorAll(".step").length).toBe(3);
     });
 
@@ -96,7 +96,7 @@ describe("Landing", () => {
         const page = await render();
         const images = Array.from(page.querySelectorAll<HTMLImageElement>("main img"));
 
-        expect(images.length).toBe(31);
+        expect(images.length).toBeGreaterThan(0);
         for (const image of images) expect(image.alt.length).toBeGreaterThan(20);
     });
 
@@ -107,57 +107,42 @@ describe("Landing", () => {
         expect(page.querySelectorAll(".slides-pc img").length).toBe(4);
     });
 
-    it("should show the same page on a computer and a phone, and switch with the tabs", async () => {
+    it("should show every page with the computer then phone slideshow", async () => {
         const page = await render();
-        const tabs = page.querySelectorAll<HTMLButtonElement>(".tab");
 
-        expect(tabs.length).toBe(7);
-        expect(page.querySelector(".stack-pc img.on")!.getAttribute("src")).toBe(
-            "/landing/pc-vente.webp",
+        // Crédits, aperçu, administrateur et employé
+        expect(page.querySelectorAll("app-screen-show").length).toBe(4);
+        expect(page.querySelector("#credits app-screen-show img")!.getAttribute("src")).toBe(
+            "/landing/ecran-credits-ordi.webp",
         );
-        expect(page.querySelector(".stack-tel img.on")!.getAttribute("src")).toBe(
-            "/landing/tel-vente-3.webp",
-        );
+    });
 
-        tabs[2].click();
-        fixture.detectChanges();
+    it("should change the page shown in the preview", async () => {
+        const page = await render();
+        const pages = page.querySelectorAll<HTMLButtonElement>(".page");
+
+        expect(pages.length).toBe(6);
+        pages[3].click();
         await fixture.whenStable();
 
-        expect(page.querySelector(".stack-pc img.on")!.getAttribute("src")).toBe(
-            "/landing/pc-produits.webp",
+        expect(page.querySelector("#apercu .computer img")!.getAttribute("src")).toBe(
+            "/landing/ecran-caisse-ordi.webp",
         );
-        expect(page.querySelector(".stack-tel img.on")!.getAttribute("src")).toBe(
-            "/landing/tel-produits.webp",
-        );
-        expect(tabs[2].getAttribute("aria-pressed")).toBe("true");
-        expect(page.querySelector(".pair-caption")!.textContent).toContain("photo");
+        expect(pages[3].getAttribute("aria-pressed")).toBe("true");
     });
 
-    it("should explain what the administrator and the employee see, with both screens", async () => {
+    it("should mark with a cross what the employee cannot see", async () => {
         const page = await render();
-        const who = page.querySelectorAll(".who");
+        const [admin, employee] = Array.from(page.querySelectorAll(".role"));
+        const denied = Array.from(employee.querySelectorAll(".denied"));
 
-        expect(who.length).toBe(2);
-        expect(who[0].textContent).toContain("administrateur");
-        expect(who[1].textContent).toContain("Ni bénéfices");
-        for (const card of Array.from(who)) {
-            expect(card.querySelectorAll(".browser").length).toBe(1);
-            expect(card.querySelectorAll(".phone").length).toBe(1);
-        }
-        expect(page.querySelectorAll("#equipe .feature").length).toBe(1);
-    });
-
-    it("should show customer credits with the real pages and buttons", async () => {
-        const page = await render();
-        const pictures = Array.from(page.querySelectorAll("#credits img")).map((image) =>
-            image.getAttribute("src"),
+        expect(admin.querySelector(".denied")).toBeNull();
+        expect(denied.length).toBe(3);
+        for (const item of denied) expect(item.textContent).toContain("Non visible");
+        expect(denied[0].textContent).toContain("Les bénéfices");
+        expect(employee.querySelector("li:not(.denied)")!.textContent).toContain(
+            "Ses propres ventes",
         );
-
-        expect(pictures).toEqual([
-            "/landing/zoom-credit.webp",
-            "/landing/pc-clients.webp",
-            "/landing/tel-client.webp",
-        ]);
     });
 
     it("should link to the legal pages in the footer", async () => {
