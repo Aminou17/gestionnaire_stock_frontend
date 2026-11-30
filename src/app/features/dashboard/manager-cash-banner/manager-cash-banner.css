@@ -2,12 +2,15 @@
     height: 100%;
     padding: 18px 20px;
     display: flex;
+    flex-wrap: wrap;
+    align-content: center;
     align-items: center;
-    gap: 20px;
+    gap: 16px 20px;
 }
 
+/* S'il manque de place, le bouton passe en dessous au lieu d'écraser le texte */
 .state {
-    flex: 1;
+    flex: 999 1 280px;
     min-width: 0;
     display: flex;
     align-items: center;
@@ -65,7 +68,7 @@
 }
 
 .new-sale {
-    flex-shrink: 0;
+    flex: 1 0 auto;
 }
 
 .new-sale.disabled {
@@ -107,9 +110,13 @@
 @media (max-width: 767px) {
     .banner {
         flex-direction: column;
+        flex-wrap: nowrap;
         align-items: stretch;
         gap: 16px;
         padding: 16px;
+    }
+    .state {
+        flex: none;
     }
     .balance strong {
         font-size: 20px;
@@ -124,5 +131,8 @@
     .banner:has(.sell) {
         flex-direction: row;
         align-items: center;
+    }
+    .banner:has(.sell) .state {
+        flex: 1;
     }
 }
