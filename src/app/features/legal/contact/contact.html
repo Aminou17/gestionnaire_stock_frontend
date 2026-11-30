@@ -4,66 +4,28 @@
 >
     <div class="ways">
         @if (canWriteSupport()) {
-            <a class="card way main" routerLink="/support/new">
-                <span class="way-icon support"><app-icon name="message" [size]="22" /></span>
-                <span class="way-text">
-                    <strong>Écrire au support</strong>
-                    <small class="muted">
-                        Votre message arrive directement chez nous, la réponse s'affiche ici et vous
-                        est envoyée par e-mail.
-                    </small>
-                </span>
-                <app-icon name="chevron-right" [size]="18" class="way-arrow" />
+            <a class="btn btn-primary write" routerLink="/support/new">
+                <app-icon name="message" [size]="18" />
+                Écrire au support
             </a>
-
-            <a class="card way" routerLink="/support">
-                <span class="way-icon mail"><app-icon name="list" [size]="20" /></span>
-                <span class="way-text">
-                    <strong>
-                        Mes conversations
-                        @if (support.unread() > 0) {
-                            <span class="pill"
-                                >{{ support.unread() }} nouvelle{{
-                                    support.unread() > 1 ? "s" : ""
-                                }}</span
-                            >
-                        }
-                    </strong>
-                    <small class="muted">Retrouvez vos questions et les réponses du support.</small>
-                </span>
-                <app-icon name="chevron-right" [size]="18" class="way-arrow" />
+            <a class="aside" routerLink="/support">
+                Mes conversations
+                @if (support.unread() > 0) {
+                    <span class="pill"
+                        >{{ support.unread() }} nouvelle{{ support.unread() > 1 ? "s" : "" }}</span
+                    >
+                }
             </a>
         } @else {
-            <a class="card way main" routerLink="/help" [queryParams]="{ from: 'contact' }">
-                <span class="way-icon mail"><app-icon name="mail" [size]="22" /></span>
-                <span class="way-text">
-                    <strong>Envoyer un message</strong>
-                    <small class="muted">
-                        Laissez votre adresse e-mail : nous vous répondons par e-mail.
-                    </small>
-                </span>
-                <app-icon name="chevron-right" [size]="18" class="way-arrow" />
+            <a class="btn btn-primary write" routerLink="/help" [queryParams]="{ from: 'contact' }">
+                <app-icon name="mail" [size]="18" />
+                Envoyer un message
             </a>
-
             @if (!auth.isLoggedIn()) {
-                <a class="card way" routerLink="/login">
-                    <span class="way-icon support"><app-icon name="message" [size]="20" /></span>
-                    <span class="way-text">
-                        <strong>Déjà client ?</strong>
-                        <small class="muted">
-                            Connectez-vous pour écrire au support depuis l'application.
-                        </small>
-                    </span>
-                    <app-icon name="chevron-right" [size]="18" class="way-arrow" />
-                </a>
+                <p class="aside muted">Déjà client ? <a routerLink="/login">Se connecter</a></p>
             }
         }
     </div>
-
-    <p class="hours muted">
-        <app-icon name="clock" [size]="14" />
-        Réponse en moins de 3 h en général. Ce délai est indicatif.
-    </p>
 
     <section class="faq" aria-labelledby="faq-title">
         <h2 id="faq-title">Questions fréquentes</h2>

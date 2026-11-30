@@ -26,7 +26,7 @@
     @if (suspended()) {
         <section class="card next" aria-labelledby="pay-title">
             <h2 id="pay-title">Rouvrir la boutique</h2>
-            <p class="muted">Écrivez au support, réponse en moins de 3 h en général.</p>
+            <p class="muted">Écrivez au support pour la rouvrir.</p>
             <div class="actions">
                 <a class="btn btn-primary" routerLink="/help" [queryParams]="{ from: 'suspended' }">
                     <app-icon name="mail" [size]="18" />
@@ -56,7 +56,7 @@
             @if (pricingReady() && !canPay()) {
                 <p class="muted">
                     Écrivez au support : nous vous indiquons comment payer et rouvrons votre
-                    boutique dès le règlement. Réponse en moins de 3 h en général.
+                    boutique dès le règlement.
                 </p>
             }
 

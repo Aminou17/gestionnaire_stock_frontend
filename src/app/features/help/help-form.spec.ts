@@ -42,8 +42,8 @@ describe("HelpForm", () => {
         const fixture = await render();
         const text = (fixture.nativeElement as HTMLElement).textContent;
 
-        expect(text).toContain("Votre E-mail");
-        expect(text).toContain("moins de 3 h");
+        expect(text).toContain("Adresse e-mail");
+        expect(text).not.toContain("moins de 3 h");
     });
 
     it("should refuse an empty form without calling the API", async () => {

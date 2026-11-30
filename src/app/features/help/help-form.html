@@ -17,7 +17,7 @@
 
     <div class="heading">
         <h1>Contacter le support</h1>
-        <p>Nous répondons par e-mail, en moins de 3 h en général.</p>
+        <p>Nous vous répondons par e-mail.</p>
     </div>
 
     <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
@@ -26,24 +26,24 @@
         }
 
         <label class="field">
-            <span>Votre demande</span>
+            <span>Objet de la demande</span>
             <select
                 class="input"
                 formControlName="reason"
                 [class.invalid]="hasError('reason', 'required')"
             >
-                <option value="" disabled>Choisissez votre demande</option>
+                <option value="" disabled>Sélectionnez un objet</option>
                 @for (reason of reasons; track reason.value) {
                     <option [value]="reason.value">{{ reason.label }}</option>
                 }
             </select>
             @if (hasError("reason", "required")) {
-                <small class="field-error" role="alert">Choisissez votre demande.</small>
+                <small class="field-error" role="alert">Sélectionnez un objet.</small>
             }
         </label>
 
         <label class="field">
-            <span>Votre nom ou nom de votre boutique</span>
+            <span>Nom complet ou boutique</span>
             <input
                 class="input"
                 type="text"
@@ -53,12 +53,12 @@
                 [class.invalid]="hasError('name', 'required')"
             />
             @if (hasError("name", "required")) {
-                <small class="field-error" role="alert">Votre nom est obligatoire.</small>
+                <small class="field-error" role="alert">Ce champ est obligatoire.</small>
             }
         </label>
 
         <label class="field">
-            <span>Votre E-mail</span>
+            <span>Adresse e-mail</span>
             <input
                 class="input"
                 type="email"

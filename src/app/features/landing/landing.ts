@@ -107,7 +107,7 @@ export class Landing {
             text: "Envoyées au retour du réseau",
         },
         { icon: "message", title: "Ticket par WhatsApp", text: "Partagé après la vente" },
-        { icon: "store", title: "Plusieurs boutiques", text: "Réunies dans un même compte" },
+        { icon: "shield", title: "Données sauvegardées", text: "Une copie chaque jour" },
     ];
 
     reasons: Reason[] = [

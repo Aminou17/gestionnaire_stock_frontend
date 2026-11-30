@@ -33,8 +33,8 @@ describe("Contact", () => {
     it("sans session : mène au formulaire et à la connexion, sans montrer d'adresse", async () => {
         const { el } = await render();
 
-        expect(el.querySelector(".way.main")?.getAttribute("href")).toBe("/help?from=contact");
-        expect(el.querySelector('a[href="/login"].way')).not.toBeNull();
+        expect(el.querySelector(".write")?.getAttribute("href")).toBe("/help?from=contact");
+        expect(el.querySelector('.aside a[href="/login"]')).not.toBeNull();
         expect(el.querySelector('a[href^="mailto:"]')).toBeNull();
         expect(el.textContent).not.toContain("@");
     });
@@ -56,7 +56,7 @@ describe("Contact", () => {
         const { el } = await render();
 
         expect(el.querySelector('a[href*="wa.me"]')).toBeNull();
-        expect(el.textContent!.match(/moins de 3 h/g)).toHaveLength(1);
+        expect(el.textContent).not.toContain("moins de 3 h");
     });
 
     it("ouvre une seule réponse à la fois", async () => {
