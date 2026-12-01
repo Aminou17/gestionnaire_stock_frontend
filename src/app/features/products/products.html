@@ -500,10 +500,10 @@
     } @else if (product.stock_status === "OUT_OF_STOCK") {
         <span class="badge badge-danger">Rupture</span>
     } @else if (product.stock_status === "LOW") {
-        <span class="badge badge-warning">{{ product.theoretical_stock }} en stock · faible</span>
+        <span class="badge badge-warning">Stock : {{ product.theoretical_stock }} · faible</span>
     } @else {
         <!-- Stock normal : simple texte gris, la couleur reste pour faible et rupture -->
-        <span class="stock-plain">{{ product.theoretical_stock }} en stock</span>
+        <span class="stock-plain">Stock : {{ product.theoretical_stock }}</span>
     }
 </ng-template>
 

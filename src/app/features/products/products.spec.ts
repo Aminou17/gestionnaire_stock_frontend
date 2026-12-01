@@ -118,7 +118,7 @@ describe("Products", () => {
         expect(card).toContain("Riz parfumé 5 kg");
         expect(card).toContain("Céréales");
         expect(card).toContain("1 500 F");
-        expect(card).toContain("45 en stock");
+        expect(card).toContain("Stock : 45");
         expect(card).not.toContain("seuil");
         expect(card).not.toContain("En stock");
     });
@@ -160,9 +160,9 @@ describe("Products", () => {
         ]);
 
         const cards = el.querySelectorAll(".product-card");
-        expect(cards[0].querySelector(".stock-plain")?.textContent?.trim()).toBe("20 en stock");
+        expect(cards[0].querySelector(".stock-plain")?.textContent?.trim()).toBe("Stock : 20");
         expect(cards[1].querySelector(".badge-warning")?.textContent?.trim()).toBe(
-            "5 en stock · faible",
+            "Stock : 5 · faible",
         );
         expect(cards[2].querySelector(".badge-danger")?.textContent?.trim()).toBe("Rupture");
     });

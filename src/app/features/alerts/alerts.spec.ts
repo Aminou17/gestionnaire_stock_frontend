@@ -233,7 +233,7 @@ describe("Alerts", () => {
         const rows = el.querySelectorAll(".row");
 
         expect(rows[0].querySelector(".status")!.textContent).toContain("En rupture");
-        expect(rows[1].querySelector(".status")!.textContent).toContain("3 en stock");
+        expect(rows[1].querySelector(".status")!.textContent).toContain("Stock : 3");
     });
 
     it("should mark the urgency on each row and show the figures as pills", async () => {
@@ -242,7 +242,7 @@ describe("Alerts", () => {
 
         expect(rows[0].classList.contains("out")).toBe(true);
         expect(rows[1].classList.contains("out")).toBe(false);
-        expect(rows[1].querySelector(".status")!.textContent).toContain("en stock");
+        expect(rows[1].querySelector(".status")!.textContent).toContain("Stock :");
         expect(rows[0].querySelector(".order")!.textContent).toContain("À commander");
     });
 

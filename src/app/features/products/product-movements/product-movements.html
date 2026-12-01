@@ -59,7 +59,7 @@
                     >
                         {{ types[movement.type].sign }}{{ movement.quantity | number }}
                     </strong>
-                    <span class="after muted">Stock {{ movement.stock_after | number }}</span>
+                    <span class="after muted">Stock : {{ movement.stock_after | number }}</span>
                 </li>
             } @empty {
                 <!-- L'employé ne voit que ses propres mouvements : la phrase le dit -->

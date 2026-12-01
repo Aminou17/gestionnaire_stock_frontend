@@ -215,7 +215,7 @@
                                         } @else {
                                             <span class="status">
                                                 <span class="sr-only">Stock faible,</span>
-                                                {{ alert.theoretical_stock }} en stock
+                                                Stock : {{ alert.theoretical_stock }}
                                             </span>
                                         }
                                         @if (alert.category_name) {
@@ -414,7 +414,7 @@
                             >{{ item.name }}</a
                         >
                         <span class="meta">
-                            En stock : {{ item.theoretical_stock }} · reprise le
+                            Stock : {{ item.theoretical_stock }} · reprise le
                             {{ item.snoozed_until | date: "dd/MM/yyyy" }}
                         </span>
                     </div>
