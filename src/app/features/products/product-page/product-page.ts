@@ -18,7 +18,7 @@ import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
 import { ProductForm } from "../product-form/product-form";
 import { AdjustDialog } from "../../stock-movements/adjust-dialog/adjust-dialog";
 import { ProductMovements } from "../product-movements/product-movements";
-import { marginPercent, productInitials } from "../product-look";
+import { categoryTone, marginPercent, productInitials } from "../product-look";
 import { ToastService } from "../../../shared/toast/toast.service";
 import { NeedsNetwork } from "../../../shared/needs-network/needs-network";
 import { OfflineEmpty } from "../../../shared/offline-empty/offline-empty";
@@ -89,7 +89,16 @@ export class ProductPage {
         return { amount: product.sale_price - (product.purchase_price ?? 0), percent };
     });
 
+    // Jauge du stock : le trait au milieu marque le seuil d'alerte, la barre est pleine au double du seuil
+    gauge = computed(() => {
+        const product = this.data();
+        const min = product?.effective_min_stock;
+        if (!product || !min) return null;
+        return { percent: Math.min(100, Math.round((product.theoretical_stock / (min * 2)) * 100)) };
+    });
+
     initials = productInitials;
+    tone = categoryTone;
 
     photoSaving = signal(false);
     photoError = signal<string | null>(null);

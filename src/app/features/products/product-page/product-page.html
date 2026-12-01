@@ -33,7 +33,7 @@
                         />
                     </button>
                 } @else {
-                    <span class="photo">
+                    <span class="photo av-{{ tone(product.category_name) }}">
                         <ng-container
                             *ngTemplateOutlet="photoView; context: { $implicit: product }"
                         />
@@ -57,7 +57,9 @@
             </div>
             <div class="identity-text">
                 <h2>{{ product.name }}</h2>
-                <span class="muted">{{ product.category_name }}</span>
+                @if (product.category_name) {
+                    <span class="badge badge-neutral category">{{ product.category_name }}</span>
+                }
             </div>
         </div>
 
@@ -65,8 +67,8 @@
             <div class="alert alert-error" role="alert">{{ photoError() }}</div>
         }
 
-        <div class="hero">
-            <div class="kpi">
+        <div class="tiles">
+            <div class="tile">
                 <span class="kpi-label">Prix de vente</span>
                 <strong class="kpi-value">{{ product.sale_price | fcfa }}</strong>
                 @if (product.pricing_mode === "NEGOTIABLE") {
@@ -75,76 +77,88 @@
                     >
                 }
             </div>
-            <div class="kpi">
+
+            <div class="tile stock-tile stock-{{ product.stock_status }}">
                 <span class="kpi-label">En stock</span>
-                <strong class="kpi-value stock-{{ product.stock_status }}">{{
-                    product.theoretical_stock
-                }}</strong>
+                <div class="kpi-line">
+                    <strong class="kpi-value">{{ product.theoretical_stock }}</strong>
+                    @if (product.stock_status === "OUT_OF_STOCK") {
+                        <span class="badge badge-danger">Rupture</span>
+                    } @else if (product.stock_status === "LOW") {
+                        <span class="badge badge-warning">Stock faible</span>
+                    }
+                </div>
+                @if (gauge(); as gauge) {
+                    <div class="gauge" aria-hidden="true">
+                        <span class="gauge-fill" [style.width.%]="gauge.percent"></span>
+                        <span class="gauge-mark"></span>
+                    </div>
+                }
                 @if (product.effective_min_stock !== null) {
                     <span class="kpi-note">Seuil d'alerte : {{ product.effective_min_stock }}</span>
                 }
-                @if (product.stock_status === "OUT_OF_STOCK") {
-                    <span class="badge badge-danger">Rupture</span>
-                } @else if (product.stock_status === "LOW") {
-                    <span class="badge badge-warning">Stock faible</span>
-                }
             </div>
-        </div>
 
-        @if (auth.isAdmin()) {
-            <div class="hero cost">
-                <div class="kpi">
+            @if (auth.isAdmin()) {
+                <div class="tile small">
                     <span class="kpi-label">Prix d'achat</span>
                     <strong class="kpi-small">{{ product.purchase_price | fcfa }}</strong>
                 </div>
                 @if (margin(); as margin) {
-                    <div class="kpi">
+                    <div class="tile small">
                         <span class="kpi-label">Marge</span>
                         <strong class="kpi-small"
-                            >{{ margin.amount | fcfa }} ({{ margin.percent }} %)</strong
+                            >{{ margin.amount | fcfa }}
+                            <span class="percent">{{ margin.percent }} %</span></strong
                         >
                     </div>
                 }
-            </div>
-        }
+            }
+        </div>
 
-        <!-- Vendre et ajouter du stock restent visibles, le reste est dans le menu des trois points -->
+        <!-- Vendre et le menu des trois points sur une ligne, les autres actions dessous -->
         <div class="actions">
-            <button
-                type="button"
-                class="btn btn-primary sell"
-                [disabled]="product.theoretical_stock <= 0"
-                [title]="product.theoretical_stock <= 0 ? 'Produit en rupture' : ''"
-                (click)="sell()"
-            >
-                <app-icon name="cart" [size]="18" />
-                Vendre
-            </button>
-
-            @if (auth.isAdmin()) {
+            <div class="main-action">
                 <button
                     type="button"
-                    class="btn btn-outline add-stock"
-                    appNeedsNetwork
-                    (click)="addStock()"
+                    class="btn btn-primary sell"
+                    [disabled]="product.theoretical_stock <= 0"
+                    [title]="product.theoretical_stock <= 0 ? 'Produit en rupture' : ''"
+                    (click)="sell()"
                 >
-                    <app-icon name="stock-entry" [size]="18" />
-                    Ajouter du stock
+                    <app-icon name="cart" [size]="18" />
+                    Vendre
                 </button>
 
-                <button type="button" class="btn btn-outline edit" appNeedsNetwork (click)="edit()">
-                    <app-icon name="edit" [size]="18" />
-                    Modifier
-                </button>
+                @if (auth.isAdmin()) {
+                    <app-action-menu
+                        class="framed"
+                        appNeedsNetwork
+                        [items]="menuItems()"
+                        label="Autres actions"
+                        [title]="product.name"
+                        (picked)="onPick($event)"
+                    />
+                }
+            </div>
 
-                <app-action-menu
-                    class="framed"
-                    appNeedsNetwork
-                    [items]="menuItems()"
-                    label="Autres actions"
-                    [title]="product.name"
-                    (picked)="onPick($event)"
-                />
+            @if (auth.isAdmin()) {
+                <div class="secondary">
+                    <button
+                        type="button"
+                        class="btn btn-outline add-stock"
+                        appNeedsNetwork
+                        (click)="addStock()"
+                    >
+                        <app-icon name="stock-entry" [size]="18" />
+                        Ajouter du stock
+                    </button>
+
+                    <button type="button" class="btn btn-outline" appNeedsNetwork (click)="edit()">
+                        <app-icon name="edit" [size]="18" />
+                        Modifier
+                    </button>
+                </div>
             }
         </div>
     }

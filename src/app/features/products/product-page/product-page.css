@@ -22,7 +22,8 @@
 
 .identity-text {
     display: grid;
-    gap: 2px;
+    justify-items: start;
+    gap: 6px;
     min-width: 0;
 }
 
@@ -38,13 +39,31 @@
     display: grid;
     flex-shrink: 0;
     place-items: center;
-    width: 72px;
-    height: 72px;
+    width: 88px;
+    height: 88px;
     border-radius: var(--radius);
-    background: var(--neutral-soft);
-    color: var(--text-muted);
     font-size: var(--fs-figure);
     font-weight: var(--fw-semibold);
+}
+
+.av-0 {
+    background: var(--primary-soft);
+    color: var(--primary-text);
+}
+
+.av-1 {
+    background: var(--violet-soft);
+    color: var(--violet);
+}
+
+.av-2 {
+    background: var(--neutral-soft);
+    color: var(--text-muted);
+}
+
+.av-3 {
+    background: var(--success-soft);
+    color: var(--success);
 }
 
 button.photo {
@@ -90,17 +109,48 @@ button.photo:focus-visible {
     color: #fff;
 }
 
-.hero {
+.tiles {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 16px;
+    gap: 12px;
 }
 
-.kpi {
+.tile {
     display: grid;
-    align-content: start;
+    align-content: center;
     justify-items: start;
     gap: 4px;
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-hover);
+}
+
+/* Le stock prend la couleur de son état : orange en stock faible, rouge en rupture */
+.stock-LOW {
+    border-color: transparent;
+    background: var(--warning-soft);
+}
+
+.stock-LOW .kpi-value {
+    color: var(--warning);
+}
+
+.stock-OUT_OF_STOCK {
+    border-color: transparent;
+    background: var(--danger-soft);
+}
+
+.stock-OUT_OF_STOCK .kpi-value {
+    color: var(--danger);
+}
+
+.kpi-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
 }
 
 .kpi-label {
@@ -113,6 +163,7 @@ button.photo:focus-visible {
     line-height: 1.1;
     font-weight: var(--fw-bold);
     font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
 }
 
 .kpi-note {
@@ -120,16 +171,56 @@ button.photo:focus-visible {
     color: var(--text-muted);
 }
 
-.cost {
-    margin-top: 16px;
-    padding-top: 16px;
-    border-top: 1px solid var(--border);
+.tile.small {
+    background: var(--surface);
 }
 
 .kpi-small {
     font-size: var(--fs-lead);
     font-weight: var(--fw-semibold);
     font-variant-numeric: tabular-nums;
+}
+
+.percent {
+    margin-left: 4px;
+    font-size: var(--fs-small);
+    font-weight: var(--fw-medium);
+    color: var(--success);
+}
+
+.gauge {
+    position: relative;
+    width: 100%;
+    height: 6px;
+    margin-block: 4px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.08);
+}
+
+.gauge-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    border-radius: inherit;
+    background: var(--success);
+}
+
+.stock-LOW .gauge-fill {
+    background: var(--warning);
+}
+
+.stock-OUT_OF_STOCK .gauge-fill {
+    background: var(--danger);
+}
+
+.gauge-mark {
+    position: absolute;
+    top: -3px;
+    bottom: -3px;
+    left: 50%;
+    width: 2px;
+    border-radius: 1px;
+    background: var(--text-muted);
+    opacity: 0.6;
 }
 
 dl {
@@ -170,14 +261,6 @@ dd {
     font-weight: var(--fw-semibold);
 }
 
-.stock-LOW {
-    color: var(--warning);
-}
-
-.stock-OUT_OF_STOCK {
-    color: var(--danger);
-}
-
 .row-skeleton {
     height: 36px;
     margin: 12px 0;
@@ -193,35 +276,48 @@ dd {
 }
 
 .actions {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
     gap: 8px;
-    margin-top: 24px;
-    padding-top: 24px;
-    border-top: 1px solid var(--border);
+    margin-top: 16px;
 }
 
-.sell,
-.add-stock,
-.edit {
-    flex: 1 1 0;
-    min-width: 0;
-    padding-inline: 12px;
-    white-space: nowrap;
+.main-action {
+    display: flex;
+    gap: 8px;
 }
 
-.add-stock {
-    flex-grow: 1.5;
-}
-
-/* Vendre prend toute la largeur, les autres actions passent en dessous */
 .sell {
-    flex-basis: 100%;
+    flex: 1;
+    min-width: 0;
 }
 
 .sell:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+}
+
+/* Deux boutons de même largeur : jamais de texte coupé, une seule colonne si la place manque */
+.secondary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.secondary .btn {
+    padding-inline: 8px;
+    white-space: nowrap;
+}
+
+@media (max-width: 440px) {
+    .secondary app-icon {
+        display: none;
+    }
+}
+
+@media (max-width: 340px) {
+    .secondary {
+        grid-template-columns: 1fr;
+    }
 }
 
 .confirm {
@@ -264,10 +360,6 @@ dd {
 @media (max-width: 767px) {
     .sheet {
         padding: 16px;
-    }
-
-    .kpi-value {
-        font-size: var(--fs-kpi);
     }
 
     .confirm-actions {
