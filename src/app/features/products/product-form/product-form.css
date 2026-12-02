@@ -479,3 +479,24 @@ h2:focus {
 .field-head label {
     font-weight: var(--fw-semibold);
 }
+
+/* Proposition discrète quand le produit existe déjà : un lien, pas un cadre de plus */
+.existing-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--primary-text);
+    font: inherit;
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+    text-align: left;
+    cursor: pointer;
+}
+
+.existing-link:hover {
+    text-decoration: underline;
+}

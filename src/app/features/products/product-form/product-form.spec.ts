@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { HttpErrorResponse } from "@angular/common/http";
+import { Router } from "@angular/router";
 import { of, throwError } from "rxjs";
 
 import { ProductForm } from "./product-form";
@@ -17,8 +18,10 @@ describe("ProductForm", () => {
     let setImage: ReturnType<typeof vi.fn>;
     let createSupplier: ReturnType<typeof vi.fn>;
     let createCategory: ReturnType<typeof vi.fn>;
+    let navigate: ReturnType<typeof vi.fn>;
 
     beforeEach(async () => {
+        navigate = vi.fn();
         createProduct = vi.fn(() => of({}));
         updateProduct = vi.fn(() => of({}));
         setImage = vi.fn(() => of({ id: 21, image: null }));
@@ -39,6 +42,7 @@ describe("ProductForm", () => {
         await TestBed.configureTestingModule({
             imports: [ProductForm],
             providers: [
+                { provide: Router, useValue: { navigate, url: "/products" } },
                 {
                     provide: ProductService,
                     useValue: {
@@ -316,7 +320,11 @@ describe("ProductForm", () => {
                 () =>
                     new HttpErrorResponse({
                         status: 409,
-                        error: { message: "Un produit porte déjà ce nom." },
+                        error: {
+                            message: "Un produit porte déjà ce nom.",
+                            code: "PRODUCT_NAME_TAKEN",
+                            existing: { id: 42, name: "Pagne wax" },
+                        },
                     }),
             ),
         );
@@ -327,7 +335,15 @@ describe("ProductForm", () => {
 
         expect(component.nameTaken()).toBe(true);
         expect(el.querySelector(".name-field .field-error")?.textContent).toContain(
-            "porte déjà ce nom",
+            "existe déjà",
+        );
+        // Un bouton propose d'ajouter du stock au produit existant
+        const link = el.querySelector<HTMLButtonElement>(".existing-link")!;
+        expect(link.textContent).toContain("Ajouter du stock à ce produit");
+        link.click();
+        expect(navigate).toHaveBeenCalledWith(
+            ["/stock-entries/new"],
+            expect.objectContaining({ queryParams: { productId: 42 } }),
         );
         // Le message n'est pas répété en haut du formulaire
         expect(component.error()).toBeNull();

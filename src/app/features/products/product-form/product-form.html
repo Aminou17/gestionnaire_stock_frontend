@@ -74,9 +74,22 @@
                             />
                             @if (nameTaken()) {
                                 <small class="field-error" role="alert">
-                                    Un produit porte déjà ce nom. Changez-le ou modifiez le produit
-                                    existant.
+                                    @if (existingProduct() && !productId()) {
+                                        Ce produit existe déjà.
+                                    } @else {
+                                        Un produit porte déjà ce nom.
+                                    }
                                 </small>
+                                @if (existingProduct() && !productId()) {
+                                    <button
+                                        type="button"
+                                        class="existing-link"
+                                        (click)="addStockToExisting()"
+                                    >
+                                        <app-icon name="stock-entry" [size]="16" />
+                                        Ajouter du stock à ce produit
+                                    </button>
+                                }
                             } @else if (form.controls.name.touched && form.controls.name.invalid) {
                                 <small class="field-error" role="alert"
                                     >Le nom est obligatoire.</small

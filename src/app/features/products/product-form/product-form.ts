@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from "@angular/common/http";
 import { Component, ElementRef, computed, inject, output, signal, viewChild } from "@angular/core";
 import { rxResource, takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
+import { Router } from "@angular/router";
 import { Subscription, catchError, of, switchMap } from "rxjs";
 import {
     AbstractControl,
@@ -49,6 +50,7 @@ export class ProductForm {
     private stockSettings = inject(StockSettingsService);
     private salesSettingsService = inject(SalesSettingsService);
     private fb = inject(NonNullableFormBuilder);
+    private router = inject(Router);
 
     private dialog = viewChild.required<ElementRef<HTMLDialogElement>>("dialog");
 
@@ -113,6 +115,8 @@ export class ProductForm {
     saving = signal(false);
     // Le serveur a refusé le nom : un autre produit le porte déjà
     nameTaken = signal(false);
+    // Le produit qui porte déjà ce nom, pour proposer d'y ajouter du stock
+    existingProduct = signal<{ id: number; name: string } | null>(null);
     error = signal<string | null>(null);
 
     // Chargement en cours du produit à modifier, annulé si on ferme ou ouvre un autre produit
@@ -156,7 +160,10 @@ export class ProductForm {
         // Dès que le nom change, l'ancien refus ne vaut plus
         this.form.controls.name.valueChanges
             .pipe(takeUntilDestroyed())
-            .subscribe(() => this.nameTaken.set(false));
+            .subscribe(() => {
+                this.nameTaken.set(false);
+                this.existingProduct.set(null);
+            });
     }
 
     openCategoryForm() {
@@ -489,8 +496,8 @@ export class ProductForm {
                 },
                 error: (err: HttpErrorResponse) => {
                     this.saving.set(false);
-                    if (err.status === 409 && /nom/i.test(err.error?.message ?? "")) {
-                        this.showNameTaken();
+                    if (err.error?.code === "PRODUCT_NAME_TAKEN") {
+                        this.showNameTaken(err.error.existing ?? null);
                         return;
                     }
                     this.error.set(err.error?.message ?? "Impossible d'enregistrer le produit.");
@@ -499,9 +506,22 @@ export class ProductForm {
     }
 
     // L'erreur s'affiche sous le champ du nom, que l'on remet en vue
-    private showNameTaken() {
+    private showNameTaken(existing: { id: number; name: string } | null) {
         this.nameTaken.set(true);
+        this.existingProduct.set(existing);
         this.focusLater("#product-name");
+    }
+
+    // Le produit existe déjà : on quitte le formulaire pour y ajouter du stock
+    addStockToExisting() {
+        const existing = this.existingProduct();
+        if (!existing) return;
+
+        this.close();
+        this.router.navigate(["/stock-entries/new"], {
+            queryParams: { productId: existing.id },
+            state: { backTo: this.router.url, backLabel: "Produits" },
+        });
     }
 
     private prepare(id: number | null) {
@@ -514,6 +534,7 @@ export class ProductForm {
         this.loadFailed.set(false);
         this.error.set(null);
         this.nameTaken.set(false);
+        this.existingProduct.set(null);
         this.form.reset();
         this.addingSupplier.set(false);
         this.supplierError.set(null);
