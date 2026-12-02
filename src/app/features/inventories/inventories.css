@@ -121,14 +121,3 @@ app-page-header {
     height: 72px;
     border-radius: var(--radius);
 }
-
-/* Téléphone : « + Nouveau » seulement, pour que le titre tienne sur une ligne */
-.more {
-    display: none;
-}
-
-@media (min-width: 520px) {
-    .more {
-        display: inline;
-    }
-}

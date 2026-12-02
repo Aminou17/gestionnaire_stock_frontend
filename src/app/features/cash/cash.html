@@ -75,14 +75,12 @@
                                 } @else {
                                     Depuis {{ cash.openedAt | date: "HH:mm" }}
                                 }
-                                @if (cash.openingAmount !== null) {
-                                    <span class="fund">fonds {{ cash.openingAmount | fcfa }}</span>
-                                }
+                                @if (cash.openingAmount !== null) {}
                             </small>
                         </div>
                         <span class="state" [class.open]="isOpen()">
                             <span class="state-dot" aria-hidden="true"></span>
-                            {{ isOpen() ? "En cours" : "Comptée" }}
+                            {{ isOpen() ? "En cours" : "À jour" }}
                         </span>
                     </div>
 
@@ -97,7 +95,7 @@
                     } @else {
                         <div class="balance">
                             <small>{{
-                                isOpen() ? "Solde dans le tiroir" : "Solde au comptage"
+                                isOpen() ? "Attendu en caisse" : "Attendu au comptage"
                             }}</small>
                             <strong appMoney>{{ cash.balance | fcfa }}</strong>
                         </div>
@@ -105,6 +103,14 @@
 
                     @if (session.hasValue()) {
                         <ul class="lines">
+                            @if (cash.openingAmount) {
+                                <li>
+                                    <span class="label">Fonds de départ (reporté d'hier)</span>
+                                    <span class="amount"
+                                        ><span appMoney>{{ cash.openingAmount | fcfa }}</span></span
+                                    >
+                                </li>
+                            }
                             <li>
                                 <span class="label">
                                     <a
@@ -126,47 +132,59 @@
                             @if (summary().deposits > 0) {
                                 <li>
                                     <span class="label">
-                                        @if (hasSheet()) {
-                                            <a
-                                                [routerLink]="['/cash/sessions', cash.id]"
-                                                [state]="backState"
-                                                class="line-link"
-                                            >
-                                                Argent ajouté
-
-                                                <app-icon name="chevron-right" [size]="14" />
-                                            </a>
-                                        } @else {
+                                        <button
+                                            type="button"
+                                            class="line-link"
+                                            [class.active]="picked() === 'deposit'"
+                                            (click)="pick('deposit')"
+                                        >
                                             Argent ajouté
-                                        }
+                                            <app-icon name="chevron-down" [size]="14" />
+                                        </button>
                                     </span>
                                     <span class="amount"
                                         ><span appMoney class="in">{{
-                                            summary().deposits | fcfa
+                                            summary().deposits | fcfa: true
                                         }}</span></span
                                     >
                                 </li>
                             }
-                            @if (spent() > 0) {
+                            @if (summary().expenses > 0) {
                                 <li>
                                     <span class="label">
-                                        @if (hasSheet()) {
-                                            <a
-                                                [routerLink]="['/cash/sessions', cash.id]"
-                                                [state]="backState"
-                                                class="line-link"
-                                            >
-                                                Sorti de la caisse
-
-                                                <app-icon name="chevron-right" [size]="14" />
-                                            </a>
-                                        } @else {
-                                            Sorti de la caisse
-                                        }
+                                        <button
+                                            type="button"
+                                            class="line-link"
+                                            [class.active]="picked() === 'expense'"
+                                            (click)="pick('expense')"
+                                        >
+                                            Dépenses
+                                            <app-icon name="chevron-down" [size]="14" />
+                                        </button>
                                     </span>
                                     <span class="amount"
                                         ><span appMoney class="out"
-                                            >−{{ spent() | fcfa }}</span
+                                            >−{{ summary().expenses | fcfa }}</span
+                                        ></span
+                                    >
+                                </li>
+                            }
+                            @if (withdrawn() > 0) {
+                                <li>
+                                    <span class="label">
+                                        <button
+                                            type="button"
+                                            class="line-link"
+                                            [class.active]="picked() === 'withdrawal'"
+                                            (click)="pick('withdrawal')"
+                                        >
+                                            Retraits
+                                            <app-icon name="chevron-down" [size]="14" />
+                                        </button>
+                                    </span>
+                                    <span class="amount"
+                                        ><span appMoney class="out"
+                                            >−{{ withdrawn() | fcfa }}</span
                                         ></span
                                     >
                                 </li>
@@ -371,7 +389,7 @@
 
         <aside class="side">
             @if (cash()) {
-                <section class="card panel movements">
+                <section class="card panel movements" id="movements">
                     <div class="card-header">
                         <h2>Mouvements du jour</h2>
                     </div>
@@ -389,6 +407,7 @@
                     } @else if (session.hasValue()) {
                         <app-cash-movement-list
                             [movements]="latest()"
+                            [highlight]="picked()"
                             emptyText="Aucun mouvement pour le moment. Les ventes apparaîtront ici."
                         />
                     } @else {

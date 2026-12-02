@@ -145,7 +145,7 @@ describe("Cash", () => {
         await render();
 
         expect(text()).toContain("Caissedujour");
-        expect(text()).toContain("Depuis08:00fonds5000FEncours");
+        expect(text()).toContain("Depuis08:00Encours");
         expect(text()).toContain("9500F");
         expect(text()).toContain("Vente#112");
         expect(text()).toContain("Ventes4500F");
@@ -167,22 +167,22 @@ describe("Cash", () => {
         expect(el.querySelectorAll(".lines .amount a").length).toBe(0);
     });
 
-    it("should open the day's cash sheet from the money lines when someone else opened it", async () => {
+    it("should color the movements of a money line when it is touched", async () => {
+        Element.prototype.scrollIntoView = vi.fn();
         await render({
-            userId: 2,
             session: detail({
                 movements: [
-                    { ...detail().movements[0], id: 2, type: "EXPENSE", amount: -1000 },
+                    { ...detail().movements[0], id: 2, type: "EXPENSE", amount: 1000 },
                     { ...detail().movements[0], id: 3, type: "DEPOSIT", amount: 2000 },
                 ],
             }),
         });
 
-        const hrefs = [...el.querySelectorAll(".lines .label a")].map((a) =>
-            a.getAttribute("href"),
-        );
+        const lines = [...el.querySelectorAll<HTMLButtonElement>(".lines button.line-link")];
+        lines.find((button) => button.textContent!.includes("Dépenses"))!.click();
+        await fixture.whenStable();
 
-        expect(hrefs).toContain("/cash/sessions/4");
+        expect(el.querySelectorAll(".row.picked").length).toBe(1);
     });
 
     it("should not link to the sheet of one's own open cash, which redirects here", async () => {
@@ -293,7 +293,7 @@ describe("Cash", () => {
 
         expect(text()).toContain("Soldemasqué");
         expect(text()).not.toContain("9500F");
-        expect(text()).not.toContain("fonds5000F");
+        expect(text()).not.toContain("Fonds de départ");
 
         [...el.querySelectorAll("button")]
             .find((b) => b.textContent!.trim() === "Compter la caisse")!
@@ -371,7 +371,7 @@ describe("Cash", () => {
             }),
         });
 
-        expect(text()).toContain("Comptéeà19:00fonds5000FComptée");
+        expect(text()).toContain("Comptéeà19:00");
         expect(text()).toContain("Montantcompté9000F");
         expect(text()).toContain("Écart−500F");
         expect(text()).toContain("Raison:Erreurdemonnaie");

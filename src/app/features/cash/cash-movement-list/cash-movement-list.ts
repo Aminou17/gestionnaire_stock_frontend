@@ -3,7 +3,12 @@ import { Component, ElementRef, inject, input, signal, viewChild } from "@angula
 import { Router, RouterLink } from "@angular/router";
 
 import { CashMovement } from "../../../core/cash/cash.model";
-import { getMovementLabel, isIncome } from "../../../core/cash/cash-movements";
+import {
+    getMovementKind,
+    getMovementLabel,
+    isIncome,
+    MovementKind,
+} from "../../../core/cash/cash-movements";
 import { Icon } from "../../../shared/icon/icon";
 import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
 
@@ -18,6 +23,8 @@ export class CashMovementList {
     emptyText = input("Aucun mouvement pour le moment.");
     // La page des mouvements mélange plusieurs jours
     showDate = input(false);
+    // Les lignes de ce groupe sont mises en couleur
+    highlight = input<MovementKind | null>(null);
 
     private router = inject(Router);
 
@@ -54,4 +61,10 @@ export class CashMovementList {
 
     label = getMovementLabel;
     income = isIncome;
+
+    tone(movement: CashMovement) {
+        const kind = getMovementKind(movement);
+        if (!kind || kind !== this.highlight()) return null;
+        return { deposit: "success", expense: "danger", withdrawal: "violet" }[kind];
+    }
 }

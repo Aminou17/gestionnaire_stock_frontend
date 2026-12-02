@@ -12,6 +12,16 @@ export const isIncome = (movement: CashMovement) =>
 export const isExpenseCancellation = (movement: CashMovement) =>
     movement.reference_type === "EXPENSE_CANCELLATION";
 
+// Le groupe d'une ligne de la caisse : le même découpage que le résumé
+export type MovementKind = "deposit" | "expense" | "withdrawal";
+
+export const getMovementKind = (movement: CashMovement): MovementKind | null => {
+    if (movement.type === "DEPOSIT" && !isExpenseCancellation(movement)) return "deposit";
+    if (movement.type === "EXPENSE") return "expense";
+    if (movement.type === "WITHDRAWAL") return "withdrawal";
+    return null;
+};
+
 export const getMovementLabel = (movement: CashMovement) => {
     if (isExpenseCancellation(movement)) return "Dépense annulée";
     if (movement.type === "SALE") return `Vente #${movement.sale_number}`;

@@ -23,7 +23,11 @@
         <ul>
             @for (movement of list(); track movement.id) {
                 <li tabindex="0" (click)="open(movement)" (keydown.enter)="open(movement)">
-                    <span class="badge badge-{{ types[movement.type].tone }}">{{
+                    <span
+                        class="badge badge-{{
+                            movement.type === 'SALE' ? 'primary' : types[movement.type].tone
+                        }}"
+                        >{{
                         types[movement.type].label
                     }}</span>
                     <span class="when muted">

@@ -1,11 +1,11 @@
 import { DatePipe } from "@angular/common";
-import { Component, computed, inject } from "@angular/core";
+import { Component, computed, inject, signal } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
 import { RouterLink } from "@angular/router";
 
 import { AuthService } from "../../core/auth/auth.service";
 import { CashSessionService } from "../../core/cash/cash-session.service";
-import { summarizeMovements } from "../../core/cash/cash-movements";
+import { MovementKind, summarizeMovements } from "../../core/cash/cash-movements";
 import { NetworkService } from "../../core/offline/network.service";
 import { SaleOutboxService } from "../../core/offline/sale-outbox.service";
 import { PageHeader } from "../../layout/page-header/page-header";
@@ -77,10 +77,10 @@ export class Cash {
     latest = computed(() => [...this.movements()].reverse());
     summary = computed(() => summarizeMovements(this.movements()));
 
-    // Tout ce qui est sorti du tiroir : remboursements, dépenses et retraits
-    spent = computed(() => {
-        const { refunds, expenses, withdrawals } = this.summary();
-        return refunds + expenses + withdrawals;
+    // Sorti du tiroir sans être une dépense : remboursements et retraits
+    withdrawn = computed(() => {
+        const { refunds, withdrawals } = this.summary();
+        return refunds + withdrawals;
     });
 
     // La fiche de sa propre caisse ouverte renvoie ici : pas de lien dans ce cas
@@ -89,6 +89,16 @@ export class Cash {
         const { status, opened_by } = this.session.value();
         return status !== "OPEN" || opened_by !== this.auth.user()?.id;
     });
+
+    // Ligne du résumé touchée : la liste défile jusqu'aux mouvements de ce groupe et les colore
+    picked = signal<MovementKind | null>(null);
+
+    pick(kind: MovementKind) {
+        this.picked.set(this.picked() === kind ? null : kind);
+        document
+            .getElementById("movements")
+            ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
 
     reload() {
         this.today.reload();

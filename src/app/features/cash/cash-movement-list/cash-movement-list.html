@@ -3,7 +3,7 @@
 } @else {
     <ul class="list">
         @for (movement of movements(); track movement.id) {
-            <li class="row">
+            <li class="row" [class.picked]="tone(movement)" [attr.data-tone]="tone(movement)">
                 <span class="icon" [class.in]="income(movement)">
                     <app-icon
                         [name]="income(movement) ? 'arrow-down' : 'arrow-up-right'"

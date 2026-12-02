@@ -19,6 +19,17 @@
             }
         </div>
     } @else if (data(); as product) {
+        @if (auth.isAdmin()) {
+            <app-action-menu
+                class="corner-menu"
+                appNeedsNetwork
+                [items]="menuItems()"
+                label="Autres actions"
+                [title]="product.name"
+                (picked)="onPick($event)"
+            />
+        }
+
         <div class="identity">
             <div class="photo-wrap">
                 @if (product.image) {
@@ -108,7 +119,7 @@
                     <div class="tile small">
                         <span class="kpi-label">Marge</span>
                         <strong class="kpi-small"
-                            >{{ margin.amount | fcfa }}
+                            >{{ margin.amount > 0 ? "+" : "" }}{{ margin.amount | fcfa }}
                             <span class="percent">{{ margin.percent }} %</span></strong
                         >
                     </div>
@@ -116,7 +127,7 @@
             }
         </div>
 
-        <!-- Vendre et le menu des trois points sur une ligne, les autres actions dessous -->
+        <!-- Vendre en grand, les autres actions dessous ; le menu des trois points est dans le coin de la carte -->
         <div class="actions">
             <div class="main-action">
                 <button
@@ -130,16 +141,6 @@
                     Vendre
                 </button>
 
-                @if (auth.isAdmin()) {
-                    <app-action-menu
-                        class="framed"
-                        appNeedsNetwork
-                        [items]="menuItems()"
-                        label="Autres actions"
-                        [title]="product.name"
-                        (picked)="onPick($event)"
-                    />
-                }
             </div>
 
             @if (auth.isAdmin()) {

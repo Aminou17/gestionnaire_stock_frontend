@@ -129,3 +129,25 @@
 .reason::first-letter {
     text-transform: uppercase;
 }
+
+/* Ligne choisie depuis le résumé de la caisse */
+.row.picked {
+    --tone: var(--text-muted);
+    margin: 0 -10px;
+    padding-inline: 10px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--tone) 10%, transparent);
+    box-shadow: inset 3px 0 0 var(--tone);
+}
+
+.row[data-tone="success"] {
+    --tone: var(--success);
+}
+
+.row[data-tone="danger"] {
+    --tone: var(--danger);
+}
+
+.row[data-tone="violet"] {
+    --tone: var(--violet);
+}
