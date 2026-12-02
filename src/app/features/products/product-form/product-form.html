@@ -21,213 +21,157 @@
                     <div class="skeleton field-skeleton"></div>
                 }
             } @else {
+
                 <section class="group">
-                    <h3><span class="step">1</span>Informations</h3>
-                    <label class="field">
-                        <span>Nom du produit</span>
-                        <input
-                            class="input"
-                            type="text"
-                            formControlName="name"
-                            [class.todo]="todo().name"
-                            [attr.aria-invalid]="
-                                form.controls.name.touched && form.controls.name.invalid
-                            "
-                            placeholder="Ex: Pagne wax 6 yards"
-                            [class.invalid]="
-                                form.controls.name.touched && form.controls.name.invalid
-                            "
-                        />
-                        @if (form.controls.name.touched && form.controls.name.invalid) {
-                            <small class="field-error" role="alert">Le nom est obligatoire.</small>
-                        }
-                    </label>
+                    <div class="identity">
+                        <div class="photo-pick">
+                            <label class="photo-box" [class.filled]="photoPreview()">
+                                @if (photoPreview(); as image) {
+                                    <img [src]="image" alt="Photo du produit" />
+                                } @else {
+                                    <app-icon name="camera" [size]="22" />
+                                    <span>Photo</span>
+                                }
+                                <input
+                                    type="file"
+                                    accept="image/png,image/jpeg"
+                                    class="sr-only"
+                                    [attr.aria-label]="
+                                        photoPreview() ? 'Changer la photo' : 'Ajouter une photo'
+                                    "
+                                    (change)="pickPhoto($event)"
+                                />
+                            </label>
+                            @if (photoPreview()) {
+                                <button
+                                    type="button"
+                                    class="photo-remove"
+                                    aria-label="Retirer la photo"
+                                    (click)="removePhoto()"
+                                >
+                                    <app-icon name="close" [size]="12" />
+                                </button>
+                            }
+                        </div>
+
+                        <label class="field name-field">
+                            <span>Nom du produit</span>
+                            <input
+                                id="product-name"
+                                class="input"
+                                type="text"
+                                formControlName="name"
+                                [class.todo]="todo().name"
+                                [attr.aria-invalid]="
+                                    nameTaken() ||
+                                    (form.controls.name.touched && form.controls.name.invalid)
+                                "
+                                placeholder="Ex: Pagne wax 6 yards"
+                                [class.invalid]="
+                                    nameTaken() ||
+                                    (form.controls.name.touched && form.controls.name.invalid)
+                                "
+                            />
+                            @if (nameTaken()) {
+                                <small class="field-error" role="alert">
+                                    Un produit porte déjà ce nom. Changez-le ou modifiez le produit
+                                    existant.
+                                </small>
+                            } @else if (form.controls.name.touched && form.controls.name.invalid) {
+                                <small class="field-error" role="alert"
+                                    >Le nom est obligatoire.</small
+                                >
+                            }
+                        </label>
+                    </div>
+
+                    @if (photoError()) {
+                        <small class="field-error" role="alert">{{ photoError() }}</small>
+                    }
 
                     <div class="field">
                         <div class="field-head">
                             <label for="category">Catégorie</label>
-                            <button type="button" class="add-link" (click)="openCategoryForm()">
-                                <app-icon name="plus" [size]="14" /> Nouvelle
-                            </button>
+                            @if (!addingCategory()) {
+                                <button type="button" class="add-link" (click)="openCategoryForm()">
+                                    <app-icon name="plus" [size]="14" /> Nouvelle catégorie
+                                </button>
+                            }
                         </div>
-                        <select id="category" class="input" formControlName="categoryId">
-                            <option [ngValue]="0">Aucune</option>
-                            @for (category of activeCategories(); track category.id) {
-                                <option [ngValue]="category.id">{{ category.name }}</option>
-                            }
-                        </select>
-                    </div>
 
-                    @if (addingCategory()) {
-                        <!-- Pas de <form> imbriqué : Entrée crée la catégorie, pas le produit -->
-                        <div
-                            class="new-supplier"
-                            [formGroup]="categoryForm"
-                            (keydown.enter)="$event.preventDefault(); addCategory()"
-                        >
-                            <strong>Nouvelle catégorie</strong>
-                            @if (categoryError()) {
-                                <div class="alert alert-error" role="alert">
-                                    {{ categoryError() }}
+                        @if (addingCategory()) {
+                            <!-- Remplace la liste : une seule chose à faire à la fois. Pas de <form> imbriqué -->
+                            <div
+                                class="new-box"
+                                role="group"
+                                aria-label="Nouvelle catégorie"
+                                [formGroup]="categoryForm"
+                                (keydown.enter)="$event.preventDefault(); addCategory()"
+                            >
+                                <div class="new-box-head">
+                                    <strong>Nouvelle catégorie</strong>
+                                    <button
+                                        type="button"
+                                        class="new-box-close"
+                                        aria-label="Annuler, revenir à la liste"
+                                        [disabled]="savingCategory()"
+                                        (click)="cancelCategory()"
+                                    >
+                                        <app-icon name="close" [size]="16" />
+                                    </button>
                                 </div>
-                            }
-                            <label class="field">
-                                <span>Nom</span>
-                                <input
-                                    class="input"
-                                    type="text"
-                                    formControlName="name"
-                                    maxlength="100"
-                                    placeholder="Ex: Bazin riche"
-                                    [class.invalid]="
+                                @if (categoryError()) {
+                                    <div class="alert alert-error" role="alert">
+                                        {{ categoryError() }}
+                                    </div>
+                                }
+                                <label class="field">
+                                    <span>Nom de la catégorie</span>
+                                    <input
+                                        id="new-category-name"
+                                        class="input"
+                                        type="text"
+                                        formControlName="name"
+                                        maxlength="100"
+                                        placeholder="Ex: Bazin riche"
+                                        [class.invalid]="
+                                            categoryForm.controls.name.touched &&
+                                            categoryForm.controls.name.invalid
+                                        "
+                                    />
+                                    @if (
                                         categoryForm.controls.name.touched &&
                                         categoryForm.controls.name.invalid
-                                    "
-                                />
-                                @if (
-                                    categoryForm.controls.name.touched &&
-                                    categoryForm.controls.name.invalid
-                                ) {
-                                    <small class="field-error" role="alert"
-                                        >Le nom est obligatoire.</small
-                                    >
-                                }
-                            </label>
-                            <label class="field">
-                                <span>Description</span>
-                                <input
-                                    class="input"
-                                    type="text"
-                                    formControlName="description"
-                                    maxlength="500"
-                                    placeholder="Facultatif"
-                                />
-                            </label>
-                            <div class="inline-actions">
+                                    ) {
+                                        <small class="field-error" role="alert"
+                                            >Écrivez le nom de la catégorie.</small
+                                        >
+                                    }
+                                </label>
                                 <button
                                     type="button"
-                                    class="btn btn-outline btn-sm"
-                                    [disabled]="savingCategory()"
-                                    (click)="cancelCategory()"
-                                >
-                                    Annuler
-                                </button>
-                                <button
-                                    type="button"
-                                    class="btn btn-primary btn-sm"
+                                    class="btn btn-primary"
                                     [disabled]="savingCategory()"
                                     (click)="addCategory()"
                                 >
                                     @if (savingCategory()) {
                                         <span class="spinner"></span>
                                     }
-                                    Créer
+                                    Ajouter la catégorie
                                 </button>
-                            </div>
-                        </div>
-                    }
-
-                    @if (!access.allows("purchases")) {
-                        <div class="field">
-                            <div class="field-head">
-                                <label for="supplier-locked">Fournisseur</label>
-                                <button
-                                    type="button"
-                                    class="add-link"
-                                    (click)="showSupplierLocked()"
+                                <small class="hint"
+                                    >Elle sera choisie pour ce produit et ajoutée à votre liste.</small
                                 >
-                                    <app-icon name="lock" [size]="14" /> Abonnement
-                                </button>
                             </div>
-                            <select id="supplier-locked" class="input" disabled>
-                                <option>Aucun</option>
-                            </select>
-                        </div>
-                    } @else {
-                        <div class="field">
-                            <div class="field-head">
-                                <label for="supplier">Fournisseur</label>
-                                <button type="button" class="add-link" (click)="openSupplierForm()">
-                                    <app-icon name="plus" [size]="14" /> Nouveau
-                                </button>
-                            </div>
-                            <select id="supplier" class="input" formControlName="supplierId">
-                                <option [ngValue]="0">Aucun</option>
-                                @for (supplier of supplierList(); track supplier.id) {
-                                    <option [ngValue]="supplier.id">{{ supplier.name }}</option>
+                        } @else {
+                            <select id="category" class="input" formControlName="categoryId">
+                                <option [ngValue]="0">Aucune</option>
+                                @for (category of activeCategories(); track category.id) {
+                                    <option [ngValue]="category.id">{{ category.name }}</option>
                                 }
                             </select>
-                        </div>
-
-                        @if (addingSupplier()) {
-                            <!-- Pas de <form> imbriqué : Entrée ajoute le fournisseur, pas le produit -->
-                            <div
-                                class="new-supplier"
-                                [formGroup]="supplierForm"
-                                (keydown.enter)="$event.preventDefault(); addSupplier()"
-                            >
-                                <strong>Nouveau fournisseur</strong>
-                                @if (supplierError()) {
-                                    <div class="alert alert-error" role="alert">
-                                        {{ supplierError() }}
-                                    </div>
-                                }
-                                <label class="field">
-                                    <span>Nom</span>
-                                    <input
-                                        class="input"
-                                        type="text"
-                                        formControlName="name"
-                                        maxlength="100"
-                                        placeholder="Ex: Tissus du Faso"
-                                        [class.invalid]="
-                                            supplierForm.controls.name.touched &&
-                                            supplierForm.controls.name.invalid
-                                        "
-                                    />
-                                    @if (
-                                        supplierForm.controls.name.touched &&
-                                        supplierForm.controls.name.invalid
-                                    ) {
-                                        <small class="field-error" role="alert"
-                                            >Le nom est obligatoire.</small
-                                        >
-                                    }
-                                </label>
-                                <label class="field">
-                                    <span>Téléphone</span>
-                                    <input
-                                        class="input"
-                                        type="tel"
-                                        formControlName="telephone"
-                                        maxlength="50"
-                                        placeholder="Facultatif"
-                                    />
-                                </label>
-                                <div class="inline-actions">
-                                    <button
-                                        type="button"
-                                        class="btn btn-outline btn-sm"
-                                        [disabled]="savingSupplier()"
-                                        (click)="cancelSupplier()"
-                                    >
-                                        Annuler
-                                    </button>
-                                    <button
-                                        type="button"
-                                        class="btn btn-primary btn-sm"
-                                        [disabled]="savingSupplier()"
-                                        (click)="addSupplier()"
-                                    >
-                                        @if (savingSupplier()) {
-                                            <span class="spinner"></span>
-                                        }
-                                        Créer
-                                    </button>
-                                </div>
-                            </div>
                         }
-                    }
+                    </div>
 
                     @if (categories.error() || suppliers.error()) {
                         <div class="alert alert-error" role="alert">
@@ -237,7 +181,7 @@
                 </section>
 
                 <section class="group">
-                    <h3><span class="step">2</span>Prix</h3>
+                    <h3>{{ productId() ? "Prix" : "Prix et stock" }}</h3>
                     <div class="prices">
                         <div class="row">
                             <label class="field">
@@ -301,11 +245,47 @@
 
                         @if (margin(); as margin) {
                             <p class="margin" [class.negative]="margin.amount < 0">
-                                <span>Marge</span>
-                                <strong>{{ margin.amount | fcfa }} ({{ margin.percent }} %)</strong>
+                                @if (margin.amount < 0) {
+                                    <span>Vente à perte</span>
+                                    <strong>{{ margin.amount | fcfa }}</strong>
+                                } @else {
+                                    <span>Marge</span>
+                                    <strong>{{ margin.amount | fcfa }} ({{ margin.percent }} %)</strong>
+                                }
                             </p>
                         }
                     </div>
+
+                    @if (!productId()) {
+                        <label class="field">
+                            <span>Quantité en stock</span>
+                            <input
+                                class="input"
+                                type="number"
+                                min="0"
+                                step="1"
+                                inputmode="numeric"
+                                formControlName="quantity"
+                                placeholder="0"
+                                [attr.aria-invalid]="
+                                    form.controls.quantity.touched && form.controls.quantity.invalid
+                                "
+                                [class.invalid]="
+                                    form.controls.quantity.touched && form.controls.quantity.invalid
+                                "
+                            />
+                            @if (form.controls.quantity.touched && form.controls.quantity.invalid) {
+                                <small class="field-error" role="alert"
+                                    >Indiquez un nombre entier positif.</small
+                                >
+                            } @else {
+                                <small class="hint"
+                                    >Combien en avez-vous maintenant ? Laissez vide si vous n'en
+                                    avez pas encore.</small
+                                >
+                            }
+                        </label>
+                    }
                 </section>
 
                 <button
@@ -316,11 +296,128 @@
                 >
                     <app-icon [name]="moreOpen() ? 'chevron-down' : 'chevron-right'" [size]="18" />
                     {{ moreOpen() ? "Moins d'options" : "Plus d'options" }}
+                    @if (!moreOpen()) {
+                        <span class="hint">Fournisseur, code-barres, prix négociable, alerte</span>
+                    }
                 </button>
 
                 @if (moreOpen()) {
                     <!-- Tout le facultatif est ici, en bas, séparé de ce qui est obligatoire -->
                     <section class="group extras">
+                    @if (!access.allows("purchases")) {
+                        <div class="field">
+                            <div class="field-head">
+                                <label for="supplier-locked">Fournisseur</label>
+                                <button
+                                    type="button"
+                                    class="add-link"
+                                    (click)="showSupplierLocked()"
+                                >
+                                    <app-icon name="lock" [size]="14" /> Abonnement
+                                </button>
+                            </div>
+                            <select id="supplier-locked" class="input" disabled>
+                                <option>Aucun</option>
+                            </select>
+                        </div>
+                    } @else {
+                        <div class="field">
+                            <div class="field-head">
+                                <label for="supplier">Fournisseur</label>
+                                @if (!addingSupplier()) {
+                                    <button
+                                        type="button"
+                                        class="add-link"
+                                        (click)="openSupplierForm()"
+                                    >
+                                        <app-icon name="plus" [size]="14" /> Nouveau fournisseur
+                                    </button>
+                                }
+                            </div>
+                            @if (!addingSupplier()) {
+                                <select id="supplier" class="input" formControlName="supplierId">
+                                    <option [ngValue]="0">Aucun</option>
+                                    @for (supplier of supplierList(); track supplier.id) {
+                                        <option [ngValue]="supplier.id">{{ supplier.name }}</option>
+                                    }
+                                </select>
+                            }
+                        </div>
+
+                        @if (addingSupplier()) {
+                            <!-- Pas de <form> imbriqué : Entrée ajoute le fournisseur, pas le produit -->
+                            <div
+                                class="new-box"
+                                role="group"
+                                aria-label="Nouveau fournisseur"
+                                [formGroup]="supplierForm"
+                                (keydown.enter)="$event.preventDefault(); addSupplier()"
+                            >
+                                <div class="new-box-head">
+                                    <strong>Nouveau fournisseur</strong>
+                                    <button
+                                        type="button"
+                                        class="new-box-close"
+                                        aria-label="Annuler, revenir à la liste"
+                                        [disabled]="savingSupplier()"
+                                        (click)="cancelSupplier()"
+                                    >
+                                        <app-icon name="close" [size]="16" />
+                                    </button>
+                                </div>
+                                @if (supplierError()) {
+                                    <div class="alert alert-error" role="alert">
+                                        {{ supplierError() }}
+                                    </div>
+                                }
+                                <label class="field">
+                                    <span>Nom du fournisseur</span>
+                                    <input
+                                        id="new-supplier-name"
+                                        class="input"
+                                        type="text"
+                                        formControlName="name"
+                                        maxlength="100"
+                                        placeholder="Ex: Tissus du Faso"
+                                        [class.invalid]="
+                                            supplierForm.controls.name.touched &&
+                                            supplierForm.controls.name.invalid
+                                        "
+                                    />
+                                    @if (
+                                        supplierForm.controls.name.touched &&
+                                        supplierForm.controls.name.invalid
+                                    ) {
+                                        <small class="field-error" role="alert"
+                                            >Le nom est obligatoire.</small
+                                        >
+                                    }
+                                </label>
+                                <label class="field">
+                                    <span>Téléphone</span>
+                                    <input
+                                        class="input"
+                                        type="tel"
+                                        formControlName="telephone"
+                                        maxlength="50"
+                                        placeholder="Facultatif"
+                                    />
+                                </label>
+                                <button
+                                    type="button"
+                                    class="btn btn-primary"
+                                    [disabled]="savingSupplier()"
+                                    (click)="addSupplier()"
+                                >
+                                    @if (savingSupplier()) {
+                                        <span class="spinner"></span>
+                                    }
+                                    Ajouter le fournisseur
+                                </button>
+                            </div>
+                        }
+                    }
+
                         <div class="field">
                             <label for="product-barcode">Code-barres</label>
                             <div class="barcode-row">
@@ -339,7 +436,7 @@
                                 />
                                 <button
                                     type="button"
-                                    class="btn btn-primary scan"
+                                    class="btn btn-outline scan"
                                     (click)="scanner.start()"
                                 >
                                     <app-icon name="scan" [size]="18" />
@@ -446,43 +543,6 @@
                                 >
                             }
                         </label>
-
-                        <div class="photo-row">
-                            <span class="photo-thumb">
-                                @if (photoPreview(); as image) {
-                                    <img [src]="image" alt="" />
-                                } @else {
-                                    <app-icon name="image" [size]="24" />
-                                }
-                            </span>
-                            <div class="photo-text">
-                                <strong>Photo</strong>
-                                <div class="photo-actions">
-                                    <label class="btn btn-outline btn-sm">
-                                        <app-icon name="camera" [size]="16" />
-                                        {{ photoPreview() ? "Changer" : "Ajouter" }}
-                                        <input
-                                            type="file"
-                                            accept="image/png,image/jpeg"
-                                            class="sr-only"
-                                            (change)="pickPhoto($event)"
-                                        />
-                                    </label>
-                                    @if (photoPreview()) {
-                                        <button
-                                            type="button"
-                                            class="btn btn-outline btn-sm"
-                                            (click)="removePhoto()"
-                                        >
-                                            Retirer
-                                        </button>
-                                    }
-                                </div>
-                            </div>
-                        </div>
-                        @if (photoError()) {
-                            <small class="field-error" role="alert">{{ photoError() }}</small>
-                        }
                     </section>
                 }
             }

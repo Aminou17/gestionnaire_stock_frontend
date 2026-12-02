@@ -66,6 +66,8 @@ export class ProductForm {
             salePrice: [null as number | null, [Validators.required, Validators.min(1)]],
             pricingMode: ["FIXED" as PricingMode],
             maxDiscount: [null as number | null, Validators.min(0)],
+            // Quantité en stock au départ, seulement à la création ; vide = 0
+            quantity: [null as number | null, [Validators.min(0), Validators.pattern(/^\d+$/)]],
             // Vide = le produit suit le seuil par défaut
             minStock: [null as number | null, [Validators.min(0), Validators.pattern(/^\d+$/)]],
             // Mêmes caractères que l'API : chiffres, lettres et - . _ /
@@ -109,6 +111,8 @@ export class ProductForm {
     moreOpen = signal(false);
     loadFailed = signal(false);
     saving = signal(false);
+    // Le serveur a refusé le nom : un autre produit le porte déjà
+    nameTaken = signal(false);
     error = signal<string | null>(null);
 
     // Chargement en cours du produit à modifier, annulé si on ferme ou ouvre un autre produit
@@ -148,10 +152,23 @@ export class ProductForm {
 
     private values = toSignal(this.form.valueChanges, { initialValue: this.form.getRawValue() });
 
+    constructor() {
+        // Dès que le nom change, l'ancien refus ne vaut plus
+        this.form.controls.name.valueChanges
+            .pipe(takeUntilDestroyed())
+            .subscribe(() => this.nameTaken.set(false));
+    }
+
     openCategoryForm() {
         this.categoryForm.reset();
         this.categoryError.set(null);
         this.addingCategory.set(true);
+        this.focusLater("#new-category-name");
+    }
+
+    // Le champ n'existe qu'après l'affichage du petit panneau : on attend un instant
+    private focusLater(selector: string) {
+        setTimeout(() => this.dialog().nativeElement.querySelector<HTMLElement>(selector)?.focus(), 50);
     }
 
     // Sans l'accès Achats : le message d'abonnement
@@ -163,6 +180,7 @@ export class ProductForm {
         this.supplierForm.reset();
         this.supplierError.set(null);
         this.addingSupplier.set(true);
+        this.focusLater("#new-supplier-name");
     }
 
     pricingMode = computed(() => this.values().pricingMode);
@@ -180,7 +198,7 @@ export class ProductForm {
         };
     });
 
-    // Marge affichée sous les prix
+    // Marge affichée sous les prix, seulement quand les deux prix sont remplis
     margin = computed(() => {
         const { purchasePrice, salePrice } = this.values();
         if (!purchasePrice || !salePrice) return null;
@@ -226,13 +244,14 @@ export class ProductForm {
                     pricingMode: product.pricing_mode,
                     maxDiscount:
                         product.pricing_mode === "NEGOTIABLE" ? product.max_discount : null,
+                    quantity: null,
                     minStock: product.min_stock,
                     barcode: product.barcode ?? "",
                 });
                 // Ce qui est déjà renseigné se voit tout de suite
                 this.moreOpen.set(
                     !!product.barcode ||
-                        !!product.image ||
+                        !!product.supplier_id ||
                         product.pricing_mode === "NEGOTIABLE" ||
                         product.min_stock !== null,
                 );
@@ -425,11 +444,12 @@ export class ProductForm {
 
         this.saving.set(true);
         this.error.set(null);
+        this.nameTaken.set(false);
 
         const id = this.productId();
         const request = id
             ? this.productService.updateProduct(id, input)
-            : this.productService.createProduct(input);
+            : this.productService.createProduct({ ...input, quantity: value.quantity ?? 0 });
         const photo = this.photo();
         let photoFailed = false;
 
@@ -469,9 +489,19 @@ export class ProductForm {
                 },
                 error: (err: HttpErrorResponse) => {
                     this.saving.set(false);
+                    if (err.status === 409 && /nom/i.test(err.error?.message ?? "")) {
+                        this.showNameTaken();
+                        return;
+                    }
                     this.error.set(err.error?.message ?? "Impossible d'enregistrer le produit.");
                 },
             });
+    }
+
+    // L'erreur s'affiche sous le champ du nom, que l'on remet en vue
+    private showNameTaken() {
+        this.nameTaken.set(true);
+        this.focusLater("#product-name");
     }
 
     private prepare(id: number | null) {
@@ -483,6 +513,7 @@ export class ProductForm {
         this.photoError.set(null);
         this.loadFailed.set(false);
         this.error.set(null);
+        this.nameTaken.set(false);
         this.form.reset();
         this.addingSupplier.set(false);
         this.supplierError.set(null);

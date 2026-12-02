@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { of } from "rxjs";
+import { HttpErrorResponse } from "@angular/common/http";
+import { of, throwError } from "rxjs";
 
 import { ProductForm } from "./product-form";
 import { CategoryService } from "../../../core/stock/category.service";
@@ -98,6 +99,7 @@ describe("ProductForm", () => {
             salePrice: 15000,
             pricingMode,
             maxDiscount,
+            quantity: null,
             minStock,
             barcode: " 6111245781234 ",
         });
@@ -258,15 +260,79 @@ describe("ProductForm", () => {
         component.openNew();
         await fixture.whenStable();
 
+        // La photo est en haut du formulaire, le reste du facultatif est replié
+        expect(el.querySelector(".photo-box")).not.toBeNull();
         expect(el.querySelector("#product-barcode")).toBeNull();
-        expect(el.querySelector(".photo-row")).toBeNull();
+        expect(el.querySelector("#supplier")).toBeNull();
         expect(el.querySelector("#mode-label")).toBeNull();
 
         el.querySelector<HTMLButtonElement>(".more-toggle")!.click();
         await fixture.whenStable();
 
         expect(el.querySelector("#product-barcode")).not.toBeNull();
-        expect(el.querySelector(".photo-row")).not.toBeNull();
+        expect(el.querySelector("#supplier")).not.toBeNull();
         expect(el.querySelector("#mode-label")).not.toBeNull();
+    });
+
+    it("should send the starting quantity of a new product, 0 when left empty", () => {
+        component.openNew();
+        fill("FIXED", null);
+        component.submit();
+        expect(createProduct).toHaveBeenLastCalledWith(expect.objectContaining({ quantity: 0 }));
+
+        fill("FIXED", null);
+        component.form.controls.quantity.setValue(24);
+        component.submit();
+        expect(createProduct).toHaveBeenLastCalledWith(expect.objectContaining({ quantity: 24 }));
+    });
+
+    it("should refuse a negative or decimal starting quantity", () => {
+        component.openNew();
+        fill("FIXED", null);
+        component.form.controls.quantity.setValue(-2);
+        component.submit();
+        expect(createProduct).not.toHaveBeenCalled();
+
+        component.form.controls.quantity.setValue(2.5);
+        component.submit();
+        expect(createProduct).not.toHaveBeenCalled();
+    });
+
+    it("should not ask for a quantity when editing a product, the stock moves by entries", async () => {
+        component.openEdit(7);
+        await fixture.whenStable();
+        expect(el.querySelector("input[formControlName=quantity]")).toBeNull();
+
+        component.submit();
+        expect(updateProduct).toHaveBeenCalledWith(
+            7,
+            expect.not.objectContaining({ quantity: expect.anything() }),
+        );
+    });
+
+    it("should show an error under the name when another product already has it", async () => {
+        createProduct.mockReturnValue(
+            throwError(
+                () =>
+                    new HttpErrorResponse({
+                        status: 409,
+                        error: { message: "Un produit porte déjà ce nom." },
+                    }),
+            ),
+        );
+        component.openNew();
+        fill("FIXED", null);
+        component.submit();
+        await fixture.whenStable();
+
+        expect(component.nameTaken()).toBe(true);
+        expect(el.querySelector(".name-field .field-error")?.textContent).toContain(
+            "porte déjà ce nom",
+        );
+        // Le message n'est pas répété en haut du formulaire
+        expect(component.error()).toBeNull();
+
+        component.form.controls.name.setValue("Pagne wax 2");
+        expect(component.nameTaken()).toBe(false);
     });
 });

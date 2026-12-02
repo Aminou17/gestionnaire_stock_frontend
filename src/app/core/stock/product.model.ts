@@ -80,4 +80,6 @@ export interface ProductInput {
     minStock: number | null;
     // Vide : aucun code-barres
     barcode?: string | null;
+    // Stock de départ, seulement à la création
+    quantity?: number;
 }
