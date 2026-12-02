@@ -492,6 +492,8 @@ td.num small {
         flex-wrap: wrap;
         padding: 0;
         border: 0;
+        /* Un peu d'air sous l'en-tête, seulement sur cette page */
+        margin-top: 16px;
     }
 
     .search {
