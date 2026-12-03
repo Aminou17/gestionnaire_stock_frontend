@@ -159,7 +159,7 @@
                                 </span>
                             </td>
                             <td class="num">
-                                <span class="qty-pill">+{{ entry.quantity }}</span>
+                                <span class="qty-pill">+{{ entry.quantity | quantity: entry.unit }}</span>
                             </td>
                             <td class="muted">{{ entry.user_name }}</td>
                             <td class="actions-col">
@@ -202,7 +202,7 @@
                                 class="product-link"
                                 >{{ entry.product_name }}</a
                             >
-                            <span class="qty-pill">+{{ entry.quantity }}</span>
+                            <span class="qty-pill">+{{ entry.quantity | quantity: entry.unit }}</span>
                         </div>
                         <span class="meta muted">
                             {{

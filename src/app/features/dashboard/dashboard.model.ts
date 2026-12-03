@@ -1,3 +1,5 @@
+import { Unit } from "../../shared/quantity/quantity";
+
 import { CashSummary, UncountedSession } from "../../core/cash/cash.model";
 
 export interface DashboardSummary {
@@ -45,5 +47,6 @@ export interface Activity {
     quantity: number | null;
     userName: string | null;
     productName: string | null;
+    unit?: Unit | null;
     itemsCount: number | null;
 }

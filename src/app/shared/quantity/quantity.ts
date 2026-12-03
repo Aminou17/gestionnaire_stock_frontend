@@ -79,3 +79,11 @@ export const priceLine = (
     const per = size === 1 ? unitShort(unit) : formatQuantity(size, unit);
     return `${formatQuantity(quantity, unit)} à ${francs(formatPrice(unitPrice, size))} / ${per}`;
 };
+
+// Prix d'un format : « 10 000 F / 3 m », « 50 000 F / 25 m » ; une pièce reste « 500 F »
+export const formatPriceText = (unitPrice: number, unit?: Unit | null, size?: number | null) => {
+    if (!isMeasured(unit)) return francs(Number(unitPrice));
+    const step = Number(size ?? 1) || 1;
+    const per = step === 1 ? unitShort(unit) : formatQuantity(step, unit);
+    return `${francs(formatPrice(Number(unitPrice), step))} / ${per}`;
+};

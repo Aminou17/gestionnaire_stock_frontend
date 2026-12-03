@@ -29,6 +29,7 @@ import { BackState } from "../../core/back-link";
 import { PhotoZoom } from "../../shared/photo-zoom/photo-zoom";
 import { categoryTone, productInitials } from "../products/product-look";
 import { ToastService } from "../../shared/toast/toast.service";
+import { QuantityPipe } from "../../shared/quantity/quantity.pipe";
 
 const toId = (value: string | null) => {
     const id = Number(value);
@@ -38,6 +39,7 @@ const toId = (value: string | null) => {
 @Component({
     selector: "app-stock-entries",
     imports: [
+        QuantityPipe,
         RouterLink,
         DatePipe,
         DecimalPipe,

@@ -30,11 +30,11 @@
                             class="qty"
                             [class.out]="alert.status === 'OUT_OF_STOCK'"
                             aria-hidden="true"
-                            >{{ stock(alert) }}</span
+                            >{{ stock(alert) | quantity: alert.unit }}</span
                         >
                         <div class="product">
                             <strong class="clamp-2">{{ alert.name }}</strong>
-                            <small>Seuil : {{ alert.min_stock }}</small>
+                            <small>Seuil : {{ alert.min_stock | quantity: alert.unit }}</small>
                         </div>
                         @if (alert.status === "OUT_OF_STOCK") {
                             <span class="badge badge-danger">Rupture</span>

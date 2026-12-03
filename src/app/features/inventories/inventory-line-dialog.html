@@ -4,12 +4,12 @@
             <h2 id="line-title">{{ line.productName }}</h2>
 
             <label class="field">
-                <span>Quantité comptée</span>
+                <span>Quantité comptée{{ measured() ? " (" + unitLabel() + ")" : "" }}</span>
                 <input
                     class="input count"
                     type="text"
-                    inputmode="numeric"
-                    pattern="[0-9]*"
+                    [attr.inputmode]="measured() ? 'decimal' : 'numeric'"
+                    [attr.pattern]="measured() ? null : '[0-9]*'"
                     autocomplete="off"
                     placeholder="?"
                     [value]="value()"

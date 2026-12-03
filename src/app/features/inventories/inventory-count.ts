@@ -28,9 +28,16 @@ import { ScanButton } from "../../shared/scan-button/scan-button";
 import { ToastService } from "../../shared/toast/toast.service";
 import { CountSync, SaveState } from "./inventory-count-sync";
 import { InventoryThumb } from "./inventory-thumb";
+import {
+    isMeasured,
+    plainQuantity,
+    readQuantity,
+    roundQuantity,
+    unitShort,
+} from "../../shared/quantity/quantity";
 
 // Un produit du comptage : actualStock est ce que le serveur connaît (null : pas encore saisi)
-type CountLine = Pick<InventoryItem, "productId" | "productName" | "image" | "actualStock">;
+type CountLine = Pick<InventoryItem, "productId" | "productName" | "image" | "actualStock" | "unit">;
 
 const RESULTS_LIMIT = 8;
 
@@ -180,20 +187,33 @@ export class InventoryCount {
             return;
         }
 
-        this.sync.set(line.productId, Math.min(Math.max(value, 0), max));
+        this.sync.set(line.productId, roundQuantity(Math.min(Math.max(value, 0), max)));
     }
 
     stepBy(line: CountLine, delta: number) {
         this.setCount(line, (this.value(line) ?? 0) + delta);
     }
 
+    protected measured = (line: CountLine) => isMeasured(line.unit);
+    protected unitOf = (line: CountLine) => unitShort(line.unit);
+    protected plain = plainQuantity;
+
+    // Seuls les chiffres sont gardés ; un produit au mètre accepte aussi 3 décimales (98,5)
     onInput(line: CountLine, event: Event) {
         const field = event.target as HTMLInputElement;
-        const digits = field.value.replace(/\D/g, "").slice(0, 7);
+        let text = field.value.replace(this.measured(line) ? /[^\d,.]/g : /\D/g, "");
 
-        // Seuls les chiffres sont gardés
-        if (digits !== field.value) field.value = digits;
-        this.setCount(line, digits === "" ? null : Number(digits));
+        if (this.measured(line)) {
+            const [whole, ...rest] = text.replace(".", ",").split(",");
+            text = rest.length ? `${whole.slice(0, 7)},${rest.join("").slice(0, 3)}` : whole.slice(0, 7);
+        } else {
+            text = text.slice(0, 7);
+        }
+
+        if (text !== field.value) field.value = text;
+        // « 98, » en cours de frappe : on attend le chiffre suivant
+        if (text.endsWith(",")) return;
+        this.setCount(line, text === "" ? null : readQuantity(text));
     }
 
     selectAll(event: Event) {
@@ -260,6 +280,7 @@ export class InventoryCount {
             productId: product.id,
             productName: product.name,
             image: product.image ?? null,
+            unit: product.unit,
             actualStock: null,
         };
 

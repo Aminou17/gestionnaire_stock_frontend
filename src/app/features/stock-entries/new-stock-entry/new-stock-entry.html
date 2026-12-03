@@ -52,7 +52,7 @@
                                         <small class="muted">{{ result.category_name }}</small>
                                     </span>
                                     <span class="result-stock muted"
-                                        >Stock : {{ result.theoretical_stock }}</span
+                                        >Stock : {{ result.theoretical_stock | quantity: result.unit }}</span
                                     >
                                     <span class="result-add" aria-hidden="true">
                                         <app-icon name="plus" [size]="16" />
@@ -120,47 +120,110 @@
                                 <strong class="clamp-2">{{ line.product.name }}</strong>
                                 <!-- Stock actuel et stock après l'entrée -->
                                 <small class="line-stock">
-                                    <span class="muted">{{ line.product.theoretical_stock }}</span>
+                                    <span class="muted">{{
+                                        line.product.theoretical_stock | quantity: line.product.unit
+                                    }}</span>
                                     <app-icon name="chevron-right" [size]="14" />
                                     <span class="after"
-                                        >{{ line.product.theoretical_stock + line.quantity }} en
+                                        >{{ stockAfter(line) | quantity: line.product.unit }} en
                                         stock</span
                                     >
                                 </small>
+                                @if (measured(line) && packSize(line) > 1) {
+                                    <button
+                                        type="button"
+                                        class="link-btn pack-toggle"
+                                        (click)="toggleTotal(line)"
+                                    >
+                                        {{
+                                            line.packs === null
+                                                ? "Saisir par " + (packSize(line) | quantity: line.product.unit)
+                                                : "Longueurs différentes ? Saisir le total"
+                                        }}
+                                    </button>
+                                }
                             </span>
-                            <div
-                                class="stepper"
-                                role="group"
-                                [attr.aria-label]="'Quantité de ' + line.product.name"
-                            >
-                                <button
-                                    type="button"
-                                    class="step-btn"
-                                    aria-label="Une de moins"
-                                    [disabled]="line.quantity <= 1"
-                                    (click)="setQuantity(line, line.quantity - 1)"
+                            @if (line.packs !== null) {
+                                <!-- Rouleaux entiers : 4 × 25 m = 100 m -->
+                                <div class="pack-entry">
+                                    <div
+                                        class="stepper"
+                                        role="group"
+                                        [attr.aria-label]="'Nombre d\'achats de ' + line.product.name"
+                                    >
+                                        <button
+                                            type="button"
+                                            class="step-btn"
+                                            aria-label="Un de moins"
+                                            [disabled]="line.packs <= 1"
+                                            (click)="setPacks(line, line.packs - 1)"
+                                        >
+                                            <app-icon name="minus" [size]="16" />
+                                        </button>
+                                        <input
+                                            #packsInput
+                                            class="qty"
+                                            type="text"
+                                            inputmode="numeric"
+                                            autocomplete="off"
+                                            aria-label="Nombre reçu"
+                                            [value]="line.packs"
+                                            (focus)="packsInput.select()"
+                                            (change)="setPacks(line, packsInput.value, packsInput)"
+                                        />
+                                        <button
+                                            type="button"
+                                            class="step-btn"
+                                            aria-label="Un de plus"
+                                            (click)="setPacks(line, line.packs + 1)"
+                                        >
+                                            <app-icon name="plus" [size]="16" />
+                                        </button>
+                                    </div>
+                                    <small class="pack-total">
+                                        × {{ packSize(line) | quantity: line.product.unit }} =
+                                        <strong>{{ line.quantity | quantity: line.product.unit }}</strong>
+                                    </small>
+                                </div>
+                            } @else {
+                                <div
+                                    class="stepper"
+                                    role="group"
+                                    [attr.aria-label]="'Quantité de ' + line.product.name"
                                 >
-                                    <app-icon name="minus" [size]="16" />
-                                </button>
-                                <input
-                                    class="qty"
-                                    type="number"
-                                    inputmode="numeric"
-                                    min="1"
-                                    step="1"
-                                    aria-label="Quantité reçue"
-                                    [value]="line.quantity"
-                                    (change)="setQuantity(line, $any($event.target).value)"
-                                />
-                                <button
-                                    type="button"
-                                    class="step-btn"
-                                    aria-label="Une de plus"
-                                    (click)="setQuantity(line, line.quantity + 1)"
-                                >
-                                    <app-icon name="plus" [size]="16" />
-                                </button>
-                            </div>
+                                    <button
+                                        type="button"
+                                        class="step-btn"
+                                        aria-label="Une de moins"
+                                        [disabled]="line.quantity <= 1"
+                                        (click)="setQuantity(line, line.quantity - 1)"
+                                    >
+                                        <app-icon name="minus" [size]="16" />
+                                    </button>
+                                    <input
+                                        #qtyInput
+                                        class="qty"
+                                        type="text"
+                                        [attr.inputmode]="measured(line) ? 'decimal' : 'numeric'"
+                                        autocomplete="off"
+                                        aria-label="Quantité reçue"
+                                        [value]="plain(line.quantity)"
+                                        (focus)="qtyInput.select()"
+                                        (change)="setQuantity(line, qtyInput.value, qtyInput)"
+                                    />
+                                    @if (measured(line)) {
+                                        <span class="stepper-unit">{{ unitOf(line) }}</span>
+                                    }
+                                    <button
+                                        type="button"
+                                        class="step-btn"
+                                        aria-label="Une de plus"
+                                        (click)="setQuantity(line, line.quantity + 1)"
+                                    >
+                                        <app-icon name="plus" [size]="16" />
+                                    </button>
+                                </div>
+                            }
                             <button
                                 type="button"
                                 class="remove"
@@ -279,8 +342,8 @@
                     <span class="muted">produit{{ lines().length > 1 ? "s" : "" }}</span>
                 </div>
                 <div class="figure">
-                    <strong class="units">+{{ units() }}</strong>
-                    <span class="muted">unité{{ units() > 1 ? "s" : "" }}</span>
+                    <strong class="units">+{{ summary().value }}</strong>
+                    <span class="muted">{{ summary().label }}</span>
                 </div>
             </div>
 

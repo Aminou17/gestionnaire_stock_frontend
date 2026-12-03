@@ -119,13 +119,27 @@ describe("SupplierOrder", () => {
     it("should follow the quantity and the checkbox in the message", async () => {
         await render([alert({}), alert({ id: 2, name: "Foulard", suggested_quantity: 6 })]);
 
-        fixture.componentInstance.step(1, 5);
+        fixture.componentInstance.step(fixture.componentInstance.rows()[0].alert, 5);
         fixture.componentInstance.toggle(2);
         await fixture.whenStable();
         const message = messageOf(whatsapp()!);
 
         expect(message).toContain("- Bazin riche bleu : 15");
         expect(message).not.toContain("Foulard");
+    });
+
+    it("should order a measured product by whole rolls, with its unit", async () => {
+        await render([alert({ unit: "METER", purchase_size: 25, suggested_quantity: 50 })]);
+        const row = () => fixture.componentInstance.rows()[0];
+
+        fixture.componentInstance.step(row().alert, 1);
+        expect(row().quantity).toBe(75);
+        fixture.componentInstance.step(row().alert, -5);
+        expect(row().quantity).toBe(25);
+
+        fixture.componentInstance.setQuantity(row().alert, "37,5");
+        await fixture.whenStable();
+        expect(messageOf(whatsapp()!)).toMatch(/- Bazin riche bleu : 37,5\sm/);
     });
 
     it("should keep a hand-written message until a quantity changes", async () => {
@@ -135,7 +149,7 @@ describe("SupplierOrder", () => {
         await fixture.whenStable();
         expect(messageOf(whatsapp()!)).toBe("Bonjour, j'arrive demain.");
 
-        fixture.componentInstance.step(1, 1);
+        fixture.componentInstance.step(fixture.componentInstance.rows()[0].alert, 1);
         await fixture.whenStable();
         expect(messageOf(whatsapp()!)).toContain("- Bazin riche bleu : 11");
     });
@@ -143,7 +157,7 @@ describe("SupplierOrder", () => {
     it("should never go below 1 and refuse an empty selection", async () => {
         await render([alert({})]);
 
-        fixture.componentInstance.step(1, -50);
+        fixture.componentInstance.step(fixture.componentInstance.rows()[0].alert, -50);
         expect(fixture.componentInstance.rows()[0].quantity).toBe(1);
 
         fixture.componentInstance.toggle(1);

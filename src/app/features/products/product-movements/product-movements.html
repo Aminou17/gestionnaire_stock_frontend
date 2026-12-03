@@ -61,9 +61,9 @@
                         [class.in]="types[movement.type].sign === '+'"
                         [class.out]="types[movement.type].sign !== '+'"
                     >
-                        {{ types[movement.type].sign }}{{ movement.quantity | number }}
+                        {{ types[movement.type].sign }}{{ movement.quantity | quantity: movement.unit }}
                     </strong>
-                    <span class="after muted">Stock : {{ movement.stock_after | number }}</span>
+                    <span class="after muted">Stock : {{ movement.stock_after | quantity: movement.unit }}</span>
                 </li>
             } @empty {
                 <!-- L'employé ne voit que ses propres mouvements : la phrase le dit -->

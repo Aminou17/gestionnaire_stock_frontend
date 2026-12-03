@@ -194,7 +194,7 @@
                                             : (entry.date_creation | date: "d MMM y")
                                     }}
                                 </small>
-                                <strong class="quantity">+{{ entry.quantity }}</strong>
+                                <strong class="quantity">+{{ entry.quantity | quantity: entry.unit }}</strong>
                                 <app-icon name="chevron-right" [size]="16" class="chevron" />
                             </a>
                         </li>

@@ -1,3 +1,5 @@
+import { Unit } from "../../shared/quantity/quantity";
+
 // ENTRY : entrée de stock, SALE : vente, ADJUSTMENT : retour en stock après un remboursement ou un article rendu
 // INVENTORY_GAIN et INVENTORY_LOSS : écart d'un inventaire appliqué au stock
 // MANUAL_GAIN et MANUAL_LOSS : ajustement saisi à la main (casse, perte, produit retrouvé)
@@ -80,6 +82,8 @@ export interface StockMovement {
     id: number;
     product_id: number;
     product_name: string;
+    // Pièce par défaut ; mètre, kg ou litre pour un produit mesuré
+    unit?: Unit;
     // Miniature en data URL, null sans photo
     image?: string | null;
     type: StockMovementType;

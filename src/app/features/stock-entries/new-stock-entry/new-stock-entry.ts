@@ -22,14 +22,31 @@ import { PageHeader } from "../../../layout/page-header/page-header";
 import { Icon } from "../../../shared/icon/icon";
 import { ScanButton } from "../../../shared/scan-button/scan-button";
 import { ToastService } from "../../../shared/toast/toast.service";
+import { QuantityPipe } from "../../../shared/quantity/quantity.pipe";
+import {
+    articleCount,
+    formatQuantity,
+    isMeasured,
+    plainQuantity,
+    quantityError,
+    readQuantity,
+    roundQuantity,
+    unitShort,
+} from "../../../shared/quantity/quantity";
 import { ProductForm } from "../../products/product-form/product-form";
 import { categoryTone, productInitials } from "../../products/product-look";
 
-// Une ligne de la livraison : un produit et la quantité reçue
+// Une ligne de la livraison : un produit et la quantité reçue.
+// packs : nombre d'achats entiers (4 rouleaux de 25 m) ; null quand on saisit le total
 interface EntryLine {
     product: Product;
     quantity: number;
+    packs: number | null;
 }
+
+// Taille d'un achat d'un produit mesuré (rouleau de 25 m), 1 sinon
+const packSize = (product: Product) =>
+    isMeasured(product.unit) ? Number(product.purchase_size) || 1 : 1;
 
 const toId = (value: string | null) => {
     const id = Number(value);
@@ -39,7 +56,7 @@ const toId = (value: string | null) => {
 import { BackLink, injectGoBack } from "../../../shared/back-link/back-link";
 @Component({
     selector: "app-new-stock-entry",
-    imports: [BackLink, PageHeader, Icon, ScanButton, ProductForm],
+    imports: [BackLink, PageHeader, Icon, ScanButton, ProductForm, QuantityPipe],
     templateUrl: "./new-stock-entry.html",
     styleUrl: "./new-stock-entry.css",
 })
@@ -90,7 +107,29 @@ export class NewStockEntry implements AfterViewInit {
         setTimeout(() => this.searchFocused.set(false), 150);
     }
 
-    units = computed(() => this.lines().reduce((sum, line) => sum + line.quantity, 0));
+    // Un produit au mètre compte pour 1, comme dans le panier
+    units = computed(() =>
+        this.lines().reduce((sum, line) => sum + articleCount(line.quantity, line.product.unit), 0),
+    );
+
+    // Résumé : « +100 m » quand tout se compte dans la même unité, sinon le nombre d'unités
+    summary = computed(() => {
+        const lines = this.lines();
+        const unit = lines[0]?.product.unit;
+        if (lines.length > 0 && isMeasured(unit) && lines.every((line) => line.product.unit === unit)) {
+            const total = roundQuantity(lines.reduce((sum, line) => sum + line.quantity, 0));
+            return { value: formatQuantity(total, unit), label: "reçus" };
+        }
+        const units = this.units();
+        return { value: String(units), label: `unité${units > 1 ? "s" : ""}` };
+    });
+
+    protected measured = (line: EntryLine) => isMeasured(line.product.unit);
+    protected packSize = (line: EntryLine) => packSize(line.product);
+    protected plain = plainQuantity;
+    protected unitOf = (line: EntryLine) => unitShort(line.product.unit);
+    protected stockAfter = (line: EntryLine) =>
+        roundQuantity(Number(line.product.theoretical_stock) + line.quantity);
 
     // Fournisseur
 
@@ -130,8 +169,8 @@ export class NewStockEntry implements AfterViewInit {
         const productId = toId(this.route.snapshot.queryParamMap.get("productId"));
         if (!productId) return;
 
-        const quantity = toId(this.route.snapshot.queryParamMap.get("quantity")) ?? 1;
-        this.addById(productId, quantity);
+        const quantity = readQuantity(this.route.snapshot.queryParamMap.get("quantity"));
+        this.addById(productId, quantity && quantity > 0 ? quantity : undefined);
     }
 
     onSearch(value: string) {
@@ -140,19 +179,30 @@ export class NewStockEntry implements AfterViewInit {
         this.searchTimer = setTimeout(() => this.search.set(value), 250);
     }
 
-    // Un produit déjà dans la liste prend une unité de plus au lieu d'une deuxième ligne
-    addProduct(product: Product, quantity = 1) {
+    // Un produit déjà dans la liste prend un achat de plus au lieu d'une deuxième ligne.
+    // Un produit au mètre arrive par rouleaux entiers : 1 rouleau de 25 m au départ
+    addProduct(product: Product, quantity?: number) {
         const lines = this.lines();
         const existing = lines.find((line) => line.product.id === product.id);
+        const size = packSize(product);
 
         if (existing) {
             this.lines.set(
                 lines.map((line) =>
-                    line === existing ? { ...line, quantity: line.quantity + quantity } : line,
+                    line !== existing
+                        ? line
+                        : line.packs !== null
+                          ? this.withPacks(line, line.packs + 1)
+                          : { ...line, quantity: roundQuantity(line.quantity + (quantity ?? size)) },
                 ),
             );
         } else {
-            this.lines.set([...lines, { product, quantity }]);
+            const total = quantity ?? size;
+            const packs = size > 1 && Number.isInteger(roundQuantity(total / size)) ? roundQuantity(total / size) : null;
+            this.lines.set([
+                ...lines,
+                { product, quantity: total, packs: isMeasured(product.unit) && size > 1 ? packs : null },
+            ]);
         }
 
         this.error.set(null);
@@ -186,7 +236,7 @@ export class NewStockEntry implements AfterViewInit {
             });
     }
 
-    private addById(id: number, quantity = 1) {
+    private addById(id: number, quantity?: number) {
         this.productService
             .getProduct(id)
             .pipe(takeUntilDestroyed(this.destroyRef))
@@ -236,9 +286,43 @@ export class NewStockEntry implements AfterViewInit {
         this.addById(id);
     }
 
-    setQuantity(line: EntryLine, value: string | number) {
-        const quantity = Math.max(1, Math.floor(Number(value) || 1));
-        this.lines.update((lines) => lines.map((l) => (l === line ? { ...l, quantity } : l)));
+    // Pièces : un nombre entier ; mètre, kg, litre : jusqu'à 3 décimales. Une saisie invalide garde l'ancienne quantité
+    setQuantity(line: EntryLine, value: string | number, input?: HTMLInputElement) {
+        const quantity = readQuantity(value);
+        if (quantityError(quantity, line.product.unit) || quantity === null) {
+            if (input) input.value = this.plain(line.quantity);
+            return;
+        }
+        this.lines.update((lines) =>
+            lines.map((l) => (l === line ? { ...l, quantity: roundQuantity(quantity) } : l)),
+        );
+    }
+
+    setPacks(line: EntryLine, value: string | number, input?: HTMLInputElement) {
+        const packs = Number(value);
+        if (!Number.isInteger(packs) || packs < 1 || packs * this.packSize(line) > 1000000) {
+            if (input) input.value = String(line.packs);
+            return;
+        }
+        this.lines.update((lines) => lines.map((l) => (l === line ? this.withPacks(l, packs) : l)));
+    }
+
+    // « Les rouleaux sont différents ? Saisir le total » et retour aux rouleaux entiers
+    toggleTotal(line: EntryLine) {
+        const size = this.packSize(line);
+        this.lines.update((lines) =>
+            lines.map((l) =>
+                l !== line
+                    ? l
+                    : l.packs === null
+                      ? this.withPacks(l, Math.max(1, Math.round(l.quantity / size)))
+                      : { ...l, packs: null },
+            ),
+        );
+    }
+
+    private withPacks(line: EntryLine, packs: number): EntryLine {
+        return { ...line, packs, quantity: roundQuantity(packs * packSize(line.product)) };
     }
 
     removeLine(line: EntryLine) {
@@ -334,9 +418,15 @@ export class NewStockEntry implements AfterViewInit {
                 next: () => {
                     this.saving.set(false);
                     this.stockAlerts.alerts.reload();
-                    const units = done.reduce((sum, line) => sum + line.quantity, 0);
+                    const single = done.length === 1 && isMeasured(done[0].product.unit);
+                    const units = done.reduce(
+                        (sum, line) => sum + articleCount(line.quantity, line.product.unit),
+                        0,
+                    );
                     this.toast.show(
-                        `Entrée enregistrée : ${units} unité${units > 1 ? "s" : ""} reçue${units > 1 ? "s" : ""}`,
+                        single
+                            ? `Entrée enregistrée : ${formatQuantity(done[0].quantity, done[0].product.unit)} reçus`
+                            : `Entrée enregistrée : ${units} unité${units > 1 ? "s" : ""} reçue${units > 1 ? "s" : ""}`,
                     );
                     // Le formulaire quitte l'historique : la touche retour ne le rouvre pas
                     this.goBack(this.back.link);

@@ -15,6 +15,17 @@ import { Icon } from "../../../shared/icon/icon";
 import { WhatsappIcon } from "../../../shared/icon/whatsapp-icon";
 import { toWhatsAppLink } from "../../../shared/phone";
 import { productInitials } from "../../products/product-look";
+import { QuantityPipe } from "../../../shared/quantity/quantity.pipe";
+import {
+    articleCount,
+    formatQuantity,
+    isMeasured,
+    plainQuantity,
+    quantityError,
+    readQuantity,
+    roundQuantity,
+    unitShort,
+} from "../../../shared/quantity/quantity";
 
 interface Line {
     selected: boolean;
@@ -23,9 +34,13 @@ interface Line {
 
 const MAX_QUANTITY = 9999;
 
+// Un produit au mètre se commande par achats entiers : + et − ajoutent un rouleau de 25 m
+const stepOf = (alert: LowStockAlert) =>
+    isMeasured(alert.unit) ? Number(alert.purchase_size) || 1 : 1;
+
 @Component({
     selector: "app-supplier-order",
-    imports: [RouterLink, PageHeader, Icon, WhatsappIcon],
+    imports: [RouterLink, PageHeader, Icon, WhatsappIcon, QuantityPipe],
     templateUrl: "./supplier-order.html",
     styleUrl: "./supplier-order.css",
 })
@@ -79,7 +94,14 @@ export class SupplierOrder {
 
     rows = computed(() => this.items().map((alert) => ({ alert, ...this.lines()[alert.id] })));
     chosen = computed(() => this.rows().filter((row) => row.selected && row.quantity > 0));
-    units = computed(() => this.chosen().reduce((sum, row) => sum + row.quantity, 0));
+    units = computed(() =>
+        this.chosen().reduce((sum, row) => sum + articleCount(row.quantity, row.alert.unit), 0),
+    );
+
+    protected stepOf = stepOf;
+    protected measured = (alert: LowStockAlert) => isMeasured(alert.unit);
+    protected unitOf = (alert: LowStockAlert) => unitShort(alert.unit);
+    protected plain = plainQuantity;
 
     // Message modifiable à la main ; changer une quantité le recompose
     private custom = signal<string | null>(null);
@@ -87,7 +109,7 @@ export class SupplierOrder {
 
     private composed = computed(() => {
         const supplier = this.supplier.hasValue() ? this.supplier.value() : null;
-        const lines = this.chosen().map((row) => `- ${row.alert.name} : ${row.quantity}`);
+        const lines = this.chosen().map((row) => `- ${row.alert.name} : ${formatQuantity(row.quantity, row.alert.unit)}`);
         return [
             `Bonjour ${supplier?.contact || supplier?.name || ""},`.replace(" ,", ","),
             this.shopName()
@@ -115,17 +137,25 @@ export class SupplierOrder {
         this.change(id, (line) => ({ ...line, selected: !line.selected }));
     }
 
-    step(id: number, delta: number) {
-        this.change(id, (line) => ({
+    step(alert: LowStockAlert, delta: number) {
+        const size = stepOf(alert);
+        this.change(alert.id, (line) => ({
             ...line,
-            quantity: Math.min(MAX_QUANTITY, Math.max(1, line.quantity + delta)),
+            quantity: roundQuantity(
+                Math.min(MAX_QUANTITY * size, Math.max(size, line.quantity + delta * size)),
+            ),
         }));
     }
 
-    setQuantity(id: number, value: string) {
-        const quantity = Math.floor(Number(value));
-        if (!Number.isFinite(quantity) || quantity < 1) return;
-        this.change(id, (line) => ({ ...line, quantity: Math.min(MAX_QUANTITY, quantity) }));
+    // Une saisie invalide (2,5 pour une pièce, texte) garde l'ancienne quantité
+    setQuantity(alert: LowStockAlert, value: string, input?: HTMLInputElement) {
+        const quantity = readQuantity(value);
+        const line = this.lines()[alert.id];
+        if (quantity === null || quantityError(quantity, alert.unit) || quantity > MAX_QUANTITY * stepOf(alert)) {
+            if (input && line) input.value = plainQuantity(line.quantity);
+            return;
+        }
+        this.change(alert.id, (current) => ({ ...current, quantity: roundQuantity(quantity) }));
     }
 
     private change(id: number, update: (line: Line) => Line) {

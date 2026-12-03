@@ -1,3 +1,5 @@
+import { Unit } from "../../shared/quantity/quantity";
+
 // in_progress : comptage ouvert ; counted : comptage terminé, en attente de l'admin ;
 // applied : stock corrigé ; cancelled : abandonné
 export type InventoryStatus = "in_progress" | "counted" | "applied" | "cancelled";
@@ -37,6 +39,7 @@ export interface InventoryItem {
     id: number;
     productId: number;
     productName: string;
+    unit?: Unit;
     image: string | null;
     actualStock: number | null;
     countedAt: string | null;
@@ -121,7 +124,7 @@ export interface MovementsSince {
         others: MovementTotal;
     };
     productsCount: number;
-    products: { productId: number; productName: string; movements: number; netChange: number }[];
+    products: { productId: number; productName: string; unit?: Unit; movements: number; netChange: number }[];
 }
 
 // Réponse du serveur quand un comptage est déjà ouvert

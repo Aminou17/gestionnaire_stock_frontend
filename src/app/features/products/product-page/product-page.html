@@ -81,10 +81,13 @@
         <div class="tiles">
             <div class="tile">
                 <span class="kpi-label">Prix de vente</span>
-                <strong class="kpi-value">{{ product.sale_price | fcfa }}</strong>
+                <strong class="kpi-value">{{ product.sale_price | formatPrice: product.unit : product.sale_step }}</strong>
                 @if (product.pricing_mode === "NEGOTIABLE") {
                     <span class="kpi-note"
-                        >Minimum {{ product.sale_price - product.max_discount | fcfa }}</span
+                        >Minimum {{
+                            product.sale_price - product.max_discount
+                                | formatPrice: product.unit : product.sale_step
+                        }}</span
                     >
                 }
             </div>
@@ -92,7 +95,7 @@
             <div class="tile stock-tile stock-{{ product.stock_status }}">
                 <span class="kpi-label">En stock</span>
                 <div class="kpi-line">
-                    <strong class="kpi-value">{{ product.theoretical_stock }}</strong>
+                    <strong class="kpi-value">{{ product.theoretical_stock | quantity: product.unit }}</strong>
                     @if (product.stock_status === "OUT_OF_STOCK") {
                         <span class="badge badge-danger">Rupture</span>
                     } @else if (product.stock_status === "LOW") {
@@ -106,21 +109,21 @@
                     </div>
                 }
                 @if (product.effective_min_stock !== null) {
-                    <span class="kpi-note">Seuil d'alerte : {{ product.effective_min_stock }}</span>
+                    <span class="kpi-note">Seuil d'alerte : {{ product.effective_min_stock | quantity: product.unit }}</span>
                 }
             </div>
 
             @if (auth.isAdmin()) {
                 <div class="tile small">
                     <span class="kpi-label">Prix d'achat</span>
-                    <strong class="kpi-small">{{ product.purchase_price | fcfa }}</strong>
+                    <strong class="kpi-small">{{ product.purchase_price ?? 0 | formatPrice: product.unit : product.purchase_size }}</strong>
                 </div>
                 @if (margin(); as margin) {
                     <div class="tile small">
                         <span class="kpi-label">Marge</span>
                         <strong class="kpi-small"
                             >{{ margin.amount > 0 ? "+" : "" }}{{ margin.amount | fcfa }}
-                            <span class="percent">{{ margin.percent }} %</span></strong
+                            <span class="percent">{{ margin.per }}{{ margin.percent }} %</span></strong
                         >
                     </div>
                 }

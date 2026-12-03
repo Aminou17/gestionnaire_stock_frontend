@@ -1,6 +1,10 @@
+import { Unit } from "../../shared/quantity/quantity";
+
 export interface LowStockAlert {
     id: number;
     name: string;
+    // Pièce par défaut ; mètre, kg ou litre pour un produit mesuré
+    unit?: Unit;
     // Miniature du produit, null sans photo
     image?: string | null;
     theoretical_stock: number;
@@ -18,13 +22,17 @@ export interface LowStockAlert {
     last_entry_at: string | null;
     last_entry_quantity: number | null;
     status: "OUT_OF_STOCK" | "LOW";
-    // De quoi tenir un mois de ventes, au moins le double du seuil
+    // De quoi tenir un mois de ventes, au moins le double du seuil ; par achats entiers (rouleaux de 25 m)
     suggested_quantity: number;
+    // Quantité d'un achat (rouleau de 25 m), 1 pour une pièce
+    purchase_size?: number;
 }
 
 export interface SnoozedAlert {
     id: number;
     name: string;
+    // Pièce par défaut ; mètre, kg ou litre pour un produit mesuré
+    unit?: Unit;
     theoretical_stock: number;
     // Date de reprise de l'alerte
     snoozed_until: string;
@@ -37,6 +45,8 @@ export type RotationSpeed = "FAST" | "NORMAL" | "SLOW" | "DORMANT";
 export interface ProductRotation {
     id: number;
     name: string;
+    // Pièce par défaut ; mètre, kg ou litre pour un produit mesuré
+    unit?: Unit;
     // Miniature du produit, null sans photo
     image?: string | null;
     category_name: string | null;

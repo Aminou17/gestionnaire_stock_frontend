@@ -4,6 +4,7 @@ import { Component, ElementRef, inject, input, output, signal, viewChild } from 
 import { Inventory, InventoryItem, ItemReason } from "../../core/stock/inventory.model";
 import { InventoryService } from "../../core/stock/inventory.service";
 import { REASONS } from "./inventory-look";
+import { isMeasured, plainQuantity, readQuantity, unitShort } from "../../shared/quantity/quantity";
 
 // Corriger la quantité comptée d'un produit (administrateur, comptage à valider)
 @Component({
@@ -28,7 +29,7 @@ export class InventoryLineDialog {
 
     open(line: InventoryItem) {
         this.line.set(line);
-        this.value.set(String(line.actualStock ?? ""));
+        this.value.set(plainQuantity(line.actualStock));
         this.reason.set(line.reason);
         this.error.set("");
         this.dialog().nativeElement.showModal();
@@ -48,12 +49,23 @@ export class InventoryLineDialog {
         if (!this.saving()) this.dialog().nativeElement.close();
     }
 
+    measured = () => isMeasured(this.line()?.unit);
+    unitLabel = () => unitShort(this.line()?.unit);
+
+    // Chiffres seulement ; un produit au mètre accepte aussi 3 décimales (98,5)
     onInput(event: Event) {
         const field = event.target as HTMLInputElement;
-        const digits = field.value.replace(/\D/g, "").slice(0, 7);
+        let text = field.value.replace(this.measured() ? /[^\d,.]/g : /\D/g, "");
 
-        field.value = digits;
-        this.value.set(digits);
+        if (this.measured()) {
+            const [whole, ...rest] = text.replace(".", ",").split(",");
+            text = rest.length ? `${whole.slice(0, 7)},${rest.join("").slice(0, 3)}` : whole.slice(0, 7);
+        } else {
+            text = text.slice(0, 7);
+        }
+
+        field.value = text;
+        this.value.set(text);
     }
 
     // La même raison touchée deux fois est effacée
@@ -66,9 +78,9 @@ export class InventoryLineDialog {
 
     save() {
         const line = this.line();
-        if (!line || this.value() === "" || this.saving()) return;
+        const quantity = readQuantity(this.value());
+        if (!line || quantity === null || this.saving()) return;
 
-        const quantity = Number(this.value());
         const reasonChanged = this.hasGap() && this.reason() !== line.reason;
         const id = this.inventory().id;
 

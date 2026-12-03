@@ -133,7 +133,7 @@ describe("NewStockEntry", () => {
         await render({ query: { productId: "3", quantity: "12" } });
 
         expect(component().lines()).toEqual([
-            { product: expect.objectContaining({ id: 3 }), quantity: 12 },
+            { product: expect.objectContaining({ id: 3 }), quantity: 12, packs: null },
         ]);
         expect(component().supplierId()).toBe(1);
         // Stock actuel et stock après l'entrée
@@ -152,6 +152,37 @@ describe("NewStockEntry", () => {
                 .map((line) => line.quantity),
         ).toEqual([2, 1]);
         expect(component().units()).toBe(3);
+    });
+
+    it("should receive a measured product by whole rolls, or by its total", async () => {
+        await render();
+        const bazin = product({ id: 9, name: "Bazin", unit: "METER", purchase_size: 25, sale_step: 3, theoretical_stock: 10 });
+
+        component().addProduct(bazin);
+        component().addProduct(bazin);
+        let line = component().lines()[0];
+        expect(line).toEqual(expect.objectContaining({ packs: 2, quantity: 50 }));
+
+        component().setPacks(line, 4);
+        line = component().lines()[0];
+        expect(line.quantity).toBe(100);
+        await fixture.whenStable();
+        expect(text()).toContain("110 m en stock");
+
+        // Rouleaux de longueurs différentes : on tape le total
+        component().toggleTotal(line);
+        line = component().lines()[0];
+        component().setQuantity(line, "98,5");
+        expect(component().lines()[0]).toEqual(expect.objectContaining({ packs: null, quantity: 98.5 }));
+        // Un produit au mètre compte pour 1 dans le résumé
+        expect(component().units()).toBe(1);
+    });
+
+    it("should refuse a decimal quantity for a piece", async () => {
+        await render();
+        component().addProduct(riz);
+        component().setQuantity(component().lines()[0], "2,5");
+        expect(component().lines()[0].quantity).toBe(1);
     });
 
     it("should add the scanned product, or offer to create it when the code is unknown", async () => {
@@ -181,7 +212,7 @@ describe("NewStockEntry", () => {
         component().submit();
         expect(component().error()).toBe("Ajoutez au moins un produit reçu.");
 
-        component().lines.set([{ product: riz, quantity: 2 }]);
+        component().lines.set([{ product: riz, quantity: 2, packs: null }]);
         component().supplierId.set(null);
         component().submit();
 
@@ -192,8 +223,8 @@ describe("NewStockEntry", () => {
         await render();
         const navigate = vi.spyOn(TestBed.inject(Router), "navigateByUrl").mockResolvedValue(true);
         component().lines.set([
-            { product: riz, quantity: 5 },
-            { product: pagne, quantity: 3 },
+            { product: riz, quantity: 5, packs: null },
+            { product: pagne, quantity: 3, packs: null },
         ]);
         component().supplierId.set(1);
 
@@ -211,8 +242,8 @@ describe("NewStockEntry", () => {
     it("should keep only the products not saved when one entry is refused", async () => {
         await render({ failOn: 4 });
         component().lines.set([
-            { product: riz, quantity: 5 },
-            { product: pagne, quantity: 3 },
+            { product: riz, quantity: 5, packs: null },
+            { product: pagne, quantity: 3, packs: null },
         ]);
         component().supplierId.set(1);
 

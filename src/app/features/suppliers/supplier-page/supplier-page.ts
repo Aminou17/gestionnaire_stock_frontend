@@ -27,9 +27,10 @@ import { BackState, getBackLink } from "../../../core/back-link";
 const PREVIEW_SIZE = 5;
 
 import { injectGoBack } from "../../../shared/back-link/back-link";
+import { QuantityPipe } from "../../../shared/quantity/quantity.pipe";
 @Component({
     selector: "app-supplier-page",
-    imports: [RouterLink, DatePipe, PageHeader, Icon, WhatsappIcon, SupplierForm],
+    imports: [QuantityPipe, RouterLink, DatePipe, PageHeader, Icon, WhatsappIcon, SupplierForm],
     templateUrl: "./supplier-page.html",
     styleUrl: "./supplier-page.css",
 })

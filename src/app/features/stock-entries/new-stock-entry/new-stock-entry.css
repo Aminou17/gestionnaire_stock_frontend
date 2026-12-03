@@ -330,6 +330,45 @@ app-page-header {
     -webkit-appearance: none;
 }
 
+/* Produit au mètre : quantité plus large et unité à côté */
+.qty {
+    min-width: 36px;
+    width: 5ch;
+}
+
+.stepper-unit {
+    margin-left: -4px;
+    padding-right: 4px;
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+}
+
+/* Rouleaux entiers : 4 × 25 m = 100 m */
+.pack-entry {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+.pack-total {
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.pack-total strong {
+    color: var(--text);
+}
+
+.pack-toggle {
+    justify-self: start;
+    text-align: left;
+    margin-top: 2px;
+    font-size: var(--fs-small);
+}
+
 /* Suppression écrite en toutes lettres, en rouge, comme dans le panier */
 .remove {
     display: inline-flex;

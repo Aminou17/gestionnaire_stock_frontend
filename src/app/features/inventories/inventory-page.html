@@ -228,8 +228,8 @@
                                 </button>
                                 @if (expanded() === line.id) {
                                     <p class="detail">
-                                        Le stock est passé de {{ line.stockBefore }} à
-                                        {{ line.stockAfter }}.
+                                        Le stock est passé de {{ line.stockBefore | quantity: line.unit }} à
+                                        {{ line.stockAfter | quantity: line.unit }}.
                                         @if (line.applyNote) {
                                             <span class="muted">{{ line.applyNote }}</span>
                                         }
@@ -267,8 +267,8 @@
         <span class="name">{{ line.productName }}</span>
         <span class="sub muted">
             @if (line.theoreticalStock !== null && !blind()) {
-                {{ line.theoreticalStock }} prévu{{ line.theoreticalStock > 1 ? "s" : "" }},
-                {{ line.actualStock }} compté{{ line.actualStock > 1 ? "s" : "" }}
+                {{ line.theoreticalStock | quantity: line.unit }} prévu{{ line.theoreticalStock > 1 ? "s" : "" }},
+                {{ line.actualStock | quantity: line.unit }} compté{{ line.actualStock > 1 ? "s" : "" }}
                 @if (line.reason) {
                     · {{ reasonText(line.reason) }}
                 }
@@ -280,7 +280,7 @@
 
     @if (blind()) {
         <span class="figure"
-            ><strong class="gap counted">{{ line.actualStock }}</strong></span
+            ><strong class="gap counted">{{ line.actualStock | quantity: line.unit }}</strong></span
         >
     } @else if (line.difference !== null) {
         <span class="figure" title="Perte ou gain">
@@ -289,7 +289,7 @@
                 [class.gain]="line.difference > 0"
                 [class.loss]="line.difference < 0"
                 >{{ line.difference > 0 ? "+" : line.difference < 0 ? "−" : ""
-                }}{{ line.difference < 0 ? -line.difference : line.difference }}</strong
+                }}{{ (line.difference < 0 ? -line.difference : line.difference) | quantity: line.unit }}</strong
             >
         </span>
     }

@@ -30,6 +30,13 @@ import { ScanButton } from "../../shared/scan-button/scan-button";
 import { Pagination, clientPaging } from "../../shared/pagination/pagination";
 import { DaysLeftPipe } from "../../shared/pipes/days-left.pipe";
 import { categoryTone, productInitials } from "../products/product-look";
+import {
+    formatQuantity,
+    plainQuantity,
+    quantityError,
+    readQuantity,
+} from "../../shared/quantity/quantity";
+import { QuantityPipe } from "../../shared/quantity/quantity.pipe";
 
 type View = "all" | "out" | "low";
 
@@ -51,6 +58,7 @@ interface AlertGroup {
 @Component({
     selector: "app-alerts",
     imports: [
+        QuantityPipe,
         RouterLink,
         DatePipe,
         PageHeader,
@@ -263,13 +271,13 @@ export class Alerts {
             (Date.now() - new Date(alert.last_entry_at).getTime()) / 86_400_000,
         );
         const when = days <= 0 ? "aujourd'hui" : days === 1 ? "hier" : `il y a ${days} jours`;
-        return `${when} (+${alert.last_entry_quantity})`;
+        return `${when} (+${formatQuantity(alert.last_entry_quantity, alert.unit)})`;
     }
 
     editThreshold(id: number, current: number) {
         this.rowError.set(null);
         this.editingId.set(id);
-        this.editValue.set(String(current));
+        this.editValue.set(plainQuantity(current));
         // Autofocus ne marche pas sur un champ ajouté après coup
         afterNextRender(
             () =>
@@ -289,10 +297,16 @@ export class Alerts {
         if (this.editingId() !== id || this.busyId() !== null) return;
 
         const value = this.editValue().trim();
-        const minStock = Number(value);
+        const minStock = readQuantity(value);
+        const unit = this.all().find((a) => a.id === id)?.unit ?? "PIECE";
 
-        if (value === "" || !Number.isInteger(minStock) || minStock < 0) {
-            this.rowError.set("Le seuil doit être un nombre entier, 0 ou plus.");
+        // Seuil d'un produit au mètre : 2,5 m accepté ; pièce : nombre entier
+        if (value === "" || minStock === null || quantityError(minStock, unit, true)) {
+            this.rowError.set(
+                unit === "PIECE"
+                    ? "Le seuil doit être un nombre entier, 0 ou plus."
+                    : "Le seuil doit être un nombre, 0 ou plus (3 chiffres après la virgule au maximum).",
+            );
             return;
         }
 

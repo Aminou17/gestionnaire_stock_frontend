@@ -354,9 +354,9 @@
                                 [class.in]="types[movement.type].sign === '+'"
                                 [class.out]="types[movement.type].sign !== '+'"
                             >
-                                {{ types[movement.type].sign }}{{ movement.quantity | number }}
+                                {{ types[movement.type].sign }}{{ movement.quantity | quantity: movement.unit }}
                             </td>
-                            <td class="num stock-after">{{ movement.stock_after | number }}</td>
+                            <td class="num stock-after">{{ movement.stock_after | quantity: movement.unit }}</td>
                             <td>
                                 @if (saleId(movement); as id) {
                                     <a
@@ -491,10 +491,10 @@
                                         [class.out]="types[movement.type].sign !== '+'"
                                     >
                                         {{ types[movement.type].sign
-                                        }}{{ movement.quantity | number }}
+                                        }}{{ movement.quantity | quantity: movement.unit }}
                                     </strong>
                                     <small class="after"
-                                        >Stock : {{ movement.stock_after | number }}</small
+                                        >Stock : {{ movement.stock_after | quantity: movement.unit }}</small
                                     >
                                 </div>
                             </li>

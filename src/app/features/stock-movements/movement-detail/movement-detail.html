@@ -10,13 +10,15 @@
 
             <div class="change">
                 <div class="change-qty" [class.minus]="types[movement.type].sign === '−'">
-                    <strong>{{ types[movement.type].sign }}{{ movement.quantity | number }}</strong>
-                    <small>{{ movement.quantity > 1 ? "unités" : "unité" }}</small>
+                    <strong>{{ types[movement.type].sign }}{{ movement.quantity | quantity: movement.unit }}</strong>
+                    @if ((movement.unit ?? "PIECE") === "PIECE") {
+                        <small>{{ movement.quantity > 1 ? "unités" : "unité" }}</small>
+                    }
                 </div>
                 <div class="change-stock" role="group" aria-label="Stock avant et après">
-                    <span>{{ stockBefore() | number }}</span>
+                    <span>{{ stockBefore() | quantity: movement.unit }}</span>
                     <app-icon name="chevron-right" [size]="16" />
-                    <strong>{{ movement.stock_after | number }}</strong>
+                    <strong>{{ movement.stock_after | quantity: movement.unit }}</strong>
                     <small>en stock</small>
                 </div>
             </div>

@@ -6,6 +6,7 @@ import { Icon } from "../../../shared/icon/icon";
 import { IconName } from "../../../shared/icon/icons";
 import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
 import { Activity, ActivityType } from "../dashboard.model";
+import { QuantityPipe } from "../../../shared/quantity/quantity.pipe";
 
 const DISPLAY: Record<ActivityType, { icon: IconName; tone: string }> = {
     SALE: { icon: "arrow-up-right", tone: "success" },
@@ -17,7 +18,7 @@ const DISPLAY: Record<ActivityType, { icon: IconName; tone: string }> = {
 
 @Component({
     selector: "app-recent-activity",
-    imports: [RouterLink, FcfaPipe, Icon],
+    imports: [QuantityPipe, RouterLink, FcfaPipe, Icon],
     templateUrl: "./recent-activity.html",
     styleUrl: "./recent-activity.css",
 })

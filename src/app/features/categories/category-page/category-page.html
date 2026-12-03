@@ -163,9 +163,9 @@
                                     }
                                 </span>
                                 <span class="preview-name clamp-2">{{ product.name }}</span>
-                                <small class="muted">{{ product.sale_price | fcfa }}</small>
+                                <small class="muted">{{ product.sale_price | formatPrice: product.unit : product.sale_step }}</small>
                                 <strong class="stock-{{ product.stock_status }}">
-                                    {{ product.theoretical_stock }}
+                                    {{ product.theoretical_stock | quantity: product.unit }}
                                 </strong>
                                 <app-icon name="chevron-right" [size]="16" class="chevron" />
                             </a>

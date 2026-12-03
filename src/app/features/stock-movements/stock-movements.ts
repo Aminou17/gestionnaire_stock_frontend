@@ -40,6 +40,7 @@ import { ExportMenu } from "../../shared/export-menu/export-menu";
 import { Icon } from "../../shared/icon/icon";
 import { Pagination, storedPageSize } from "../../shared/pagination/pagination";
 import { PeriodFilter, PeriodRange } from "../../shared/period-filter/period-filter";
+import { QuantityPipe } from "../../shared/quantity/quantity.pipe";
 
 // Petite icône de type dans le coin de la miniature (téléphone)
 const TYPE_ICONS = {
@@ -60,6 +61,7 @@ const toId = (value: string | null) => {
 @Component({
     selector: "app-stock-movements",
     imports: [
+        QuantityPipe,
         RouterLink,
         DatePipe,
         DecimalPipe,

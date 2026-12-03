@@ -46,6 +46,8 @@ import { ToastService } from "../../shared/toast/toast.service";
 import { NeedsNetwork } from "../../shared/needs-network/needs-network";
 import { OfflineEmpty } from "../../shared/offline-empty/offline-empty";
 import { EmptyState } from "../../shared/empty-state/empty-state";
+import { QuantityPipe } from "../../shared/quantity/quantity.pipe";
+import { FormatPricePipe } from "../../shared/quantity/format-price.pipe";
 
 const VIEW_KEY = "products-view";
 
@@ -68,6 +70,8 @@ const toStockStatus = (value: string | null): StockStatus | null =>
 @Component({
     selector: "app-products",
     imports: [
+        FormatPricePipe,
+        QuantityPipe,
         BarcodeScanner,
         NgTemplateOutlet,
         RouterLink,

@@ -14,11 +14,12 @@ import {
     saleId,
 } from "../../../core/stock/stock-movement.model";
 import { Icon } from "../../../shared/icon/icon";
+import { QuantityPipe } from "../../../shared/quantity/quantity.pipe";
 
 // Fenêtre de détail d'un mouvement, utilisée par la liste et par la fiche produit
 @Component({
     selector: "app-movement-detail",
-    imports: [RouterLink, DatePipe, DecimalPipe, Icon],
+    imports: [QuantityPipe, RouterLink, DatePipe, DecimalPipe, Icon],
     templateUrl: "./movement-detail.html",
     styleUrl: "./movement-detail.css",
 })

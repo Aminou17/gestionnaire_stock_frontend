@@ -215,7 +215,7 @@
                                         } @else {
                                             <span class="status">
                                                 <span class="sr-only">Stock faible,</span>
-                                                Stock : {{ alert.theoretical_stock }}
+                                                Stock : {{ alert.theoretical_stock | quantity: alert.unit }}
                                             </span>
                                         }
                                         @if (alert.category_name) {
@@ -228,7 +228,7 @@
                                     class="order"
                                     title="De quoi tenir un mois de ventes, au moins le double du seuil"
                                 >
-                                    <strong>+{{ alert.suggested_quantity }}</strong>
+                                    <strong>+{{ alert.suggested_quantity | quantity: alert.unit }}</strong>
                                     <span>À commander</span>
                                 </p>
 
@@ -325,7 +325,7 @@
                                                         "
                                                     >
                                                         <app-icon name="edit" [size]="18" />
-                                                        Modifier le seuil ({{ alert.min_stock }})
+                                                        Modifier le seuil ({{ alert.min_stock | quantity: alert.unit }})
                                                     </button>
                                                     <p class="menu-label">Mettre en sourdine</p>
                                                     <div class="snooze-options">
@@ -350,9 +350,9 @@
                                         <label [for]="'seuil-' + alert.id">Nouveau seuil</label>
                                         <input
                                             class="input threshold-input"
-                                            type="number"
-                                            min="0"
-                                            inputmode="numeric"
+                                            type="text"
+                                            autocomplete="off"
+                                            [attr.inputmode]="alert.unit && alert.unit !== 'PIECE' ? 'decimal' : 'numeric'"
                                             [id]="'seuil-' + alert.id"
                                             [value]="editValue()"
                                             (input)="editValue.set($any($event.target).value)"
@@ -414,7 +414,7 @@
                             >{{ item.name }}</a
                         >
                         <span class="meta">
-                            Stock : {{ item.theoretical_stock }} · reprise le
+                            Stock : {{ item.theoretical_stock | quantity: item.unit }} · reprise le
                             {{ item.snoozed_until | date: "dd/MM/yyyy" }}
                         </span>
                     </div>

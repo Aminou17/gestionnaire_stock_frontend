@@ -2,10 +2,11 @@ import { Component, computed, input, output } from "@angular/core";
 import { RouterLink } from "@angular/router";
 
 import { LowStockAlert } from "../../../core/stock/low-stock-alert.model";
+import { QuantityPipe } from "../../../shared/quantity/quantity.pipe";
 
 @Component({
     selector: "app-stock-alerts",
-    imports: [RouterLink],
+    imports: [QuantityPipe, RouterLink],
     templateUrl: "./stock-alerts.html",
     styleUrl: "./stock-alerts.css",
 })

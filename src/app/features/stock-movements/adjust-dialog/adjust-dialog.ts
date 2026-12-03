@@ -19,6 +19,16 @@ import { StockMovementService } from "../../../core/stock/stock-movement.service
 import { Icon } from "../../../shared/icon/icon";
 import { ScanButton } from "../../../shared/scan-button/scan-button";
 import { productInitials } from "../../products/product-look";
+import { QuantityPipe } from "../../../shared/quantity/quantity.pipe";
+import {
+    formatQuantity,
+    isMeasured,
+    plainQuantity,
+    quantityError,
+    readQuantity,
+    roundQuantity,
+    unitShort,
+} from "../../../shared/quantity/quantity";
 
 // Couleur de la pastille de chaque motif
 const REASON_TONES: Record<string, string> = {
@@ -33,7 +43,7 @@ const REASON_TONES: Record<string, string> = {
 
 @Component({
     selector: "app-adjust-dialog",
-    imports: [Icon, ScanButton],
+    imports: [Icon, ScanButton, QuantityPipe],
     templateUrl: "./adjust-dialog.html",
     styleUrl: "./adjust-dialog.css",
 })
@@ -55,7 +65,11 @@ export class AdjustDialog {
     search = signal("");
     // Vide au départ : c'est l'utilisateur qui choisit retirer ou ajouter
     direction = signal<AdjustmentDirection | null>(null);
-    quantity = signal<number | null>(null);
+    // Texte tapé (2,5 accepté pour un produit au mètre) et nombre lu
+    quantityText = signal("");
+    quantity = computed(() => readQuantity(this.quantityText()));
+    measured = computed(() => isMeasured(this.product()?.unit));
+    unitShort = computed(() => unitShort(this.product()?.unit));
     reason = signal("");
     note = signal("");
     reasonOpen = signal(false);
@@ -78,10 +92,16 @@ export class AdjustDialog {
     });
     results = computed(() => (this.products.hasValue() ? this.products.value().data : []));
 
-    validQuantity = computed(() => {
-        const quantity = this.quantity();
-        return quantity !== null && Number.isInteger(quantity) && quantity >= 1;
-    });
+    validQuantity = computed(
+        () => quantityError(this.quantity(), this.product()?.unit ?? "PIECE") === null,
+    );
+
+    // 2,5 pour une pièce, ou 4 décimales : le message dit pourquoi
+    quantityProblem = computed(() =>
+        this.quantityText().trim() && !this.validQuantity()
+            ? quantityError(this.quantity(), this.product()?.unit ?? "PIECE")
+            : null,
+    );
 
     // Une perte ne peut pas dépasser le stock
     tooMany = computed(() => {
@@ -98,7 +118,7 @@ export class AdjustDialog {
         const product = this.product();
         if (!product || !this.validQuantity()) return null;
         const change = this.direction() === "gain" ? this.quantity()! : -this.quantity()!;
-        return product.theoretical_stock + change;
+        return roundQuantity(product.theoretical_stock + change);
     });
 
     // Un motif ou une note suffit pour enregistrer
@@ -128,6 +148,7 @@ export class AdjustDialog {
         if (this.saving() || this.canSubmit()) return "";
         if (!this.product()) return "Choisissez un produit";
         if (!this.direction()) return "Dites si vous retirez ou ajoutez du stock";
+        if (this.quantityProblem()) return "";
         if (!this.validQuantity()) return "Indiquez la quantité";
         if (this.tooMany()) return "";
         return "Choisissez un motif ou écrivez une note";
@@ -140,7 +161,7 @@ export class AdjustDialog {
         const action = gain ? "Ajouter" : "Retirer";
         const target = gain ? "au stock" : "du stock";
         return this.validQuantity()
-            ? `${action} ${this.quantity()} ${target}`
+            ? `${action} ${formatQuantity(this.quantity(), this.product()?.unit)} ${target}`
             : `${action} ${target}`;
     });
 
@@ -160,7 +181,7 @@ export class AdjustDialog {
         this.product.set(product);
         this.search.set("");
         this.direction.set(preset.direction ?? null);
-        this.quantity.set(preset.quantity ?? null);
+        this.quantityText.set(plainQuantity(preset.quantity ?? null));
         this.reason.set(preset.reason ?? "");
         this.note.set("");
         this.reasonOpen.set(false);
@@ -225,11 +246,12 @@ export class AdjustDialog {
 
     // Boutons moins et plus : la quantité part de 1 et ne descend pas en dessous
     step(change: number) {
-        this.quantity.set(Math.max(1, (this.quantity() ?? 0) + change));
+        const current = this.validQuantity() ? this.quantity()! : 0;
+        this.quantityText.set(plainQuantity(Math.max(1, roundQuantity(current + change))));
     }
 
     setQuantity(value: string) {
-        this.quantity.set(value === "" ? null : Number(value));
+        this.quantityText.set(value);
     }
 
     submit() {
@@ -258,7 +280,7 @@ export class AdjustDialog {
                     this.saving.set(false);
                     this.dialog().nativeElement.close();
                     this.saved.emit(
-                        `Stock ajusté : ${direction === "gain" ? "+" : "−"}${quantity} « ${product.name} ».`,
+                        `Stock ajusté : ${direction === "gain" ? "+" : "−"}${formatQuantity(quantity, product.unit)} « ${product.name} ».`,
                     );
                 },
                 error: (err: HttpErrorResponse) => {

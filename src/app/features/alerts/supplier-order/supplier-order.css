@@ -249,3 +249,12 @@ textarea.input {
         display: none;
     }
 }
+
+/* Produit au mètre : unité à côté de la quantité */
+.stepper-unit {
+    margin-left: -4px;
+    padding-right: 4px;
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+}

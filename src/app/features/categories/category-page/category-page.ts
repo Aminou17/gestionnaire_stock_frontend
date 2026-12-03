@@ -25,6 +25,8 @@ import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
 import { ProductForm } from "../../products/product-form/product-form";
 import { categoryTone, productInitials } from "../../products/product-look";
 import { BackState, getBackLink } from "../../../core/back-link";
+import { QuantityPipe } from "../../../shared/quantity/quantity.pipe";
+import { FormatPricePipe } from "../../../shared/quantity/format-price.pipe";
 
 // Nombre de produits montrés directement sur la fiche
 const PREVIEW_SIZE = 5;
@@ -40,6 +42,8 @@ const CHANGE_LABELS: Record<string, string> = {
 @Component({
     selector: "app-category-page",
     imports: [
+        FormatPricePipe,
+        QuantityPipe,
         RouterLink,
         DatePipe,
         ReactiveFormsModule,

@@ -16,13 +16,14 @@ import { SecurityAlertService } from "../../core/audit/security-alert.service";
 import { LowStockAlertService } from "../../core/stock/low-stock-alert.service";
 import { Icon } from "../../shared/icon/icon";
 import { getActivityLabel } from "../../shared/activity-label";
+import { QuantityPipe } from "../../shared/quantity/quantity.pipe";
 
 const MAX_PRODUCTS = 4;
 
 // Cloche de l'administrateur : ce qui demande son attention (stock et sécurité)
 @Component({
     selector: "app-notifications",
-    imports: [RouterLink, Icon],
+    imports: [QuantityPipe, RouterLink, Icon],
     templateUrl: "./notifications.html",
     styleUrl: "./notifications.css",
     host: {

@@ -72,33 +72,37 @@
                                         ? "En rupture"
                                         : "Stock faible"
                                 }}</span>
-                                · stock : {{ row.alert.theoretical_stock }} · seuil
-                                {{ row.alert.min_stock }}
+                                · stock : {{ row.alert.theoretical_stock | quantity: row.alert.unit }} · seuil
+                                {{ row.alert.min_stock | quantity: row.alert.unit }}
                             </span>
                         </div>
                         <div class="stepper" [class.disabled]="!row.selected">
                             <button
                                 type="button"
                                 aria-label="Une de moins"
-                                [disabled]="!row.selected || row.quantity <= 1"
-                                (click)="step(row.alert.id, -1)"
+                                [disabled]="!row.selected || row.quantity <= stepOf(row.alert)"
+                                (click)="step(row.alert, -1)"
                             >
                                 <app-icon name="minus" [size]="16" />
                             </button>
                             <input
-                                type="number"
-                                inputmode="numeric"
-                                min="1"
-                                [value]="row.quantity"
+                                #qtyInput
+                                type="text"
+                                [attr.inputmode]="measured(row.alert) ? 'decimal' : 'numeric'"
+                                autocomplete="off"
+                                [value]="plain(row.quantity)"
                                 [disabled]="!row.selected"
                                 [attr.aria-label]="'Quantité de ' + row.alert.name"
-                                (change)="setQuantity(row.alert.id, $any($event.target).value)"
+                                (change)="setQuantity(row.alert, qtyInput.value, qtyInput)"
                             />
+                            @if (measured(row.alert)) {
+                                <span class="stepper-unit">{{ unitOf(row.alert) }}</span>
+                            }
                             <button
                                 type="button"
                                 aria-label="Une de plus"
                                 [disabled]="!row.selected"
-                                (click)="step(row.alert.id, 1)"
+                                (click)="step(row.alert, 1)"
                             >
                                 <app-icon name="plus" [size]="16" />
                             </button>

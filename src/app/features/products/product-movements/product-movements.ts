@@ -16,11 +16,12 @@ import {
 import { StockMovementService } from "../../../core/stock/stock-movement.service";
 import { NetworkService } from "../../../core/offline/network.service";
 import { AuthService } from "../../../core/auth/auth.service";
+import { QuantityPipe } from "../../../shared/quantity/quantity.pipe";
 
 // Derniers mouvements d'un produit, en bas de sa fiche
 @Component({
     selector: "app-product-movements",
-    imports: [RouterLink, DatePipe, DecimalPipe, MovementDetail],
+    imports: [QuantityPipe, RouterLink, DatePipe, DecimalPipe, MovementDetail],
     templateUrl: "./product-movements.html",
     styleUrl: "./product-movements.css",
 })

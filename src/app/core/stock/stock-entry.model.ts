@@ -1,7 +1,11 @@
+import { Unit } from "../../shared/quantity/quantity";
+
 export interface StockEntry {
     id: number;
     product_id: number;
     product_name: string;
+    // Pièce par défaut ; mètre, kg ou litre pour un produit mesuré
+    unit?: Unit;
     // Miniature en data URL, null sans photo
     image?: string | null;
     supplier_id: number;

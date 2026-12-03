@@ -322,6 +322,17 @@
     align-items: center;
 }
 
+/* Produit au mètre : l'unité entre la quantité et le bouton plus */
+.stepper:has(.stepper-unit) {
+    grid-template-columns: 40px 72px auto 40px;
+}
+
+.stepper-unit {
+    margin-left: -4px;
+    color: var(--text-muted);
+    font-weight: var(--fw-semibold);
+}
+
 .step {
     height: 40px;
     border: 1px solid var(--border);

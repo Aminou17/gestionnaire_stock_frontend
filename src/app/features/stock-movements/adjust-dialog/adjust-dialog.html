@@ -36,7 +36,7 @@
                         </button>
                     </span>
                     <span class="chosen-stock">
-                        <strong>{{ chosen.theoretical_stock }}</strong>
+                        <strong>{{ chosen.theoretical_stock | quantity: chosen.unit }}</strong>
                         <small>en stock</small>
                     </span>
                 </div>
@@ -81,15 +81,17 @@
                                 <input
                                     id="adjust-quantity"
                                     class="quantity-input"
-                                    type="number"
-                                    inputmode="numeric"
-                                    min="1"
-                                    step="1"
+                                    type="text"
+                                    [attr.inputmode]="measured() ? 'decimal' : 'numeric'"
+                                    autocomplete="off"
                                     placeholder="0"
-                                    [class.invalid]="tooMany()"
-                                    [value]="quantity() ?? ''"
+                                    [class.invalid]="tooMany() || !!quantityProblem()"
+                                    [value]="quantityText()"
                                     (input)="setQuantity($any($event.target).value)"
                                 />
+                                @if (measured()) {
+                                    <span class="stepper-unit">{{ unitShort() }}</span>
+                                }
                                 <button
                                     type="button"
                                     class="step"
@@ -101,17 +103,19 @@
                             </div>
                         </div>
 
-                        @if (tooMany()) {
+                        @if (quantityProblem(); as problem) {
+                            <p class="preview error" role="alert">{{ problem }}</p>
+                        } @else if (tooMany()) {
                             <p class="preview error" role="alert">
-                                Il n'y a que {{ chosen.theoretical_stock }} en stock.
+                                Il n'y a que {{ chosen.theoretical_stock | quantity: chosen.unit }} en stock.
                             </p>
                         } @else if (stockAfter() !== null) {
                             <p class="preview" [class.loss]="direction() === 'loss'">
                                 <span>Stock après l'ajustement</span>
                                 <strong>
-                                    {{ chosen.theoretical_stock }}
+                                    {{ chosen.theoretical_stock | quantity: chosen.unit }}
                                     <app-icon name="chevron-right" [size]="14" />
-                                    {{ stockAfter() }}
+                                    {{ stockAfter() | quantity: chosen.unit }}
                                 </strong>
                             </p>
                         }
@@ -196,7 +200,7 @@
                                         }
                                     </span>
                                     <span class="result-name clamp-2">{{ result.name }}</span>
-                                    <span class="result-stock">{{ result.theoretical_stock }}</span>
+                                    <span class="result-stock">{{ result.theoretical_stock | quantity: result.unit }}</span>
                                 </button>
                             </li>
                         } @empty {

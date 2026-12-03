@@ -33,6 +33,7 @@ import { InventoryLineDialog } from "./inventory-line-dialog";
 import { STATUS_TONES, heroSentence, reasonLabel } from "./inventory-look";
 import { InventoryStatusBadge } from "./inventory-status";
 import { InventoryThumb } from "./inventory-thumb";
+import { QuantityPipe } from "../../shared/quantity/quantity.pipe";
 
 // Un inventaire ne contient que les produits choisis : une seule page suffit
 const MAX_LINES = 500;
@@ -40,6 +41,7 @@ const MAX_LINES = 500;
 @Component({
     selector: "app-inventory-page",
     imports: [
+        QuantityPipe,
         DatePipe,
         NgTemplateOutlet,
         RouterLink,

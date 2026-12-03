@@ -22,10 +22,15 @@ import { categoryTone, marginPercent, productInitials } from "../product-look";
 import { ToastService } from "../../../shared/toast/toast.service";
 import { NeedsNetwork } from "../../../shared/needs-network/needs-network";
 import { OfflineEmpty } from "../../../shared/offline-empty/offline-empty";
+import { QuantityPipe } from "../../../shared/quantity/quantity.pipe";
+import { formatQuantity, isMeasured } from "../../../shared/quantity/quantity";
+import { FormatPricePipe } from "../../../shared/quantity/format-price.pipe";
 
 @Component({
     selector: "app-product-page",
     imports: [
+        FormatPricePipe,
+        QuantityPipe,
         NgTemplateOutlet,
         PageHeader,
         Icon,
@@ -86,7 +91,13 @@ export class ProductPage {
         const product = this.data();
         const percent = product ? marginPercent(product.sale_price, product.purchase_price) : null;
         if (!product || percent === null) return null;
-        return { amount: product.sale_price - (product.purchase_price ?? 0), percent };
+        // Produit au mètre : marge sur le pas de vente (3 m), comme dans le formulaire
+        const step = isMeasured(product.unit) ? Number(product.sale_step) || 1 : 1;
+        return {
+            amount: Math.round((product.sale_price - (product.purchase_price ?? 0)) * step),
+            per: isMeasured(product.unit) ? `/ ${formatQuantity(step, product.unit)} · ` : "",
+            percent,
+        };
     });
 
     // Jauge du stock : le trait au milieu marque le seuil d'alerte, la barre est pleine au double du seuil

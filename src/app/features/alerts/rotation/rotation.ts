@@ -11,6 +11,7 @@ import { Pagination, clientPaging } from "../../../shared/pagination/pagination"
 import { PhotoZoom } from "../../../shared/photo-zoom/photo-zoom";
 import { DaysLeftPipe } from "../../../shared/pipes/days-left.pipe";
 import { categoryTone, productInitials } from "../../products/product-look";
+import { QuantityPipe } from "../../../shared/quantity/quantity.pipe";
 
 // CLEAR : en stock et sans vente depuis 60 jours, à solder
 type View = "all" | RotationSpeed | "CLEAR";
@@ -37,7 +38,7 @@ const labels: Record<RotationSpeed, string> = {
 
 @Component({
     selector: "app-rotation",
-    imports: [RouterLink, PageHeader, Icon, PhotoZoom, DaysLeftPipe, Pagination],
+    imports: [QuantityPipe, RouterLink, PageHeader, Icon, PhotoZoom, DaysLeftPipe, Pagination],
     templateUrl: "./rotation.html",
     styleUrl: "./rotation.css",
 })
