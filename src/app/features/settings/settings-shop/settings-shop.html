@@ -187,6 +187,39 @@
                             Ajouté aux numéros saisis sans indicatif.
                         </small>
                     </div>
+
+                    <div class="field">
+                        <label for="shop-time-zone">Fuseau horaire</label>
+                        <select
+                            id="shop-time-zone"
+                            class="input"
+                            formControlName="timeZone"
+                            aria-describedby="shop-time-zone-help"
+                        >
+                            @for (group of timeZoneGroups(); track group.label) {
+                                <optgroup [label]="group.label">
+                                    @for (zone of group.zones; track zone.value) {
+                                        <option [value]="zone.value">{{ zone.label }}</option>
+                                    }
+                                </optgroup>
+                            }
+                        </select>
+                        @if (suggestedZone(); as zone) {
+                            <p class="code-hint">
+                                Cet appareil est à l'heure de {{ zoneCity(zone) }}.
+                                <button
+                                    type="button"
+                                    class="link-btn"
+                                    (click)="useSuggestedZone(zone)"
+                                >
+                                    Utiliser {{ zoneCity(zone) }}
+                                </button>
+                            </p>
+                        }
+                        <small id="shop-time-zone-help" class="muted">
+                            Il est {{ shopTime() }} à la boutique. La journée de caisse et les bilans suivent cette heure.
+                        </small>
+                    </div>
                 </div>
             </section>
 

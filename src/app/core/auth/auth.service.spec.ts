@@ -279,4 +279,17 @@ describe("AuthService", () => {
         expect(localStorage.getItem("token")).toBe(token);
         expect(service.isOwner()).toBe(true);
     });
+
+    it("envoie le fuseau de l'appareil à l'inscription", () => {
+        setup();
+        const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+        service
+            .register({ website: "", elapsedMs: 5000 } as Parameters<AuthService["register"]>[0])
+            .subscribe();
+
+        const req = httpMock.expectOne("/api/auth/register");
+        expect(req.request.body.timeZone).toBe(zone);
+        req.flush({ message: "Boutique créée.", verificationRequired: true, email: "a@b.c" });
+    });
 });

@@ -22,6 +22,13 @@ import { ShopSettings } from "../../../core/shop/shop-settings.model";
 import { ShopSettingsService } from "../../../core/shop/shop-settings.service";
 import { PageHeader } from "../../../layout/page-header/page-header";
 import { COUNTRY_NAMES, countryName } from "../../../shared/country-codes";
+import {
+    DEFAULT_TIME_ZONE,
+    deviceTimeZone,
+    timeZoneGroups,
+    zoneCity,
+    zoneTime,
+} from "../../../shared/time-zones";
 import { Icon } from "../../../shared/icon/icon";
 import { errorText } from "../error-text";
 import { LogoResizerService } from "../logo-resizer.service";
@@ -57,7 +64,23 @@ export class SettingsShop implements HasUnsavedChanges {
         rccm: ["", Validators.maxLength(50)],
         defaultCountryCode: ["", [Validators.required, Validators.pattern(/^[1-9][0-9]{0,3}$/)]],
         receiptFooter: ["", Validators.maxLength(300)],
+        timeZone: [DEFAULT_TIME_ZONE, Validators.required],
     });
+
+    // Liste des fuseaux, avec celui déjà enregistré s'il manque à cet appareil
+    timeZoneGroups = computed(() =>
+        timeZoneGroups(this.settings.hasValue() ? [this.settings.value().time_zone ?? ""] : []),
+    );
+
+    shopTime = computed(() => zoneTime(this.values().timeZone));
+
+    // L'appareil n'est pas réglé sur le fuseau choisi : on propose le sien
+    suggestedZone = computed(() => {
+        const device = deviceTimeZone();
+        return device && device !== this.values().timeZone ? device : null;
+    });
+
+    zoneCity = zoneCity;
 
     // Le préfixe se règle dans la page Ventes : sans lui, l'aperçu montre le numéro simple
     private salesSettings = rxResource({ stream: () => this.salesSettingsService.getSettings() });
@@ -138,6 +161,11 @@ export class SettingsShop implements HasUnsavedChanges {
         }
         return null;
     });
+
+    useSuggestedZone(zone: string) {
+        this.form.controls.timeZone.setValue(zone);
+        this.form.controls.timeZone.markAsDirty();
+    }
 
     useSuggestedCode(code: string) {
         this.form.controls.defaultCountryCode.setValue(code);
@@ -270,6 +298,7 @@ export class SettingsShop implements HasUnsavedChanges {
             rccm: settings.rccm ?? "",
             defaultCountryCode: settings.default_country_code ?? "242",
             receiptFooter: settings.receipt_footer ?? "",
+            timeZone: settings.time_zone ?? DEFAULT_TIME_ZONE,
         });
     }
 }

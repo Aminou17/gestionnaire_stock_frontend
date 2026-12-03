@@ -12,6 +12,8 @@ export interface ShopSettings {
     logo: string | null;
     // Chiffres seuls, sans + (242, 226)
     default_country_code: string;
+    // Fuseau horaire (ex. Africa/Ouagadougou) : la journée de caisse et les bilans suivent son heure
+    time_zone?: string;
     updated_at: string | null;
     // Fin de l'essai gratuit ; absent ou null : pas d'essai en cours
     trial_ends_at?: string | null;
@@ -29,4 +31,5 @@ export interface ShopSettingsInput {
     rccm: string;
     receiptFooter: string;
     defaultCountryCode?: string;
+    timeZone?: string;
 }
