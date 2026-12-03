@@ -519,8 +519,8 @@ describe("SalePage", () => {
         });
 
         const receipt = el.querySelector(".receipt")!.textContent!.replace(/\s+/g, " ");
-        expect(receipt).toContain("Espèces");
-        expect(receipt).toContain("Mobile Money");
+        expect(receipt).toContain("Payé en espèces");
+        expect(receipt).toContain("Payé par Mobile Money");
         expect(receipt).toContain("Total payé");
         expect(receipt).toContain("Reste à payer");
         expect(receipt).not.toContain("Monnaie rendue");
@@ -545,8 +545,8 @@ describe("SalePage", () => {
         });
 
         const receipt = el.querySelector(".receipt")!.textContent!.replace(/\s+/g, " ");
-        expect(receipt).toContain("12/11 Espèces");
-        expect(receipt).toContain("14/11 Espèces");
+        expect(receipt).toContain("12/11 Payé en espèces");
+        expect(receipt).toContain("14/11 Payé en espèces");
 
         const page = el.querySelector(".payment")!.textContent!.replace(/\s+/g, " ");
         expect(page).toContain("12 November à 12:05 · Espèces");
