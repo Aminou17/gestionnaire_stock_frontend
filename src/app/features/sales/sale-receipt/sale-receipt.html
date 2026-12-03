@@ -21,8 +21,14 @@
                 <span class="on-paper">RCCM {{ info.rccm }}</span>
             }
         }
-        <span class="receipt-meta">Ticket n° {{ ticketNumber() }}</span>
-        <span class="receipt-meta">{{ s.created_at | date: "dd/MM/y 'à' HH:mm" }}</span>
+        @if (returnRow(); as r) {
+            <strong class="receipt-cancelled">TICKET DE RETOUR</strong>
+            <span class="receipt-meta">Sur le ticket n° {{ ticketNumber() }}</span>
+            <span class="receipt-meta">{{ r.created_at | date: "dd/MM/y 'à' HH:mm" }}</span>
+        } @else {
+            <span class="receipt-meta">Ticket n° {{ ticketNumber() }}</span>
+            <span class="receipt-meta">{{ s.created_at | date: "dd/MM/y 'à' HH:mm" }}</span>
+        }
         <!-- Le manager ne voit que ses ventes : son propre nom peut figurer sur son ticket -->
         @if (s.user_name) {
             <span class="receipt-meta on-paper">Servi par {{ s.user_name }}</span>
@@ -33,109 +39,151 @@
         @if (s.customer_phone) {
             <span class="receipt-meta on-paper">Tél. client : {{ s.customer_phone }}</span>
         }
-        @if (s.status === "CANCELLED") {
+        @if (s.status === "CANCELLED" && !returnRow()) {
             <strong class="receipt-cancelled">VENTE REMBOURSÉE</strong>
         }
     </header>
 
-    <div class="receipt-items">
-        @for (item of s.items; track item.id) {
+    @if (returnRow(); as r) {
+        <!-- Ticket de retour : le ticket de la vente, lui, ne change jamais -->
+        <div class="receipt-items">
             <div class="receipt-item">
-                <span class="receipt-name">{{ item.product_name }}</span>
+                <span class="receipt-name">{{ r.product_name }}</span>
                 <p class="receipt-line">
-                    <span>{{ item | priceLine }}</span>
-                    <span>{{ lineTotal(item) | fcfa }}</span>
-                </p>
-                @if (item.discount_amount > 0) {
-                    <span class="receipt-note"
-                        >Remise {{ lineDiscount(item) | fcfa }}</span
+                    <span
+                        >{{ r.quantity | quantity: r.unit }} rendu{{
+                            r.quantity > 1 ? "s" : ""
+                        }}</span
                     >
+                    <span>{{ r.amount | fcfa }}</span>
+                </p>
+                @if (r.reason) {
+                    <span class="receipt-note">Motif : {{ r.reason }}</span>
                 }
             </div>
-        }
-    </div>
-
-    <div class="receipt-sums">
-        <p class="receipt-line on-paper">
-            <span>Articles</span><span>{{ itemsCount() }}</span>
-        </p>
-        @if (discounts() > 0) {
-            <p class="receipt-line">
-                <span>Sous-total</span><span>{{ subtotal() | fcfa }}</span>
+        </div>
+        <div class="receipt-sums">
+            <p class="receipt-line receipt-total">
+                <span>REMBOURSÉ</span><span>{{ r.amount | fcfa }}</span>
             </p>
-            <p class="receipt-line">
-                <span>Remises</span><span>−{{ discounts() | fcfa }}</span>
-            </p>
-        }
-        <p class="receipt-line receipt-total">
-            <span>TOTAL</span><span>{{ s.total | fcfa }}</span>
-        </p>
-        @if (s.payments.length > 0) {
-            <!-- Ordre d'une caisse : ce que le client a donné, puis la monnaie rendue -->
-            @for (payment of s.payments; track payment.id) {
-                @let change = changeOf(payment);
-                @if (s.payments.length > 1 || payment.amount !== s.total || !change) {
-                    <p class="receipt-line">
-                        <span>
-                            @if (s.payments.length > 1) {
-                                {{ payment.created_at | date: "dd/MM" }}
-                            }
-                            {{ payment.payment_method === "MOBILE_MONEY" ? "Mobile Money" : "Espèces" }}</span
-                        ><span>{{ payment.amount | fcfa }}</span>
-                    </p>
-                }
-                @if (change) {
-                    <p class="receipt-line" [class.receipt-sub]="s.payments.length > 1 || payment.amount !== s.total">
-                        <span>Espèces reçues</span><span>{{ payment.amount_received! | fcfa }}</span>
-                    </p>
-                    <p class="receipt-line" [class.receipt-sub]="s.payments.length > 1 || payment.amount !== s.total">
-                        <span>Monnaie rendue</span><span>{{ change | fcfa }}</span>
-                    </p>
-                }
+            @if (r.cash_refunded > 0 && r.other_refunded > 0) {
+                <p class="receipt-line receipt-sub">
+                    <span>En espèces</span><span>{{ r.cash_refunded | fcfa }}</span>
+                </p>
+                <p class="receipt-line receipt-sub">
+                    <span>Autrement</span><span>{{ r.other_refunded | fcfa }}</span>
+                </p>
+            } @else if (r.cash_refunded > 0) {
+                <p class="receipt-line">
+                    <span>En espèces</span><span>{{ r.cash_refunded | fcfa }}</span>
+                </p>
             }
-            @if (s.status === "ACTIVE") {
-                @if (s.payments.length > 1) {
+        </div>
+    } @else {
+        <div class="receipt-items">
+            @for (item of s.items; track item.id) {
+                <div class="receipt-item">
+                    <span class="receipt-name">{{ item.product_name }}</span>
                     <p class="receipt-line">
-                        <span>Total payé</span><span>{{ s.paid_amount | fcfa }}</span>
+                        <span>{{ item | priceLine }}</span>
+                        <span>{{ lineTotal(item) | fcfa }}</span>
                     </p>
+                    @if (item.discount_amount > 0) {
+                        <span class="receipt-note">Remise {{ lineDiscount(item) | fcfa }}</span>
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="receipt-sums">
+            <p class="receipt-line on-paper">
+                <span>Articles</span><span>{{ itemsCount() }}</span>
+            </p>
+            @if (discounts() > 0) {
+                <p class="receipt-line">
+                    <span>Sous-total</span><span>{{ subtotal() | fcfa }}</span>
+                </p>
+                <p class="receipt-line">
+                    <span>Remises</span><span>−{{ discounts() | fcfa }}</span>
+                </p>
+            }
+            <p class="receipt-line receipt-total">
+                <span>TOTAL</span><span>{{ s.total | fcfa }}</span>
+            </p>
+            @if (s.payments.length > 0) {
+                <!-- Ordre d'une caisse : ce que le client a donné, puis la monnaie rendue -->
+                @for (payment of s.payments; track payment.id) {
+                    @let change = changeOf(payment);
+                    @if (s.payments.length > 1 || payment.amount !== s.total || !change) {
+                        <p class="receipt-line">
+                            <span>
+                                @if (s.payments.length > 1) {
+                                    {{ payment.created_at | date: "dd/MM" }}
+                                }
+                                {{
+                                    payment.payment_method === "MOBILE_MONEY"
+                                        ? "Mobile Money"
+                                        : "Espèces"
+                                }}</span
+                            ><span>{{ payment.amount | fcfa }}</span>
+                        </p>
+                    }
+                    @if (change) {
+                        <p
+                            class="receipt-line"
+                            [class.receipt-sub]="
+                                s.payments.length > 1 || payment.amount !== s.total
+                            "
+                        >
+                            <span>Espèces reçues</span
+                            ><span>{{ payment.amount_received! | fcfa }}</span>
+                        </p>
+                        <p
+                            class="receipt-line"
+                            [class.receipt-sub]="
+                                s.payments.length > 1 || payment.amount !== s.total
+                            "
+                        >
+                            <span>Monnaie rendue</span><span>{{ change | fcfa }}</span>
+                        </p>
+                    }
                 }
-                @if (due() > 0 || s.payments.length > 1) {
+                @if (s.status === "ACTIVE") {
+                    @if (s.payments.length > 1) {
+                        <p class="receipt-line">
+                            <span>Total payé</span><span>{{ s.paid_amount | fcfa }}</span>
+                        </p>
+                    }
+                    @if (due() > 0 || s.payments.length > 1) {
+                        <p class="receipt-line receipt-due">
+                            <span>Reste à payer</span><span>{{ due() | fcfa }}</span>
+                        </p>
+                    }
+                }
+            } @else if (s.paid_amount === 0) {
+                <!-- Vente entièrement à crédit : rien n'a été payé -->
+                @if (s.status === "ACTIVE") {
                     <p class="receipt-line receipt-due">
                         <span>Reste à payer</span><span>{{ due() | fcfa }}</span>
                     </p>
                 }
-            }
-        } @else if (s.paid_amount === 0) {
-            <!-- Vente entièrement à crédit : rien n'a été payé -->
-            @if (s.status === "ACTIVE") {
-                <p class="receipt-line receipt-due">
-                    <span>Reste à payer</span><span>{{ due() | fcfa }}</span>
+            } @else if (s.payment_method === "MOBILE_MONEY") {
+                <p class="receipt-line">
+                    <span>Payé par Mobile Money</span><span>{{ s.total | fcfa }}</span>
+                </p>
+            } @else {
+                <!-- Anciennes ventes sans montant saisi : le client a donné le compte juste -->
+                <p class="receipt-line">
+                    <span>Espèces reçues</span
+                    ><span>{{ s.amount_received ?? s.total | fcfa }}</span>
+                </p>
+                <p class="receipt-line">
+                    <span>Monnaie rendue</span
+                    ><span>{{ (s.amount_received ?? s.total) - s.total | fcfa }}</span>
                 </p>
             }
-        } @else if (s.payment_method === "MOBILE_MONEY") {
-            <p class="receipt-line">
-                <span>Payé par Mobile Money</span><span>{{ s.total | fcfa }}</span>
-            </p>
-        } @else {
-            <!-- Anciennes ventes sans montant saisi : le client a donné le compte juste -->
-            <p class="receipt-line">
-                <span>Espèces reçues</span><span>{{ s.amount_received ?? s.total | fcfa }}</span>
-            </p>
-            <p class="receipt-line">
-                <span>Monnaie rendue</span
-                ><span>{{ (s.amount_received ?? s.total) - s.total | fcfa }}</span>
-            </p>
-        }
-        @if (s.status === "ACTIVE" && s.returned_amount > 0) {
-            <!-- Articles rapportés après la vente : remboursés au client -->
-            <p class="receipt-line receipt-return">
-                <span>Retour remboursé</span><span>−{{ s.returned_amount | fcfa }}</span>
-            </p>
-            <p class="receipt-line receipt-total">
-                <span>MONTANT FINAL</span><span>{{ s.total - s.returned_amount | fcfa }}</span>
-            </p>
-        }
-    </div>
+        </div>
+    }
 
     <!-- Le bas du ticket est écrit par l'administrateur dans Paramètres -->
     @if (shop()?.receipt_footer?.trim(); as footer) {

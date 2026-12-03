@@ -310,6 +310,15 @@ describe("SalePage", () => {
         // Le retour apparaît aussi dans l'activité, avec son motif
         expect(el.querySelector(".timeline")!.textContent).toContain("Retour : 1 × Riz");
         expect(el.querySelector(".timeline")!.textContent).toContain("Couleur non conforme");
+
+        // Une partie seulement est rendue ; le ticket de la vente ne change pas, le retour a le sien
+        expect(el.querySelector(".status")!.textContent).toContain("Remboursée en partie");
+        expect(el.querySelector(".print-only")!.textContent).not.toContain("RETOUR");
+        el.querySelector<HTMLButtonElement>(".return-ticket")!.click();
+        await fixture.whenStable();
+        const ticket = el.querySelector(".ticket-paper")!.textContent!.replace(/\s+/g, " ");
+        expect(ticket).toContain("TICKET DE RETOUR");
+        expect(ticket).toContain("REMBOURSÉ");
     });
 
     it("should explain a refunded sale", async () => {
@@ -339,6 +348,9 @@ describe("SalePage", () => {
 
         expect(text()).toContain("Payée");
         expect(text()).toContain("Vente enregistrée");
+        // Le stock est replié dans l'historique : on le déplie
+        el.querySelectorAll<HTMLButtonElement>(".stock-toggle").forEach((button) => button.click());
+        await fixture.whenStable();
         const move = el.querySelector(".timeline .move")!.textContent!.replace(/\s+/g, " ");
         expect(move).toContain("Riz");
         expect(move).toContain("−1 · stock 43 → 42");
@@ -367,6 +379,9 @@ describe("SalePage", () => {
         });
 
         expect(el.querySelector(".timeline")!.textContent).toContain("Vente remboursée");
+        // Le stock est replié dans l'historique : on le déplie
+        el.querySelectorAll<HTMLButtonElement>(".stock-toggle").forEach((button) => button.click());
+        await fixture.whenStable();
         const moves = el.querySelectorAll(".timeline .move");
         expect(moves.length).toBe(1);
         expect(moves[0].textContent!.replace(/\s+/g, " ")).toContain("+1 · stock 42 → 43");
@@ -440,6 +455,9 @@ describe("SalePage", () => {
     it("should open the movement detail when a stock movement is clicked", async () => {
         await render();
 
+        // Le stock est replié dans l'historique : on le déplie
+        el.querySelectorAll<HTMLButtonElement>(".stock-toggle").forEach((button) => button.click());
+        await fixture.whenStable();
         el.querySelector<HTMLButtonElement>(".timeline .move")!.click();
         await fixture.whenStable();
 

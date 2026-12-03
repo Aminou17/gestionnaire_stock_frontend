@@ -61,6 +61,10 @@
     --tone: var(--danger);
 }
 
+.summary.is-partial {
+    --tone: var(--warning);
+}
+
 .summary-top {
     display: flex;
     align-items: center;
@@ -849,4 +853,10 @@ app-page-header {
     .panel {
         padding: 4px 16px 16px;
     }
+}
+
+/* Chaque retour a son ticket, à côté du montant remboursé */
+.return-ticket {
+    flex: none;
+    gap: 6px;
 }

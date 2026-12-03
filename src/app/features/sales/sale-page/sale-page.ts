@@ -157,6 +157,20 @@ export class SalePage {
     net = computed(() => (this.data()?.total ?? 0) - this.returned());
     hasReturns = computed(() => this.returned() > 0 && this.data()?.status !== "CANCELLED");
 
+    // État en haut de la fiche, avec les mots des grands logiciels de caisse
+    state = computed(() => {
+        if (this.data()?.status === "CANCELLED") return "refunded";
+        if (this.due() > 0) return "due";
+        if (this.hasReturns()) return this.net() === 0 ? "refunded" : "partly-refunded";
+        return "paid";
+    });
+    protected stateLabels = {
+        refunded: "Remboursée",
+        "partly-refunded": "Remboursée en partie",
+        due: "Reste à payer",
+        paid: "Payée",
+    } as const;
+
     // Journal : du plus récent au plus ancien, avec le stock rattaché à chaque événement
     timeline = computed<TimelineEvent[]>(() => {
         const sale = this.data();
@@ -300,7 +314,10 @@ export class SalePage {
     });
 
     onPick(id: string) {
-        if (id === "print") this.print();
+        if (id === "print") {
+            this.ticketReturn.set(null);
+            this.print();
+        }
         else if (id === "return-mode") this.returnMode.set(!this.returnMode());
         else if (id === "refund") this.askRefund();
     }
@@ -370,7 +387,17 @@ export class SalePage {
     // Le titre de la page sert de nom au fichier quand on enregistre en PDF
     private ticketDialog = viewChild.required<ElementRef<HTMLDialogElement>>("ticketBox");
 
+    // Ticket affiché et imprimé : celui de la vente, ou celui d'un retour (null : la vente)
+    ticketReturn = signal<SaleReturn | null>(null);
+
     openTicket() {
+        this.ticketReturn.set(null);
+        this.ticketDialog().nativeElement.showModal();
+    }
+
+    // Un retour a son propre ticket : celui de la vente reste tel qu'au jour de la vente
+    openReturnTicket(row: SaleReturn) {
+        this.ticketReturn.set(row);
         this.ticketDialog().nativeElement.showModal();
     }
 
@@ -384,7 +411,9 @@ export class SalePage {
 
     print() {
         const title = document.title;
-        document.title = `Ticket-${this.ticketNumber()}`;
+        document.title = this.ticketReturn()
+            ? `Retour-${this.ticketNumber()}`
+            : `Ticket-${this.ticketNumber()}`;
         window.print();
         document.title = title;
     }

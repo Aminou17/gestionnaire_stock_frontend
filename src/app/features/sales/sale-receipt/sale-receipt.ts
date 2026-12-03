@@ -1,22 +1,25 @@
 import { DatePipe } from "@angular/common";
 import { Component, computed, input } from "@angular/core";
 
-import { SaleDetail, SalePayment } from "../../../core/sales/sale.model";
+import { SaleDetail, SalePayment, SaleReturn } from "../../../core/sales/sale.model";
 import { formatTicketNumber } from "../../../core/sales/ticket-number";
 import { ShopSettings } from "../../../core/shop/shop-settings.model";
 import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
 import { PriceLinePipe } from "../../../shared/quantity/price-line.pipe";
+import { QuantityPipe } from "../../../shared/quantity/quantity.pipe";
 import { articleCount, lineAmount } from "../../../shared/quantity/quantity";
 
 // Ticket de caisse d'une vente : affiché dans l'aperçu et imprimé à l'identique
 @Component({
     selector: "app-sale-receipt",
-    imports: [DatePipe, FcfaPipe, PriceLinePipe],
+    imports: [DatePipe, FcfaPipe, PriceLinePipe, QuantityPipe],
     templateUrl: "./sale-receipt.html",
     styleUrl: "./sale-receipt.css",
 })
 export class SaleReceipt {
     sale = input.required<SaleDetail>();
+    // Un retour d'articles : le ticket devient un ticket de retour, celui de la vente ne change pas
+    returnRow = input<SaleReturn | null>(null);
     // null tant que les paramètres ne sont pas chargés : le nom par défaut suffit
     shop = input<ShopSettings | null>(null);
 

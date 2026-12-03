@@ -52,25 +52,19 @@
         <div class="main">
             <section
                 class="card summary"
-                [class.is-due]="sale.status !== 'CANCELLED' && due() > 0"
-                [class.is-paid]="sale.status !== 'CANCELLED' && due() <= 0"
-                [class.is-refunded]="sale.status === 'CANCELLED'"
+                [class.is-due]="state() === 'due'"
+                [class.is-paid]="state() === 'paid'"
+                [class.is-partial]="state() === 'partly-refunded'"
+                [class.is-refunded]="state() === 'refunded'"
             >
                 <div class="summary-top">
                     <span
                         class="status"
-                        [class.st-due]="sale.status !== 'CANCELLED' && due() > 0"
-                        [class.st-paid]="sale.status !== 'CANCELLED' && due() <= 0"
-                        [class.st-refunded]="sale.status === 'CANCELLED'"
-                        >{{
-                            sale.status === "CANCELLED"
-                                ? "Remboursée"
-                                : due() > 0
-                                  ? "Reste à payer"
-                                  : hasReturns() && net() === 0
-                                    ? "Tout retourné"
-                                    : "Payée"
-                        }}</span
+                        [class.st-due]="state() === 'due'"
+                        [class.st-paid]="state() === 'paid'"
+                        [class.st-partial]="state() === 'partly-refunded'"
+                        [class.st-refunded]="state() === 'refunded'"
+                        >{{ stateLabels[state()] }}</span
                     >
 
                     <strong
@@ -233,6 +227,90 @@
 
             <section class="card sheet">
                 <h2 class="section-title with-icon">
+                    <span class="tone-icon"><app-icon name="package" [size]="18" /></span>
+                    Produits vendus
+                    <!-- Tout sur une seule interpolation : sinon un espace s'invite avant la parenthèse -->
+                    <span class="muted"
+                        >({{ sale.items.length }} {{ sale.items.length > 1 ? "produits" : "produit"
+                        }}{{
+                            itemsCount() !== sale.items.length
+                                ? " · " + itemsCount() + " pièces"
+                                : ""
+                        }})</span
+                    >
+                </h2>
+                <ul class="items">
+                    @for (item of sale.items; track item.id) {
+                        <li>
+                            <span class="thumb av-{{ tone(item.product_name) }}" aria-hidden="true">
+                                @if (item.product_image) {
+                                    <img [src]="item.product_image" alt="" loading="lazy" />
+                                } @else {
+                                    {{ initials(item.product_name) }}
+                                }
+                            </span>
+                            <div class="item-text">
+                                <a
+                                    [routerLink]="['/products', item.product_id]"
+                                    [state]="backState()"
+                                    class="item-name"
+                                    >{{ item.product_name }}</a
+                                >
+                                @if (
+                                    item.quantity !== 1 ||
+                                    measured(item) ||
+                                    item.discount_amount > 0
+                                ) {
+                                    <small class="muted">
+                                        @if (item.quantity !== 1 || measured(item)) {
+                                            {{ item | priceLine }}
+                                        }
+                                        @if (item.discount_amount > 0) {
+                                            {{ item.quantity !== 1 || measured(item) ? "·" : "" }}
+                                            au lieu de {{ item.reference_price | fcfa }}
+                                            ·
+                                            <span class="discount"
+                                                >remise {{ lineDiscount(item) | fcfa }}</span
+                                            >
+                                        }
+                                    </small>
+                                }
+                            </div>
+                            <strong class="item-total">{{ lineTotal(item) | fcfa }}</strong>
+                            @if (returnMode() && canReturn() && returnable(item) > 0) {
+                                <button
+                                    type="button"
+                                    class="link-btn"
+                                    appNeedsNetwork
+                                    (click)="askReturn(item)"
+                                >
+                                    Rendre
+                                </button>
+                            }
+                        </li>
+                    }
+                </ul>
+
+                @if (discounts() > 0) {
+                    <dl class="subtotals">
+                        <div>
+                            <dt>Sous-total</dt>
+                            <dd>{{ subtotal() | fcfa }}</dd>
+                        </div>
+                        <div>
+                            <dt>Remises</dt>
+                            <dd class="discount">−{{ discounts() | fcfa }}</dd>
+                        </div>
+                    </dl>
+                    <div class="total">
+                        <span>Total</span>
+                        <strong>{{ sale.total | fcfa }}</strong>
+                    </div>
+                }
+            </section>
+
+            <section class="card sheet">
+                <h2 class="section-title with-icon">
                     <span class="tone-icon" data-tone="success"
                         ><app-icon name="banknote" [size]="18"
                     /></span>
@@ -332,91 +410,6 @@
                 }
             </section>
 
-            <section class="card sheet">
-                <h2 class="section-title with-icon">
-                    <span class="tone-icon"><app-icon name="package" [size]="18" /></span>
-                    Produits vendus
-                    <!-- Tout sur une seule interpolation : sinon un espace s'invite avant la parenthèse -->
-                    <span class="muted"
-                        >({{ sale.items.length }} {{ sale.items.length > 1 ? "produits" : "produit"
-                        }}{{
-                            itemsCount() !== sale.items.length
-                                ? " · " + itemsCount() + " pièces"
-                                : ""
-                        }})</span
-                    >
-                </h2>
-                <ul class="items">
-                    @for (item of sale.items; track item.id) {
-                        <li>
-                            <span class="thumb av-{{ tone(item.product_name) }}" aria-hidden="true">
-                                @if (item.product_image) {
-                                    <img [src]="item.product_image" alt="" loading="lazy" />
-                                } @else {
-                                    {{ initials(item.product_name) }}
-                                }
-                            </span>
-                            <div class="item-text">
-                                <a
-                                    [routerLink]="['/products', item.product_id]"
-                                    [state]="backState()"
-                                    class="item-name"
-                                    >{{ item.product_name }}</a
-                                >
-                                @if (item.quantity !== 1 || measured(item) || item.discount_amount > 0) {
-                                    <small class="muted">
-                                        @if (item.quantity !== 1 || measured(item)) {
-                                            {{ item | priceLine }}
-                                        }
-                                        @if (item.discount_amount > 0) {
-                                            {{ item.quantity !== 1 || measured(item) ? "·" : "" }}
-                                            au lieu de {{ item.reference_price | fcfa }}
-                                            ·
-                                            <span class="discount"
-                                                >remise
-                                                {{
-                                                    lineDiscount(item) | fcfa
-                                                }}</span
-                                            >
-                                        }
-                                    </small>
-                                }
-                            </div>
-                            <strong class="item-total">{{
-                                lineTotal(item) | fcfa
-                            }}</strong>
-                            @if (returnMode() && canReturn() && returnable(item) > 0) {
-                                <button
-                                    type="button"
-                                    class="link-btn"
-                                    appNeedsNetwork
-                                    (click)="askReturn(item)"
-                                >
-                                    Rendre
-                                </button>
-                            }
-                        </li>
-                    }
-                </ul>
-
-                @if (discounts() > 0) {
-                    <dl class="subtotals">
-                        <div>
-                            <dt>Sous-total</dt>
-                            <dd>{{ subtotal() | fcfa }}</dd>
-                        </div>
-                        <div>
-                            <dt>Remises</dt>
-                            <dd class="discount">−{{ discounts() | fcfa }}</dd>
-                        </div>
-                    </dl>
-                    <div class="total">
-                        <span>Total</span>
-                        <strong>{{ sale.total | fcfa }}</strong>
-                    </div>
-                }
-            </section>
-
             @if (sale.returns.length > 0) {
                 <section class="card sheet">
                     <h2 class="section-title with-icon">
@@ -429,13 +422,26 @@
                         @for (row of sale.returns; track row.id) {
                             <li>
                                 <span class="return-text">
-                                    <strong>{{ row.quantity | quantity: row.unit }} × {{ row.product_name }}</strong>
+                                    <strong
+                                        >{{ row.quantity | quantity: row.unit }} ×
+                                        {{ row.product_name }}</strong
+                                    >
                                     <small class="muted"
                                         >{{ row.created_at | date: "d MMM" }} ·
                                         {{ row.reason }}</small
                                     >
                                 </span>
                                 <strong class="discount">−{{ row.amount | fcfa }}</strong>
+                                <button
+                                    type="button"
+                                    class="btn btn-outline btn-sm return-ticket"
+                                    [disabled]="!settingsReady()"
+                                    [attr.aria-label]="'Ticket du retour de ' + row.product_name"
+                                    (click)="openReturnTicket(row)"
+                                >
+                                    <app-icon name="receipt" [size]="16" />
+                                    Ticket
+                                </button>
                             </li>
                         }
                     </ul>
@@ -476,8 +482,11 @@
                                         }
                                         @case ("return") {
                                             <strong
-                                                >Retour : {{ event.ret!.quantity | quantity: event.ret!.unit }} ×
-                                                {{ event.ret!.product_name }}</strong
+                                                >Retour :
+                                                {{
+                                                    event.ret!.quantity | quantity: event.ret!.unit
+                                                }}
+                                                × {{ event.ret!.product_name }}</strong
                                             >
                                             <span class="muted">{{ event.ret!.reason }}</span>
                                         }
@@ -503,32 +512,51 @@
                                         }
                                     </span>
                                 </div>
-                                @if (event.moves.length > 1) {
+                                @if (event.moves.length > 0) {
+                                    <!-- Le détail du stock reste replié : l'historique montre d'abord les événements -->
                                     <button
                                         type="button"
                                         class="stock-toggle"
                                         [attr.aria-expanded]="openStock().includes(event.key)"
                                         (click)="toggleStock(event.key)"
                                     >
-                                        Stock : {{ event.moves.length }} produits
+                                        {{
+                                            event.moves.length > 1
+                                                ? "Voir le stock (" +
+                                                  event.moves.length +
+                                                  " produits)"
+                                                : "Voir le stock"
+                                        }}
                                         <app-icon name="chevron-down" [size]="16" />
                                     </button>
                                 }
-                                @if (event.moves.length === 1 || openStock().includes(event.key)) {
+                                @if (openStock().includes(event.key)) {
                                     @for (move of event.moves; track move.id) {
                                         <button type="button" class="move" (click)="openMove(move)">
                                             <span class="move-name">{{ move.product_name }}</span>
                                             <span class="move-stock">
                                                 @if (move.type === "SALE") {
                                                     <strong class="out"
-                                                        >−{{ move.quantity | quantity: move.unit }}</strong
+                                                        >−{{
+                                                            move.quantity | quantity: move.unit
+                                                        }}</strong
                                                     >
                                                     · stock
-                                                    {{ move.stock_after + move.quantity | quantity: move.unit }}
+                                                    {{
+                                                        move.stock_after + move.quantity
+                                                            | quantity: move.unit
+                                                    }}
                                                 } @else {
-                                                    <strong class="in">+{{ move.quantity | quantity: move.unit }}</strong>
+                                                    <strong class="in"
+                                                        >+{{
+                                                            move.quantity | quantity: move.unit
+                                                        }}</strong
+                                                    >
                                                     · stock
-                                                    {{ move.stock_after - move.quantity | quantity: move.unit }}
+                                                    {{
+                                                        move.stock_after - move.quantity
+                                                            | quantity: move.unit
+                                                    }}
                                                 }
                                                 → {{ move.stock_after | quantity: move.unit }}
                                             </span>
@@ -555,7 +583,12 @@
 >
     @if (data(); as sale) {
         <div class="ticket-paper">
-            <app-sale-receipt [sale]="sale" [shop]="shopInfo()" [ticketPrefix]="ticketPrefix()" />
+            <app-sale-receipt
+                [sale]="sale"
+                [shop]="shopInfo()"
+                [ticketPrefix]="ticketPrefix()"
+                [returnRow]="ticketReturn()"
+            />
         </div>
         <div class="ticket-actions">
             <button type="button" class="btn btn-outline" (click)="closeTicket()">Fermer</button>
@@ -586,6 +619,7 @@
         [sale]="sale"
         [shop]="shopInfo()"
         [ticketPrefix]="ticketPrefix()"
+        [returnRow]="ticketReturn()"
     />
 }
 
