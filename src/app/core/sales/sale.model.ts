@@ -1,3 +1,5 @@
+import { Unit } from "../../shared/quantity/quantity";
+
 import { StockMovement } from "../stock/stock-movement.model";
 
 export type SaleStatus = "ACTIVE" | "CANCELLED";
@@ -52,6 +54,9 @@ export interface SaleItem {
     product_name: string;
     // Miniature du produit, null sans photo
     product_image?: string | null;
+    // Unité et pas de vente du produit (3 m) : la quantité s'affiche « 2,5 m »
+    unit?: Unit;
+    sale_step?: number;
     quantity: number;
     unit_price: number;
     reference_price: number;
@@ -72,6 +77,7 @@ export interface SaleReturn {
     id: number;
     product_id: number;
     product_name: string;
+    unit?: Unit;
     quantity: number;
     amount: number;
     cash_refunded: number;

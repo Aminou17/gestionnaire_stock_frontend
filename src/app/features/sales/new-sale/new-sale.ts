@@ -40,6 +40,20 @@ import { formatPhone } from "../../../shared/phone";
 import { PhotoZoom } from "../../../shared/photo-zoom/photo-zoom";
 import { BarcodeScanner } from "../../../shared/barcode-scanner/barcode-scanner";
 import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
+import { QuantityPipe } from "../../../shared/quantity/quantity.pipe";
+import {
+    articleCount,
+    formatPrice,
+    formatQuantity,
+    isMeasured,
+    lineAmount,
+    plainQuantity,
+    quantityError,
+    readQuantity,
+    roundQuantity,
+    roundUnitPrice,
+    unitShort,
+} from "../../../shared/quantity/quantity";
 
 // Tout le catalogue tient sur une seule liste : la recherche et les catégories suffisent à s'y retrouver
 const CATALOG_LIMIT = 500;
@@ -57,10 +71,14 @@ const readView = (): "list" | "grid" | null => {
 };
 
 // Prix minimum accepté pour un produit
+// Prix par unité à 6 décimales, comme l'API : 10 000 F les 3 m = 3 333,333333 F le mètre
 export const getMinPrice = (product: Product) =>
     product.pricing_mode === "NEGOTIABLE"
-        ? product.sale_price - product.max_discount
-        : product.sale_price;
+        ? roundUnitPrice(product.sale_price - product.max_discount)
+        : roundUnitPrice(product.sale_price);
+
+// Quantité ajoutée par un appui : 1 pour une pièce, le pas de vente (3 m) sinon
+export const saleStep = (product: Product) => (isMeasured(product.unit) ? product.sale_step : 1);
 
 // Un numéro d'au moins 8 chiffres : de quoi rappeler le client (même règle que le serveur)
 const hasPhoneNumber = (phone: string | null | undefined) =>
@@ -68,7 +86,16 @@ const hasPhoneNumber = (phone: string | null | undefined) =>
 
 @Component({
     selector: "app-new-sale",
-    imports: [NgTemplateOutlet, BarcodeScanner, PageHeader, RouterLink, Icon, FcfaPipe, PhotoZoom],
+    imports: [
+        NgTemplateOutlet,
+        BarcodeScanner,
+        PageHeader,
+        RouterLink,
+        Icon,
+        FcfaPipe,
+        QuantityPipe,
+        PhotoZoom,
+    ],
     templateUrl: "./new-sale.html",
     styleUrls: ["./new-sale.css", "./new-sale-cart.css"],
     // La barre du panier en bas d'écran demande de la place sous la page
@@ -189,13 +216,17 @@ export class NewSale {
         computation: (total, previous) => total ?? previous?.value ?? 0,
     });
 
-    itemsCount = computed(() => this.cart().reduce((sum, line) => sum + line.quantity, 0));
+    // Un produit mesuré compte pour 1 article : 2,5 m + 3 savons = 4 articles
+    itemsCount = computed(() =>
+        this.cart().reduce((sum, line) => sum + articleCount(line.quantity, line.product.unit), 0),
+    );
+    // Chaque ligne est arrondie au franc, comme sur le serveur
     total = computed(() =>
-        this.cart().reduce((sum, line) => sum + line.quantity * line.unitPrice, 0),
+        this.cart().reduce((sum, line) => sum + lineAmount(line.quantity, line.unitPrice), 0),
     );
     // Total au prix catalogue : l'écart avec le total est la remise accordée
     subtotal = computed(() =>
-        this.cart().reduce((sum, line) => sum + line.quantity * line.product.sale_price, 0),
+        this.cart().reduce((sum, line) => sum + lineAmount(line.quantity, line.product.sale_price), 0),
     );
     discount = computed(() => Math.max(0, this.subtotal() - this.total()));
     // Paiement : espèces par défaut, comme au comptoir
@@ -494,7 +525,7 @@ export class NewSale {
 
         const line = this.cart().find((l) => l.product.id === product.id);
         if (line) {
-            this.setQuantity(line, line.quantity + 1);
+            this.setQuantity(line, roundQuantity(line.quantity + saleStep(product)));
         } else if (product.theoretical_stock <= 0 && !this.offline()) {
             this.notify("error", `${product.name} est en rupture de stock.`);
             return;
@@ -505,7 +536,7 @@ export class NewSale {
     }
 
     // La fiche du produit scanné monte en bas de l'écran, avec la quantité dans le panier
-    scanCard = signal<{ name: string; price: number; image: string | null; qty: number } | null>(
+    scanCard = signal<{ name: string; price: number; image: string | null; qty: string } | null>(
         null,
     );
     private scanTimer?: ReturnType<typeof setTimeout>;
@@ -515,9 +546,9 @@ export class NewSale {
         clearTimeout(this.scanTimer);
         this.scanCard.set({
             name: product.name,
-            price: product.sale_price,
+            price: formatPrice(product.sale_price, saleStep(product)),
             image: product.image ?? null,
-            qty,
+            qty: formatQuantity(qty, product.unit),
         });
         this.scanTimer = setTimeout(() => this.scanCard.set(null), 2500);
     }
@@ -546,11 +577,119 @@ export class NewSale {
     addProduct(product: Product) {
         if (product.theoretical_stock <= 0 || this.inCart(product)) return;
 
+        // Il reste moins qu'une coupe habituelle (2 m pour des coupes de 3 m) : on tape la quantité
+        const step = saleStep(product);
+        if (step > product.theoretical_stock && !this.offline()) {
+            this.openQuantity(product);
+            return;
+        }
+
         this.error.set(null);
         this.cart.update((lines) => [
             ...lines,
-            { product, quantity: 1, unitPrice: product.sale_price },
+            { product, quantity: step, unitPrice: roundUnitPrice(product.sale_price) },
         ]);
+    }
+
+    // Prix affiché d'un produit : le prix de son format pour un produit mesuré (10 000 F les 3 m)
+    stepPrice(product: Product) {
+        return formatPrice(product.sale_price, saleStep(product));
+    }
+
+    // « / 3 m » ou « / m » après le prix ; rien pour une pièce
+    perStep(product: Product) {
+        if (!isMeasured(product.unit)) return "";
+        const step = saleStep(product);
+        return ` / ${formatQuantity(step, product.unit).replace(/^1\u00a0/, "")}`;
+    }
+
+    measured(product: Product) {
+        return isMeasured(product.unit);
+    }
+
+    unitOf(product: Product) {
+        return unitShort(product.unit);
+    }
+
+    // « 3 m », « 1 kg »
+    stepLabel(product: Product) {
+        return formatQuantity(saleStep(product), product.unit);
+    }
+
+    plain(quantity: number) {
+        return plainQuantity(quantity);
+    }
+
+    lineTotal(line: CartLine) {
+        return lineAmount(line.quantity, line.unitPrice);
+    }
+
+    canStepUp(line: CartLine) {
+        return roundQuantity(line.quantity + saleStep(line.product)) <= line.product.theoretical_stock;
+    }
+
+    // Saisie d'une autre quantité (bulle bleue) : 5 m au lieu de 3 m, 2,5 kg
+    quantityProduct = signal<Product | null>(null);
+    quantityText = signal("");
+    private quantityDialog = viewChild<ElementRef<HTMLDialogElement>>("quantityDialog");
+
+    quantityCheck = computed(() => {
+        const product = this.quantityProduct();
+        if (!product) return null;
+        const value = readQuantity(this.quantityText());
+        const error = quantityError(value, product.unit);
+        if (value === null || error) {
+            return { ok: false, message: error === "Quantité invalide." || value === null ? "Tapez une quantité, par exemple 2,5." : error };
+        }
+        if (value > product.theoretical_stock && !this.offline()) {
+            return { ok: false, message: `Il reste ${formatQuantity(product.theoretical_stock, product.unit)}.` };
+        }
+        const line = this.cart().find((l) => l.product.id === product.id);
+        const price = line?.unitPrice ?? roundUnitPrice(product.sale_price);
+        return {
+            ok: true,
+            value,
+            message: `${formatQuantity(value, product.unit)} = ${lineAmount(value, price).toLocaleString("fr-FR").replace(/\u202f/g, "\u00a0")} F`,
+        };
+    });
+
+    openQuantity(product: Product) {
+        this.quantityProduct.set(product);
+        this.quantityText.set(plainQuantity(this.quantityOf(product) || null));
+        this.quantityDialog()?.nativeElement.showModal();
+        // Le nombre tapé remplace l'ancien : jamais « 35 » en tapant 5
+        setTimeout(() => this.quantityDialog()?.nativeElement.querySelector("input")?.select(), 0);
+    }
+
+    closeQuantity() {
+        this.quantityDialog()?.nativeElement.close();
+    }
+
+    // Un clic sur le fond ferme la fenêtre ; une expression qui vaut false bloquerait le bouton Modifier
+    onQuantityBackdrop(event: MouseEvent) {
+        if (event.target === event.currentTarget) this.closeQuantity();
+    }
+
+    onQuantityClosed() {
+        this.quantityProduct.set(null);
+    }
+
+    applyQuantity() {
+        const product = this.quantityProduct();
+        const check = this.quantityCheck();
+        if (!product || !check?.ok || check.value === undefined) return;
+
+        const line = this.cart().find((l) => l.product.id === product.id);
+        if (line) {
+            this.setQuantity(line, check.value);
+        } else {
+            this.error.set(null);
+            this.cart.update((lines) => [
+                ...lines,
+                { product, quantity: check.value!, unitPrice: roundUnitPrice(product.sale_price) },
+            ]);
+        }
+        this.closeQuantity();
     }
 
     setView(view: "list" | "grid") {
@@ -566,16 +705,24 @@ export class NewSale {
     // carreaux et lignes : un appui ajoute un exemplaire, jusqu'au stock disponible
     tapTile(product: Product) {
         const line = this.cart().find((l) => l.product.id === product.id);
-        if (!line) this.addProduct(product);
-        else if (line.quantity < product.theoretical_stock)
-            this.setQuantity(line, line.quantity + 1);
+        if (!line) {
+            this.addProduct(product);
+            return;
+        }
+
+        const next = roundQuantity(line.quantity + saleStep(product));
+        if (next <= product.theoretical_stock) this.setQuantity(line, next);
+        // Il reste moins qu'une coupe : on propose de taper la quantité
+        else if (this.measured(product) && line.quantity < product.theoretical_stock)
+            this.openQuantity(product);
     }
 
     untapTile(product: Product) {
         const line = this.cart().find((l) => l.product.id === product.id);
         if (!line) return;
 
-        if (line.quantity > 1) this.setQuantity(line, line.quantity - 1);
+        const next = roundQuantity(line.quantity - saleStep(product));
+        if (next > 0) this.setQuantity(line, next);
         else this.removeLine(line);
     }
 
@@ -663,6 +810,7 @@ export class NewSale {
                     name: line.product.name,
                     quantity: line.quantity,
                     unitPrice: line.unitPrice,
+                    unit: line.product.unit,
                 })),
                 customer: customerLabel || null,
                 method: this.paymentMethod(),
@@ -696,7 +844,7 @@ export class NewSale {
                         const quantity = sold.get(product.id);
                         if (!quantity) return product;
 
-                        const stock = product.theoretical_stock - quantity;
+                        const stock = roundQuantity(product.theoretical_stock - quantity);
                         const min = product.effective_min_stock;
                         return {
                             ...product,
@@ -749,19 +897,41 @@ export class NewSale {
         this.updateLine(line, { quantity });
     }
 
-    // Valider la quantité tapée : un entier d'au moins 1, réécrit dans le champ
+    // Ajouter ou retirer un appui dans le panier : 1 pièce, ou le pas de vente (3 m)
+    stepLine(line: CartLine, direction: 1 | -1) {
+        const next = roundQuantity(line.quantity + direction * saleStep(line.product));
+        if (next > 0) this.setQuantity(line, next);
+        else if (this.measured(line.product)) this.removeLine(line);
+    }
+
+    // Valider la quantité tapée (2,5 ou 2.5), réécrite dans le champ ; une pièce reste entière
     // (sinon le champ pourrait afficher 1.4 alors que la vente part avec 1)
     onQuantityChange(line: CartLine, input: HTMLInputElement) {
-        const value = Math.round(input.valueAsNumber);
-        const quantity = Number.isFinite(value) && value >= 1 ? value : 1;
-        input.value = String(quantity);
+        const value = readQuantity(input.value);
+        const quantity =
+            value !== null && !quantityError(value, line.product.unit) ? value : line.quantity;
+        input.value = plainQuantity(quantity);
         this.updateLine(line, { quantity });
     }
 
+    // Prix d'un produit mesuré tapé pour son format (les 3 m), gardé par unité
+    linePrice(line: CartLine) {
+        return formatPrice(line.unitPrice, saleStep(line.product));
+    }
+
+    minStepPrice(product: Product) {
+        return formatPrice(getMinPrice(product), saleStep(product));
+    }
+
     onPriceChange(line: CartLine, input: HTMLInputElement) {
+        const { product } = line;
+        const step = saleStep(product);
         const value = Math.round(input.valueAsNumber);
-        const unitPrice = Number.isFinite(value) ? value : line.product.sale_price;
-        input.value = String(unitPrice);
+        let unitPrice = Number.isFinite(value) ? roundUnitPrice(value / step) : roundUnitPrice(product.sale_price);
+        // Les bornes tapées au franc près donnent exactement les bornes du serveur
+        if (value === this.minStepPrice(product)) unitPrice = getMinPrice(product);
+        if (value === this.stepPrice(product)) unitPrice = roundUnitPrice(product.sale_price);
+        input.value = String(formatPrice(unitPrice, step));
         this.updateLine(line, { unitPrice });
     }
 
@@ -788,10 +958,13 @@ export class NewSale {
 
     lineError(line: CartLine) {
         const { product, quantity, unitPrice } = line;
-        if (quantity < 1) return "Quantité minimum : 1.";
+        const error = quantityError(quantity, product.unit);
+        if (error) return error;
         if (quantity > product.theoretical_stock)
-            return `Stock insuffisant : ${product.theoretical_stock} disponible${product.theoretical_stock > 1 ? "s" : ""}.`;
-        if (unitPrice < getMinPrice(product) || unitPrice > product.sale_price)
+            return this.measured(product)
+                ? `Stock insuffisant : il reste ${formatQuantity(product.theoretical_stock, product.unit)}.`
+                : `Stock insuffisant : ${product.theoretical_stock} disponible${product.theoretical_stock > 1 ? "s" : ""}.`;
+        if (unitPrice < getMinPrice(product) || unitPrice > roundUnitPrice(product.sale_price))
             return "Prix hors des limites autorisées.";
         return null;
     }

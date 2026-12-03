@@ -6,12 +6,17 @@ import { API_URL } from "../api.config";
 import { Product, ProductDetail, ProductFilters, ProductInput, ProductPage } from "./product.model";
 
 // PostgreSQL renvoie les montants en texte ("1500.00")
-const toProduct = <T extends Product>(product: T): T => ({
+export const toProduct = <T extends Product>(product: T): T => ({
     ...product,
     purchase_price:
         product.purchase_price === undefined ? undefined : Number(product.purchase_price),
     sale_price: Number(product.sale_price),
     max_discount: Number(product.max_discount),
+    // Une copie hors ligne d'avant la vente au mètre n'a pas ces champs : ce sont des pièces
+    unit: product.unit ?? "PIECE",
+    sale_step: Number(product.sale_step ?? 1),
+    purchase_size: Number(product.purchase_size ?? 1),
+    theoretical_stock: Number(product.theoretical_stock),
 });
 
 @Injectable({ providedIn: "root" })

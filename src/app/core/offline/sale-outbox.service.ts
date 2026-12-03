@@ -10,6 +10,7 @@ import { dbAll, dbDelete, dbSet } from "./local-db";
 import { NetworkService } from "./network.service";
 import { newRef } from "./new-ref";
 import { OfflineCatalogService } from "./offline-catalog.service";
+import { Unit } from "../../shared/quantity/quantity";
 
 // waiting : en attente du réseau ; error : refusée, à vérifier
 export type PendingStatus = "waiting" | "sending" | "error";
@@ -23,7 +24,8 @@ export interface PendingSale {
     // De quoi afficher la vente sans le serveur
     summary: {
         total: number;
-        lines: { name: string; quantity: number; unitPrice: number }[];
+        // unit : absente des ventes gardées avant la vente au mètre (des pièces)
+        lines: { name: string; quantity: number; unitPrice: number; unit?: Unit }[];
         customer: string | null;
         method: NewSalePayment["paymentMethod"];
     };

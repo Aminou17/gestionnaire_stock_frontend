@@ -1030,3 +1030,82 @@
     outline: 2px solid var(--primary);
     outline-offset: 2px;
 }
+
+/* Autre quantité qu'un appui : 5 m, 2,5 kg */
+.quantity-dialog {
+    width: min(400px, calc(100% - 32px));
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow-dialog);
+}
+
+.quantity-dialog::backdrop {
+    background: var(--overlay);
+}
+
+.quantity-form {
+    display: grid;
+    gap: 14px;
+    padding: 20px;
+}
+
+.quantity-form h2 {
+    margin: 0;
+    font-size: var(--fs-heading);
+}
+
+.quantity-form .field {
+    display: grid;
+    gap: 6px;
+    font-size: var(--fs-body);
+}
+
+.quantity-box {
+    position: relative;
+    display: block;
+}
+
+.quantity-box .input {
+    width: 100%;
+    padding-right: 40px;
+    font-size: 1.25rem;
+    font-weight: var(--fw-semibold);
+}
+
+.quantity-box .unit {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-weight: var(--fw-semibold);
+    pointer-events: none;
+}
+
+.quantity-check {
+    margin: 0;
+    color: var(--text);
+    font-weight: var(--fw-semibold);
+}
+
+.quantity-check.bad {
+    color: var(--text-muted);
+    font-weight: normal;
+}
+
+.quantity-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.stepper-unit {
+    margin-left: -4px;
+    padding-right: 4px;
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+}

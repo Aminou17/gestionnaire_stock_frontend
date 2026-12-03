@@ -43,12 +43,12 @@
             <div class="receipt-item">
                 <span class="receipt-name">{{ item.product_name }}</span>
                 <p class="receipt-line">
-                    <span>{{ item.quantity }} × {{ item.unit_price | fcfa }}</span>
-                    <span>{{ item.quantity * item.unit_price | fcfa }}</span>
+                    <span>{{ item | priceLine }}</span>
+                    <span>{{ lineTotal(item) | fcfa }}</span>
                 </p>
                 @if (item.discount_amount > 0) {
                     <span class="receipt-note"
-                        >Remise {{ item.quantity * item.discount_amount | fcfa }}</span
+                        >Remise {{ lineDiscount(item) | fcfa }}</span
                     >
                 }
             </div>

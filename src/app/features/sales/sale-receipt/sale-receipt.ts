@@ -5,11 +5,13 @@ import { SaleDetail, SalePayment } from "../../../core/sales/sale.model";
 import { formatTicketNumber } from "../../../core/sales/ticket-number";
 import { ShopSettings } from "../../../core/shop/shop-settings.model";
 import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
+import { PriceLinePipe } from "../../../shared/quantity/price-line.pipe";
+import { articleCount, lineAmount } from "../../../shared/quantity/quantity";
 
 // Ticket de caisse d'une vente : affiché dans l'aperçu et imprimé à l'identique
 @Component({
     selector: "app-sale-receipt",
-    imports: [DatePipe, FcfaPipe],
+    imports: [DatePipe, FcfaPipe, PriceLinePipe],
     templateUrl: "./sale-receipt.html",
     styleUrl: "./sale-receipt.css",
 })
@@ -34,11 +36,22 @@ export class SaleReceipt {
         return Math.max(0, payment.amount_received - payment.amount);
     }
 
-    itemsCount = computed(() => this.sale().items.reduce((sum, item) => sum + item.quantity, 0));
+    // Un produit mesuré compte pour 1 article
+    itemsCount = computed(() =>
+        this.sale().items.reduce((sum, item) => sum + articleCount(item.quantity, item.unit), 0),
+    );
     subtotal = computed(() =>
-        this.sale().items.reduce((sum, item) => sum + item.quantity * item.reference_price, 0),
+        this.sale().items.reduce((sum, item) => sum + lineAmount(item.quantity, item.reference_price), 0),
     );
     discounts = computed(() =>
-        this.sale().items.reduce((sum, item) => sum + item.quantity * item.discount_amount, 0),
+        this.sale().items.reduce((sum, item) => sum + lineAmount(item.quantity, item.discount_amount), 0),
     );
+
+    lineTotal(item: { quantity: number; unit_price: number }) {
+        return lineAmount(item.quantity, item.unit_price);
+    }
+
+    lineDiscount(item: { quantity: number; discount_amount: number }) {
+        return lineAmount(item.quantity, item.discount_amount);
+    }
 }

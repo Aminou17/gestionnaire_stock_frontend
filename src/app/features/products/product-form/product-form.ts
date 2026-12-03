@@ -25,6 +25,37 @@ import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
 import { ToastService } from "../../../shared/toast/toast.service";
 import { DemoService } from "../../../core/demo/demo.service";
 import { AmountInput } from "../../../shared/amount-input/amount-input";
+import { QuantityInput } from "../../../shared/quantity/quantity-input";
+import {
+    UNITS,
+    Unit,
+    formatPrice,
+    isMeasured,
+    plainQuantity,
+    quantityError,
+    roundUnitPrice,
+    unitShort,
+} from "../../../shared/quantity/quantity";
+
+// Quantité vide acceptée ; sinon valable pour l'unité choisie (entière pour une pièce)
+const quantityFor =
+    (allowZero: boolean) =>
+    (control: AbstractControl): ValidationErrors | null => {
+        const value = control.value as number | null;
+        if (value === null) return null;
+        const unit = (control.parent?.get("unit")?.value ?? "PIECE") as Unit;
+        return quantityError(Number.isNaN(value) ? null : value, unit, allowZero)
+            ? { quantity: true }
+            : null;
+    };
+
+// Format d'achat ou de vente d'un produit mesuré : obligatoire et positif
+const formatSize = (control: AbstractControl): ValidationErrors | null => {
+    const unit = (control.parent?.get("unit")?.value ?? "PIECE") as Unit;
+    if (!isMeasured(unit)) return null;
+    const value = control.value as number | null;
+    return value === null || Number.isNaN(value) || quantityError(value, unit) ? { size: true } : null;
+};
 
 const discountValidator = (group: AbstractControl): ValidationErrors | null => {
     const { pricingMode, salePrice, maxDiscount } = group.getRawValue();
@@ -36,7 +67,7 @@ const discountValidator = (group: AbstractControl): ValidationErrors | null => {
 
 @Component({
     selector: "app-product-form",
-    imports: [ReactiveFormsModule, Icon, FcfaPipe, BarcodeScanner, AmountInput],
+    imports: [ReactiveFormsModule, Icon, FcfaPipe, BarcodeScanner, AmountInput, QuantityInput],
     templateUrl: "./product-form.html",
     styleUrl: "./product-form.css",
 })
@@ -60,6 +91,11 @@ export class ProductForm {
     form = this.fb.group(
         {
             name: ["", Validators.required],
+            // Vendu par : pièce, mètre, kilo ou litre
+            unit: ["PIECE" as Unit],
+            // Je vends par 3 m ; 1 rouleau = 25 m. Les prix du formulaire sont ceux de ces formats.
+            saleStep: [1 as number | null, formatSize],
+            purchaseSize: [1 as number | null, formatSize],
             // Facultatifs : 0 veut dire aucun
             categoryId: [0],
             supplierId: [0],
@@ -69,9 +105,9 @@ export class ProductForm {
             pricingMode: ["FIXED" as PricingMode],
             maxDiscount: [null as number | null, Validators.min(0)],
             // Quantité en stock au départ, seulement à la création ; vide = 0
-            quantity: [null as number | null, [Validators.min(0), Validators.pattern(/^\d+$/)]],
+            quantity: [null as number | null, quantityFor(true)],
             // Vide = le produit suit le seuil par défaut
-            minStock: [null as number | null, [Validators.min(0), Validators.pattern(/^\d+$/)]],
+            minStock: [null as number | null, quantityFor(true)],
             // Mêmes caractères que l'API : chiffres, lettres et - . _ /
             barcode: ["", [Validators.maxLength(64), Validators.pattern(/^[A-Za-z0-9._\-/ ]*$/)]],
         },
@@ -113,6 +149,9 @@ export class ProductForm {
     moreOpen = signal(false);
     loadFailed = signal(false);
     saving = signal(false);
+    readonly units = UNITS;
+    // Message du serveur quand le changement d'unité doit être confirmé
+    unitConfirm = signal<string | null>(null);
     // Le serveur a refusé le nom : un autre produit le porte déjà
     nameTaken = signal(false);
     // Le produit qui porte déjà ce nom, pour proposer d'y ajouter du stock
@@ -164,7 +203,29 @@ export class ProductForm {
                 this.nameTaken.set(false);
                 this.existingProduct.set(null);
             });
+
+        // Les quantités et les formats se vérifient selon l'unité choisie
+        this.form.controls.unit.valueChanges.pipe(takeUntilDestroyed()).subscribe((unit) => {
+            const { saleStep, purchaseSize, quantity, minStock } = this.form.controls;
+            if (!isMeasured(unit)) {
+                saleStep.setValue(1);
+                purchaseSize.setValue(1);
+            }
+            for (const control of [saleStep, purchaseSize, quantity, minStock]) {
+                control.updateValueAndValidity();
+            }
+            this.unitConfirm.set(null);
+        });
     }
+
+    unit = computed(() => (this.values().unit ?? "PIECE") as Unit);
+    measured = computed(() => isMeasured(this.unit()));
+    unitShort = computed(() => unitShort(this.unit()));
+    unitWord = computed(
+        () => ({ PIECE: "pièces", METER: "mètres", KG: "kilos", LITER: "litres" })[this.unit()],
+    );
+    // 3 m, 25 m : écrits comme dans les champs
+    saleStepLabel = computed(() => `${plainQuantity(this.values().saleStep ?? 1)} ${this.unitShort()}`.trim());
 
     openCategoryForm() {
         this.categoryForm.reset();
@@ -207,9 +268,13 @@ export class ProductForm {
 
     // Marge affichée sous les prix, seulement quand les deux prix sont remplis
     margin = computed(() => {
-        const { purchasePrice, salePrice } = this.values();
+        const { purchasePrice, salePrice, saleStep, purchaseSize } = this.values();
         if (!purchasePrice || !salePrice) return null;
-        const amount = salePrice - purchasePrice;
+        // Produit mesuré : coût de 3 m pris dans le prix du rouleau
+        const cost = this.measured()
+            ? Math.round((purchasePrice * (saleStep || 1)) / (purchaseSize || 1))
+            : purchasePrice;
+        const amount = salePrice - cost;
         return { amount, percent: Math.round((amount / salePrice) * 100) };
     });
 
@@ -242,15 +307,24 @@ export class ProductForm {
                 this.loading.set(false);
                 this.currentCategoryId.set(product.category_id);
                 this.currentImage.set(product.image ?? null);
+                // Le formulaire montre les prix des formats : 10 000 F les 3 m, 50 000 F le rouleau
                 this.form.setValue({
                     name: product.name,
+                    unit: product.unit ?? "PIECE",
+                    saleStep: product.sale_step ?? 1,
+                    purchaseSize: product.purchase_size ?? 1,
                     categoryId: product.category_id,
                     supplierId: product.supplier_id ?? 0,
-                    purchasePrice: product.purchase_price ?? null,
-                    salePrice: product.sale_price,
+                    purchasePrice:
+                        product.purchase_price === undefined
+                            ? null
+                            : formatPrice(product.purchase_price, product.purchase_size ?? 1),
+                    salePrice: formatPrice(product.sale_price, product.sale_step ?? 1),
                     pricingMode: product.pricing_mode,
                     maxDiscount:
-                        product.pricing_mode === "NEGOTIABLE" ? product.max_discount : null,
+                        product.pricing_mode === "NEGOTIABLE"
+                            ? formatPrice(product.max_discount, product.sale_step ?? 1)
+                            : null,
                     quantity: null,
                     minStock: product.min_stock,
                     barcode: product.barcode ?? "",
@@ -425,7 +499,7 @@ export class ProductForm {
         }
     }
 
-    submit() {
+    submit(confirmUnitChange = false) {
         if (this.form.invalid) {
             this.form.markAllAsTouched();
             // Une erreur dans un champ replié : on le montre
@@ -437,20 +511,30 @@ export class ProductForm {
         }
 
         const value = this.form.getRawValue();
+        const measured = isMeasured(value.unit);
+        const saleStep = measured ? value.saleStep! : 1;
+        const purchaseSize = measured ? value.purchaseSize! : 1;
+        // L'API garde des prix par unité : 10 000 F les 3 m = 3 333,333333 F le mètre
         const input = {
             name: value.name.trim(),
             categoryId: value.categoryId || null,
             supplierId: value.supplierId || null,
-            purchasePrice: value.purchasePrice!,
-            salePrice: value.salePrice!,
+            purchasePrice: roundUnitPrice(value.purchasePrice! / purchaseSize),
+            salePrice: roundUnitPrice(value.salePrice! / saleStep),
             pricingMode: value.pricingMode,
-            maxDiscount: value.pricingMode === "NEGOTIABLE" ? value.maxDiscount! : 0,
+            maxDiscount:
+                value.pricingMode === "NEGOTIABLE" ? roundUnitPrice(value.maxDiscount! / saleStep) : 0,
             minStock: value.minStock,
             barcode: value.barcode.trim() || null,
+            unit: value.unit,
+            saleStep,
+            purchaseSize,
+            ...(confirmUnitChange ? { confirmUnitChange: true } : {}),
         };
 
         this.saving.set(true);
         this.error.set(null);
+        this.unitConfirm.set(null);
         this.nameTaken.set(false);
 
         const id = this.productId();
@@ -500,6 +584,10 @@ export class ProductForm {
                         this.showNameTaken(err.error.existing ?? null);
                         return;
                     }
+                    if (err.error?.code === "UNIT_CHANGE_CONFIRM") {
+                        this.unitConfirm.set(err.error.message);
+                        return;
+                    }
                     this.error.set(err.error?.message ?? "Impossible d'enregistrer le produit.");
                 },
             });
@@ -535,6 +623,7 @@ export class ProductForm {
         this.error.set(null);
         this.nameTaken.set(false);
         this.existingProduct.set(null);
+        this.unitConfirm.set(null);
         this.form.reset();
         this.addingSupplier.set(false);
         this.supplierError.set(null);

@@ -37,6 +37,18 @@ import { PayChoice, PayDialog } from "../../../shared/pay-dialog/pay-dialog";
 import { WhatsappIcon } from "../../../shared/icon/whatsapp-icon";
 import { formatInternational, toWhatsAppLink } from "../../../shared/phone";
 import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
+import { QuantityPipe } from "../../../shared/quantity/quantity.pipe";
+import { PriceLinePipe } from "../../../shared/quantity/price-line.pipe";
+import {
+    articleCount,
+    formatQuantity,
+    isMeasured,
+    lineAmount,
+    plainQuantity,
+    quantityError,
+    readQuantity,
+    roundQuantity,
+} from "../../../shared/quantity/quantity";
 import { categoryTone, productInitials } from "../../products/product-look";
 
 interface TimelineEvent {
@@ -52,6 +64,8 @@ interface TimelineEvent {
 @Component({
     selector: "app-sale-page",
     imports: [
+        QuantityPipe,
+        PriceLinePipe,
         WhatsappIcon,
         RouterLink,
         DatePipe,
@@ -125,13 +139,13 @@ export class SalePage {
     // Total avant remises, et remises accordées sur la vente
     subtotal = computed(() =>
         (this.data()?.items ?? []).reduce(
-            (sum, item) => sum + item.quantity * item.reference_price,
+            (sum, item) => sum + lineAmount(item.quantity, item.reference_price),
             0,
         ),
     );
     discounts = computed(() =>
         (this.data()?.items ?? []).reduce(
-            (sum, item) => sum + item.quantity * item.discount_amount,
+            (sum, item) => sum + lineAmount(item.quantity, item.discount_amount),
             0,
         ),
     );
@@ -376,7 +390,7 @@ export class SalePage {
     }
 
     itemsCount = computed(() =>
-        (this.data()?.items ?? []).reduce((sum, item) => sum + item.quantity, 0),
+        (this.data()?.items ?? []).reduce((sum, item) => sum + articleCount(item.quantity, item.unit), 0),
     );
     // Pendant le rechargement, la vente affichée peut déjà être remboursée
     reloading = computed(() => this.sale.isLoading());
@@ -415,11 +429,6 @@ export class SalePage {
     askPay() {
         this.payError.set(null);
         this.payDialog().open();
-    }
-
-    readNumber(input: HTMLInputElement) {
-        const value = Math.round(input.valueAsNumber);
-        return Number.isFinite(value) && value > 0 ? value : null;
     }
 
     pay(choice: PayChoice) {
@@ -465,16 +474,49 @@ export class SalePage {
         const returned = (this.data()?.returns ?? [])
             .filter((row) => row.product_id === item.product_id)
             .reduce((sum, row) => sum + row.quantity, 0);
-        return item.quantity - returned;
+        return roundQuantity(item.quantity - returned);
     }
 
-    returnAmount = computed(
-        () => (this.returnItem()?.unit_price ?? 0) * (this.returnQuantity() ?? 0),
-    );
+    // Le serveur ne rembourse jamais plus que le montant de la ligne
+    returnAmount = computed(() => {
+        const item = this.returnItem();
+        if (!item) return 0;
+        const quantity = this.returnQuantity() ?? 0;
+        const paid = (this.data()?.returns ?? [])
+            .filter((row) => row.product_id === item.product_id)
+            .reduce((sum, row) => sum + row.amount, 0);
+        const left = lineAmount(item.quantity, item.unit_price) - paid;
+        return quantity === this.returnable(item)
+            ? left
+            : Math.min(lineAmount(quantity, item.unit_price), left);
+    });
+
+    lineTotal(item: SaleItem) {
+        return lineAmount(item.quantity, item.unit_price);
+    }
+
+    lineDiscount(item: SaleItem) {
+        return lineAmount(item.quantity, item.discount_amount);
+    }
+
+    measured(item: { unit?: SaleItem["unit"] }) {
+        return isMeasured(item.unit);
+    }
+
+    // Texte du champ à l'ouverture : la saisie en cours (« 2, ») n'est jamais réécrite
+    returnStart = signal("1");
+
+    // 2,5 ou 2.5 pour un produit mesuré, un entier pour une pièce
+    readReturnQuantity(input: HTMLInputElement) {
+        const value = readQuantity(input.value);
+        return value !== null && value > 0 ? value : null;
+    }
 
     askReturn(item: SaleItem) {
         this.returnItem.set(item);
-        this.returnQuantity.set(1);
+        // Un produit mesuré se rend souvent en entier : la coupe complète est proposée
+        this.returnQuantity.set(this.measured(item) ? this.returnable(item) : 1);
+        this.returnStart.set(plainQuantity(this.returnQuantity()));
         this.returnReason.set("");
         this.returnError.set(null);
         this.returnDialog().nativeElement.showModal();
@@ -499,9 +541,11 @@ export class SalePage {
         const reason = this.returnReason().trim();
         if (!item) return;
 
-        if (quantity === null || quantity > this.returnable(item)) {
+        if (quantity === null || quantity > this.returnable(item) || quantityError(quantity, item.unit ?? "PIECE")) {
             this.returnError.set(
-                `La quantité doit être comprise entre 1 et ${this.returnable(item)}.`,
+                this.measured(item)
+                    ? `Indiquez une quantité jusqu'à ${formatQuantity(this.returnable(item), item.unit)}.`
+                    : `La quantité doit être comprise entre 1 et ${this.returnable(item)}.`,
             );
             return;
         }

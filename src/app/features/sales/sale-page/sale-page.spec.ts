@@ -267,7 +267,7 @@ describe("SalePage", () => {
         expect(returnItem).not.toHaveBeenCalled();
         expect(text()).toContain("Le motif du retour est obligatoire.");
 
-        const reason = form.querySelector<HTMLInputElement>("input[type='text']")!;
+        const reason = form.querySelectorAll<HTMLInputElement>("input[type='text']")[1];
         reason.value = "Couleur non conforme";
         reason.dispatchEvent(new Event("input"));
         form.querySelector<HTMLButtonElement>("button[type='submit']")!.click();

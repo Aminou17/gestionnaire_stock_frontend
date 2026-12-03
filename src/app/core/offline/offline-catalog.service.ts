@@ -6,7 +6,8 @@ import { API_URL } from "../api.config";
 import { AuthService } from "../auth/auth.service";
 import { Category } from "../stock/category.model";
 import { Product } from "../stock/product.model";
-import { ProductService } from "../stock/product.service";
+import { ProductService, toProduct } from "../stock/product.service";
+import { roundQuantity } from "../../shared/quantity/quantity";
 import { dbGet, dbSet } from "./local-db";
 
 interface CatalogSnapshot {
@@ -50,7 +51,8 @@ export class OfflineCatalogService {
         this.loadedFor = userId;
         if (!snapshot) return;
 
-        this.products.set(snapshot.products);
+        // Une copie d'avant la vente au mètre n'a pas d'unité : ce sont des pièces
+        this.products.set(snapshot.products.map(toProduct));
         this.categories.set(snapshot.categories);
         this.savedAt.set(snapshot.savedAt);
     }
@@ -79,7 +81,7 @@ export class OfflineCatalogService {
         // Le serveur ne connaît pas encore les ventes en attente : on les retire du stock affiché
         const waiting = new Map<number, number>();
         for (const line of this.pendingLines()) {
-            waiting.set(line.productId, (waiting.get(line.productId) ?? 0) + line.quantity);
+            waiting.set(line.productId, roundQuantity((waiting.get(line.productId) ?? 0) + line.quantity));
         }
 
         this.products.set(
@@ -87,7 +89,9 @@ export class OfflineCatalogService {
                 waiting.has(product.id)
                     ? {
                           ...product,
-                          theoretical_stock: product.theoretical_stock - waiting.get(product.id)!,
+                          theoretical_stock: roundQuantity(
+                              product.theoretical_stock - waiting.get(product.id)!,
+                          ),
                       }
                     : product,
             ),
@@ -107,7 +111,9 @@ export class OfflineCatalogService {
                 sold.has(product.id)
                     ? {
                           ...product,
-                          theoretical_stock: product.theoretical_stock - sold.get(product.id)!,
+                          theoretical_stock: roundQuantity(
+                              product.theoretical_stock - sold.get(product.id)!,
+                          ),
                       }
                     : product,
             ),

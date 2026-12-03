@@ -97,6 +97,9 @@ describe("ProductForm", () => {
     ) =>
         component.form.setValue({
             name: " Pagne wax ",
+            unit: "PIECE",
+            saleStep: 1,
+            purchaseSize: 1,
             categoryId: 1,
             supplierId: 2,
             purchasePrice: 9000,
@@ -288,6 +291,42 @@ describe("ProductForm", () => {
         component.form.controls.quantity.setValue(24);
         component.submit();
         expect(createProduct).toHaveBeenLastCalledWith(expect.objectContaining({ quantity: 24 }));
+    });
+
+    it("should send per-meter prices for a product sold by 3 m and bought by rolls of 25 m", () => {
+        component.openNew();
+        fill("FIXED", null);
+        component.form.patchValue({
+            unit: "METER",
+            saleStep: 3,
+            purchaseSize: 25,
+            purchasePrice: 50000,
+            salePrice: 10000,
+            quantity: 100,
+        });
+        expect(component.margin()?.amount).toBe(4000);
+        component.submit();
+
+        expect(createProduct).toHaveBeenLastCalledWith(
+            expect.objectContaining({
+                unit: "METER",
+                saleStep: 3,
+                purchaseSize: 25,
+                purchasePrice: 2000,
+                salePrice: 3333.333333,
+                quantity: 100,
+            }),
+        );
+    });
+
+    it("should accept a decimal stock for a measured product only", () => {
+        component.openNew();
+        fill("FIXED", null);
+        component.form.controls.quantity.setValue(2.5);
+        expect(component.form.controls.quantity.invalid).toBe(true);
+
+        component.form.controls.unit.setValue("KG");
+        expect(component.form.controls.quantity.valid).toBe(true);
     });
 
     it("should refuse a negative or decimal starting quantity", () => {

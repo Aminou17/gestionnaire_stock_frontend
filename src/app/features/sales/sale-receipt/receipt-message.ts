@@ -1,6 +1,7 @@
 import { SaleDetail } from "../../../core/sales/sale.model";
 import { formatTicketNumber } from "../../../core/sales/ticket-number";
 import { toWhatsAppLink } from "../../../shared/phone";
+import { formatQuantity, lineAmount } from "../../../shared/quantity/quantity";
 
 const formatter = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 });
 
@@ -26,7 +27,7 @@ export const receiptMessage = (
 
     for (const item of sale.items) {
         lines.push(
-            `${item.quantity} x ${item.product_name} : ${amount(item.quantity * item.unit_price)}`,
+            `${formatQuantity(item.quantity, item.unit)} x ${item.product_name} : ${amount(lineAmount(item.quantity, item.unit_price))}`,
         );
     }
 

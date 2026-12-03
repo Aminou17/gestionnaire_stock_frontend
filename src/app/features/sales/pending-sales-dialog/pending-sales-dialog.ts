@@ -5,11 +5,13 @@ import { NetworkService } from "../../../core/offline/network.service";
 import { PendingSale, SaleOutboxService } from "../../../core/offline/sale-outbox.service";
 import { Icon } from "../../../shared/icon/icon";
 import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
+import { QuantityPipe } from "../../../shared/quantity/quantity.pipe";
+import { lineAmount } from "../../../shared/quantity/quantity";
 
 // Ventes faites sans internet et pas encore reçues par le serveur, ouvertes depuis le bandeau
 @Component({
     selector: "app-pending-sales-dialog",
-    imports: [DatePipe, Icon, FcfaPipe],
+    imports: [DatePipe, Icon, FcfaPipe, QuantityPipe],
     templateUrl: "./pending-sales-dialog.html",
     styleUrls: ["../../../shared/dialog/dialog.css", "./pending-sales-dialog.css"],
 })
@@ -60,5 +62,9 @@ export class PendingSalesDialog {
     async confirmRemove(sale: PendingSale) {
         await this.outbox.remove(sale.clientRef);
         this.removing.set(null);
+    }
+
+    lineTotal(line: { quantity: number; unitPrice: number }) {
+        return lineAmount(line.quantity, line.unitPrice);
     }
 }

@@ -149,15 +149,16 @@
                                 <span class="result-text">
                                     <strong class="result-name">{{ product.name }}</strong>
                                     <span class="result-meta">
-                                        <span class="result-price">{{
-                                            product.sale_price | fcfa
-                                        }}</span>
+                                        <span class="result-price"
+                                            >{{ stepPrice(product) | fcfa }}{{ perStep(product) }}</span
+                                        >
                                         @if (
                                             product.theoretical_stock > 0 &&
                                             product.stock_status !== "OK"
                                         ) {
                                             <small class="stock"
-                                                >Plus que {{ product.theoretical_stock }}</small
+                                                >Plus que
+                                                {{ product.theoretical_stock | quantity: product.unit }}</small
                                             >
                                         }
                                     </span>
@@ -166,7 +167,8 @@
                                     <span class="badge badge-danger">Rupture</span>
                                 } @else {
                                     <span class="add" aria-hidden="true">
-                                        @if (quantityOf(product); as qty) {
+                                        <!-- Produit mesuré : la quantité est dans la bulle bleue, le + ajoute une coupe -->
+                                        @if (!measured(product) && quantityOf(product); as qty) {
                                             {{ qty }}
                                         } @else {
                                             <app-icon name="plus" [size]="18" />
@@ -174,6 +176,17 @@
                                     </span>
                                 }
                             </button>
+                            @if (inCart(product) && measured(product)) {
+                                <!-- Bulle bleue : taper une autre quantité (5 m au lieu de 3 m) -->
+                                <button
+                                    type="button"
+                                    class="qty-bubble"
+                                    [attr.aria-label]="'Changer la quantité de ' + product.name"
+                                    (click)="openQuantity(product)"
+                                >
+                                    {{ quantityOf(product) | quantity: product.unit }}
+                                </button>
+                            }
                             @if (inCart(product)) {
                                 <button
                                     type="button"
@@ -216,18 +229,20 @@
                                 <span class="gbody">
                                     <strong class="gname">{{ product.name }}</strong>
                                     <span class="gfoot">
-                                        <strong class="gprice">{{
-                                            product.sale_price | fcfa
-                                        }}</strong>
+                                        <strong class="gprice"
+                                            >{{ stepPrice(product) | fcfa }}{{ perStep(product) }}</strong
+                                        >
                                         @if (product.theoretical_stock <= 0) {
                                             <span class="badge badge-danger">Rupture</span>
                                         } @else if (product.stock_status !== "OK") {
                                             <small class="stock"
-                                                >Plus que {{ product.theoretical_stock }}</small
+                                                >Plus que
+                                                {{ product.theoretical_stock | quantity: product.unit }}</small
                                             >
                                         } @else {
                                             <small class="gstock"
-                                                >Stock : {{ product.theoretical_stock }}</small
+                                                >Stock :
+                                                {{ product.theoretical_stock | quantity: product.unit }}</small
                                             >
                                         }
                                     </span>
@@ -243,7 +258,19 @@
                                     >
                                         <app-icon name="minus" [size]="16" />
                                     </button>
-                                    <span aria-live="polite">{{ qty }}</span>
+                                    @if (measured(product)) {
+                                        <button
+                                            type="button"
+                                            class="gqty-edit"
+                                            aria-live="polite"
+                                            [attr.aria-label]="'Changer la quantité de ' + product.name + ', ' + (qty | quantity: product.unit)"
+                                            (click)="openQuantity(product)"
+                                        >
+                                            {{ qty | quantity: product.unit }}
+                                        </button>
+                                    } @else {
+                                        <span aria-live="polite">{{ qty }}</span>
+                                    }
                                 </span>
                             }
 
@@ -325,42 +352,49 @@
                                 <span class="line-sub">
                                     @if (!lineError(line)) {
                                         <small class="muted">
-                                            {{ line.unitPrice | fcfa }} l'unité
-                                            @if (line.unitPrice !== line.product.sale_price) {
-                                                <s>{{ line.product.sale_price | fcfa }}</s>
+                                            @if (measured(line.product)) {
+                                                {{ linePrice(line) | fcfa }}{{ perStep(line.product) }}
+                                            } @else {
+                                                {{ line.unitPrice | fcfa }} l'unité
+                                            }
+                                            @if (linePrice(line) !== stepPrice(line.product)) {
+                                                <s>{{ stepPrice(line.product) | fcfa }}</s>
                                             }
                                         </small>
                                     }
                                 </span>
                             </div>
                             <strong class="line-total">{{
-                                line.quantity * line.unitPrice | fcfa
+                                lineTotal(line) | fcfa
                             }}</strong>
 
                             <div class="line-actions">
                                 <div class="stepper" role="group" aria-label="Quantité">
                                     <button
                                         type="button"
-                                        [disabled]="line.quantity <= 1"
+                                        [disabled]="line.quantity <= 1 && !measured(line.product)"
                                         aria-label="Diminuer la quantité"
-                                        (click)="setQuantity(line, line.quantity - 1)"
+                                        (click)="stepLine(line, -1)"
                                     >
                                         <app-icon name="minus" [size]="14" />
                                     </button>
                                     <input
-                                        type="number"
-                                        inputmode="numeric"
-                                        min="1"
-                                        [max]="line.product.theoretical_stock"
-                                        [value]="line.quantity"
+                                        type="text"
+                                        [attr.inputmode]="measured(line.product) ? 'decimal' : 'numeric'"
+                                        autocomplete="off"
+                                        [value]="plain(line.quantity)"
+                                        (focus)="$any($event.target).select()"
                                         [attr.aria-label]="'Quantité de ' + line.product.name"
                                         (change)="onQuantityChange(line, $any($event.target))"
                                     />
+                                    @if (measured(line.product)) {
+                                        <span class="stepper-unit">{{ unitOf(line.product) }}</span>
+                                    }
                                     <button
                                         type="button"
-                                        [disabled]="line.quantity >= line.product.theoretical_stock"
+                                        [disabled]="!canStepUp(line)"
                                         aria-label="Augmenter la quantité"
-                                        (click)="setQuantity(line, line.quantity + 1)"
+                                        (click)="stepLine(line, 1)"
                                     >
                                         <app-icon name="plus" [size]="16" />
                                     </button>
@@ -392,21 +426,21 @@
 
                             @if (line.product.pricing_mode === "NEGOTIABLE" && isPriceOpen(line)) {
                                 <label class="price-edit">
-                                    <span>Prix unitaire</span>
+                                    <span>{{ measured(line.product) ? "Prix de " + stepLabel(line.product) : "Prix unitaire" }}</span>
                                     <input
                                         class="input price-input"
                                         type="number"
                                         inputmode="numeric"
-                                        [min]="minPrice(line.product)"
-                                        [max]="line.product.sale_price"
-                                        [value]="line.unitPrice"
+                                        [min]="minStepPrice(line.product)"
+                                        [max]="stepPrice(line.product)"
+                                        [value]="linePrice(line)"
                                         step="1"
                                         [class.invalid]="!!lineError(line)"
                                         (change)="onPriceChange(line, $any($event.target))"
                                     />
                                     <small class="muted"
-                                        >Entre {{ minPrice(line.product) | fcfa }} et
-                                        {{ line.product.sale_price | fcfa }}</small
+                                        >Entre {{ minStepPrice(line.product) | fcfa }} et
+                                        {{ stepPrice(line.product) | fcfa }}</small
                                     >
                                 </label>
                             }
@@ -858,4 +892,42 @@
             Terminé
         </button>
     </div>
+</dialog>
+
+<!-- Autre quantité qu'un appui : 5 m, 2,5 kg -->
+<dialog
+    #quantityDialog
+    class="quantity-dialog"
+    aria-labelledby="quantity-title"
+    (close)="onQuantityClosed()"
+    (click)="onQuantityBackdrop($event)"
+>
+    @if (quantityProduct(); as product) {
+        <form class="quantity-form" (submit)="$event.preventDefault(); applyQuantity()">
+            <h2 id="quantity-title">{{ product.name }}</h2>
+            <label class="field">
+                <span>Quantité (en stock : {{ product.theoretical_stock | quantity: product.unit }})</span>
+                <span class="quantity-box">
+                    <input
+                        class="input"
+                        type="text"
+                        inputmode="decimal"
+                        autocomplete="off"
+                        [value]="quantityText()"
+                        (input)="quantityText.set($any($event.target).value)"
+                    />
+                    <span class="unit">{{ unitOf(product) }}</span>
+                </span>
+            </label>
+            <p class="quantity-check" [class.bad]="!quantityCheck()?.ok" aria-live="polite">
+                {{ quantityCheck()?.message }}
+            </p>
+            <div class="quantity-actions">
+                <button type="button" class="btn btn-outline" (click)="closeQuantity()">Fermer</button>
+                <button type="submit" class="btn btn-primary" [disabled]="!quantityCheck()?.ok">
+                    {{ quantityOf(product) ? "Modifier" : "Ajouter" }}
+                </button>
+            </div>
+        </form>
+    }
 </dialog>

@@ -351,19 +351,19 @@
                                     class="item-name"
                                     >{{ item.product_name }}</a
                                 >
-                                @if (item.quantity > 1 || item.discount_amount > 0) {
+                                @if (item.quantity !== 1 || measured(item) || item.discount_amount > 0) {
                                     <small class="muted">
-                                        @if (item.quantity > 1) {
-                                            {{ item.quantity }} × {{ item.unit_price | fcfa }}
+                                        @if (item.quantity !== 1 || measured(item)) {
+                                            {{ item | priceLine }}
                                         }
                                         @if (item.discount_amount > 0) {
-                                            {{ item.quantity > 1 ? "·" : "" }}
+                                            {{ item.quantity !== 1 || measured(item) ? "·" : "" }}
                                             au lieu de {{ item.reference_price | fcfa }}
                                             ·
                                             <span class="discount"
                                                 >remise
                                                 {{
-                                                    item.quantity * item.discount_amount | fcfa
+                                                    lineDiscount(item) | fcfa
                                                 }}</span
                                             >
                                         }
@@ -371,7 +371,7 @@
                                 }
                             </div>
                             <strong class="item-total">{{
-                                item.quantity * item.unit_price | fcfa
+                                lineTotal(item) | fcfa
                             }}</strong>
                             @if (returnMode() && canReturn() && returnable(item) > 0) {
                                 <button
@@ -412,7 +412,7 @@
                         @for (row of sale.returns; track row.id) {
                             <li>
                                 <span class="return-text">
-                                    <strong>{{ row.quantity }} × {{ row.product_name }}</strong>
+                                    <strong>{{ row.quantity | quantity: row.unit }} × {{ row.product_name }}</strong>
                                     <small class="muted"
                                         >{{ row.created_at | date: "d MMM" }} ·
                                         {{ row.reason }}</small
@@ -454,7 +454,7 @@
                                         }
                                         @case ("return") {
                                             <strong
-                                                >Rendu : {{ event.ret!.quantity }} ×
+                                                >Rendu : {{ event.ret!.quantity | quantity: event.ret!.unit }} ×
                                                 {{ event.ret!.product_name }}</strong
                                             >
                                             <span class="muted">{{ event.ret!.reason }}</span>
@@ -499,12 +499,12 @@
                                             <span class="move-stock">
                                                 @if (move.type === "SALE") {
                                                     <strong class="out"
-                                                        >−{{ move.quantity }}</strong
+                                                        >−{{ move.quantity | number }}</strong
                                                     >
                                                     · stock
                                                     {{ move.stock_after + move.quantity | number }}
                                                 } @else {
-                                                    <strong class="in">+{{ move.quantity }}</strong>
+                                                    <strong class="in">+{{ move.quantity | number }}</strong>
                                                     · stock
                                                     {{ move.stock_after - move.quantity | number }}
                                                 }
@@ -643,7 +643,8 @@
         <h2 id="return-title">Rendre un article</h2>
         @if (returnItem(); as item) {
             <p class="muted">
-                {{ item.product_name }} : {{ returnable(item) }} à rendre au maximum.
+                {{ item.product_name }} : {{ returnable(item) | quantity: item.unit }} à rendre au
+                maximum.
             </p>
 
             <label class="field">
@@ -651,13 +652,11 @@
                 <input
                     #returnQuantityInput
                     class="input"
-                    type="number"
-                    inputmode="numeric"
-                    min="1"
-                    [max]="returnable(item)"
-                    step="1"
-                    [value]="returnQuantity() ?? ''"
-                    (input)="returnQuantity.set(readNumber(returnQuantityInput))"
+                    type="text"
+                    [attr.inputmode]="measured(item) ? 'decimal' : 'numeric'"
+                    autocomplete="off"
+                    [value]="returnStart()"
+                    (input)="returnQuantity.set(readReturnQuantity(returnQuantityInput))"
                 />
             </label>
         }

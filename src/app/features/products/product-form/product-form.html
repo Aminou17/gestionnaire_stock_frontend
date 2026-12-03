@@ -195,10 +195,61 @@
 
                 <section class="group">
                     <h3>{{ productId() ? "Prix" : "Prix et stock" }}</h3>
+                    <label class="field">
+                        <span>Vendu par</span>
+                        <select class="input" formControlName="unit">
+                            @for (unit of units; track unit.value) {
+                                <option [ngValue]="unit.value">{{ unit.label }}</option>
+                            }
+                        </select>
+                        @if (measured()) {
+                            <small class="hint"
+                                >Le stock se compte en {{ unitWord() }}. Les prix ci-dessous sont
+                                ceux d'un achat et d'une vente habituels.</small
+                            >
+                        }
+                    </label>
+                    @if (unitConfirm(); as message) {
+                        <div class="alert alert-warning" role="alert">
+                            <p>{{ message }} Les quantités déjà enregistrées seront lues en {{ unitWord() }}.</p>
+                            <button
+                                type="button"
+                                class="btn btn-secondary"
+                                [disabled]="saving()"
+                                (click)="submit(true)"
+                            >
+                                Confirmer le changement
+                            </button>
+                        </div>
+                    }
                     <div class="prices">
                         <div class="row">
+                        @if (measured()) {
                             <label class="field">
-                                <span>Prix d'achat</span>
+                                <span>J'achète par</span>
+                                <span class="money">
+                                    <input
+                                        class="input"
+                                        appQuantityInput
+                                        formControlName="purchaseSize"
+                                        [attr.aria-invalid]="
+                                            form.controls.purchaseSize.touched &&
+                                            form.controls.purchaseSize.invalid
+                                        "
+                                        [class.invalid]="
+                                            form.controls.purchaseSize.touched &&
+                                            form.controls.purchaseSize.invalid
+                                        "
+                                    />
+                                    <span class="unit">{{ unitShort() }}</span>
+                                </span>
+                                @if (form.controls.purchaseSize.touched && form.controls.purchaseSize.invalid) {
+                                    <small class="field-error" role="alert">Indiquez une quantité, par exemple 25.</small>
+                                }
+                            </label>
+                        }
+                            <label class="field">
+                                <span>{{ measured() ? "Prix de cet achat" : "Prix d'achat" }}</span>
                                 <span class="money">
                                     <input
                                         class="input"
@@ -226,8 +277,32 @@
                                 }
                             </label>
 
+                        @if (measured()) {
                             <label class="field">
-                                <span>Prix de vente</span>
+                                <span>Je vends par</span>
+                                <span class="money">
+                                    <input
+                                        class="input"
+                                        appQuantityInput
+                                        formControlName="saleStep"
+                                        [attr.aria-invalid]="
+                                            form.controls.saleStep.touched &&
+                                            form.controls.saleStep.invalid
+                                        "
+                                        [class.invalid]="
+                                            form.controls.saleStep.touched &&
+                                            form.controls.saleStep.invalid
+                                        "
+                                    />
+                                    <span class="unit">{{ unitShort() }}</span>
+                                </span>
+                                @if (form.controls.saleStep.touched && form.controls.saleStep.invalid) {
+                                    <small class="field-error" role="alert">Indiquez une quantité, par exemple 3.</small>
+                                }
+                            </label>
+                        }
+                            <label class="field">
+                                <span>{{ measured() ? "Prix de " + saleStepLabel() : "Prix de vente" }}</span>
                                 <span class="money">
                                     <input
                                         class="input"
@@ -262,7 +337,7 @@
                                     <span>Vente à perte</span>
                                     <strong>{{ margin.amount | fcfa }}</strong>
                                 } @else {
-                                    <span>Marge</span>
+                                    <span>{{ measured() ? "Marge sur " + saleStepLabel() : "Marge" }}</span>
                                     <strong>{{ margin.amount | fcfa }} ({{ margin.percent }} %)</strong>
                                 }
                             </p>
@@ -271,13 +346,10 @@
 
                     @if (!productId()) {
                         <label class="field">
-                            <span>Quantité en stock</span>
+                            <span>Quantité en stock{{ measured() ? " (" + unitShort() + ")" : "" }}</span>
                             <input
                                 class="input"
-                                type="number"
-                                min="0"
-                                step="1"
-                                inputmode="numeric"
+                                appQuantityInput
                                 formControlName="quantity"
                                 placeholder="0"
                                 [attr.aria-invalid]="
@@ -289,7 +361,11 @@
                             />
                             @if (form.controls.quantity.touched && form.controls.quantity.invalid) {
                                 <small class="field-error" role="alert"
-                                    >Indiquez un nombre entier positif.</small
+                                    >{{
+                                        measured()
+                                            ? "Indiquez une quantité, par exemple 2,5."
+                                            : "Indiquez un nombre entier positif."
+                                    }}</small
                                 >
                             } @else {
                                 <small class="hint"
@@ -488,7 +564,7 @@
                         @if (pricingMode() === "NEGOTIABLE") {
                             <div class="discount">
                                 <label class="field">
-                                    <span>Remise maximale</span>
+                                    <span>Remise maximale{{ measured() ? " sur " + saleStepLabel() : "" }}</span>
                                     <span class="money">
                                         <input
                                             class="input"
@@ -523,7 +599,7 @@
                                         <strong
                                             >{{ range.min | fcfa }} et
                                             {{ range.max | fcfa }}</strong
-                                        >.
+                                        >{{ measured() ? " les " + saleStepLabel() : "" }}.
                                     </p>
                                 }
                             </div>
@@ -533,10 +609,7 @@
                             <span>Alerte de stock faible</span>
                             <input
                                 class="input"
-                                type="number"
-                                min="0"
-                                step="1"
-                                inputmode="numeric"
+                                appQuantityInput
                                 formControlName="minStock"
                                 [attr.aria-invalid]="
                                     form.controls.minStock.touched && form.controls.minStock.invalid
@@ -552,7 +625,11 @@
                             />
                             @if (form.controls.minStock.touched && form.controls.minStock.invalid) {
                                 <small class="field-error" role="alert"
-                                    >Indiquez un nombre entier positif.</small
+                                    >{{
+                                        measured()
+                                            ? "Indiquez une quantité, par exemple 2,5."
+                                            : "Indiquez un nombre entier positif."
+                                    }}</small
                                 >
                             }
                         </label>

@@ -27,6 +27,9 @@ const product = (id: number, name: string, overrides: Partial<Product> = {}): Pr
     min_stock: null,
     effective_min_stock: 5,
     stock_status: "OK",
+    unit: "PIECE",
+    sale_step: 1,
+    purchase_size: 1,
     ...overrides,
 });
 
@@ -38,6 +41,15 @@ const bazin = product(4, "Bazin riche", {
     image: "data:image/png;base64,MINIATURE",
 });
 const savon = product(5, "Savon", { theoretical_stock: 0, stock_status: "OUT_OF_STOCK" });
+// Bazin vendu au mètre, par 3 m à 10 000 F : 3 333,333333 F le mètre
+const bazinMetre = product(8, "Bazin au mètre", {
+    unit: "METER",
+    sale_step: 3,
+    purchase_size: 25,
+    sale_price: 3333.333333,
+    theoretical_stock: 100,
+});
+let catalog = [riz, bazin, savon];
 
 const mireille = {
     id: 12,
@@ -105,7 +117,7 @@ describe("NewSale", () => {
                     : of({ id: 9 }),
         );
 
-        getProducts = vi.fn(() => of({ data: [riz, bazin, savon], total: 3, counters: {} }));
+        getProducts = vi.fn(() => of({ data: catalog, total: catalog.length, counters: {} }));
         takeStock = vi.fn(async () => {});
 
         await TestBed.configureTestingModule({
@@ -382,7 +394,7 @@ describe("NewSale", () => {
         expect(text()).toContain("« Savon » est en rupture de stock.");
     });
 
-    it("should rewrite a decimal or empty quantity in the field", async () => {
+    it("should keep the last valid quantity when a piece gets a decimal or empty quantity", async () => {
         await render();
         await add(0);
 
@@ -390,12 +402,59 @@ describe("NewSale", () => {
         qty.value = "2.4";
         qty.dispatchEvent(new Event("change"));
         await fixture.whenStable();
-        expect(qty.value).toBe("2");
+        expect(qty.value).toBe("1");
 
         qty.value = "";
         qty.dispatchEvent(new Event("change"));
         await fixture.whenStable();
         expect(qty.value).toBe("1");
+    });
+
+    it("should sell a measured product by its sale step, then by a typed quantity", async () => {
+        HTMLDialogElement.prototype.showModal = function () {
+            this.setAttribute("open", "");
+        };
+        HTMLDialogElement.prototype.close = function () {
+            this.removeAttribute("open");
+            this.dispatchEvent(new Event("close"));
+        };
+        catalog = [bazinMetre];
+        await render();
+        catalog = [riz, bazin, savon];
+
+        // Chaque appui ajoute 3 m : 6 m = 20 000 F
+        await add(0);
+        await add(0);
+        const sale = fixture.componentInstance;
+        expect(sale.cart()[0].quantity).toBe(6);
+        expect(sale.total()).toBe(20000);
+        expect(sale.itemsCount()).toBe(1);
+        expect(text()).toContain("6 m");
+
+        // Bulle bleue : 5 m = 16 667 F ; 2,5 m = 8 333 F
+        sale.openQuantity(bazinMetre);
+        sale.quantityText.set("5");
+        sale.applyQuantity();
+        expect(sale.total()).toBe(16667);
+
+        sale.openQuantity(bazinMetre);
+        sale.quantityText.set("2,5");
+        sale.applyQuantity();
+        expect(sale.total()).toBe(8333);
+
+        // Au-dessus du stock : refusé
+        sale.openQuantity(bazinMetre);
+        sale.quantityText.set("150");
+        expect(sale.quantityCheck()?.ok).toBe(false);
+        expect(sale.quantityCheck()?.message).toContain("Il reste 100");
+        sale.closeQuantity();
+        await fixture.whenStable();
+
+        submitBtn().click();
+        expect(createSale).toHaveBeenCalledWith(
+            [{ productId: 8, quantity: 2.5 }],
+            expect.objectContaining({ paymentMethod: "CASH" }),
+        );
     });
 
     it("should lower the shown stock after a sale without downloading the list again", async () => {

@@ -1,3 +1,5 @@
+import { Unit } from "../../shared/quantity/quantity";
+
 export type PricingMode = "FIXED" | "NEGOTIABLE";
 export type StockStatus = "OK" | "LOW" | "OUT_OF_STOCK";
 export type ProductStatus = "active" | "deleted" | "all";
@@ -12,6 +14,11 @@ export interface Product {
     pricing_mode: PricingMode;
     max_discount: number;
     theoretical_stock: number;
+    // Pièce, mètre, kilo ou litre ; les prix et le stock sont par unité
+    unit: Unit;
+    // Quantité vendue par appui (3 m) et quantité d'un achat (rouleau de 25 m) ; 1 pour une pièce
+    sale_step: number;
+    purchase_size: number;
     is_active: boolean;
     // Code EAN, UPC ou interne, null sans code
     barcode?: string | null;
@@ -82,4 +89,9 @@ export interface ProductInput {
     barcode?: string | null;
     // Stock de départ, seulement à la création
     quantity?: number;
+    unit?: Unit;
+    saleStep?: number;
+    purchaseSize?: number;
+    // Changement d'unité d'un produit qui a déjà un historique
+    confirmUnitChange?: boolean;
 }

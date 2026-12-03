@@ -26,6 +26,9 @@ const product = (data: Partial<Product>): Product => ({
     min_stock: null,
     effective_min_stock: 10,
     stock_status: "OK",
+    unit: "PIECE",
+    sale_step: 1,
+    purchase_size: 1,
     ...data,
 });
 

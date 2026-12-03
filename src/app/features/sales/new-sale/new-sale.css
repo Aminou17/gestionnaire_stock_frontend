@@ -1040,3 +1040,36 @@ kbd {
         background: transparent;
     }
 }
+
+/* Bulle bleue d'un produit vendu au mètre, au kilo ou au litre : toucher pour taper la quantité */
+.qty-bubble {
+    flex-shrink: 0;
+    min-width: 44px;
+    height: 36px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--primary);
+    color: #fff;
+    font: inherit;
+    font-weight: var(--fw-semibold);
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.qty-bubble:focus-visible,
+.gqty .gqty-edit:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+/* Dans la grille, la quantité se touche aussi : elle garde la forme du texte */
+.gqty .gqty-edit {
+    width: auto;
+    height: 36px;
+    padding: 0 2px;
+    border-radius: 6px;
+    font: inherit;
+    text-decoration: underline dotted;
+    text-underline-offset: 3px;
+}
