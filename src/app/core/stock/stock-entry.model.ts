@@ -8,8 +8,9 @@ export interface StockEntry {
     unit?: Unit;
     // Miniature en data URL, null sans photo
     image?: string | null;
-    supplier_id: number;
-    supplier_name: string;
+    // null pour un achat sans fournisseur (au marché)
+    supplier_id: number | null;
+    supplier_name: string | null;
     user_id: number;
     user_name: string | null;
     quantity: number;
@@ -41,6 +42,6 @@ export interface StockEntryFilters {
 
 export interface StockEntryInput {
     productId: number;
-    supplierId: number;
+    supplierId: number | null;
     quantity: number;
 }

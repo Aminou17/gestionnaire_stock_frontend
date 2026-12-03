@@ -67,7 +67,9 @@
                                 ? "Remboursée"
                                 : due() > 0
                                   ? "Reste à payer"
-                                  : "Payée"
+                                  : hasReturns() && net() === 0
+                                    ? "Tout retourné"
+                                    : "Payée"
                         }}</span
                     >
 
@@ -85,8 +87,8 @@
                 <div class="summary-text">
                     @if (due() <= 0 && hasReturns()) {
                         <small class="muted">
-                            <span>sur {{ sale.total | fcfa }} ·</span>
-                            <span>{{ returned() | fcfa }} rendus</span>
+                            <span>Vendu {{ sale.total | fcfa }} ·</span>
+                            <span>retour remboursé {{ returned() | fcfa }}</span>
                         </small>
                     }
                 </div>
@@ -230,23 +232,12 @@
             }
 
             <section class="card sheet">
-                <h2 class="section-title">Paiement</h2>
-                @if (hasReturns()) {
-                    <dl class="subtotals recap">
-                        <div>
-                            <dt>Total de la vente</dt>
-                            <dd>{{ sale.total | fcfa }}</dd>
-                        </div>
-                        <div>
-                            <dt>Rendu</dt>
-                            <dd class="returned">−{{ returned() | fcfa }}</dd>
-                        </div>
-                    </dl>
-                    <div class="total">
-                        <span>Net</span>
-                        <strong>{{ net() | fcfa }}</strong>
-                    </div>
-                }
+                <h2 class="section-title with-icon">
+                    <span class="tone-icon" data-tone="success"
+                        ><app-icon name="banknote" [size]="18"
+                    /></span>
+                    Paiement
+                </h2>
 
                 @if (showPayments() && sale.status === "ACTIVE") {
                     <div
@@ -263,12 +254,10 @@
 
                 <dl class="payment">
                     @if (showPayments()) {
-                        @if (!hasReturns()) {
-                            <div>
-                                <dt>Total de la vente</dt>
-                                <dd>{{ sale.total | fcfa }}</dd>
-                            </div>
-                        }
+                        <div>
+                            <dt>Total de la vente</dt>
+                            <dd>{{ sale.total | fcfa }}</dd>
+                        </div>
                         @for (payment of sale.payments; track payment.id) {
                             <div>
                                 <dt>
@@ -299,6 +288,10 @@
                         }
                     } @else if (sale.payment_method === "MOBILE_MONEY") {
                         <div>
+                            <dt>Total de la vente</dt>
+                            <dd>{{ sale.total | fcfa }}</dd>
+                        </div>
+                        <div>
                             <dt>
                                 <app-icon name="phone" [size]="16" />
                                 Mobile Money
@@ -306,6 +299,10 @@
                             <dd>{{ sale.total | fcfa }}</dd>
                         </div>
                     } @else {
+                        <div>
+                            <dt>Total de la vente</dt>
+                            <dd>{{ sale.total | fcfa }}</dd>
+                        </div>
                         <div>
                             <dt>
                                 <app-icon name="banknote" [size]="16" />
@@ -319,10 +316,25 @@
                         </div>
                     }
                 </dl>
+
+                @if (hasReturns()) {
+                    <!-- Articles rapportés après la vente : à ne pas confondre avec la monnaie rendue -->
+                    <dl class="subtotals recap">
+                        <div>
+                            <dt>Retour remboursé</dt>
+                            <dd class="returned">−{{ returned() | fcfa }}</dd>
+                        </div>
+                    </dl>
+                    <div class="total">
+                        <span>Montant final</span>
+                        <strong>{{ net() | fcfa }}</strong>
+                    </div>
+                }
             </section>
 
             <section class="card sheet">
-                <h2 class="section-title">
+                <h2 class="section-title with-icon">
+                    <span class="tone-icon"><app-icon name="package" [size]="18" /></span>
                     Produits vendus
                     <!-- Tout sur une seule interpolation : sinon un espace s'invite avant la parenthèse -->
                     <span class="muted"
@@ -407,8 +419,13 @@
 
             @if (sale.returns.length > 0) {
                 <section class="card sheet">
-                    <h2 class="section-title">Articles rendus</h2>
-                    <ul class="returns" aria-label="Articles rendus">
+                    <h2 class="section-title with-icon">
+                        <span class="tone-icon" data-tone="danger"
+                            ><app-icon name="undo" [size]="18"
+                        /></span>
+                        Articles retournés
+                    </h2>
+                    <ul class="returns" aria-label="Articles retournés">
                         @for (row of sale.returns; track row.id) {
                             <li>
                                 <span class="return-text">
@@ -423,7 +440,7 @@
                         }
                     </ul>
                     <div class="returns-total">
-                        <span>Total rendu</span>
+                        <span>Total remboursé</span>
                         <strong class="discount">−{{ sale.returned_amount | fcfa }}</strong>
                     </div>
                 </section>
@@ -433,7 +450,12 @@
         <aside class="side">
             @if (auth.isAdmin()) {
                 <section class="card panel">
-                    <h2 class="section-title">Activité</h2>
+                    <h2 class="section-title with-icon">
+                        <span class="tone-icon" data-tone="violet"
+                            ><app-icon name="clock" [size]="18"
+                        /></span>
+                        Activité
+                    </h2>
                     <ol class="timeline">
                         @for (event of timeline(); track event.key) {
                             <li [class.danger]="event.kind === 'return' || event.kind === 'cancel'">
@@ -454,7 +476,7 @@
                                         }
                                         @case ("return") {
                                             <strong
-                                                >Rendu : {{ event.ret!.quantity | quantity: event.ret!.unit }} ×
+                                                >Retour : {{ event.ret!.quantity | quantity: event.ret!.unit }} ×
                                                 {{ event.ret!.product_name }}</strong
                                             >
                                             <span class="muted">{{ event.ret!.reason }}</span>
@@ -499,16 +521,16 @@
                                             <span class="move-stock">
                                                 @if (move.type === "SALE") {
                                                     <strong class="out"
-                                                        >−{{ move.quantity | number }}</strong
+                                                        >−{{ move.quantity | quantity: move.unit }}</strong
                                                     >
                                                     · stock
-                                                    {{ move.stock_after + move.quantity | number }}
+                                                    {{ move.stock_after + move.quantity | quantity: move.unit }}
                                                 } @else {
-                                                    <strong class="in">+{{ move.quantity | number }}</strong>
+                                                    <strong class="in">+{{ move.quantity | quantity: move.unit }}</strong>
                                                     · stock
-                                                    {{ move.stock_after - move.quantity | number }}
+                                                    {{ move.stock_after - move.quantity | quantity: move.unit }}
                                                 }
-                                                → {{ move.stock_after | number }}
+                                                → {{ move.stock_after | quantity: move.unit }}
                                             </span>
                                             <app-icon name="chevron-right" [size]="16" />
                                         </button>

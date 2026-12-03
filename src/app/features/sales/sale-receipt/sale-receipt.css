@@ -180,3 +180,10 @@
         border-color: #000;
     }
 }
+
+/* Retour après la vente : séparé du paiement par un trait */
+.receipt-return {
+    margin-top: 6px;
+    padding-top: 8px;
+    border-top: 1px dashed #000;
+}

@@ -152,9 +152,8 @@ export class NewStockEntry implements AfterViewInit {
 
     saving = signal(false);
     error = signal<string | null>(null);
-    tried = signal(false);
 
-    canSave = computed(() => this.lines().length > 0 && this.supplierId() !== null);
+    canSave = computed(() => this.lines().length > 0);
 
     constructor() {
         this.destroyRef.onDestroy(() => clearTimeout(this.searchTimer));
@@ -385,14 +384,12 @@ export class NewStockEntry implements AfterViewInit {
     // enregistrées sortent de la liste pour ne pas les compter deux fois
     submit() {
         if (this.saving()) return;
-        this.tried.set(true);
 
         const supplierId = this.supplierId();
         if (this.lines().length === 0) {
             this.error.set("Ajoutez au moins un produit reçu.");
             return;
         }
-        if (supplierId === null) return;
 
         this.saving.set(true);
         this.error.set(null);

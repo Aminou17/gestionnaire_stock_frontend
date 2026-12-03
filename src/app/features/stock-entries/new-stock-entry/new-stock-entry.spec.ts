@@ -207,16 +207,18 @@ describe("NewStockEntry", () => {
         expect(select.textContent).not.toContain("Ancien");
     });
 
-    it("should refuse to save without a product or a supplier", async () => {
+    it("should refuse to save without a product, but accept no supplier", async () => {
         await render();
         component().submit();
         expect(component().error()).toBe("Ajoutez au moins un produit reçu.");
+        expect(createEntry).not.toHaveBeenCalled();
 
+        // Achat au marché : pas de fournisseur
         component().lines.set([{ product: riz, quantity: 2, packs: null }]);
         component().supplierId.set(null);
         component().submit();
 
-        expect(createEntry).not.toHaveBeenCalled();
+        expect(createEntry).toHaveBeenCalledWith({ productId: 3, supplierId: null, quantity: 2 });
     });
 
     it("should save one entry per product, then go back", async () => {

@@ -553,6 +553,18 @@ dd::first-letter {
     font-weight: var(--fw-semibold);
 }
 
+/* Titre de carte avec sa pastille : vert = argent, bleu = produits, rouge = retours */
+.section-title.with-icon {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.section-title .tone-icon {
+    width: 32px;
+    height: 32px;
+}
+
 .items {
     margin: 0;
     padding: 0;

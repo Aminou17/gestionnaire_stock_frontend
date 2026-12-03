@@ -39,6 +39,10 @@ export const receiptMessage = (
         lines.push(`Payé : ${amount(sale.paid_amount)}`);
         const due = sale.total - sale.paid_amount;
         if (due > 0) lines.push(`Reste à payer : ${amount(due)}`);
+        if (sale.returned_amount > 0) {
+            lines.push(`Retour remboursé : -${amount(sale.returned_amount)}`);
+            lines.push(`Montant final : ${amount(sale.total - sale.returned_amount)}`);
+        }
     }
 
     // Le bas du ticket est écrit par l'administrateur dans Paramètres

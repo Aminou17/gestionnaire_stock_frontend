@@ -303,12 +303,12 @@ describe("SalePage", () => {
         await startReturns();
         expect(text()).toContain("1 × Riz");
         expect(returnButtons().length).toBe(1);
-        // Le net remplace le total en haut et dans la carte Paiement
-        expect(text()).toContain("Net");
-        expect(text()).toContain("rendus");
+        // Le montant final remplace le total en haut ; le retour n'est pas confondu avec la monnaie rendue
+        expect(text()).toContain("Montant final");
+        expect(text()).toContain("retour remboursé");
         expect(el.querySelector(".total strong")!.textContent!.replace(/\s/g, " ")).not.toBe("");
         // Le retour apparaît aussi dans l'activité, avec son motif
-        expect(el.querySelector(".timeline")!.textContent).toContain("Rendu : 1 × Riz");
+        expect(el.querySelector(".timeline")!.textContent).toContain("Retour : 1 × Riz");
         expect(el.querySelector(".timeline")!.textContent).toContain("Couleur non conforme");
     });
 
@@ -501,7 +501,9 @@ describe("SalePage", () => {
         });
 
         const receipt = el.querySelector(".receipt")!.textContent!.replace(/\s+/g, " ");
-        expect(receipt.match(/Payé/g)).toHaveLength(2);
+        expect(receipt).toContain("Espèces");
+        expect(receipt).toContain("Mobile Money");
+        expect(receipt).toContain("Total payé");
         expect(receipt).toContain("Reste à payer");
         expect(receipt).not.toContain("Monnaie rendue");
     });
@@ -525,8 +527,8 @@ describe("SalePage", () => {
         });
 
         const receipt = el.querySelector(".receipt")!.textContent!.replace(/\s+/g, " ");
-        expect(receipt).toContain("12/11 Payé");
-        expect(receipt).toContain("14/11 Payé");
+        expect(receipt).toContain("12/11 Espèces");
+        expect(receipt).toContain("14/11 Espèces");
 
         const page = el.querySelector(".payment")!.textContent!.replace(/\s+/g, " ");
         expect(page).toContain("12 November à 12:05 · Espèces");

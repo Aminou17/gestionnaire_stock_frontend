@@ -243,7 +243,7 @@
         <section class="card block">
             <div class="block-head">
                 <span class="step" data-tone="violet">2</span>
-                <h2>Fournisseur</h2>
+                <h2>Fournisseur <span class="optional">(facultatif)</span></h2>
             </div>
 
             @if (addingSupplier()) {
@@ -300,11 +300,10 @@
                     <select
                         class="input"
                         aria-label="Fournisseur"
-                        [class.invalid]="tried() && supplierId() === null"
                         (change)="selectSupplier($any($event.target).value)"
                     >
-                        <option value="" [selected]="supplierId() === null" disabled>
-                            Choisir le fournisseur…
+                        <option value="" [selected]="supplierId() === null">
+                            Sans fournisseur
                         </option>
                         @for (supplier of supplierList(); track supplier.id) {
                             <option [value]="supplier.id" [selected]="supplier.id === supplierId()">
@@ -321,8 +320,6 @@
                             Réessayer
                         </button>
                     </small>
-                } @else if (tried() && supplierId() === null) {
-                    <small class="field-error">Choisissez le fournisseur de la livraison.</small>
                 }
             }
         </section>
@@ -349,7 +346,7 @@
 
             <p class="supplier-line">
                 <app-icon name="truck" [size]="16" />
-                <span>{{ supplierName() ?? "Fournisseur à choisir" }}</span>
+                <span>{{ supplierName() ?? "Sans fournisseur" }}</span>
             </p>
 
             @if (error()) {

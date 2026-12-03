@@ -71,21 +71,25 @@
             <span>TOTAL</span><span>{{ s.total | fcfa }}</span>
         </p>
         @if (s.payments.length > 0) {
+            <!-- Ordre d'une caisse : ce que le client a donné, puis la monnaie rendue -->
             @for (payment of s.payments; track payment.id) {
-                <p class="receipt-line">
-                    <span>
-                        @if (s.payments.length > 1) {
-                            {{ payment.created_at | date: "dd/MM" }}
-                        }
-                        Payé</span
-                    ><span>{{ payment.amount | fcfa }}</span>
-                </p>
-                @if (changeOf(payment); as change) {
-                    <p class="receipt-line receipt-sub">
-                        <span>Reçu</span><span>{{ payment.amount_received! | fcfa }}</span>
+                @let change = changeOf(payment);
+                @if (s.payments.length > 1 || payment.amount !== s.total || !change) {
+                    <p class="receipt-line">
+                        <span>
+                            @if (s.payments.length > 1) {
+                                {{ payment.created_at | date: "dd/MM" }}
+                            }
+                            {{ payment.payment_method === "MOBILE_MONEY" ? "Mobile Money" : "Espèces" }}</span
+                        ><span>{{ payment.amount | fcfa }}</span>
                     </p>
-                    <p class="receipt-line receipt-sub">
-                        <span>Rendu</span><span>{{ change | fcfa }}</span>
+                }
+                @if (change) {
+                    <p class="receipt-line" [class.receipt-sub]="s.payments.length > 1 || payment.amount !== s.total">
+                        <span>Espèces reçues</span><span>{{ payment.amount_received! | fcfa }}</span>
+                    </p>
+                    <p class="receipt-line" [class.receipt-sub]="s.payments.length > 1 || payment.amount !== s.total">
+                        <span>Monnaie rendue</span><span>{{ change | fcfa }}</span>
                     </p>
                 }
             }
@@ -120,6 +124,15 @@
             <p class="receipt-line">
                 <span>Monnaie rendue</span
                 ><span>{{ (s.amount_received ?? s.total) - s.total | fcfa }}</span>
+            </p>
+        }
+        @if (s.status === "ACTIVE" && s.returned_amount > 0) {
+            <!-- Articles rapportés après la vente : remboursés au client -->
+            <p class="receipt-line receipt-return">
+                <span>Retour remboursé</span><span>−{{ s.returned_amount | fcfa }}</span>
+            </p>
+            <p class="receipt-line receipt-total">
+                <span>MONTANT FINAL</span><span>{{ s.total - s.returned_amount | fcfa }}</span>
             </p>
         }
     </div>

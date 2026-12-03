@@ -585,3 +585,9 @@ app-page-header {
         display: none;
     }
 }
+
+.optional {
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-regular, 400);
+}
