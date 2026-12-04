@@ -457,3 +457,10 @@
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+/* Sur téléphone, un bouton par ligne : les textes de confirmation restent dans leur case */
+@media (max-width: 767px) {
+    .purge-form .actions .btn {
+        flex: 1 1 100%;
+    }
+}

@@ -437,7 +437,7 @@
 <dialog #purgeDialog aria-labelledby="purge-title" (cancel)="$event.preventDefault(); closePurge()">
     @if (shop.hasValue()) {
         @let s = shop.value();
-        <form (submit)="$event.preventDefault(); confirmPurge()">
+        <form class="purge-form" (submit)="$event.preventDefault(); confirmPurge()">
             <span class="purge-step muted">Confirmation {{ purgeStep() }} sur 3</span>
 
             @switch (purgeStep()) {
@@ -466,7 +466,7 @@
                     </ul>
                     <div class="actions">
                         <button type="submit" class="btn btn-outline danger-text">
-                            Oui, c'est bien cette boutique
+                            Oui, c'est elle
                         </button>
                         <button type="button" class="btn btn-primary" (click)="closePurge()">
                             Non, la garder
