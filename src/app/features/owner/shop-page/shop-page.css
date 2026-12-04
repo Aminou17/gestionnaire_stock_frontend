@@ -99,6 +99,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
     gap: 12px;
     border-color: var(--danger);
 }
@@ -106,6 +107,24 @@
 .deleted-banner div {
     display: grid;
     gap: 2px;
+    margin-right: auto;
+}
+
+/* Effacement définitif : l'étape en cours et les données libérées */
+.purge-step {
+    font-size: var(--fs-small);
+}
+
+.purge-list {
+    display: grid;
+    gap: 4px;
+    margin: -8px 0 0;
+    padding-left: 18px;
+    overflow-wrap: anywhere;
+}
+
+.danger-text {
+    color: var(--danger);
 }
 
 /* Abonnement : la date de fin en clair, trois durées, le réglage libre replié */

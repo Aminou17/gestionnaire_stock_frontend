@@ -72,6 +72,7 @@ describe("ShopPage", () => {
         setStatus: ReturnType<typeof vi.fn>;
         deleteShop: ReturnType<typeof vi.fn>;
         restoreShop: ReturnType<typeof vi.fn>;
+        purgeShop: ReturnType<typeof vi.fn>;
         getShopHealth: ReturnType<typeof vi.fn>;
     };
 
@@ -92,6 +93,7 @@ describe("ShopPage", () => {
             setStatus: vi.fn(() => of({})),
             deleteShop: vi.fn(() => of({})),
             restoreShop: vi.fn(() => of({})),
+            purgeShop: vi.fn(() => of(undefined)),
             // La carte Santé a son propre test
             getShopHealth: vi.fn(() => of(HEALTH)),
         };
@@ -384,6 +386,29 @@ describe("ShopPage", () => {
         await fixture.whenStable();
 
         expect(service.deleteShop).toHaveBeenCalledWith(5);
+    });
+
+    it("should erase the shop only after three confirmations, each with its own button", async () => {
+        const fixture = await render();
+        const el = fixture.nativeElement as HTMLElement;
+        const submit = () =>
+            el.querySelector<HTMLButtonElement>(
+                "dialog[aria-labelledby='purge-title'] button[type='submit']",
+            )!;
+
+        fixture.componentInstance.onMenu("purge");
+        await fixture.whenStable();
+
+        const labels: string[] = [];
+        for (let step = 0; step < 3; step++) {
+            expect(service.purgeShop).not.toHaveBeenCalled();
+            labels.push(submit().textContent!.trim());
+            submit().click();
+            await fixture.whenStable();
+        }
+
+        expect(new Set(labels).size).toBe(3);
+        expect(service.purgeShop).toHaveBeenCalledWith(5);
     });
 
     it("should offer to restore a deleted shop and hide the subscription block", async () => {

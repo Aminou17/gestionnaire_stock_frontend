@@ -39,6 +39,14 @@
                 <app-icon name="undo" [size]="16" />
                 Restaurer
             </button>
+            <button
+                type="button"
+                class="btn btn-outline btn-sm purge-link"
+                [disabled]="busy()"
+                (click)="askPurge()"
+            >
+                Effacer maintenant
+            </button>
         </section>
     }
 
@@ -424,4 +432,70 @@
             </button>
         </div>
     </form>
+</dialog>
+
+<dialog #purgeDialog aria-labelledby="purge-title" (cancel)="$event.preventDefault(); closePurge()">
+    @if (shop.hasValue()) {
+        @let s = shop.value();
+        <form (submit)="$event.preventDefault(); confirmPurge()">
+            <span class="purge-step muted">Confirmation {{ purgeStep() }} sur 3</span>
+
+            @switch (purgeStep()) {
+                @case (1) {
+                    <h2 id="purge-title">Effacer {{ s.name }} définitivement ?</h2>
+                    <p class="muted">
+                        La boutique, ses comptes, ses produits et ses ventes sont effacés tout de suite.
+                        L'e-mail et le numéro redeviennent libres pour une nouvelle inscription.
+                    </p>
+                    <div class="actions">
+                        <button type="button" class="btn btn-outline" (click)="closePurge()">
+                            Annuler
+                        </button>
+                        <button type="submit" class="btn btn-outline danger-text">Continuer</button>
+                    </div>
+                }
+                @case (2) {
+                    <h2 id="purge-title">Ces données seront libérées</h2>
+                    <ul class="purge-list">
+                        @for (account of s.users; track account.id) {
+                            <li>{{ account.email }}</li>
+                        }
+                        @if (s.phone) {
+                            <li>{{ s.phone }}</li>
+                        }
+                    </ul>
+                    <div class="actions">
+                        <button type="submit" class="btn btn-outline danger-text">
+                            Oui, c'est bien cette boutique
+                        </button>
+                        <button type="button" class="btn btn-primary" (click)="closePurge()">
+                            Non, la garder
+                        </button>
+                    </div>
+                }
+                @default {
+                    <h2 id="purge-title">Dernière confirmation</h2>
+                    <p class="muted">
+                        Rien ne pourra être récupéré, ni restauré. Effacer {{ s.name }} maintenant ?
+                    </p>
+                    <div class="actions">
+                        <button
+                            type="button"
+                            class="btn btn-outline"
+                            [disabled]="busy()"
+                            (click)="closePurge()"
+                        >
+                            Annuler
+                        </button>
+                        <button type="submit" class="btn btn-danger" [disabled]="busy()">
+                            @if (busy()) {
+                                <span class="spinner"></span>
+                            }
+                            Effacer pour toujours
+                        </button>
+                    </div>
+                }
+            }
+        </form>
+    }
 </dialog>

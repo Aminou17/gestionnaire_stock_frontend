@@ -44,6 +44,7 @@ export class ShopPage {
 
     private suspendDialog = viewChild.required<ElementRef<HTMLDialogElement>>("suspendDialog");
     private deleteDialog = viewChild.required<ElementRef<HTMLDialogElement>>("deleteDialog");
+    private purgeDialog = viewChild.required<ElementRef<HTMLDialogElement>>("purgeDialog");
     private passwordDialog = viewChild.required<ElementRef<HTMLDialogElement>>("passwordDialog");
 
     shop = rxResource({ stream: () => this.owner.getShop(this.id) });
@@ -102,12 +103,14 @@ export class ShopPage {
             ? { id: "reactivate", label: "Réactiver", icon: "undo" }
             : { id: "suspend", label: "Suspendre", icon: "ban" },
         { id: "delete", label: "Supprimer", icon: "trash", danger: true, separated: true },
+        { id: "purge", label: "Effacer définitivement", icon: "trash", danger: true },
     ]);
 
     onMenu(action: string) {
         if (action === "suspend") this.askSuspend();
         else if (action === "reactivate") this.setStatus("ACTIVE");
         else if (action === "delete") this.askDelete();
+        else if (action === "purge") this.askPurge();
     }
 
     // Les réussites passent par un toast ; les erreurs restent affichées en haut de la page
@@ -420,6 +423,43 @@ export class ShopPage {
             error: (err: HttpErrorResponse) => {
                 this.fail(err, "Impossible de supprimer la boutique.");
                 this.deleteDialog().nativeElement.close();
+            },
+        });
+    }
+
+    // Effacement définitif : trois confirmations, chacune avec un bouton différent
+    purgeStep = signal(1);
+
+    askPurge() {
+        this.error.set(null);
+        this.purgeStep.set(1);
+        this.purgeDialog().nativeElement.showModal();
+    }
+
+    closePurge() {
+        if (this.busy()) return;
+        this.purgeDialog().nativeElement.close();
+    }
+
+    confirmPurge() {
+        if (this.purgeStep() < 3) {
+            this.purgeStep.update((step) => step + 1);
+            return;
+        }
+
+        this.busy.set(true);
+        const name = this.shop.hasValue() ? this.shop.value().name : "La boutique";
+
+        this.owner.purgeShop(this.id).subscribe({
+            next: () => {
+                this.busy.set(false);
+                this.purgeDialog().nativeElement.close();
+                this.toast.show(`${name} a été effacée définitivement`);
+                this.router.navigate(["/owner/shops"]);
+            },
+            error: (err: HttpErrorResponse) => {
+                this.fail(err, "Impossible d'effacer la boutique.");
+                this.purgeDialog().nativeElement.close();
             },
         });
     }

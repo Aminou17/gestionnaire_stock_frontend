@@ -122,6 +122,11 @@ export class OwnerShopService {
         return this.http.delete<OwnedShop>(`${API_URL}/shops/${id}`);
     }
 
+    // Effacement immédiat et sans retour : l'e-mail et le numéro redeviennent libres
+    purgeShop(id: number) {
+        return this.http.delete<void>(`${API_URL}/shops/${id}/purge`);
+    }
+
     restoreShop(id: number) {
         return this.http.post<OwnedShop>(`${API_URL}/shops/${id}/restore`, {});
     }
