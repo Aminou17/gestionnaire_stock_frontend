@@ -369,10 +369,11 @@ export class NewSale {
     remaining = computed(() => Math.max(0, this.total() - this.toPay()));
     // Sans client, personne ne pourrait réclamer le reste
     needsClient = computed(() => this.toPay() < this.total() && !this.canChase());
+    // Champ vide = tout à crédit : le client manquant est signalé aussi, sinon le bouton reste gris sans raison
     depositError = computed(() => {
+        if (!this.showDeposit()) return null;
         const deposit = this.deposit();
-        if (deposit === null) return null;
-        if (deposit > this.total()) return "L'acompte dépasse le total de la vente.";
+        if (deposit !== null && deposit > this.total()) return "L'acompte dépasse le total de la vente.";
         if (this.needsClient()) {
             if (this.needsPhone()) return "Ajoutez le numéro du client pour vendre à crédit.";
             return "Indiquez le nom et le téléphone du client, ou choisissez sa fiche.";
@@ -406,13 +407,19 @@ export class NewSale {
     // Somme encaissée maintenant : le total, ou l'acompte
     payNow = computed(() => this.toPay());
 
+    // Le nom et le numéro déjà tapés restent : un numéro seul passe dans le champ du téléphone
     toggleDeposit() {
         this.showDeposit.update((value) => !value);
         this.deposit.set(null);
         this.amountReceived.set(null);
-        this.customerText.set("");
-        this.customerPhoneText.set("");
-        if (this.showDeposit()) this.pickerOpen.set(!this.customer());
+        if (!this.showDeposit()) return;
+
+        const text = this.customerText().trim();
+        if (text && !this.customerPhoneText().trim() && /^[0-9+\-.() ]+$/.test(text)) {
+            this.customerPhoneText.set(text);
+            this.customerText.set("");
+        }
+        this.pickerOpen.set(!this.customer() && !this.customerText().trim());
     }
 
     selectPayment(method: PaymentMethod) {

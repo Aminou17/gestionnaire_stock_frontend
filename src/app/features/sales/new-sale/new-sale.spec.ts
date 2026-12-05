@@ -631,6 +631,29 @@ describe("NewSale", () => {
         expect(payment.amountReceived).toBeUndefined();
     });
 
+    it("should keep the name and phone typed before switching to a partial payment", async () => {
+        await render();
+        await add(0);
+        await openMore();
+        await type(clientInput, "Fatou Ndiaye");
+        await type("input[aria-label='Téléphone du client']", "06 61 23 456");
+        el.querySelector<HTMLButtonElement>(".switch")!.click();
+        await fixture.whenStable();
+
+        expect(el.querySelector<HTMLInputElement>(clientInput)!.value).toBe("Fatou Ndiaye");
+        expect(submitBtn().disabled).toBe(false);
+        expect(submitBtn().textContent).toContain("Vendre à crédit");
+    });
+
+    it("should say why a full credit sale is blocked when no customer is given", async () => {
+        await render();
+        await add(0);
+        await toggleDeposit();
+
+        expect(submitBtn().disabled).toBe(true);
+        expect(text()).toContain("Indiquez le nom et le téléphone du client");
+    });
+
     it("should accept 0 as the deposit, still asking for a customer", async () => {
         await render();
         await add(0);

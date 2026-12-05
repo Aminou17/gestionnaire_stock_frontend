@@ -246,3 +246,24 @@ app-page-header {
     color: var(--text-muted);
     font-size: var(--fs-caption);
 }
+
+/* Ligne de détail sous les ventes */
+.figure.sub {
+    min-height: 36px;
+    padding: 6px 0 10px 14px;
+}
+
+.figure.sub dt,
+.figure.sub dd {
+    font-size: var(--fs-small);
+    font-weight: var(--fw-medium);
+}
+
+/* Sous-total : un trait plus marqué au-dessus */
+.figure:has(+ .figure.total) {
+    border-bottom-color: var(--text-muted);
+}
+
+.figure.total dt {
+    font-weight: var(--fw-semibold);
+}

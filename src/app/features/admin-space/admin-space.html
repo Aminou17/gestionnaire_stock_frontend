@@ -79,21 +79,26 @@
             <span class="note">({{ periodName() }})</span>
         </h2>
         <dl class="figures">
+            <!-- Ordre d'un compte de résultat : ventes, coût, bénéfice sur les ventes, puis ce qui s'en retire -->
             <div class="figure">
                 <dt>Ventes de la période</dt>
                 <dd appMoney>{{ data()?.sales?.revenue ?? 0 | fcfa }}</dd>
             </div>
-            <div class="figure credit">
-                <dt>Crédit client</dt>
+            <div class="figure credit sub">
+                <dt>dont crédit client</dt>
                 <dd appMoney>{{ data()?.sales?.credit ?? 0 | fcfa }}</dd>
             </div>
             <div class="figure">
+                <dt>Coût d'achat des ventes</dt>
+                <dd appMoney>{{ -(data()?.sales?.cost ?? 0) | fcfa }}</dd>
+            </div>
+            <div class="figure total">
                 <dt>Bénéfice sur les ventes</dt>
                 <dd appMoney>{{ data()?.sales?.grossProfit ?? 0 | fcfa }}</dd>
             </div>
             <div class="figure">
                 <dt>Dépenses</dt>
-                <dd appMoney>{{ data()?.expenses?.total ?? 0 | fcfa }}</dd>
+                <dd appMoney>{{ -(data()?.expenses?.total ?? 0) | fcfa }}</dd>
             </div>
             @if (data()?.losses?.count) {
                 <div class="figure loss">
@@ -101,7 +106,7 @@
                         Pertes de stock
                         <small>{{ data()?.losses?.units }} {{ (data()?.losses?.units ?? 0) > 1 ? 'articles perdus' : 'article perdu' }}</small>
                     </dt>
-                    <dd appMoney>{{ data()?.losses?.value ?? 0 | fcfa }}</dd>
+                    <dd appMoney>{{ -(data()?.losses?.value ?? 0) | fcfa }}</dd>
                 </div>
             }
         </dl>
