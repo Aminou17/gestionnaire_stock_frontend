@@ -115,39 +115,39 @@ app-page-header {
     font-size: var(--fs-small);
 }
 
-/* Bénéfice net : grande carte teintée, verte ou rouge selon le signe */
+/* Bénéfice net : bande teintée en bas de la période, verte ou rouge selon le signe */
 .net {
     background: linear-gradient(
         145deg,
         color-mix(in srgb, var(--tone) 16%, var(--surface)) 0%,
         var(--surface) 75%
     );
-    border-color: color-mix(in srgb, var(--tone) 26%, var(--border));
+    border: 1px solid color-mix(in srgb, var(--tone) 26%, var(--border));
+    border-radius: 14px;
     display: flex;
     align-items: center;
-    gap: 16px;
-    padding: 20px 16px;
+    gap: 12px;
+    margin-top: 8px;
+    padding: 14px;
 }
 
 .net .tone-icon {
-    width: 44px;
-    height: 44px;
-    border-radius: 14px;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    flex-shrink: 0;
 }
 
-.net-text {
-    min-width: 0;
-}
-
-.net-text h2 {
+.net-title {
+    flex: 1;
     margin: 0;
-    color: var(--text-muted);
-    font-size: var(--fs-small);
-    font-weight: var(--fw-medium);
+    font-size: var(--fs-body);
+    font-weight: var(--fw-semibold);
 }
 
 .net-value {
-    margin: 4px 0;
+    margin: 0;
+    white-space: nowrap;
     color: var(--success);
     font-size: var(--fs-hero);
     font-weight: var(--fw-semibold);

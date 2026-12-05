@@ -52,27 +52,6 @@
 @if (failed()) {
     <ng-container *ngTemplateOutlet="errorTpl" />
 } @else {
-    <!-- Bénéfice net : le chiffre à retenir -->
-    <section
-        class="card tinted net"
-        [attr.data-tone]="netPositive() ? 'success' : 'danger'"
-        aria-labelledby="net-title"
-    >
-        <span class="tone-icon">
-            <app-icon [name]="netPositive() ? 'trending-up' : 'arrow-down'" [size]="18" />
-        </span>
-        <div class="net-text">
-            <h2 id="net-title">Bénéfice net · {{ periodLabel() }}</h2>
-            @if (loading()) {
-                <div class="skeleton net-skeleton"></div>
-            } @else {
-                <p class="net-value" [class.negative]="!netPositive()" appMoney>
-                    {{ data()?.netProfit ?? 0 | fcfa: true }}
-                </p>
-            }
-        </div>
-    </section>
-
     <section class="card block" aria-labelledby="period-title">
         <h2 id="period-title">
             Sur la période
@@ -110,6 +89,26 @@
                 </div>
             }
         </dl>
+
+        <!-- Bénéfice net : le résultat du calcul, en bas et en évidence -->
+        <div
+            class="tinted net"
+            [attr.data-tone]="netPositive() ? 'success' : 'danger'"
+            role="group"
+            aria-labelledby="net-title"
+        >
+            <span class="tone-icon">
+                <app-icon [name]="netPositive() ? 'trending-up' : 'arrow-down'" [size]="18" />
+            </span>
+            <h3 id="net-title" class="net-title">Bénéfice net</h3>
+            @if (loading()) {
+                <div class="skeleton net-skeleton"></div>
+            } @else {
+                <p class="net-value" [class.negative]="!netPositive()" appMoney>
+                    {{ data()?.netProfit ?? 0 | fcfa: true }}
+                </p>
+            }
+        </div>
     </section>
 
     <section class="card block" aria-labelledby="stock-title">

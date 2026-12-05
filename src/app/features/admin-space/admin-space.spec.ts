@@ -143,7 +143,7 @@ describe("AdminSpace", () => {
         await fixture.whenStable();
 
         expect(getBalance.mock.calls.at(-1)![0].from).toBe("2000-01-01");
-        expect(text()).toContain("depuis le début");
+        expect(text()).toContain("Depuis le début");
     });
 
     it("should show a positive net profit in white on the main card", async () => {

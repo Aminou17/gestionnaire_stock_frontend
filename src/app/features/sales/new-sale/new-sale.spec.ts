@@ -584,7 +584,7 @@ describe("NewSale", () => {
         await render();
         await add(0);
         await toggleDeposit();
-        await type("input[placeholder^='Sur ']", "500");
+        await type("input.deposit-input", "500");
 
         expect(text()).toContain("Indiquez le nom et le téléphone du client");
         expect(submitBtn().disabled).toBe(true);
@@ -596,7 +596,7 @@ describe("NewSale", () => {
         await toggleDeposit();
         await type(clientInput, " Fatou Ndiaye ");
         await type("input[aria-label='Téléphone du client']", "06 61 23 456");
-        await type("input[placeholder^='Sur ']", "500");
+        await type("input.deposit-input", "500");
 
         expect(text()).toContain("Reste à payer");
         // Un seul champ de montant : le montant reçu disparaît
@@ -658,7 +658,7 @@ describe("NewSale", () => {
         await render();
         await add(0);
         await toggleDeposit();
-        await type("input[placeholder^='Sur ']", "0");
+        await type("input.deposit-input", "0");
 
         expect(submitBtn().disabled).toBe(true);
         expect(text()).toContain("Indiquez le nom et le téléphone du client");
@@ -811,7 +811,7 @@ describe("NewSale", () => {
         await openPicker();
         el.querySelector<HTMLButtonElement>(".picker-row")!.click();
         await fixture.whenStable();
-        await type("input[placeholder^='Sur ']", "500");
+        await type("input.deposit-input", "500");
 
         expect(text()).not.toContain("Indiquez le nom ou le téléphone");
         expect(submitBtn().disabled).toBe(false);
@@ -823,12 +823,12 @@ describe("NewSale", () => {
         await toggleDeposit();
         await type(clientInput, "Fatou Ndiaye");
         await type("input[aria-label='Téléphone du client']", "06 61 23 456");
-        await type("input[placeholder^='Sur ']", "500");
+        await type("input.deposit-input", "500");
 
         const cart = el.querySelector<HTMLElement>(".cart")!;
         expect(cart.querySelector(".credit-recap")!.textContent).toContain("Fatou Ndiaye");
         expect(cart.querySelector(".credit-recap")!.textContent).toContain("reste");
-        expect(cart.querySelector("input[placeholder^='Sur ']")).toBeNull();
+        expect(cart.querySelector("input.deposit-input")).toBeNull();
         expect(cart.querySelector("input[aria-label='Téléphone du client']")).toBeNull();
     });
 
@@ -845,22 +845,21 @@ describe("NewSale", () => {
         expect(payment.customerPhone).toBe("06 61 23 456");
     });
 
-    it("should write the deposit placeholder as an amount in francs", async () => {
+    it("should explain the deposit field with the total and what an empty field means", async () => {
         await render();
         await add(0);
         await toggleDeposit();
 
-        const placeholder = el.querySelector<HTMLInputElement>(
-            "input[placeholder^='Sur ']",
-        )!.placeholder;
-        expect(placeholder.replace(/\s/g, "")).toMatch(/^Sur\d+F/);
+        const help = el.querySelector("#deposit-help")!.textContent!.replace(/\s/g, "");
+        expect(help).toMatch(/^Suruntotalde\d+F/);
+        expect(help).toContain("Laissezvidesileclientnepaierienmaintenant");
     });
 
     it("should refuse a deposit above the total", async () => {
         await render();
         await add(0);
         await toggleDeposit();
-        await type("input[placeholder^='Sur ']", "999999");
+        await type("input.deposit-input", "999999");
 
         expect(text()).toContain("L'acompte dépasse le total");
         expect(submitBtn().disabled).toBe(true);

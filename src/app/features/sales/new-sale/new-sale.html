@@ -867,16 +867,21 @@
                 <span>Montant payé maintenant</span>
                 <input
                     #depositInput
-                    class="input"
+                    class="input deposit-input"
                     type="number"
                     inputmode="numeric"
                     min="0"
                     step="1"
-                    [placeholder]="'Sur ' + (total() | fcfa) + ' (vide : tout à crédit)'"
+                    placeholder="Ex : 2 000"
+                    aria-describedby="deposit-help"
                     [value]="deposit() ?? ''"
                     [class.invalid]="depositError() !== null"
                     (input)="onDepositChange(depositInput)"
                 />
+                <small id="deposit-help" class="muted"
+                    >Sur un total de {{ total() | fcfa }}. Laissez vide si le client ne paie rien
+                    maintenant.</small
+                >
             </label>
             @if (depositError(); as message) {
                 <small class="field-error" role="alert">{{ message }}</small>
