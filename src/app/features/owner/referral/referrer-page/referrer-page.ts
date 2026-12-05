@@ -18,6 +18,7 @@ import {
     PAYOUT_METHOD_LABELS,
     Payout,
     ReferredShopState,
+    ReferrerHistoryEvent,
     fullName,
 } from "../referral.model";
 import { ReferralAdminService } from "../referral-admin.service";
@@ -35,6 +36,33 @@ const EARNING_STATES: Record<EarningState, { label: string; tone: string }> = {
     REQUESTED: { label: "Demandé", tone: "violet" },
     PAID: { label: "Versé", tone: "success" },
     CANCELLED: { label: "Annulé", tone: "neutral" },
+};
+
+// Ce que le propriétaire a fait sur ce démarcheur, en une phrase
+const historyLabel = (event: ReferrerHistoryEvent): string => {
+    const d = event.details ?? {};
+    const reason = typeof d["reason"] === "string" && d["reason"] ? ` · ${d["reason"]}` : "";
+
+    switch (event.action) {
+        case "REFERRER_CREATED":
+            return `Compte créé, code ${d["code"] ?? ""}, taux ${d["rate"] ?? ""} %`;
+        case "REFERRER_INVITE_SENT":
+            return "Lien de mot de passe envoyé";
+        case "REFERRER_RATE_CHANGED":
+            return `Taux changé à ${d["rate"]} %`;
+        case "REFERRER_SUSPENDED": {
+            const cancelled = Number(d["cancelledAmount"] ?? 0);
+            return (
+                "Suspendu" +
+                (cancelled > 0 ? `, ${cancelled.toLocaleString("fr-FR")} F de gains annulés` : "") +
+                reason
+            );
+        }
+        case "REFERRER_REACTIVATED":
+            return "Réactivé";
+        default:
+            return event.action;
+    }
 };
 
 // Fiche d'un démarcheur : son code, ce qu'on lui doit, ses boutiques, ses gains et ses retraits
@@ -79,6 +107,24 @@ export class ReferrerPage {
     earnings = computed(() => {
         const all = this.detail.hasValue() ? this.detail.value().earnings : [];
         return this.showAllEarnings() ? all : all.slice(0, 10);
+    });
+
+    protected historyLabel = historyLabel;
+
+    // Tout ce qu'il a gagné, versé ou non (les gains annulés ne comptent pas)
+    totalEarned = computed(() => {
+        if (!this.detail.hasValue()) return 0;
+        const b = this.detail.value().balance;
+        return b.pending + b.available + b.requested + b.paid;
+    });
+
+    // Un nouveau numéro de retrait bloque les retraits 48 heures
+    payoutLockedUntil = computed(() => {
+        if (!this.detail.hasValue()) return null;
+        const changed = this.detail.value().referrer.payoutPhoneChangedAt;
+        if (!changed) return null;
+        const until = new Date(new Date(changed).getTime() + 48 * 3600 * 1000);
+        return until > new Date() ? until : null;
     });
 
     initials = computed(() => {

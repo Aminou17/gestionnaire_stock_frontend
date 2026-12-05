@@ -44,6 +44,10 @@ export interface ReferredShop {
     state: ReferredShopState;
     lastPaymentAt: string | null;
     earned: number;
+    // fiche du propriétaire seulement
+    accessEndsAt?: string | null;
+    paymentsCount?: number;
+    paidTotal?: number;
 }
 
 export interface Earning {
@@ -72,13 +76,39 @@ export interface Payout {
     referrer?: { id: number; code: string; firstName: string; lastName: string };
 }
 
+export interface ReferrerAccount {
+    failedLogins: number;
+    lockedUntil: string | null;
+    passwordChangedAt: string | null;
+}
+
+export interface ReferrerStats {
+    shops: number;
+    shopsPaid: number;
+    shopsTrial: number;
+    shopsLate: number;
+    shopsStopped: number;
+    payments: number;
+    paid: number;
+}
+
+export interface ReferrerHistoryEvent {
+    id: number;
+    action: string;
+    details: Record<string, unknown> | null;
+    createdAt: string;
+}
+
 export interface ReferrerDetail {
     referrer: Referrer;
     link: string;
+    account: ReferrerAccount;
+    stats: ReferrerStats;
     balance: ReferrerBalance;
     shops: ReferredShop[];
     earnings: Earning[];
     payouts: Payout[];
+    history: ReferrerHistoryEvent[];
 }
 
 export interface NewReferrerInput {

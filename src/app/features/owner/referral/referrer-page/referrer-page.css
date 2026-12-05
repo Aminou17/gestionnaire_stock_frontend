@@ -268,7 +268,71 @@ textarea.input {
     resize: vertical;
 }
 
+h2 {
+    margin: 0;
+    font-size: var(--fs-lead);
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+}
+
+.facts-list {
+    display: grid;
+    margin: 0;
+}
+
+.facts-list > div {
+    display: grid;
+    grid-template-columns: 170px minmax(0, 1fr);
+    gap: 12px;
+    padding: 9px 0;
+    border-top: 1px solid var(--border);
+    font-size: var(--fs-body);
+}
+
+.facts-list > div:first-child {
+    border-top: 0;
+}
+
+.facts-list dt {
+    color: var(--text-muted);
+}
+
+.facts-list dd {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    min-width: 0;
+}
+
+.facts-list small {
+    font-size: var(--fs-small);
+}
+
+.warn {
+    color: var(--warning);
+}
+
+.history-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 @media (max-width: 767px) {
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .facts-list > div {
+        grid-template-columns: 1fr;
+        gap: 2px;
+    }
+
     .balance {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 8px;
@@ -280,6 +344,11 @@ textarea.input {
 
     .line-side .badge {
         display: none;
+    }
+
+    .line-text small,
+    .history-text {
+        white-space: normal;
     }
 
     .line-actions {
