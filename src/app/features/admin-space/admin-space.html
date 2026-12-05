@@ -99,7 +99,7 @@
                 <div class="figure loss">
                     <dt>
                         Pertes de stock
-                        <small>{{ data()?.losses?.units }} unités perdues</small>
+                        <small>{{ data()?.losses?.units }} {{ (data()?.losses?.units ?? 0) > 1 ? 'articles perdus' : 'article perdu' }}</small>
                     </dt>
                     <dd appMoney>{{ data()?.losses?.value ?? 0 | fcfa }}</dd>
                 </div>

@@ -97,7 +97,14 @@ describe("AdminSpace", () => {
         await render(of(balance({ losses: { count: 1, units: 2, value: 1200 } })));
 
         expect(text()).toContain("Pertes de stock");
-        expect(text()).toContain("2 unités perdues");
+        expect(text()).toContain("2 articles perdus");
+    });
+
+    it("should write a single lost article in the singular", async () => {
+        await render(of(balance({ losses: { count: 1, units: 1, value: 500 } })));
+
+        expect(text()).toContain("1 article perdu");
+        expect(text()).not.toContain("1 articles");
     });
 
     it("should hide the losses line when there is no loss", async () => {
