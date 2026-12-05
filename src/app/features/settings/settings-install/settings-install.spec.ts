@@ -58,7 +58,7 @@ describe("SettingsInstall", () => {
         const { el } = await render({});
 
         const link = el.querySelector<HTMLAnchorElement>("a.big")!;
-        expect(link.getAttribute("href")).toBe("/boutiki.apk");
+        expect(link.getAttribute("href")).toBe("/caissoro.apk");
         expect(link.textContent).toContain("Télécharger l'application");
         expect(el.textContent).toContain("Installer quand même");
     });
@@ -82,7 +82,7 @@ describe("SettingsInstall", () => {
     it("should offer the app file on a computer too, to send it to a phone", async () => {
         const { el } = await render({ platform: "desktop" });
 
-        expect(el.querySelector("a.big")?.getAttribute("href")).toBe("/boutiki.apk");
+        expect(el.querySelector("a.big")?.getAttribute("href")).toBe("/caissoro.apk");
         expect(el.querySelector(".hero .steps")).toBeNull();
     });
 
@@ -98,7 +98,7 @@ describe("SettingsInstall", () => {
 
         expect(el.querySelector(".alert")?.textContent).toContain("fenêtre intégrée");
         // Le fichier Android reste proposé, le bouton du navigateur non
-        expect(el.querySelector("a.big")?.getAttribute("href")).toBe("/boutiki.apk");
+        expect(el.querySelector("a.big")?.getAttribute("href")).toBe("/caissoro.apk");
         expect(el.querySelector("button.big")).toBeNull();
     });
 
@@ -107,6 +107,6 @@ describe("SettingsInstall", () => {
 
         expect(el.textContent).toContain("est installé");
         expect(el.querySelector("button.big")).toBeNull();
-        expect(el.querySelector("a.big")?.getAttribute("href")).toBe("/boutiki.apk");
+        expect(el.querySelector("a.big")?.getAttribute("href")).toBe("/caissoro.apk");
     });
 });

@@ -70,13 +70,14 @@
             <h2>{{ productName }} pour Android</h2>
             <p class="muted small">Version {{ apk.version }} · {{ apk.size }}</p>
         </div>
-        <a class="btn btn-primary btn-block big" [href]="apk.url" download="Boutiki.apk">
+        <a class="btn btn-primary btn-block big" [href]="apk.url" download="Caissoro.apk">
             <app-icon name="download" [size]="20" />
             Télécharger l'application
         </a>
         <p class="muted small hint">
             Android peut afficher un avertissement : touchez « Télécharger quand même » puis «
-            Installer quand même ».
+            Installer quand même ». Si l'ancienne application Boutiki est sur le téléphone,
+            désinstallez-la.
         </p>
     </section>
 }

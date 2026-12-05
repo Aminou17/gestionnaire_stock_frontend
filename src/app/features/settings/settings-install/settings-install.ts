@@ -21,8 +21,8 @@ export class SettingsInstall {
     protected back = getBackLink("/settings", "Retour aux paramètres");
     protected productName = PRODUCT_NAME;
 
-    // L'application Android, servie par le site lui-même (voir public/boutiki.apk)
-    protected apk = { url: "/boutiki.apk", version: "1.0.0", size: "5 Mo" };
+    // L'application Android, servie par le site lui-même (voir public/caissoro.apk)
+    protected apk = { url: "/caissoro.apk", version: "2.0.0", size: "3 Mo" };
 
     protected platform = this.pwa.platform;
     protected inApp = this.pwa.inAppBrowser;
