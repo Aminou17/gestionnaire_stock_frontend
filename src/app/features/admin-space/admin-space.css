@@ -128,13 +128,13 @@ app-page-header {
     align-items: center;
     gap: 12px;
     margin-top: 8px;
-    padding: 14px;
+    padding: 10px 12px;
 }
 
 .net .tone-icon {
-    width: 40px;
-    height: 40px;
-    border-radius: 12px;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
     flex-shrink: 0;
 }
 
@@ -149,7 +149,7 @@ app-page-header {
     margin: 0;
     white-space: nowrap;
     color: var(--success);
-    font-size: var(--fs-hero);
+    font-size: var(--fs-figure);
     font-weight: var(--fw-semibold);
     font-variant-numeric: tabular-nums;
     line-height: 1.15;
