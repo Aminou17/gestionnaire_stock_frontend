@@ -1,4 +1,3 @@
-import { DatePipe } from "@angular/common";
 import { Component, computed, input } from "@angular/core";
 
 import { SaleDetail, SalePayment, SaleReturn } from "../../../core/sales/sale.model";
@@ -8,11 +7,12 @@ import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
 import { PriceLinePipe } from "../../../shared/quantity/price-line.pipe";
 import { QuantityPipe } from "../../../shared/quantity/quantity.pipe";
 import { articleCount, lineAmount } from "../../../shared/quantity/quantity";
+import { ShopDatePipe } from "../../../shared/pipes/shop-date.pipe";
 
 // Ticket de caisse d'une vente : affiché dans l'aperçu et imprimé à l'identique
 @Component({
     selector: "app-sale-receipt",
-    imports: [DatePipe, FcfaPipe, PriceLinePipe, QuantityPipe],
+    imports: [ShopDatePipe, FcfaPipe, PriceLinePipe, QuantityPipe],
     templateUrl: "./sale-receipt.html",
     styleUrl: "./sale-receipt.css",
 })

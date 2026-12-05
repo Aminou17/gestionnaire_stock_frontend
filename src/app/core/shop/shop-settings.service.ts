@@ -8,6 +8,7 @@ import { AuthService } from "../auth/auth.service";
 import { ModuleStore } from "../modules/module-access";
 import { Pricing } from "../pricing/pricing";
 import { DEFAULT_COUNTRY_CODE } from "../../shared/phone";
+import { setShopTimeZone } from "../../shared/shop-time";
 import { ShopSettings, ShopSettingsInput } from "./shop-settings.model";
 
 @Injectable({ providedIn: "root" })
@@ -40,12 +41,14 @@ export class ShopSettingsService {
                 this.modules.disabled.set(settings.disabled_modules ?? []);
                 this.modules.subscriptions.set(settings.subscriptions_enabled ?? false);
                 this.modules.ready.set(true);
+                setShopTimeZone(settings.time_zone ?? null);
             } else if (this.current.error() !== undefined) {
                 this.modules.ready.set(true);
             } else if (this.current.status() === "idle") {
                 this.modules.disabled.set([]);
                 this.modules.subscriptions.set(false);
                 this.modules.ready.set(false);
+                setShopTimeZone(null);
             }
         });
     }

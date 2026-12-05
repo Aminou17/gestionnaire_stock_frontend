@@ -1,7 +1,7 @@
-import { DatePipe } from "@angular/common";
 import { Component, computed, input } from "@angular/core";
 
 import { barHeight } from "../usage-days";
+import { ShopDatePipe } from "../../../shared/pipes/shop-date.pipe";
 
 export interface UsageBar {
     day: string;
@@ -12,7 +12,7 @@ export interface UsageBar {
 // Petit histogramme : une barre par jour, la plus haute prend toute la hauteur
 @Component({
     selector: "app-usage-bars",
-    imports: [DatePipe],
+    imports: [ShopDatePipe],
     template: `
         <div
             class="bars"

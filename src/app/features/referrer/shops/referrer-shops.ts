@@ -1,15 +1,15 @@
-import { DatePipe } from "@angular/common";
 import { Component, computed, inject } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
 
 import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
 import { SHOP_STATES } from "../../owner/referral/referral.model";
 import { ReferrerService } from "../referrer.service";
+import { ShopDatePipe } from "../../../shared/pipes/shop-date.pipe";
 
 // Les boutiques inscrites avec son code : leur état d'abonnement et ce qu'elles lui ont rapporté, rien de leurs ventes
 @Component({
     selector: "app-referrer-shops",
-    imports: [DatePipe, FcfaPipe],
+    imports: [ShopDatePipe, FcfaPipe],
     templateUrl: "./referrer-shops.html",
     styleUrl: "../referrer-space.css",
 })

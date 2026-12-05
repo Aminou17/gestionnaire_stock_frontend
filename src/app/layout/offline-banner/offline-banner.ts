@@ -1,4 +1,3 @@
-import { formatDate } from "@angular/common";
 import { Component, LOCALE_ID, computed, inject } from "@angular/core";
 
 import { NetworkService } from "../../core/offline/network.service";
@@ -6,6 +5,7 @@ import { OfflineCopiesService } from "../../core/offline/offline-copies";
 import { SaleOutboxService } from "../../core/offline/sale-outbox.service";
 import { PendingSalesDialog } from "../../features/sales/pending-sales-dialog/pending-sales-dialog";
 import { Icon } from "../../shared/icon/icon";
+import { shopFormatDate } from "../../shared/shop-time";
 
 // Bandeau discret en haut des pages : hors ligne (avec la date des données relues),
 // ventes en attente d'envoi, ventes à vérifier, puis connexion revenue sur une page relue hors ligne
@@ -49,7 +49,7 @@ export class OfflineBanner {
             if (copyAt) {
                 return {
                     tone: "offline",
-                    text: `Hors ligne · données du ${formatDate(copyAt, "d MMM 'à' H 'h' mm", this.locale)}`,
+                    text: `Hors ligne · données du ${shopFormatDate(copyAt, "d MMM 'à' H 'h' mm", this.locale)}`,
                 };
             }
             return {

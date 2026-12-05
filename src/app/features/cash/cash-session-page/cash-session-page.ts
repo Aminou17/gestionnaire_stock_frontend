@@ -1,4 +1,4 @@
-import { DatePipe, formatDate } from "@angular/common";
+import { formatDate } from "@angular/common";
 import { HttpErrorResponse } from "@angular/common/http";
 import { Component, LOCALE_ID, computed, effect, inject, signal } from "@angular/core";
 import { rxResource, toSignal } from "@angular/core/rxjs-interop";
@@ -18,13 +18,14 @@ import { CountCashDialog } from "../count-cash-dialog/count-cash-dialog";
 import { AuthService } from "../../../core/auth/auth.service";
 import { ShopSettingsService } from "../../../core/shop/shop-settings.service";
 import { MoneyToggle } from "../../../shared/money/money-toggle";
+import { ShopDatePipe } from "../../../shared/pipes/shop-date.pipe";
 
 @Component({
     selector: "app-cash-session-page",
     imports: [
         MoneyToggle,
         RouterLink,
-        DatePipe,
+        ShopDatePipe,
         PageHeader,
         Icon,
         FcfaPipe,

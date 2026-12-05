@@ -1,4 +1,3 @@
-import { DatePipe } from "@angular/common";
 import { Component, ElementRef, inject, input, signal, viewChild } from "@angular/core";
 import { Router, RouterLink } from "@angular/router";
 
@@ -11,10 +10,11 @@ import {
 } from "../../../core/cash/cash-movements";
 import { Icon } from "../../../shared/icon/icon";
 import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
+import { ShopDatePipe } from "../../../shared/pipes/shop-date.pipe";
 
 @Component({
     selector: "app-cash-movement-list",
-    imports: [RouterLink, DatePipe, Icon, FcfaPipe],
+    imports: [RouterLink, ShopDatePipe, Icon, FcfaPipe],
     templateUrl: "./cash-movement-list.html",
     styleUrls: ["../../../shared/dialog/dialog.css", "./cash-movement-list.css"],
 })

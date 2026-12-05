@@ -10,7 +10,6 @@ import {
     viewChild,
 } from "@angular/core";
 import { rxResource, takeUntilDestroyed } from "@angular/core/rxjs-interop";
-import { DatePipe } from "@angular/common";
 import { ActivatedRoute, Router, RouterLink } from "@angular/router";
 
 import { Icon } from "../../../../shared/icon/icon";
@@ -28,12 +27,13 @@ import {
     JournalType,
     journalType,
 } from "./security-list.config";
+import { ShopDatePipe } from "../../../../shared/pipes/shop-date.pipe";
 
 // Le journal de sécurité : une seule liste, filtrée par type (connexions échouées, comptes bloqués,
 // accès refusés...). Le type est dans l'adresse (?type=echecs) ; security-list.config.ts décrit chacun.
 @Component({
     selector: "app-security-list",
-    imports: [DatePipe, RouterLink, Icon, Pagination, PeriodFilter, SecurityTable],
+    imports: [ShopDatePipe, RouterLink, Icon, Pagination, PeriodFilter, SecurityTable],
     templateUrl: "./security-list.html",
     styleUrls: ["../../../../shared/dialog/dialog.css", "./security-list.css"],
     host: { "(document:keydown.escape)": "filtersOpen.set(false)" },

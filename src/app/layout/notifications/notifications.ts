@@ -1,5 +1,4 @@
 import { closeOnOutsideClick } from "../../shared/outside-click";
-import { formatDate } from "@angular/common";
 import {
     Component,
     ElementRef,
@@ -17,6 +16,7 @@ import { LowStockAlertService } from "../../core/stock/low-stock-alert.service";
 import { Icon } from "../../shared/icon/icon";
 import { getActivityLabel } from "../../shared/activity-label";
 import { QuantityPipe } from "../../shared/quantity/quantity.pipe";
+import { shopFormatDate } from "../../shared/shop-time";
 
 const MAX_PRODUCTS = 4;
 
@@ -86,7 +86,7 @@ export class Notifications {
         if (minutes < 1) return "à l'instant";
         if (minutes < 60) return `il y a ${minutes} min`;
         const hours = Math.floor(minutes / 60);
-        return hours < 24 ? `il y a ${hours} h` : formatDate(time, "d MMMM 'à' HH:mm", this.locale);
+        return hours < 24 ? `il y a ${hours} h` : shopFormatDate(time, "d MMMM 'à' HH:mm", this.locale);
     }
 
     toggle() {

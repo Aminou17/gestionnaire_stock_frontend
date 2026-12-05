@@ -1,4 +1,3 @@
-import { DatePipe, formatDate } from "@angular/common";
 import { Component, LOCALE_ID, computed, inject, linkedSignal, signal } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
 import { Router, RouterLink } from "@angular/router";
@@ -14,12 +13,14 @@ import { Icon } from "../../../shared/icon/icon";
 import { EmptyState } from "../../../shared/empty-state/empty-state";
 import { Pagination, storedPageSize } from "../../../shared/pagination/pagination";
 import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
+import { ShopDatePipe } from "../../../shared/pipes/shop-date.pipe";
+import { shopFormatDate } from "../../../shared/shop-time";
 
 @Component({
     selector: "app-cash-sessions",
     imports: [
         RouterLink,
-        DatePipe,
+        ShopDatePipe,
         PageHeader,
         FcfaPipe,
         PeriodFilter,
@@ -121,8 +122,8 @@ export class CashSessions {
     // Horaires : "08:00 - 18:30", ou "Ouverte à 08:00" tant qu'elle n'est pas comptée.
     // Comptée un autre jour : "15:25 - Hier 15:04", sinon la fin semblerait avant le début
     hours(session: CashSession) {
-        const start = formatDate(session.opened_at, "HH:mm", this.locale);
-        const end = session.closed_at ? formatDate(session.closed_at, "HH:mm", this.locale) : "";
+        const start = shopFormatDate(session.opened_at, "HH:mm", this.locale);
+        const end = session.closed_at ? shopFormatDate(session.closed_at, "HH:mm", this.locale) : "";
         if (!session.closed_at) return `Ouverte à ${start}`;
 
         const opened = new Date(session.opened_at);

@@ -1,5 +1,4 @@
 import { HttpErrorResponse } from "@angular/common/http";
-import { DatePipe } from "@angular/common";
 import { Component, ElementRef, computed, inject, signal, viewChild } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
 import { FormsModule } from "@angular/forms";
@@ -22,6 +21,7 @@ import {
     fullName,
 } from "../referral.model";
 import { ReferralAdminService } from "../referral-admin.service";
+import { ShopDatePipe } from "../../../../shared/pipes/shop-date.pipe";
 
 // Ce que le propriétaire a fait sur ce démarcheur, en une phrase
 const historyLabel = (event: ReferrerHistoryEvent): string => {
@@ -54,7 +54,7 @@ const historyLabel = (event: ReferrerHistoryEvent): string => {
 @Component({
     selector: "app-referrer-page",
     imports: [
-        DatePipe,
+        ShopDatePipe,
         FormsModule,
         RouterLink,
         PageHeader,

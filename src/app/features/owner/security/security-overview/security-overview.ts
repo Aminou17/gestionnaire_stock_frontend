@@ -1,4 +1,3 @@
-import { DatePipe } from "@angular/common";
 import { Component, computed, inject } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
 import { RouterLink } from "@angular/router";
@@ -6,10 +5,11 @@ import { RouterLink } from "@angular/router";
 import { Icon } from "../../../../shared/icon/icon";
 import { securityAlerts } from "../security-alert";
 import { SecurityService } from "../security.service";
+import { ShopDatePipe } from "../../../../shared/pipes/shop-date.pipe";
 
 @Component({
     selector: "app-security-overview",
-    imports: [DatePipe, RouterLink, Icon],
+    imports: [ShopDatePipe, RouterLink, Icon],
     templateUrl: "./security-overview.html",
     styleUrls: ["../security-shared.css", "./security-overview.css"],
 })

@@ -1,5 +1,4 @@
 import { HttpErrorResponse } from "@angular/common/http";
-import { DatePipe } from "@angular/common";
 import { Component, ElementRef, computed, effect, inject, signal, viewChild } from "@angular/core";
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from "@angular/forms";
 
@@ -13,6 +12,7 @@ import { ReferrerAuthService } from "../referrer-auth.service";
 import { ReferrerService } from "../referrer.service";
 import { RulesList } from "../rules-list/rules-list";
 import { serverMessage } from "../server-message";
+import { ShopDatePipe } from "../../../shared/pipes/shop-date.pipe";
 
 const phoneValid = (value: string) => {
     const digits = value.replace(/\D/g, "");
@@ -21,7 +21,7 @@ const phoneValid = (value: string) => {
 
 @Component({
     selector: "app-referrer-profile",
-    imports: [DatePipe, ReactiveFormsModule, Icon, PhoneField, PasswordHint, RulesList],
+    imports: [ShopDatePipe, ReactiveFormsModule, Icon, PhoneField, PasswordHint, RulesList],
     templateUrl: "./referrer-profile.html",
     styleUrls: [
         "../../../shared/dialog/dialog.css",

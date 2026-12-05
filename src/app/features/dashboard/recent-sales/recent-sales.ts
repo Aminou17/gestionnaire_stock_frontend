@@ -1,13 +1,13 @@
-import { DatePipe } from "@angular/common";
 import { Component, input, output } from "@angular/core";
 import { RouterLink } from "@angular/router";
 
 import { Sale } from "../../../core/sales/sale.model";
 import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
+import { ShopDatePipe } from "../../../shared/pipes/shop-date.pipe";
 
 @Component({
     selector: "app-recent-sales",
-    imports: [RouterLink, DatePipe, FcfaPipe],
+    imports: [RouterLink, ShopDatePipe, FcfaPipe],
     templateUrl: "./recent-sales.html",
     styleUrl: "./recent-sales.css",
 })

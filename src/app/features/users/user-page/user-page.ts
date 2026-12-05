@@ -1,4 +1,3 @@
-import { DatePipe } from "@angular/common";
 import { HttpErrorResponse } from "@angular/common/http";
 import {
     Component,
@@ -28,9 +27,10 @@ import { UserService } from "../user.service";
 import { getBackLink } from "../../../core/back-link";
 
 import { injectGoBack } from "../../../shared/back-link/back-link";
+import { ShopDatePipe } from "../../../shared/pipes/shop-date.pipe";
 @Component({
     selector: "app-user-page",
-    imports: [RouterLink, DatePipe, PageHeader, Icon, Avatar, UserForm, PasswordDialog],
+    imports: [RouterLink, ShopDatePipe, PageHeader, Icon, Avatar, UserForm, PasswordDialog],
     templateUrl: "./user-page.html",
     styleUrl: "./user-page.css",
 })

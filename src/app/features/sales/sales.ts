@@ -22,6 +22,7 @@ import { MoneyToggle } from "../../shared/money/money-toggle";
 import { Pagination, storedPageSize } from "../../shared/pagination/pagination";
 import { NeedsNetwork } from "../../shared/needs-network/needs-network";
 import { OfflineEmpty } from "../../shared/offline-empty/offline-empty";
+import { shopFormatDate } from "../../shared/shop-time";
 
 // Choix de période de la fenêtre Filtre
 const PERIOD_CHOICES: { value: Period; label: string }[] = [
@@ -371,7 +372,7 @@ export class Sales {
 
     // Une liste reste légère : l'heure et le client, le détail est sur la fiche de la vente
     subtitle(sale: Sale) {
-        const time = formatDate(sale.created_at, "HH:mm", this.locale);
+        const time = shopFormatDate(sale.created_at, "HH:mm", this.locale);
         return sale.customer_name ? `${time} · ${sale.customer_name}` : time;
     }
 

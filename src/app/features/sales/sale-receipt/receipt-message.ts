@@ -2,6 +2,7 @@ import { SaleDetail } from "../../../core/sales/sale.model";
 import { formatTicketNumber } from "../../../core/sales/ticket-number";
 import { toWhatsAppLink } from "../../../shared/phone";
 import { formatQuantity, lineAmount } from "../../../shared/quantity/quantity";
+import { shopIntl } from "../../../shared/shop-time";
 
 const formatter = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 });
 
@@ -9,7 +10,7 @@ const formatter = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 });
 const amount = (value: number) => `${formatter.format(value).replace(/\s/g, " ")} F`;
 
 const dateOf = (iso: string) =>
-    new Intl.DateTimeFormat("fr-FR", { dateStyle: "short", timeStyle: "short" }).format(
+    shopIntl({ dateStyle: "short", timeStyle: "short" }).format(
         new Date(iso),
     );
 

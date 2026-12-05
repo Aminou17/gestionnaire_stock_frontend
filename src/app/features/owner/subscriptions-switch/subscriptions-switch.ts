@@ -1,4 +1,3 @@
-import { DatePipe } from "@angular/common";
 import { HttpErrorResponse } from "@angular/common/http";
 import { Component, ElementRef, inject, signal, viewChild } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
@@ -6,12 +5,13 @@ import { firstValueFrom } from "rxjs";
 
 import { Icon } from "../../../shared/icon/icon";
 import { OwnerShopService } from "../owner-shop.service";
+import { ShopDatePipe } from "../../../shared/pipes/shop-date.pipe";
 
 // L'interrupteur des abonnements : tant qu'il est éteint, le logiciel est gratuit et la page Abonnement n'existe pas.
 // Chaque changement demande une confirmation.
 @Component({
     selector: "app-subscriptions-switch",
-    imports: [DatePipe, Icon],
+    imports: [ShopDatePipe, Icon],
     templateUrl: "./subscriptions-switch.html",
     styleUrls: ["../../../shared/dialog/dialog.css", "./subscriptions-switch.css"],
 })

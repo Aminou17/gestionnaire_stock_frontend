@@ -1,4 +1,3 @@
-import { DatePipe } from "@angular/common";
 import { HttpErrorResponse } from "@angular/common/http";
 import { Component, ElementRef, computed, inject, output, signal, viewChild } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
@@ -15,6 +14,7 @@ import { SaleOutboxService } from "../../../core/offline/sale-outbox.service";
 import { Icon } from "../../../shared/icon/icon";
 import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
 import { AmountInput } from "../../../shared/amount-input/amount-input";
+import { ShopDatePipe } from "../../../shared/pipes/shop-date.pipe";
 
 // Ce qu'il faut savoir pour ouvrir la fenêtre
 export interface CountTarget {
@@ -28,7 +28,7 @@ export interface CountTarget {
 
 @Component({
     selector: "app-count-cash-dialog",
-    imports: [DatePipe, Icon, ReactiveFormsModule, FcfaPipe, AmountInput],
+    imports: [ShopDatePipe, Icon, ReactiveFormsModule, FcfaPipe, AmountInput],
     templateUrl: "./count-cash-dialog.html",
     styleUrls: ["../../../shared/dialog/dialog.css", "./count-cash-dialog.css"],
 })

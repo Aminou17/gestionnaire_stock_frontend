@@ -1,10 +1,10 @@
-import { DatePipe } from "@angular/common";
 import { Component, computed, inject, signal } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
 
 import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
 import { EARNING_STATES } from "../../owner/referral/referral.model";
 import { ReferrerService } from "../referrer.service";
+import { ShopDatePipe } from "../../../shared/pipes/shop-date.pipe";
 
 // Les 12 derniers mois au format AAAA-MM, du plus récent au plus ancien
 const lastMonths = (count: number) => {
@@ -20,7 +20,7 @@ const lastMonths = (count: number) => {
 // Chaque paiement d'une boutique donne une ligne : sa part, son état, quand elle devient disponible
 @Component({
     selector: "app-referrer-earnings",
-    imports: [DatePipe, FcfaPipe],
+    imports: [ShopDatePipe, FcfaPipe],
     templateUrl: "./referrer-earnings.html",
     styleUrls: ["../referrer-space.css", "./referrer-earnings.css"],
 })

@@ -1,4 +1,4 @@
-import { DatePipe, NgClass } from "@angular/common";
+import { NgClass } from "@angular/common";
 import { HttpErrorResponse } from "@angular/common/http";
 import { Component, inject, signal } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
@@ -9,11 +9,12 @@ import { receiptStatus } from "../../../../core/announcements/receipt-status";
 import { PageHeader } from "../../../../layout/page-header/page-header";
 import { ReceiptTotals } from "../receipt-totals";
 import { SENT_URL } from "../sent-url";
+import { ShopDatePipe } from "../../../../shared/pipes/shop-date.pipe";
 
 // Un envoi : son texte, ses totaux et l'état de chaque boutique
 @Component({
     selector: "app-announcement-page",
-    imports: [DatePipe, NgClass, RouterLink, PageHeader, ReceiptTotals],
+    imports: [ShopDatePipe, NgClass, RouterLink, PageHeader, ReceiptTotals],
     templateUrl: "./announcement-page.html",
     styleUrl: "./announcement-page.css",
 })

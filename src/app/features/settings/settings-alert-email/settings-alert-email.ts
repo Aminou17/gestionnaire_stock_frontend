@@ -1,4 +1,3 @@
-import { DatePipe } from "@angular/common";
 import { Component, DestroyRef, effect, inject, signal, untracked, viewChild } from "@angular/core";
 import { rxResource, takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from "@angular/forms";
@@ -15,12 +14,13 @@ import { SettingsHistory } from "../settings-history/settings-history";
 import { HasUnsavedChanges } from "../unsaved-changes.guard";
 import { UnsavedDialog } from "../unsaved-dialog/unsaved-dialog";
 import { getBackLink } from "../../../core/back-link";
+import { ShopDatePipe } from "../../../shared/pipes/shop-date.pipe";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 @Component({
     selector: "app-settings-alert-email",
-    imports: [ReactiveFormsModule, DatePipe, PageHeader, Icon, UnsavedDialog, SettingsHistory],
+    imports: [ReactiveFormsModule, ShopDatePipe, PageHeader, Icon, UnsavedDialog, SettingsHistory],
     templateUrl: "./settings-alert-email.html",
     styleUrls: ["../settings-section.css", "./settings-alert-email.css"],
 })

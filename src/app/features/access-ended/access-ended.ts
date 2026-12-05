@@ -1,4 +1,3 @@
-import { DatePipe } from "@angular/common";
 import { Component, DestroyRef, computed, inject, signal } from "@angular/core";
 import { rxResource, takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { Router, RouterLink } from "@angular/router";
@@ -12,10 +11,11 @@ import { Icon } from "../../shared/icon/icon";
 import { FcfaPipe } from "../../shared/pipes/fcfa.pipe";
 import { ExportService } from "../settings/settings-export/export.service";
 import { PaySteps } from "../subscription/pay-steps/pay-steps";
+import { ShopDatePipe } from "../../shared/pipes/shop-date.pipe";
 
 @Component({
     selector: "app-access-ended",
-    imports: [DatePipe, RouterLink, Icon, PaySteps, FcfaPipe],
+    imports: [ShopDatePipe, RouterLink, Icon, PaySteps, FcfaPipe],
     templateUrl: "./access-ended.html",
     styleUrls: ["../auth/auth-form.css", "./access-ended.css"],
 })

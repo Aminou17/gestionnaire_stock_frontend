@@ -1,4 +1,4 @@
-import { DatePipe, formatDate } from "@angular/common";
+import { formatDate } from "@angular/common";
 import { Component, LOCALE_ID, computed, inject, linkedSignal, signal } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
 import { Router, RouterLink } from "@angular/router";
@@ -17,6 +17,7 @@ import { NeedsNetwork } from "../../shared/needs-network/needs-network";
 import { OfflineEmpty } from "../../shared/offline-empty/offline-empty";
 import { Pagination, storedPageSize } from "../../shared/pagination/pagination";
 import { FcfaPipe } from "../../shared/pipes/fcfa.pipe";
+import { ShopDatePipe } from "../../shared/pipes/shop-date.pipe";
 
 type PeriodKey = "month" | "last-month" | "week" | "all" | "custom";
 
@@ -29,7 +30,7 @@ interface DayGroup {
 @Component({
     selector: "app-expenses",
     imports: [
-        DatePipe,
+        ShopDatePipe,
         RouterLink,
         PageHeader,
         Icon,

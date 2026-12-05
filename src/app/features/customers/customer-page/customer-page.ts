@@ -1,4 +1,4 @@
-import { DatePipe, formatDate } from "@angular/common";
+import { formatDate } from "@angular/common";
 import { HttpErrorResponse } from "@angular/common/http";
 import {
     Component,
@@ -36,6 +36,7 @@ import { PaymentReceipt } from "../payment-receipt/payment-receipt";
 import { shareReceiptImage } from "../../sales/sale-receipt/receipt-image";
 import { ticketUrlLink } from "../../sales/sale-receipt/receipt-message";
 import { reminderLink } from "../customer-reminder";
+import { ShopDatePipe } from "../../../shared/pipes/shop-date.pipe";
 
 type LoadedSales = Paged<CustomerSale> & { customerId: number };
 
@@ -43,7 +44,7 @@ type LoadedSales = Paged<CustomerSale> & { customerId: number };
     selector: "app-customer-page",
     imports: [
         RouterLink,
-        DatePipe,
+        ShopDatePipe,
         PageHeader,
         Icon,
         WhatsappIcon,

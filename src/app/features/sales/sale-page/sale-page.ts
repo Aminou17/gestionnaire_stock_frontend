@@ -1,4 +1,4 @@
-import { DatePipe, DecimalPipe } from "@angular/common";
+import { DecimalPipe } from "@angular/common";
 import { HttpErrorResponse } from "@angular/common/http";
 import {
     Component,
@@ -50,6 +50,7 @@ import {
     roundQuantity,
 } from "../../../shared/quantity/quantity";
 import { categoryTone, productInitials } from "../../products/product-look";
+import { ShopDatePipe } from "../../../shared/pipes/shop-date.pipe";
 
 interface TimelineEvent {
     key: string;
@@ -68,7 +69,7 @@ interface TimelineEvent {
         PriceLinePipe,
         WhatsappIcon,
         RouterLink,
-        DatePipe,
+        ShopDatePipe,
         DecimalPipe,
         PageHeader,
         Icon,

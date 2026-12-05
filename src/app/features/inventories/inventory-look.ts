@@ -1,6 +1,7 @@
 import { Inventory, InventoryStatus, ItemReason } from "../../core/stock/inventory.model";
 import { FcfaPipe } from "../../shared/pipes/fcfa.pipe";
 import type { IconName } from "../../shared/icon/icons";
+import { shopIntl } from "../../shared/shop-time";
 
 const fcfa = new FcfaPipe();
 
@@ -20,13 +21,13 @@ export const STATUS_ICONS: Record<InventoryStatus, IconName> = {
     cancelled: "ban",
 };
 
-const dayFormat = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" });
-const dayYearFormat = new Intl.DateTimeFormat("fr-FR", {
+const dayFormat = () => shopIntl({ day: "numeric", month: "short" });
+const dayYearFormat = () => shopIntl({
     day: "numeric",
     month: "short",
     year: "numeric",
 });
-const timeFormat = new Intl.DateTimeFormat("fr-FR", {
+const timeFormat = () => shopIntl({
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
@@ -36,11 +37,11 @@ const timeFormat = new Intl.DateTimeFormat("fr-FR", {
 export const shortDate = (value: string) => {
     const date = new Date(value);
     const sameYear = date.getFullYear() === new Date().getFullYear();
-    return (sameYear ? dayFormat : dayYearFormat).format(date);
+    return (sameYear ? dayFormat : dayYearFormat)().format(date);
 };
 
 // "17h09"
-const timeText = (value: string) => timeFormat.format(new Date(value)).replace(":", "h");
+const timeText = (value: string) => timeFormat().format(new Date(value)).replace(":", "h");
 
 // "23 nov. à 17h09"
 export const longDate = (value: string) => `${shortDate(value)} à ${timeText(value)}`;

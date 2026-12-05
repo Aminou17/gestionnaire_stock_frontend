@@ -1,5 +1,4 @@
 import { HttpErrorResponse } from "@angular/common/http";
-import { DatePipe } from "@angular/common";
 import { Component, ElementRef, inject, signal, viewChild } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
 import { FormsModule } from "@angular/forms";
@@ -7,13 +6,14 @@ import { FormsModule } from "@angular/forms";
 import { HelpRequest, helpReasonLabel } from "../../../core/help/help.model";
 import { HelpService } from "../../../core/help/help.service";
 import { EmptyState } from "../../../shared/empty-state/empty-state";
+import { ShopDatePipe } from "../../../shared/pipes/shop-date.pipe";
 
 // Demandes envoyées depuis la page de connexion par des personnes sans accès à leur compte.
 // On y répond ici : la réponse part par e-mail à l'adresse laissée.
 // Affichée dans l'onglet « Sans compte » de la boîte de messages.
 @Component({
     selector: "app-help-requests",
-    imports: [DatePipe, FormsModule, EmptyState],
+    imports: [ShopDatePipe, FormsModule, EmptyState],
     templateUrl: "./help-requests.html",
     styleUrls: ["../../../shared/dialog/dialog.css", "./help-requests.css"],
 })

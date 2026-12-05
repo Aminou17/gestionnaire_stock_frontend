@@ -1,4 +1,4 @@
-import { DOCUMENT, formatDate } from "@angular/common";
+import { DOCUMENT } from "@angular/common";
 import { Component, DestroyRef, LOCALE_ID, computed, effect, inject } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
 import { ActivatedRoute, RouterLink } from "@angular/router";
@@ -26,6 +26,7 @@ import { SalesChart } from "./sales-chart/sales-chart";
 import { ManagerCashBanner } from "./manager-cash-banner/manager-cash-banner";
 import { StatCard } from "./stat-card/stat-card";
 import { StockAlerts } from "./stock-alerts/stock-alerts";
+import { shopFormatDate } from "../../shared/shop-time";
 
 const REFRESH_EVERY = 30_000;
 
@@ -98,7 +99,7 @@ export class Dashboard {
     // Le guard admin renvoie ici l'employé qui ouvre une page réservée
     reserved = this.route.snapshot.queryParamMap.has("reserved");
 
-    today = formatDate(new Date(), "EEEE d MMMM y", this.locale);
+    today = shopFormatDate(new Date(), "EEEE d MMMM y", this.locale);
 
     // L'admin voit toute la boutique, le gérant seulement ses ventes
     showShop = computed(() => this.auth.isAdmin());
@@ -181,7 +182,7 @@ export class Dashboard {
         const cash = this.cash();
         if (!cash) return "Pas encore de vente";
         return cash.status === "OPEN"
-            ? `Depuis ${formatDate(cash.openedAt, "HH:mm", this.locale)}`
+            ? `Depuis ${shopFormatDate(cash.openedAt, "HH:mm", this.locale)}`
             : "Caisse comptée";
     });
     // Caisse d'un jour passé jamais comptée : un rappel, rien n'est bloqué

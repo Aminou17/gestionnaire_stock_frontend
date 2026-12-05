@@ -1,5 +1,4 @@
 import { HttpErrorResponse } from "@angular/common/http";
-import { DatePipe } from "@angular/common";
 import { Component, ElementRef, computed, inject, signal, viewChild } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
 import { RouterLink } from "@angular/router";
@@ -11,11 +10,12 @@ import { PAYOUT_METHOD_LABELS } from "../../owner/referral/referral.model";
 import { ReferrerAuthService } from "../referrer-auth.service";
 import { ReferrerService } from "../referrer.service";
 import { serverMessage } from "../server-message";
+import { ShopDatePipe } from "../../../shared/pipes/shop-date.pipe";
 
 // Demander un retrait de tout le disponible, et suivre les demandes passées
 @Component({
     selector: "app-referrer-payouts",
-    imports: [DatePipe, RouterLink, Icon, FcfaPipe],
+    imports: [ShopDatePipe, RouterLink, Icon, FcfaPipe],
     templateUrl: "./referrer-payouts.html",
     styleUrls: [
         "../../../shared/dialog/dialog.css",

@@ -1,4 +1,3 @@
-import { DatePipe } from "@angular/common";
 import { Component, computed, inject, signal } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
 import { RouterLink } from "@angular/router";
@@ -20,6 +19,7 @@ import { PaySteps } from "./pay-steps/pay-steps";
 import { Icon } from "../../shared/icon/icon";
 import { IconName } from "../../shared/icon/icons";
 import { FcfaPipe } from "../../shared/pipes/fcfa.pipe";
+import { ShopDatePipe } from "../../shared/pipes/shop-date.pipe";
 
 interface Included {
     label: string;
@@ -43,7 +43,7 @@ const fcfa = new FcfaPipe();
 
 @Component({
     selector: "app-subscription",
-    imports: [PageHeader, Icon, RouterLink, DatePipe, FcfaPipe, PaySteps],
+    imports: [PageHeader, Icon, RouterLink, ShopDatePipe, FcfaPipe, PaySteps],
     templateUrl: "./subscription.html",
     styleUrl: "./subscription.css",
 })

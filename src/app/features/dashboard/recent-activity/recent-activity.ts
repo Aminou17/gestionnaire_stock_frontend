@@ -1,4 +1,3 @@
-import { formatDate } from "@angular/common";
 import { Component, LOCALE_ID, inject, input, output } from "@angular/core";
 import { RouterLink } from "@angular/router";
 
@@ -7,6 +6,7 @@ import { IconName } from "../../../shared/icon/icons";
 import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
 import { Activity, ActivityType } from "../dashboard.model";
 import { QuantityPipe } from "../../../shared/quantity/quantity.pipe";
+import { shopFormatDate } from "../../../shared/shop-time";
 
 const DISPLAY: Record<ActivityType, { icon: IconName; tone: string }> = {
     SALE: { icon: "arrow-up-right", tone: "success" },
@@ -45,6 +45,6 @@ export class RecentActivity {
 
     when(item: Activity) {
         const isToday = new Date(item.occurredAt).toDateString() === new Date().toDateString();
-        return formatDate(item.occurredAt, isToday ? "HH:mm" : "d MMMM 'à' HH:mm", this.locale);
+        return shopFormatDate(item.occurredAt, isToday ? "HH:mm" : "d MMMM 'à' HH:mm", this.locale);
     }
 }

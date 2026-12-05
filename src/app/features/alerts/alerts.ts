@@ -1,6 +1,5 @@
 import { closeOnOutsideClick } from "../../shared/outside-click";
 import { HttpErrorResponse } from "@angular/common/http";
-import { DatePipe } from "@angular/common";
 import {
     Component,
     DestroyRef,
@@ -37,6 +36,7 @@ import {
     readQuantity,
 } from "../../shared/quantity/quantity";
 import { QuantityPipe } from "../../shared/quantity/quantity.pipe";
+import { ShopDatePipe } from "../../shared/pipes/shop-date.pipe";
 
 type View = "all" | "out" | "low";
 
@@ -60,7 +60,7 @@ interface AlertGroup {
     imports: [
         QuantityPipe,
         RouterLink,
-        DatePipe,
+        ShopDatePipe,
         PageHeader,
         Icon,
         DaysLeftPipe,

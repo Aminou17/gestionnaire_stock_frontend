@@ -1,15 +1,15 @@
-import { DatePipe } from "@angular/common";
 import { Component, computed, input, output, signal } from "@angular/core";
 
 import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
 import { DailySales } from "../dashboard.model";
 import { MoneyToggle } from "../../../shared/money/money-toggle";
+import { ShopDatePipe } from "../../../shared/pipes/shop-date.pipe";
 
 const DAY_LABELS = ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"];
 
 @Component({
     selector: "app-sales-chart",
-    imports: [MoneyToggle, DatePipe, FcfaPipe],
+    imports: [MoneyToggle, ShopDatePipe, FcfaPipe],
     templateUrl: "./sales-chart.html",
     styleUrl: "./sales-chart.css",
 })

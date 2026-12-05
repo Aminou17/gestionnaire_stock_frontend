@@ -1,5 +1,4 @@
 import { HttpErrorResponse } from "@angular/common/http";
-import { DatePipe } from "@angular/common";
 import { Component, computed, effect, ElementRef, inject, signal, viewChild } from "@angular/core";
 import { rxResource, toSignal } from "@angular/core/rxjs-interop";
 import { FormsModule } from "@angular/forms";
@@ -17,6 +16,7 @@ import { MessageTabs } from "../messages/message-tabs/message-tabs";
 import { BackLink } from "../../shared/back-link/back-link";
 import { EmptyState } from "../../shared/empty-state/empty-state";
 import { Icon } from "../../shared/icon/icon";
+import { ShopDatePipe } from "../../shared/pipes/shop-date.pipe";
 
 type Filter = "open" | "closed";
 
@@ -41,7 +41,7 @@ export const MAX_MESSAGE = 2000;
 @Component({
     selector: "app-support-inbox",
     imports: [
-        DatePipe,
+        ShopDatePipe,
         FormsModule,
         RouterLink,
         BackLink,

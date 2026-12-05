@@ -1,4 +1,3 @@
-import { DatePipe } from "@angular/common";
 import { Component, ElementRef, inject, signal, viewChild } from "@angular/core";
 
 import { NetworkService } from "../../../core/offline/network.service";
@@ -7,11 +6,12 @@ import { Icon } from "../../../shared/icon/icon";
 import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
 import { QuantityPipe } from "../../../shared/quantity/quantity.pipe";
 import { lineAmount } from "../../../shared/quantity/quantity";
+import { ShopDatePipe } from "../../../shared/pipes/shop-date.pipe";
 
 // Ventes faites sans internet et pas encore reçues par le serveur, ouvertes depuis le bandeau
 @Component({
     selector: "app-pending-sales-dialog",
-    imports: [DatePipe, Icon, FcfaPipe, QuantityPipe],
+    imports: [ShopDatePipe, Icon, FcfaPipe, QuantityPipe],
     templateUrl: "./pending-sales-dialog.html",
     styleUrls: ["../../../shared/dialog/dialog.css", "./pending-sales-dialog.css"],
 })

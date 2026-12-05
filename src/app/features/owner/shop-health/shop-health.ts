@@ -1,4 +1,3 @@
-import { DatePipe } from "@angular/common";
 import { Component, computed, inject, input } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
 
@@ -12,12 +11,13 @@ import {
     usageSentence,
 } from "../health";
 import { OwnerShopService } from "../owner-shop.service";
+import { ShopDatePipe } from "../../../shared/pipes/shop-date.pipe";
 
 // Carte "Santé" de la fiche d'une boutique : usage sur 14 jours, démarrage, fonctions utilisées.
 // Seulement des comptes et des dates, jamais le détail des ventes ou des clients.
 @Component({
     selector: "app-shop-health",
-    imports: [DatePipe, Icon],
+    imports: [ShopDatePipe, Icon],
     templateUrl: "./shop-health.html",
     styleUrl: "./shop-health.css",
 })

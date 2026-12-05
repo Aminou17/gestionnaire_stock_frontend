@@ -1,4 +1,3 @@
-import { DatePipe } from "@angular/common";
 import { Component, computed, inject, signal } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
 import { ActivatedRoute, RouterLink } from "@angular/router";
@@ -14,10 +13,11 @@ import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
 import { NetworkService } from "../../../core/offline/network.service";
 import { NeedsNetwork } from "../../../shared/needs-network/needs-network";
 import { OfflineEmpty } from "../../../shared/offline-empty/offline-empty";
+import { ShopDatePipe } from "../../../shared/pipes/shop-date.pipe";
 
 @Component({
     selector: "app-expense-page",
-    imports: [DatePipe, RouterLink, PageHeader, Icon, FcfaPipe, NeedsNetwork, OfflineEmpty],
+    imports: [ShopDatePipe, RouterLink, PageHeader, Icon, FcfaPipe, NeedsNetwork, OfflineEmpty],
     templateUrl: "./expense-page.html",
     styleUrl: "./expense-page.css",
 })

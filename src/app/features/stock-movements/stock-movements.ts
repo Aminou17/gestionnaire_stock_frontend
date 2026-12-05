@@ -1,5 +1,5 @@
 import { closeOnOutsideClick } from "../../shared/outside-click";
-import { DatePipe, DecimalPipe, formatDate } from "@angular/common";
+import { DecimalPipe, formatDate } from "@angular/common";
 import { HttpErrorResponse } from "@angular/common/http";
 import {
     Component,
@@ -44,6 +44,7 @@ import { QuantityPipe } from "../../shared/quantity/quantity.pipe";
 import { NetworkService } from "../../core/offline/network.service";
 import { NeedsNetwork } from "../../shared/needs-network/needs-network";
 import { OfflineEmpty } from "../../shared/offline-empty/offline-empty";
+import { ShopDatePipe } from "../../shared/pipes/shop-date.pipe";
 
 // Petite icône de type dans le coin de la miniature (téléphone)
 const TYPE_ICONS = {
@@ -66,7 +67,7 @@ const toId = (value: string | null) => {
     imports: [
         QuantityPipe,
         RouterLink,
-        DatePipe,
+        ShopDatePipe,
         DecimalPipe,
         PageHeader,
         PeriodFilter,

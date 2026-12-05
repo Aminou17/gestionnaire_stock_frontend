@@ -1,4 +1,3 @@
-import { DatePipe } from "@angular/common";
 import { HttpErrorResponse } from "@angular/common/http";
 import {
     Component,
@@ -29,6 +28,7 @@ import { QuantityPipe } from "../../../shared/quantity/quantity.pipe";
 import { FormatPricePipe } from "../../../shared/quantity/format-price.pipe";
 import { NetworkService } from "../../../core/offline/network.service";
 import { OfflineEmpty } from "../../../shared/offline-empty/offline-empty";
+import { ShopDatePipe } from "../../../shared/pipes/shop-date.pipe";
 
 // Nombre de produits montrés directement sur la fiche
 const PREVIEW_SIZE = 5;
@@ -47,7 +47,7 @@ const CHANGE_LABELS: Record<string, string> = {
         FormatPricePipe,
         QuantityPipe,
         RouterLink,
-        DatePipe,
+        ShopDatePipe,
         ReactiveFormsModule,
         PageHeader,
         Icon,

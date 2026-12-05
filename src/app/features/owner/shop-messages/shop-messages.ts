@@ -1,4 +1,4 @@
-import { DatePipe, NgClass } from "@angular/common";
+import { NgClass } from "@angular/common";
 import { Component, computed, inject, input } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
 import { RouterLink } from "@angular/router";
@@ -6,11 +6,12 @@ import { RouterLink } from "@angular/router";
 import { AnnouncementService } from "../../../core/announcements/announcement.service";
 import { receiptStatus } from "../../../core/announcements/receipt-status";
 import { Icon } from "../../../shared/icon/icon";
+import { ShopDatePipe } from "../../../shared/pipes/shop-date.pipe";
 
 // Fiche d'une boutique : le dernier message envoyé, avec son accusé, et un bouton pour écrire
 @Component({
     selector: "app-shop-messages",
-    imports: [DatePipe, NgClass, RouterLink, Icon],
+    imports: [ShopDatePipe, NgClass, RouterLink, Icon],
     templateUrl: "./shop-messages.html",
     styleUrl: "./shop-messages.css",
 })

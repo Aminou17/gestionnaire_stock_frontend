@@ -1,4 +1,3 @@
-import { DatePipe } from "@angular/common";
 import { Component, computed, inject, signal } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
 import { RouterLink } from "@angular/router";
@@ -17,6 +16,7 @@ import { CashMovementList } from "./cash-movement-list/cash-movement-list";
 import { CountCashDialog } from "./count-cash-dialog/count-cash-dialog";
 import { UncountedCashNotice } from "./uncounted-cash-notice/uncounted-cash-notice";
 import { MoneyToggle } from "../../shared/money/money-toggle";
+import { ShopDatePipe } from "../../shared/pipes/shop-date.pipe";
 
 // Heure à partir de laquelle on rappelle de compter la caisse
 const COUNTING_REMINDER_HOUR = 19;
@@ -26,7 +26,7 @@ const COUNTING_REMINDER_HOUR = 19;
     imports: [
         MoneyToggle,
         RouterLink,
-        DatePipe,
+        ShopDatePipe,
         PageHeader,
         Icon,
         FcfaPipe,

@@ -1,4 +1,3 @@
-import { DatePipe } from "@angular/common";
 import { Component, computed, inject, signal } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
 import { RouterLink } from "@angular/router";
@@ -10,11 +9,12 @@ import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
 import { EARNING_STATES } from "../../owner/referral/referral.model";
 import { ReferrerAuthService } from "../referrer-auth.service";
 import { ReferrerService } from "../referrer.service";
+import { ShopDatePipe } from "../../../shared/pipes/shop-date.pipe";
 
 // Accueil : le code à partager, ce qui est retirable, et les derniers gains
 @Component({
     selector: "app-referrer-home",
-    imports: [DatePipe, RouterLink, Icon, FcfaPipe],
+    imports: [ShopDatePipe, RouterLink, Icon, FcfaPipe],
     templateUrl: "./referrer-home.html",
     styleUrls: ["../referrer-space.css", "./referrer-home.css"],
 })

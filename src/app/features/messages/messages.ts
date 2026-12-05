@@ -1,4 +1,3 @@
-import { DatePipe } from "@angular/common";
 import { HttpErrorResponse } from "@angular/common/http";
 import { Component, inject, signal } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
@@ -11,6 +10,7 @@ import { PageHeader } from "../../layout/page-header/page-header";
 import { EmptyState } from "../../shared/empty-state/empty-state";
 import { Icon } from "../../shared/icon/icon";
 import { MessageTabs } from "./message-tabs/message-tabs";
+import { ShopDatePipe } from "../../shared/pipes/shop-date.pipe";
 
 const ACTIONS: Record<AnnouncementAction, { label: string; link: string }> = {
     shop: { label: "Compléter ma boutique", link: "/settings/shop" },
@@ -20,7 +20,7 @@ const ACTIONS: Record<AnnouncementAction, { label: string; link: string }> = {
 // Les messages envoyés à la boutique : on touche un message pour le lire et y répondre
 @Component({
     selector: "app-messages",
-    imports: [DatePipe, FormsModule, RouterLink, PageHeader, EmptyState, Icon, MessageTabs],
+    imports: [ShopDatePipe, FormsModule, RouterLink, PageHeader, EmptyState, Icon, MessageTabs],
     templateUrl: "./messages.html",
     styleUrl: "./messages.css",
 })

@@ -1,4 +1,4 @@
-import { DatePipe, DecimalPipe } from "@angular/common";
+import { DecimalPipe } from "@angular/common";
 import { HttpErrorResponse } from "@angular/common/http";
 import { Component, computed, inject, input, signal, viewChild } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
@@ -17,11 +17,12 @@ import { StockMovementService } from "../../../core/stock/stock-movement.service
 import { NetworkService } from "../../../core/offline/network.service";
 import { AuthService } from "../../../core/auth/auth.service";
 import { QuantityPipe } from "../../../shared/quantity/quantity.pipe";
+import { ShopDatePipe } from "../../../shared/pipes/shop-date.pipe";
 
 // Derniers mouvements d'un produit, en bas de sa fiche
 @Component({
     selector: "app-product-movements",
-    imports: [QuantityPipe, RouterLink, DatePipe, DecimalPipe, MovementDetail],
+    imports: [QuantityPipe, RouterLink, ShopDatePipe, DecimalPipe, MovementDetail],
     templateUrl: "./product-movements.html",
     styleUrl: "./product-movements.css",
 })

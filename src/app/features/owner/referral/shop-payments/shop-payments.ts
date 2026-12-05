@@ -1,5 +1,4 @@
 import { HttpErrorResponse } from "@angular/common/http";
-import { DatePipe } from "@angular/common";
 import {
     Component,
     ElementRef,
@@ -25,12 +24,13 @@ import { extendedDate } from "../../extend-date";
 import { OwnerShopService } from "../../owner-shop.service";
 import { ReferrerRow, ShopPayment, fullName } from "../referral.model";
 import { ReferralAdminService } from "../referral-admin.service";
+import { ShopDatePipe } from "../../../../shared/pipes/shop-date.pipe";
 
 // Paiements d'abonnement d'une boutique, notés à la main, et son démarcheur.
 // Un paiement noté ici donne sa part au démarcheur ; plus tard le paiement en ligne passera par le même chemin.
 @Component({
     selector: "app-shop-payments",
-    imports: [DatePipe, FormsModule, RouterLink, ActionMenu, AmountInput, Icon, FcfaPipe],
+    imports: [ShopDatePipe, FormsModule, RouterLink, ActionMenu, AmountInput, Icon, FcfaPipe],
     templateUrl: "./shop-payments.html",
     styleUrls: ["../../../../shared/dialog/dialog.css", "./shop-payments.css"],
 })

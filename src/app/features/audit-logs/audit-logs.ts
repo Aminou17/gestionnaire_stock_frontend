@@ -1,4 +1,4 @@
-import { DatePipe, NgTemplateOutlet, formatDate } from "@angular/common";
+import { NgTemplateOutlet, formatDate } from "@angular/common";
 import { HttpErrorResponse } from "@angular/common/http";
 import {
     Component,
@@ -40,6 +40,7 @@ import {
     getAuditChanges,
     getAuditSentence,
 } from "../../core/audit/audit-sentence";
+import { ShopDatePipe } from "../../shared/pipes/shop-date.pipe";
 
 // Une ligne du journal ; plusieurs connexions de suite d'une même personne n'en font qu'une
 interface Row {
@@ -70,7 +71,7 @@ const capitalize = (value: string) => value.charAt(0).toUpperCase() + value.slic
 // Page réservée à l'administrateur (adminGuard sur la route, 403 côté backend)
 @Component({
     selector: "app-audit-logs",
-    imports: [RouterLink, DatePipe, NgTemplateOutlet, PageHeader, PeriodFilter, Icon, Pagination],
+    imports: [RouterLink, ShopDatePipe, NgTemplateOutlet, PageHeader, PeriodFilter, Icon, Pagination],
     templateUrl: "./audit-logs.html",
     styleUrl: "./audit-logs.css",
     host: { "(document:keydown.escape)": "filtersOpen.set(false); selected.set(null)" },

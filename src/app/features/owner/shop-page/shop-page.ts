@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from "@angular/common/http";
-import { DatePipe, NgClass } from "@angular/common";
+import { NgClass } from "@angular/common";
 import { Component, ElementRef, computed, inject, signal, viewChild } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
 import { firstValueFrom } from "rxjs";
@@ -20,11 +20,12 @@ import { ToastService } from "../../../shared/toast/toast.service";
 import { getBackLink } from "../../../core/back-link";
 import { extendedDate } from "../extend-date";
 import { ShopPayments } from "../referral/shop-payments/shop-payments";
+import { ShopDatePipe } from "../../../shared/pipes/shop-date.pipe";
 
 @Component({
     selector: "app-shop-page",
     imports: [
-        DatePipe,
+        ShopDatePipe,
         NgClass,
         FormsModule,
         RouterLink,

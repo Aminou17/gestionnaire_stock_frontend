@@ -1,9 +1,9 @@
-import { DatePipe } from "@angular/common";
 import { Component, input, output } from "@angular/core";
 
 import { EmptyState } from "../../../../shared/empty-state/empty-state";
 import { Icon } from "../../../../shared/icon/icon";
 import type { IconName } from "../../../../shared/icon/icons";
+import { ShopDatePipe } from "../../../../shared/pipes/shop-date.pipe";
 
 export type RowTone = "danger" | "warning" | "success" | "neutral";
 
@@ -34,7 +34,7 @@ export interface TableHeadings {
 // Tableau sur ordinateur, cartes empilées sur téléphone : les mêmes lignes, deux mises en page
 @Component({
     selector: "app-security-table",
-    imports: [DatePipe, Icon, EmptyState],
+    imports: [ShopDatePipe, Icon, EmptyState],
     templateUrl: "./security-table.html",
     styleUrls: ["../security-shared.css", "./security-table.css"],
 })

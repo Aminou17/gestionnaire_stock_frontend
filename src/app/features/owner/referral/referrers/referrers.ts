@@ -1,4 +1,3 @@
-import { DatePipe } from "@angular/common";
 import { Component, computed, inject, signal, viewChild } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
 import { ActivatedRoute, Router, RouterLink } from "@angular/router";
@@ -18,6 +17,7 @@ import {
     fullName,
 } from "../referral.model";
 import { ReferralAdminService } from "../referral-admin.service";
+import { ShopDatePipe } from "../../../../shared/pipes/shop-date.pipe";
 
 type Tab = "referrers" | "payouts";
 
@@ -25,7 +25,7 @@ type Tab = "referrers" | "payouts";
 @Component({
     selector: "app-referrers",
     imports: [
-        DatePipe,
+        ShopDatePipe,
         RouterLink,
         PageHeader,
         EmptyState,

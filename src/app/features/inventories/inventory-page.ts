@@ -1,4 +1,4 @@
-import { DatePipe, NgTemplateOutlet } from "@angular/common";
+import { NgTemplateOutlet } from "@angular/common";
 import { HttpErrorResponse } from "@angular/common/http";
 import {
     Component,
@@ -36,6 +36,7 @@ import { InventoryThumb } from "./inventory-thumb";
 import { QuantityPipe } from "../../shared/quantity/quantity.pipe";
 import { NetworkService } from "../../core/offline/network.service";
 import { OfflineEmpty } from "../../shared/offline-empty/offline-empty";
+import { ShopDatePipe } from "../../shared/pipes/shop-date.pipe";
 
 // Un inventaire ne contient que les produits choisis : une seule page suffit
 const MAX_LINES = 500;
@@ -44,7 +45,7 @@ const MAX_LINES = 500;
     selector: "app-inventory-page",
     imports: [
         QuantityPipe,
-        DatePipe,
+        ShopDatePipe,
         NgTemplateOutlet,
         RouterLink,
         PageHeader,

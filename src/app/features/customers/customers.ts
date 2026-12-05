@@ -1,4 +1,3 @@
-import { DatePipe } from "@angular/common";
 import {
     Component,
     DestroyRef,
@@ -35,6 +34,7 @@ import { OfflineEmpty } from "../../shared/offline-empty/offline-empty";
 import { productInitials } from "../products/product-look";
 import { CustomerForm } from "./customer-form/customer-form";
 import { reminderLink } from "./customer-reminder";
+import { ShopDatePipe } from "../../shared/pipes/shop-date.pipe";
 
 const SORTS: { value: CustomerSort; label: string }[] = [
     { value: "recent", label: "Récents" },
@@ -53,7 +53,7 @@ const SORTS: { value: CustomerSort; label: string }[] = [
         EmptyState,
         CustomerForm,
         FcfaPipe,
-        DatePipe,
+        ShopDatePipe,
         RouterLink,
         Pagination,
         NeedsNetwork,

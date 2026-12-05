@@ -1,4 +1,3 @@
-import { DatePipe } from "@angular/common";
 import { HttpErrorResponse } from "@angular/common/http";
 import {
     Component,
@@ -30,12 +29,13 @@ import { injectGoBack } from "../../../shared/back-link/back-link";
 import { QuantityPipe } from "../../../shared/quantity/quantity.pipe";
 import { NetworkService } from "../../../core/offline/network.service";
 import { OfflineEmpty } from "../../../shared/offline-empty/offline-empty";
+import { ShopDatePipe } from "../../../shared/pipes/shop-date.pipe";
 @Component({
     selector: "app-supplier-page",
     imports: [
         QuantityPipe,
         RouterLink,
-        DatePipe,
+        ShopDatePipe,
         PageHeader,
         Icon,
         WhatsappIcon,

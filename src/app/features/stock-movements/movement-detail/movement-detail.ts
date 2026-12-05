@@ -1,4 +1,4 @@
-import { DatePipe, DecimalPipe } from "@angular/common";
+import { DecimalPipe } from "@angular/common";
 import { Component, ElementRef, computed, inject, input, viewChild } from "@angular/core";
 import { RouterLink } from "@angular/router";
 
@@ -15,11 +15,12 @@ import {
 } from "../../../core/stock/stock-movement.model";
 import { Icon } from "../../../shared/icon/icon";
 import { QuantityPipe } from "../../../shared/quantity/quantity.pipe";
+import { ShopDatePipe } from "../../../shared/pipes/shop-date.pipe";
 
 // Fenêtre de détail d'un mouvement, utilisée par la liste et par la fiche produit
 @Component({
     selector: "app-movement-detail",
-    imports: [QuantityPipe, RouterLink, DatePipe, DecimalPipe, Icon],
+    imports: [QuantityPipe, RouterLink, ShopDatePipe, DecimalPipe, Icon],
     templateUrl: "./movement-detail.html",
     styleUrl: "./movement-detail.css",
 })

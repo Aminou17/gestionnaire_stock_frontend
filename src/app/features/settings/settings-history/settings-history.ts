@@ -1,12 +1,12 @@
-import { DatePipe } from "@angular/common";
 import { Component, inject, input } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
 
 import { SettingsHistoryService } from "./settings-history.service";
+import { ShopDatePipe } from "../../../shared/pipes/shop-date.pipe";
 
 @Component({
     selector: "app-settings-history",
-    imports: [DatePipe],
+    imports: [ShopDatePipe],
     templateUrl: "./settings-history.html",
     styleUrl: "./settings-history.css",
 })

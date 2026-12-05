@@ -1,4 +1,3 @@
-import { formatDate } from "@angular/common";
 import { Component, LOCALE_ID, computed, inject, input, output } from "@angular/core";
 import { RouterLink } from "@angular/router";
 
@@ -6,6 +5,7 @@ import { Icon } from "../../../shared/icon/icon";
 import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
 import { CashSummary } from "../../../core/cash/cash.model";
 import { MoneyToggle } from "../../../shared/money/money-toggle";
+import { shopFormatDate } from "../../../shared/shop-time";
 
 // Bandeau de caisse de l'employé : état, solde et bouton "Nouvelle vente" (la caisse s'ouvre toute seule)
 @Component({
@@ -32,6 +32,6 @@ export class ManagerCashBanner {
     openedAt = computed(() => {
         const cash = this.cash();
         if (!cash) return "";
-        return formatDate(cash.openedAt, "HH:mm", this.locale);
+        return shopFormatDate(cash.openedAt, "HH:mm", this.locale);
     });
 }
