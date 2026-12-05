@@ -373,9 +373,7 @@ describe("ProductForm", () => {
         await fixture.whenStable();
 
         expect(component.nameTaken()).toBe(true);
-        expect(el.querySelector(".name-field .field-error")?.textContent).toContain(
-            "existe déjà",
-        );
+        expect(el.querySelector(".name-field .field-error")?.textContent).toContain("existe déjà");
         // Un bouton propose d'ajouter du stock au produit existant
         const link = el.querySelector<HTMLButtonElement>(".existing-link")!;
         expect(link.textContent).toContain("Ajouter du stock à ce produit");

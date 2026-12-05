@@ -81,7 +81,10 @@ export class OfflineCatalogService {
         // Le serveur ne connaît pas encore les ventes en attente : on les retire du stock affiché
         const waiting = new Map<number, number>();
         for (const line of this.pendingLines()) {
-            waiting.set(line.productId, roundQuantity((waiting.get(line.productId) ?? 0) + line.quantity));
+            waiting.set(
+                line.productId,
+                roundQuantity((waiting.get(line.productId) ?? 0) + line.quantity),
+            );
         }
 
         this.products.set(

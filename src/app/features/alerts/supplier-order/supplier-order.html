@@ -1,4 +1,9 @@
-<app-page-header title="Commander" section="Plus d'outils" [back]="back.link" [backLabel]="back.label" />
+<app-page-header
+    title="Commander"
+    section="Plus d'outils"
+    [back]="back.link"
+    [backLabel]="back.label"
+/>
 
 @if (supplier.error()) {
     <section class="card empty">
@@ -72,7 +77,8 @@
                                         ? "En rupture"
                                         : "Stock faible"
                                 }}</span>
-                                · stock : {{ row.alert.theoretical_stock | quantity: row.alert.unit }} · seuil
+                                · stock :
+                                {{ row.alert.theoretical_stock | quantity: row.alert.unit }} · seuil
                                 {{ row.alert.min_stock | quantity: row.alert.unit }}
                             </span>
                         </div>

@@ -73,7 +73,8 @@
                                         @if (alert.status === "OUT_OF_STOCK") {
                                             Rupture de stock
                                         } @else {
-                                            Stock : {{ alert.theoretical_stock | quantity: alert.unit }} sur
+                                            Stock :
+                                            {{ alert.theoretical_stock | quantity: alert.unit }} sur
                                             {{ alert.min_stock | quantity: alert.unit }}
                                         }
                                     </small>

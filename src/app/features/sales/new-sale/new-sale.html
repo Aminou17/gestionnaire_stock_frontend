@@ -150,7 +150,8 @@
                                     <strong class="result-name">{{ product.name }}</strong>
                                     <span class="result-meta">
                                         <span class="result-price"
-                                            >{{ stepPrice(product) | fcfa }}{{ perStep(product) }}</span
+                                            >{{ stepPrice(product) | fcfa
+                                            }}{{ perStep(product) }}</span
                                         >
                                         @if (
                                             product.theoretical_stock > 0 &&
@@ -158,7 +159,10 @@
                                         ) {
                                             <small class="stock"
                                                 >Plus que
-                                                {{ product.theoretical_stock | quantity: product.unit }}</small
+                                                {{
+                                                    product.theoretical_stock
+                                                        | quantity: product.unit
+                                                }}</small
                                             >
                                         }
                                     </span>
@@ -230,19 +234,26 @@
                                     <strong class="gname">{{ product.name }}</strong>
                                     <span class="gfoot">
                                         <strong class="gprice"
-                                            >{{ stepPrice(product) | fcfa }}{{ perStep(product) }}</strong
+                                            >{{ stepPrice(product) | fcfa
+                                            }}{{ perStep(product) }}</strong
                                         >
                                         @if (product.theoretical_stock <= 0) {
                                             <span class="badge badge-danger">Rupture</span>
                                         } @else if (product.stock_status !== "OK") {
                                             <small class="stock"
                                                 >Plus que
-                                                {{ product.theoretical_stock | quantity: product.unit }}</small
+                                                {{
+                                                    product.theoretical_stock
+                                                        | quantity: product.unit
+                                                }}</small
                                             >
                                         } @else {
                                             <small class="gstock"
                                                 >Stock :
-                                                {{ product.theoretical_stock | quantity: product.unit }}</small
+                                                {{
+                                                    product.theoretical_stock
+                                                        | quantity: product.unit
+                                                }}</small
                                             >
                                         }
                                     </span>
@@ -263,7 +274,12 @@
                                             type="button"
                                             class="gqty-edit"
                                             aria-live="polite"
-                                            [attr.aria-label]="'Changer la quantité de ' + product.name + ', ' + (qty | quantity: product.unit)"
+                                            [attr.aria-label]="
+                                                'Changer la quantité de ' +
+                                                product.name +
+                                                ', ' +
+                                                (qty | quantity: product.unit)
+                                            "
                                             (click)="openQuantity(product)"
                                         >
                                             {{ qty | quantity: product.unit }}
@@ -353,7 +369,8 @@
                                     @if (!lineError(line)) {
                                         <small class="muted">
                                             @if (measured(line.product)) {
-                                                {{ linePrice(line) | fcfa }}{{ perStep(line.product) }}
+                                                {{ linePrice(line) | fcfa
+                                                }}{{ perStep(line.product) }}
                                             } @else {
                                                 {{ line.unitPrice | fcfa }} l'unité
                                             }
@@ -364,9 +381,7 @@
                                     }
                                 </span>
                             </div>
-                            <strong class="line-total">{{
-                                lineTotal(line) | fcfa
-                            }}</strong>
+                            <strong class="line-total">{{ lineTotal(line) | fcfa }}</strong>
 
                             <div class="line-actions">
                                 <div class="stepper" role="group" aria-label="Quantité">
@@ -380,7 +395,9 @@
                                     </button>
                                     <input
                                         type="text"
-                                        [attr.inputmode]="measured(line.product) ? 'decimal' : 'numeric'"
+                                        [attr.inputmode]="
+                                            measured(line.product) ? 'decimal' : 'numeric'
+                                        "
                                         autocomplete="off"
                                         [value]="plain(line.quantity)"
                                         (focus)="$any($event.target).select()"
@@ -426,7 +443,11 @@
 
                             @if (line.product.pricing_mode === "NEGOTIABLE" && isPriceOpen(line)) {
                                 <label class="price-edit">
-                                    <span>{{ measured(line.product) ? "Prix de " + stepLabel(line.product) : "Prix unitaire" }}</span>
+                                    <span>{{
+                                        measured(line.product)
+                                            ? "Prix de " + stepLabel(line.product)
+                                            : "Prix unitaire"
+                                    }}</span>
                                     <input
                                         class="input price-input"
                                         type="number"
@@ -911,7 +932,10 @@
         <form class="quantity-form" (submit)="$event.preventDefault(); applyQuantity()">
             <h2 id="quantity-title">{{ product.name }}</h2>
             <label class="field">
-                <span>Quantité (en stock : {{ product.theoretical_stock | quantity: product.unit }})</span>
+                <span
+                    >Quantité (en stock :
+                    {{ product.theoretical_stock | quantity: product.unit }})</span
+                >
                 <span class="quantity-box">
                     <input
                         class="input"
@@ -928,7 +952,9 @@
                 {{ quantityCheck()?.message }}
             </p>
             <div class="quantity-actions">
-                <button type="button" class="btn btn-outline" (click)="closeQuantity()">Fermer</button>
+                <button type="button" class="btn btn-outline" (click)="closeQuantity()">
+                    Fermer
+                </button>
                 <button type="submit" class="btn btn-primary" [disabled]="!quantityCheck()?.ok">
                     {{ quantityOf(product) ? "Modifier" : "Ajouter" }}
                 </button>

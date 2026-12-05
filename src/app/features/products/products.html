@@ -350,7 +350,12 @@
                                     </div>
                                 </td>
                                 <td class="muted">{{ product.category_name }}</td>
-                                <td class="num strong">{{ product.sale_price | formatPrice: product.unit : product.sale_step }}</td>
+                                <td class="num strong">
+                                    {{
+                                        product.sale_price
+                                            | formatPrice: product.unit : product.sale_step
+                                    }}
+                                </td>
                                 @if (auth.isAdmin()) {
                                     <td class="num muted">
                                         @if (margin(product); as percent) {
@@ -426,7 +431,10 @@
                             <button type="button" class="name-link name">{{ product.name }}</button>
                             <span class="muted gsub">{{ product.category_name }}</span>
                             <div class="gfoot">
-                                <strong>{{ product.sale_price | formatPrice: product.unit : product.sale_step }}</strong>
+                                <strong>{{
+                                    product.sale_price
+                                        | formatPrice: product.unit : product.sale_step
+                                }}</strong>
                                 <ng-container
                                     *ngTemplateOutlet="stockPill; context: { $implicit: product }"
                                 />
@@ -465,16 +473,20 @@
                             <span class="sub muted">
                                 {{ product.category_name }}
                                 @if (soldView()) {
-                                    · <strong>{{ product.sold_last_30_days | quantity: product.unit }}</strong> vendu{{
-                                        (product.sold_last_30_days ?? 0) > 1 ? "s" : ""
-                                    }}
+                                    ·
+                                    <strong>{{
+                                        product.sold_last_30_days | quantity: product.unit
+                                    }}</strong>
+                                    vendu{{ (product.sold_last_30_days ?? 0) > 1 ? "s" : "" }}
                                 }
                             </span>
                             <ng-container
                                 *ngTemplateOutlet="stockPill; context: { $implicit: product }"
                             />
                         </div>
-                        <strong class="price">{{ product.sale_price | formatPrice: product.unit : product.sale_step }}</strong>
+                        <strong class="price">{{
+                            product.sale_price | formatPrice: product.unit : product.sale_step
+                        }}</strong>
                         @if (product.is_active) {
                             <ng-container
                                 *ngTemplateOutlet="rowMenu; context: { $implicit: product }"
@@ -500,10 +512,14 @@
     } @else if (product.stock_status === "OUT_OF_STOCK") {
         <span class="badge badge-danger">Rupture</span>
     } @else if (product.stock_status === "LOW") {
-        <span class="badge badge-warning">Stock : {{ product.theoretical_stock | quantity: product.unit }} · faible</span>
+        <span class="badge badge-warning"
+            >Stock : {{ product.theoretical_stock | quantity: product.unit }} · faible</span
+        >
     } @else {
         <!-- Stock normal : simple texte gris, la couleur reste pour faible et rupture -->
-        <span class="stock-plain">Stock : {{ product.theoretical_stock | quantity: product.unit }}</span>
+        <span class="stock-plain"
+            >Stock : {{ product.theoretical_stock | quantity: product.unit }}</span
+        >
     }
 </ng-template>
 

@@ -290,9 +290,7 @@ export class CustomerPage {
             .payCustomer(customer.id, {
                 paymentMethod: choice.method,
                 amountPaid: choice.amount,
-                ...(choice.method === "CASH"
-                    ? { amountReceived: choice.received }
-                    : {}),
+                ...(choice.method === "CASH" ? { amountReceived: choice.received } : {}),
             })
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe({

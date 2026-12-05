@@ -79,7 +79,6 @@ export class Register {
     phoneStatus = signal<"idle" | "checking" | "free" | "taken" | "unknown">("idle");
     phoneMessage = signal("");
 
-
     // Compte Google en attente de sa boutique : seul le numéro reste à donner
     google = this.auth.googleSignup;
 

@@ -10,7 +10,10 @@
 
             <div class="change">
                 <div class="change-qty" [class.minus]="types[movement.type].sign === '−'">
-                    <strong>{{ types[movement.type].sign }}{{ movement.quantity | quantity: movement.unit }}</strong>
+                    <strong
+                        >{{ types[movement.type].sign
+                        }}{{ movement.quantity | quantity: movement.unit }}</strong
+                    >
                     @if ((movement.unit ?? "PIECE") === "PIECE") {
                         <small>{{ movement.quantity > 1 ? "unités" : "unité" }}</small>
                     }

@@ -25,13 +25,16 @@ export const roundQuantity = (quantity: number) => Math.round(quantity * 1000) /
 // Accepte 2,5 comme 2.5 ; null si le texte n'est pas un nombre simple
 export const readQuantity = (text: string | number | null | undefined): number | null => {
     if (typeof text === "number") return Number.isFinite(text) ? text : null;
-    const clean = String(text ?? "").replace(/[\s  ]/g, "").replace(",", ".");
+    const clean = String(text ?? "")
+        .replace(/[\s  ]/g, "")
+        .replace(",", ".");
     return /^\d+(\.\d+)?$/.test(clean) ? Number(clean) : null;
 };
 
 // Message d'erreur, ou null si la quantité est valable pour cette unité
 export const quantityError = (quantity: number | null, unit: Unit = "PIECE", allowZero = false) => {
-    if (quantity === null || quantity < 0 || (quantity === 0 && !allowZero)) return "Quantité invalide.";
+    if (quantity === null || quantity < 0 || (quantity === 0 && !allowZero))
+        return "Quantité invalide.";
     if (quantity > MAX_QUANTITY) return "La quantité ne peut pas dépasser 1 000 000.";
     if (Math.abs(quantity * 1000 - Math.round(quantity * 1000)) > 1e-6) {
         return "3 chiffres après la virgule au maximum.";
@@ -42,7 +45,9 @@ export const quantityError = (quantity: number | null, unit: Unit = "PIECE", all
 
 // 2,5 pour un champ : sans espace des milliers ni unité
 export const plainQuantity = (quantity: number | null | undefined) =>
-    quantity === null || quantity === undefined ? "" : String(roundQuantity(quantity)).replace(".", ",");
+    quantity === null || quantity === undefined
+        ? ""
+        : String(roundQuantity(quantity)).replace(".", ",");
 
 // 2,5 m, 1 250 kg, 3 (pièces sans unité)
 export const formatQuantity = (quantity: number | null | undefined, unit?: Unit | null) => {

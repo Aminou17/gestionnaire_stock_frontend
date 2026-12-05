@@ -226,7 +226,10 @@ export class NewSale {
     );
     // Total au prix catalogue : l'écart avec le total est la remise accordée
     subtotal = computed(() =>
-        this.cart().reduce((sum, line) => sum + lineAmount(line.quantity, line.product.sale_price), 0),
+        this.cart().reduce(
+            (sum, line) => sum + lineAmount(line.quantity, line.product.sale_price),
+            0,
+        ),
     );
     discount = computed(() => Math.max(0, this.subtotal() - this.total()));
     // Paiement : espèces par défaut, comme au comptoir
@@ -373,7 +376,8 @@ export class NewSale {
     depositError = computed(() => {
         if (!this.showDeposit()) return null;
         const deposit = this.deposit();
-        if (deposit !== null && deposit > this.total()) return "L'acompte dépasse le total de la vente.";
+        if (deposit !== null && deposit > this.total())
+            return "L'acompte dépasse le total de la vente.";
         if (this.needsClient()) {
             if (this.needsPhone()) return "Ajoutez le numéro du client pour vendre à crédit.";
             return "Indiquez le nom et le téléphone du client, ou choisissez sa fiche.";
@@ -632,7 +636,9 @@ export class NewSale {
     }
 
     canStepUp(line: CartLine) {
-        return roundQuantity(line.quantity + saleStep(line.product)) <= line.product.theoretical_stock;
+        return (
+            roundQuantity(line.quantity + saleStep(line.product)) <= line.product.theoretical_stock
+        );
     }
 
     // Saisie d'une autre quantité (bulle bleue) : 5 m au lieu de 3 m, 2,5 kg
@@ -646,17 +652,28 @@ export class NewSale {
         const value = readQuantity(this.quantityText());
         const error = quantityError(value, product.unit);
         if (value === null || error) {
-            return { ok: false, message: error === "Quantité invalide." || value === null ? "Tapez une quantité, par exemple 2,5." : error };
+            return {
+                ok: false,
+                message:
+                    error === "Quantité invalide." || value === null
+                        ? "Tapez une quantité, par exemple 2,5."
+                        : error,
+            };
         }
         if (value > product.theoretical_stock && !this.offline()) {
-            return { ok: false, message: `Il reste ${formatQuantity(product.theoretical_stock, product.unit)}.` };
+            return {
+                ok: false,
+                message: `Il reste ${formatQuantity(product.theoretical_stock, product.unit)}.`,
+            };
         }
         const line = this.cart().find((l) => l.product.id === product.id);
         const price = line?.unitPrice ?? roundUnitPrice(product.sale_price);
         return {
             ok: true,
             value,
-            message: `${formatQuantity(value, product.unit)} = ${lineAmount(value, price).toLocaleString("fr-FR").replace(/\u202f/g, "\u00a0")} F`,
+            message: `${formatQuantity(value, product.unit)} = ${lineAmount(value, price)
+                .toLocaleString("fr-FR")
+                .replace(/\u202f/g, "\u00a0")} F`,
         };
     });
 
@@ -934,7 +951,9 @@ export class NewSale {
         const { product } = line;
         const step = saleStep(product);
         const value = Math.round(input.valueAsNumber);
-        let unitPrice = Number.isFinite(value) ? roundUnitPrice(value / step) : roundUnitPrice(product.sale_price);
+        let unitPrice = Number.isFinite(value)
+            ? roundUnitPrice(value / step)
+            : roundUnitPrice(product.sale_price);
         // Les bornes tapées au franc près donnent exactement les bornes du serveur
         if (value === this.minStepPrice(product)) unitPrice = getMinPrice(product);
         if (value === this.stepPrice(product)) unitPrice = roundUnitPrice(product.sale_price);

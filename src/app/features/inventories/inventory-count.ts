@@ -37,7 +37,10 @@ import {
 } from "../../shared/quantity/quantity";
 
 // Un produit du comptage : actualStock est ce que le serveur connaît (null : pas encore saisi)
-type CountLine = Pick<InventoryItem, "productId" | "productName" | "image" | "actualStock" | "unit">;
+type CountLine = Pick<
+    InventoryItem,
+    "productId" | "productName" | "image" | "actualStock" | "unit"
+>;
 
 const RESULTS_LIMIT = 8;
 
@@ -205,7 +208,9 @@ export class InventoryCount {
 
         if (this.measured(line)) {
             const [whole, ...rest] = text.replace(".", ",").split(",");
-            text = rest.length ? `${whole.slice(0, 7)},${rest.join("").slice(0, 3)}` : whole.slice(0, 7);
+            text = rest.length
+                ? `${whole.slice(0, 7)},${rest.join("").slice(0, 3)}`
+                : whole.slice(0, 7);
         } else {
             text = text.slice(0, 7);
         }

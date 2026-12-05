@@ -239,12 +239,17 @@ export class AuthService {
 
     // La boutique est créée et la session ouverte : l'adresse est déjà confirmée par Google
     registerWithGoogle(data: GoogleRegisterData) {
-        return this.http.post<LoginResponse>(`${API_URL}/auth/google/register`, { ...data, timeZone: browserTimeZone() }).pipe(
-            tap((res) => {
-                this.openSession(res, true);
-                this.googleSignup.set(null);
-            }),
-        );
+        return this.http
+            .post<LoginResponse>(`${API_URL}/auth/google/register`, {
+                ...data,
+                timeZone: browserTimeZone(),
+            })
+            .pipe(
+                tap((res) => {
+                    this.openSession(res, true);
+                    this.googleSignup.set(null);
+                }),
+            );
     }
 
     // Deuxième étape : le jeton reçu avec le mot de passe et un code (ou un code de secours)
@@ -279,7 +284,10 @@ export class AuthService {
     // La boutique est créée ; le commerçant confirme ensuite son e-mail avec le code reçu
     // website et elapsedMs servent de piège à robots
     register(data: RegisterData & { website: string; elapsedMs: number }) {
-        return this.http.post<RegisterResult>(`${API_URL}/auth/register`, { ...data, timeZone: browserTimeZone() });
+        return this.http.post<RegisterResult>(`${API_URL}/auth/register`, {
+            ...data,
+            timeZone: browserTimeZone(),
+        });
     }
 
     // Code à 6 chiffres reçu par e-mail : l'adresse est confirmée et la personne est connectée

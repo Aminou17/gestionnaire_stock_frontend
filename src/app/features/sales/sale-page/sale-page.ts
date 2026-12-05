@@ -317,8 +317,7 @@ export class SalePage {
         if (id === "print") {
             this.ticketReturn.set(null);
             this.print();
-        }
-        else if (id === "return-mode") this.returnMode.set(!this.returnMode());
+        } else if (id === "return-mode") this.returnMode.set(!this.returnMode());
         else if (id === "refund") this.askRefund();
     }
 
@@ -419,7 +418,10 @@ export class SalePage {
     }
 
     itemsCount = computed(() =>
-        (this.data()?.items ?? []).reduce((sum, item) => sum + articleCount(item.quantity, item.unit), 0),
+        (this.data()?.items ?? []).reduce(
+            (sum, item) => sum + articleCount(item.quantity, item.unit),
+            0,
+        ),
     );
     // Pendant le rechargement, la vente affichée peut déjà être remboursée
     reloading = computed(() => this.sale.isLoading());
@@ -468,9 +470,7 @@ export class SalePage {
             .addPayment(this.id()!, {
                 paymentMethod: choice.method,
                 amountPaid: choice.amount,
-                ...(choice.method === "CASH"
-                    ? { amountReceived: choice.received }
-                    : {}),
+                ...(choice.method === "CASH" ? { amountReceived: choice.received } : {}),
             })
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe({
@@ -570,7 +570,11 @@ export class SalePage {
         const reason = this.returnReason().trim();
         if (!item) return;
 
-        if (quantity === null || quantity > this.returnable(item) || quantityError(quantity, item.unit ?? "PIECE")) {
+        if (
+            quantity === null ||
+            quantity > this.returnable(item) ||
+            quantityError(quantity, item.unit ?? "PIECE")
+        ) {
             this.returnError.set(
                 this.measured(item)
                     ? `Indiquez une quantité jusqu'à ${formatQuantity(this.returnable(item), item.unit)}.`

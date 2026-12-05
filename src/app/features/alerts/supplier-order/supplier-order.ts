@@ -109,7 +109,9 @@ export class SupplierOrder {
 
     private composed = computed(() => {
         const supplier = this.supplier.hasValue() ? this.supplier.value() : null;
-        const lines = this.chosen().map((row) => `- ${row.alert.name} : ${formatQuantity(row.quantity, row.alert.unit)}`);
+        const lines = this.chosen().map(
+            (row) => `- ${row.alert.name} : ${formatQuantity(row.quantity, row.alert.unit)}`,
+        );
         return [
             `Bonjour ${supplier?.contact || supplier?.name || ""},`.replace(" ,", ","),
             this.shopName()
@@ -151,7 +153,11 @@ export class SupplierOrder {
     setQuantity(alert: LowStockAlert, value: string, input?: HTMLInputElement) {
         const quantity = readQuantity(value);
         const line = this.lines()[alert.id];
-        if (quantity === null || quantityError(quantity, alert.unit) || quantity > MAX_QUANTITY * stepOf(alert)) {
+        if (
+            quantity === null ||
+            quantityError(quantity, alert.unit) ||
+            quantity > MAX_QUANTITY * stepOf(alert)
+        ) {
             if (input && line) input.value = plainQuantity(line.quantity);
             return;
         }

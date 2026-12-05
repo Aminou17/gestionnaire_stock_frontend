@@ -96,7 +96,12 @@ describe("UserPage", () => {
                     useValue: {
                         isAdmin: signal(true),
                         isOwner: signal(false),
-                        user: signal({ id: 1, name: "Adam", email: "adam@test.com", role: "admin" }),
+                        user: signal({
+                            id: 1,
+                            name: "Adam",
+                            email: "adam@test.com",
+                            role: "admin",
+                        }),
                         roleLabel: signal("Administrateur"),
                     },
                 },

@@ -54,7 +54,9 @@ const formatSize = (control: AbstractControl): ValidationErrors | null => {
     const unit = (control.parent?.get("unit")?.value ?? "PIECE") as Unit;
     if (!isMeasured(unit)) return null;
     const value = control.value as number | null;
-    return value === null || Number.isNaN(value) || quantityError(value, unit) ? { size: true } : null;
+    return value === null || Number.isNaN(value) || quantityError(value, unit)
+        ? { size: true }
+        : null;
 };
 
 const discountValidator = (group: AbstractControl): ValidationErrors | null => {
@@ -197,12 +199,10 @@ export class ProductForm {
 
     constructor() {
         // Dès que le nom change, l'ancien refus ne vaut plus
-        this.form.controls.name.valueChanges
-            .pipe(takeUntilDestroyed())
-            .subscribe(() => {
-                this.nameTaken.set(false);
-                this.existingProduct.set(null);
-            });
+        this.form.controls.name.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
+            this.nameTaken.set(false);
+            this.existingProduct.set(null);
+        });
 
         // Les quantités et les formats se vérifient selon l'unité choisie
         this.form.controls.unit.valueChanges.pipe(takeUntilDestroyed()).subscribe((unit) => {
@@ -225,7 +225,9 @@ export class ProductForm {
         () => ({ PIECE: "pièces", METER: "mètres", KG: "kilos", LITER: "litres" })[this.unit()],
     );
     // 3 m, 25 m : écrits comme dans les champs
-    saleStepLabel = computed(() => `${plainQuantity(this.values().saleStep ?? 1)} ${this.unitShort()}`.trim());
+    saleStepLabel = computed(() =>
+        `${plainQuantity(this.values().saleStep ?? 1)} ${this.unitShort()}`.trim(),
+    );
 
     openCategoryForm() {
         this.categoryForm.reset();
@@ -236,7 +238,10 @@ export class ProductForm {
 
     // Le champ n'existe qu'après l'affichage du petit panneau : on attend un instant
     private focusLater(selector: string) {
-        setTimeout(() => this.dialog().nativeElement.querySelector<HTMLElement>(selector)?.focus(), 50);
+        setTimeout(
+            () => this.dialog().nativeElement.querySelector<HTMLElement>(selector)?.focus(),
+            50,
+        );
     }
 
     // Sans l'accès Achats : le message d'abonnement
@@ -523,7 +528,9 @@ export class ProductForm {
             salePrice: roundUnitPrice(value.salePrice! / saleStep),
             pricingMode: value.pricingMode,
             maxDiscount:
-                value.pricingMode === "NEGOTIABLE" ? roundUnitPrice(value.maxDiscount! / saleStep) : 0,
+                value.pricingMode === "NEGOTIABLE"
+                    ? roundUnitPrice(value.maxDiscount! / saleStep)
+                    : 0,
             minStock: value.minStock,
             barcode: value.barcode.trim() || null,
             unit: value.unit,

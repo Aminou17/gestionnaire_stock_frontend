@@ -67,7 +67,10 @@
                         <ul class="lines">
                             @for (line of sale.summary.lines; track $index) {
                                 <li>
-                                    <span>{{ line.quantity | quantity: line.unit }} × {{ line.name }}</span>
+                                    <span
+                                        >{{ line.quantity | quantity: line.unit }} ×
+                                        {{ line.name }}</span
+                                    >
                                     <span class="muted">{{ lineTotal(line) | fcfa }}</span>
                                 </li>
                             }

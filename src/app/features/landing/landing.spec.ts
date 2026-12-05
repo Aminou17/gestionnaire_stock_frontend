@@ -11,9 +11,7 @@ describe("Landing", () => {
     async function render() {
         await TestBed.configureTestingModule({
             imports: [Landing],
-            providers: [
-                provideRouter([]),
-            ],
+            providers: [provideRouter([])],
         }).compileComponents();
 
         fixture = TestBed.createComponent(Landing);

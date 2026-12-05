@@ -21,7 +21,6 @@
                     <div class="skeleton field-skeleton"></div>
                 }
             } @else {
-
                 <section class="group">
                     <div class="identity">
                         <div class="photo-pick">
@@ -173,7 +172,8 @@
                                     Ajouter la catégorie
                                 </button>
                                 <small class="hint"
-                                    >Elle sera choisie pour ce produit et ajoutée à votre liste.</small
+                                    >Elle sera choisie pour ce produit et ajoutée à votre
+                                    liste.</small
                                 >
                             </div>
                         } @else {
@@ -211,7 +211,10 @@
                     </label>
                     @if (unitConfirm(); as message) {
                         <div class="alert alert-warning" role="alert">
-                            <p>{{ message }} Les quantités déjà enregistrées seront lues en {{ unitWord() }}.</p>
+                            <p>
+                                {{ message }} Les quantités déjà enregistrées seront lues en
+                                {{ unitWord() }}.
+                            </p>
                             <button
                                 type="button"
                                 class="btn btn-secondary"
@@ -224,30 +227,35 @@
                     }
                     <div class="prices">
                         <div class="row">
-                        @if (measured()) {
-                            <label class="field">
-                                <span>J'achète par</span>
-                                <span class="money">
-                                    <input
-                                        class="input"
-                                        appQuantityInput
-                                        formControlName="purchaseSize"
-                                        [attr.aria-invalid]="
-                                            form.controls.purchaseSize.touched &&
-                                            form.controls.purchaseSize.invalid
-                                        "
-                                        [class.invalid]="
-                                            form.controls.purchaseSize.touched &&
-                                            form.controls.purchaseSize.invalid
-                                        "
-                                    />
-                                    <span class="unit">{{ unitShort() }}</span>
-                                </span>
-                                @if (form.controls.purchaseSize.touched && form.controls.purchaseSize.invalid) {
-                                    <small class="field-error" role="alert">Indiquez une quantité, par exemple 25.</small>
-                                }
-                            </label>
-                        }
+                            @if (measured()) {
+                                <label class="field">
+                                    <span>J'achète par</span>
+                                    <span class="money">
+                                        <input
+                                            class="input"
+                                            appQuantityInput
+                                            formControlName="purchaseSize"
+                                            [attr.aria-invalid]="
+                                                form.controls.purchaseSize.touched &&
+                                                form.controls.purchaseSize.invalid
+                                            "
+                                            [class.invalid]="
+                                                form.controls.purchaseSize.touched &&
+                                                form.controls.purchaseSize.invalid
+                                            "
+                                        />
+                                        <span class="unit">{{ unitShort() }}</span>
+                                    </span>
+                                    @if (
+                                        form.controls.purchaseSize.touched &&
+                                        form.controls.purchaseSize.invalid
+                                    ) {
+                                        <small class="field-error" role="alert"
+                                            >Indiquez une quantité, par exemple 25.</small
+                                        >
+                                    }
+                                </label>
+                            }
                             <label class="field">
                                 <span>{{ measured() ? "Prix de cet achat" : "Prix d'achat" }}</span>
                                 <span class="money">
@@ -277,32 +285,39 @@
                                 }
                             </label>
 
-                        @if (measured()) {
+                            @if (measured()) {
+                                <label class="field">
+                                    <span>Je vends par</span>
+                                    <span class="money">
+                                        <input
+                                            class="input"
+                                            appQuantityInput
+                                            formControlName="saleStep"
+                                            [attr.aria-invalid]="
+                                                form.controls.saleStep.touched &&
+                                                form.controls.saleStep.invalid
+                                            "
+                                            [class.invalid]="
+                                                form.controls.saleStep.touched &&
+                                                form.controls.saleStep.invalid
+                                            "
+                                        />
+                                        <span class="unit">{{ unitShort() }}</span>
+                                    </span>
+                                    @if (
+                                        form.controls.saleStep.touched &&
+                                        form.controls.saleStep.invalid
+                                    ) {
+                                        <small class="field-error" role="alert"
+                                            >Indiquez une quantité, par exemple 3.</small
+                                        >
+                                    }
+                                </label>
+                            }
                             <label class="field">
-                                <span>Je vends par</span>
-                                <span class="money">
-                                    <input
-                                        class="input"
-                                        appQuantityInput
-                                        formControlName="saleStep"
-                                        [attr.aria-invalid]="
-                                            form.controls.saleStep.touched &&
-                                            form.controls.saleStep.invalid
-                                        "
-                                        [class.invalid]="
-                                            form.controls.saleStep.touched &&
-                                            form.controls.saleStep.invalid
-                                        "
-                                    />
-                                    <span class="unit">{{ unitShort() }}</span>
-                                </span>
-                                @if (form.controls.saleStep.touched && form.controls.saleStep.invalid) {
-                                    <small class="field-error" role="alert">Indiquez une quantité, par exemple 3.</small>
-                                }
-                            </label>
-                        }
-                            <label class="field">
-                                <span>{{ measured() ? "Prix de " + saleStepLabel() : "Prix de vente" }}</span>
+                                <span>{{
+                                    measured() ? "Prix de " + saleStepLabel() : "Prix de vente"
+                                }}</span>
                                 <span class="money">
                                     <input
                                         class="input"
@@ -337,8 +352,12 @@
                                     <span>Vente à perte</span>
                                     <strong>{{ margin.amount | fcfa }}</strong>
                                 } @else {
-                                    <span>{{ measured() ? "Marge sur " + saleStepLabel() : "Marge" }}</span>
-                                    <strong>{{ margin.amount | fcfa }} ({{ margin.percent }} %)</strong>
+                                    <span>{{
+                                        measured() ? "Marge sur " + saleStepLabel() : "Marge"
+                                    }}</span>
+                                    <strong
+                                        >{{ margin.amount | fcfa }} ({{ margin.percent }} %)</strong
+                                    >
                                 }
                             </p>
                         }
@@ -346,7 +365,11 @@
 
                     @if (!productId()) {
                         <label class="field">
-                            <span>Quantité en stock{{ measured() ? " (" + unitShort() + ")" : "" }}</span>
+                            <span
+                                >Quantité en stock{{
+                                    measured() ? " (" + unitShort() + ")" : ""
+                                }}</span
+                            >
                             <input
                                 class="input"
                                 appQuantityInput
@@ -360,13 +383,11 @@
                                 "
                             />
                             @if (form.controls.quantity.touched && form.controls.quantity.invalid) {
-                                <small class="field-error" role="alert"
-                                    >{{
-                                        measured()
-                                            ? "Indiquez une quantité, par exemple 2,5."
-                                            : "Indiquez un nombre entier positif."
-                                    }}</small
-                                >
+                                <small class="field-error" role="alert">{{
+                                    measured()
+                                        ? "Indiquez une quantité, par exemple 2,5."
+                                        : "Indiquez un nombre entier positif."
+                                }}</small>
                             } @else {
                                 <small class="hint"
                                     >Combien en avez-vous maintenant ? Laissez vide si vous n'en
@@ -393,119 +414,125 @@
                 @if (moreOpen()) {
                     <!-- Tout le facultatif est ici, en bas, séparé de ce qui est obligatoire -->
                     <section class="group extras">
-                    @if (!access.allows("purchases")) {
-                        <div class="field">
-                            <div class="field-head">
-                                <label for="supplier-locked">Fournisseur</label>
-                                <button
-                                    type="button"
-                                    class="add-link"
-                                    (click)="showSupplierLocked()"
-                                >
-                                    <app-icon name="lock" [size]="14" /> Abonnement
-                                </button>
-                            </div>
-                            <select id="supplier-locked" class="input" disabled>
-                                <option>Aucun</option>
-                            </select>
-                        </div>
-                    } @else {
-                        <div class="field">
-                            <div class="field-head">
-                                <label for="supplier">Fournisseur</label>
-                                @if (!addingSupplier()) {
+                        @if (!access.allows("purchases")) {
+                            <div class="field">
+                                <div class="field-head">
+                                    <label for="supplier-locked">Fournisseur</label>
                                     <button
                                         type="button"
                                         class="add-link"
-                                        (click)="openSupplierForm()"
+                                        (click)="showSupplierLocked()"
                                     >
-                                        <app-icon name="plus" [size]="14" /> Nouveau fournisseur
-                                    </button>
-                                }
-                            </div>
-                            @if (!addingSupplier()) {
-                                <select id="supplier" class="input" formControlName="supplierId">
-                                    <option [ngValue]="0">Aucun</option>
-                                    @for (supplier of supplierList(); track supplier.id) {
-                                        <option [ngValue]="supplier.id">{{ supplier.name }}</option>
-                                    }
-                                </select>
-                            }
-                        </div>
-
-                        @if (addingSupplier()) {
-                            <!-- Pas de <form> imbriqué : Entrée ajoute le fournisseur, pas le produit -->
-                            <div
-                                class="new-box"
-                                role="group"
-                                aria-label="Nouveau fournisseur"
-                                [formGroup]="supplierForm"
-                                (keydown.enter)="$event.preventDefault(); addSupplier()"
-                            >
-                                <div class="new-box-head">
-                                    <strong>Nouveau fournisseur</strong>
-                                    <button
-                                        type="button"
-                                        class="new-box-close"
-                                        aria-label="Annuler, revenir à la liste"
-                                        [disabled]="savingSupplier()"
-                                        (click)="cancelSupplier()"
-                                    >
-                                        <app-icon name="close" [size]="16" />
+                                        <app-icon name="lock" [size]="14" /> Abonnement
                                     </button>
                                 </div>
-                                @if (supplierError()) {
-                                    <div class="alert alert-error" role="alert">
-                                        {{ supplierError() }}
-                                    </div>
-                                }
-                                <label class="field">
-                                    <span>Nom du fournisseur</span>
-                                    <input
-                                        id="new-supplier-name"
+                                <select id="supplier-locked" class="input" disabled>
+                                    <option>Aucun</option>
+                                </select>
+                            </div>
+                        } @else {
+                            <div class="field">
+                                <div class="field-head">
+                                    <label for="supplier">Fournisseur</label>
+                                    @if (!addingSupplier()) {
+                                        <button
+                                            type="button"
+                                            class="add-link"
+                                            (click)="openSupplierForm()"
+                                        >
+                                            <app-icon name="plus" [size]="14" /> Nouveau fournisseur
+                                        </button>
+                                    }
+                                </div>
+                                @if (!addingSupplier()) {
+                                    <select
+                                        id="supplier"
                                         class="input"
-                                        type="text"
-                                        formControlName="name"
-                                        maxlength="100"
-                                        placeholder="Ex: Tissus du Faso"
-                                        [class.invalid]="
+                                        formControlName="supplierId"
+                                    >
+                                        <option [ngValue]="0">Aucun</option>
+                                        @for (supplier of supplierList(); track supplier.id) {
+                                            <option [ngValue]="supplier.id">
+                                                {{ supplier.name }}
+                                            </option>
+                                        }
+                                    </select>
+                                }
+                            </div>
+
+                            @if (addingSupplier()) {
+                                <!-- Pas de <form> imbriqué : Entrée ajoute le fournisseur, pas le produit -->
+                                <div
+                                    class="new-box"
+                                    role="group"
+                                    aria-label="Nouveau fournisseur"
+                                    [formGroup]="supplierForm"
+                                    (keydown.enter)="$event.preventDefault(); addSupplier()"
+                                >
+                                    <div class="new-box-head">
+                                        <strong>Nouveau fournisseur</strong>
+                                        <button
+                                            type="button"
+                                            class="new-box-close"
+                                            aria-label="Annuler, revenir à la liste"
+                                            [disabled]="savingSupplier()"
+                                            (click)="cancelSupplier()"
+                                        >
+                                            <app-icon name="close" [size]="16" />
+                                        </button>
+                                    </div>
+                                    @if (supplierError()) {
+                                        <div class="alert alert-error" role="alert">
+                                            {{ supplierError() }}
+                                        </div>
+                                    }
+                                    <label class="field">
+                                        <span>Nom du fournisseur</span>
+                                        <input
+                                            id="new-supplier-name"
+                                            class="input"
+                                            type="text"
+                                            formControlName="name"
+                                            maxlength="100"
+                                            placeholder="Ex: Tissus du Faso"
+                                            [class.invalid]="
+                                                supplierForm.controls.name.touched &&
+                                                supplierForm.controls.name.invalid
+                                            "
+                                        />
+                                        @if (
                                             supplierForm.controls.name.touched &&
                                             supplierForm.controls.name.invalid
-                                        "
-                                    />
-                                    @if (
-                                        supplierForm.controls.name.touched &&
-                                        supplierForm.controls.name.invalid
-                                    ) {
-                                        <small class="field-error" role="alert"
-                                            >Le nom est obligatoire.</small
-                                        >
-                                    }
-                                </label>
-                                <label class="field">
-                                    <span>Téléphone</span>
-                                    <input
-                                        class="input"
-                                        type="tel"
-                                        formControlName="telephone"
-                                        maxlength="50"
-                                        placeholder="Facultatif"
-                                    />
-                                </label>
-                                <button
-                                    type="button"
-                                    class="btn btn-primary"
-                                    [disabled]="savingSupplier()"
-                                    (click)="addSupplier()"
-                                >
-                                    @if (savingSupplier()) {
-                                        <span class="spinner"></span>
-                                    }
-                                    Ajouter le fournisseur
-                                </button>
-                            </div>
+                                        ) {
+                                            <small class="field-error" role="alert"
+                                                >Le nom est obligatoire.</small
+                                            >
+                                        }
+                                    </label>
+                                    <label class="field">
+                                        <span>Téléphone</span>
+                                        <input
+                                            class="input"
+                                            type="tel"
+                                            formControlName="telephone"
+                                            maxlength="50"
+                                            placeholder="Facultatif"
+                                        />
+                                    </label>
+                                    <button
+                                        type="button"
+                                        class="btn btn-primary"
+                                        [disabled]="savingSupplier()"
+                                        (click)="addSupplier()"
+                                    >
+                                        @if (savingSupplier()) {
+                                            <span class="spinner"></span>
+                                        }
+                                        Ajouter le fournisseur
+                                    </button>
+                                </div>
+                            }
                         }
-                    }
 
                         <div class="field">
                             <label for="product-barcode">Code-barres</label>
@@ -564,7 +591,11 @@
                         @if (pricingMode() === "NEGOTIABLE") {
                             <div class="discount">
                                 <label class="field">
-                                    <span>Remise maximale{{ measured() ? " sur " + saleStepLabel() : "" }}</span>
+                                    <span
+                                        >Remise maximale{{
+                                            measured() ? " sur " + saleStepLabel() : ""
+                                        }}</span
+                                    >
                                     <span class="money">
                                         <input
                                             class="input"
@@ -624,13 +655,11 @@
                                 "
                             />
                             @if (form.controls.minStock.touched && form.controls.minStock.invalid) {
-                                <small class="field-error" role="alert"
-                                    >{{
-                                        measured()
-                                            ? "Indiquez une quantité, par exemple 2,5."
-                                            : "Indiquez un nombre entier positif."
-                                    }}</small
-                                >
+                                <small class="field-error" role="alert">{{
+                                    measured()
+                                        ? "Indiquez une quantité, par exemple 2,5."
+                                        : "Indiquez un nombre entier positif."
+                                }}</small>
                             }
                         </label>
                     </section>

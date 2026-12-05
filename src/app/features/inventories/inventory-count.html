@@ -150,7 +150,9 @@
                                     [attr.inputmode]="measured(line) ? 'decimal' : 'numeric'"
                                     [attr.pattern]="measured(line) ? null : '[0-9]*'"
                                     autocomplete="off"
-                                    [placeholder]="measured(line) ? 'Quantité en ' + unitOf(line) : 'Quantité'"
+                                    [placeholder]="
+                                        measured(line) ? 'Quantité en ' + unitOf(line) : 'Quantité'
+                                    "
                                     [attr.aria-label]="'Stock compté de ' + line.productName"
                                     [value]="plain(value(line))"
                                     (focus)="selectAll($event)"

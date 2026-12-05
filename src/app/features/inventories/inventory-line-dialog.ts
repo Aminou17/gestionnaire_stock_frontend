@@ -59,7 +59,9 @@ export class InventoryLineDialog {
 
         if (this.measured()) {
             const [whole, ...rest] = text.replace(".", ",").split(",");
-            text = rest.length ? `${whole.slice(0, 7)},${rest.join("").slice(0, 3)}` : whole.slice(0, 7);
+            text = rest.length
+                ? `${whole.slice(0, 7)},${rest.join("").slice(0, 3)}`
+                : whole.slice(0, 7);
         } else {
             text = text.slice(0, 7);
         }

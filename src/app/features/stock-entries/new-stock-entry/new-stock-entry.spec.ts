@@ -156,7 +156,14 @@ describe("NewStockEntry", () => {
 
     it("should receive a measured product by whole rolls, or by its total", async () => {
         await render();
-        const bazin = product({ id: 9, name: "Bazin", unit: "METER", purchase_size: 25, sale_step: 3, theoretical_stock: 10 });
+        const bazin = product({
+            id: 9,
+            name: "Bazin",
+            unit: "METER",
+            purchase_size: 25,
+            sale_step: 3,
+            theoretical_stock: 10,
+        });
 
         component().addProduct(bazin);
         component().addProduct(bazin);
@@ -173,7 +180,9 @@ describe("NewStockEntry", () => {
         component().toggleTotal(line);
         line = component().lines()[0];
         component().setQuantity(line, "98,5");
-        expect(component().lines()[0]).toEqual(expect.objectContaining({ packs: null, quantity: 98.5 }));
+        expect(component().lines()[0]).toEqual(
+            expect.objectContaining({ packs: null, quantity: 98.5 }),
+        );
         // Un produit au mètre compte pour 1 dans le résumé
         expect(component().units()).toBe(1);
     });

@@ -37,7 +37,10 @@ export const zoneCity = (zone: string) => zone.split("/").pop()!.replace(/_/g, "
 // Décalage par rapport à l'heure universelle, ex. « UTC+1 »
 export const zoneOffset = (zone: string, now = new Date()) => {
     try {
-        const part = new Intl.DateTimeFormat("en-US", { timeZone: zone, timeZoneName: "shortOffset" })
+        const part = new Intl.DateTimeFormat("en-US", {
+            timeZone: zone,
+            timeZoneName: "shortOffset",
+        })
             .formatToParts(now)
             .find((p) => p.type === "timeZoneName");
         const offset = (part?.value ?? "GMT").replace("GMT", "UTC");
@@ -51,7 +54,11 @@ export const zoneOffset = (zone: string, now = new Date()) => {
 // Heure qu'il est dans ce fuseau, ex. « 14:05 »
 export const zoneTime = (zone: string, now = new Date()) => {
     try {
-        return new Intl.DateTimeFormat("fr-FR", { timeZone: zone, hour: "2-digit", minute: "2-digit" }).format(now);
+        return new Intl.DateTimeFormat("fr-FR", {
+            timeZone: zone,
+            hour: "2-digit",
+            minute: "2-digit",
+        }).format(now);
     } catch {
         return "";
     }

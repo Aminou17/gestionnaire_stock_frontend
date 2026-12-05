@@ -52,7 +52,8 @@
                                         <small class="muted">{{ result.category_name }}</small>
                                     </span>
                                     <span class="result-stock muted"
-                                        >Stock : {{ result.theoretical_stock | quantity: result.unit }}</span
+                                        >Stock :
+                                        {{ result.theoretical_stock | quantity: result.unit }}</span
                                     >
                                     <span class="result-add" aria-hidden="true">
                                         <app-icon name="plus" [size]="16" />
@@ -137,7 +138,8 @@
                                     >
                                         {{
                                             line.packs === null
-                                                ? "Saisir par " + (packSize(line) | quantity: line.product.unit)
+                                                ? "Saisir par " +
+                                                  (packSize(line) | quantity: line.product.unit)
                                                 : "Longueurs différentes ? Saisir le total"
                                         }}
                                     </button>
@@ -149,7 +151,9 @@
                                     <div
                                         class="stepper"
                                         role="group"
-                                        [attr.aria-label]="'Nombre d\'achats de ' + line.product.name"
+                                        [attr.aria-label]="
+                                            'Nombre d\'achats de ' + line.product.name
+                                        "
                                     >
                                         <button
                                             type="button"
@@ -182,7 +186,9 @@
                                     </div>
                                     <small class="pack-total">
                                         × {{ packSize(line) | quantity: line.product.unit }} =
-                                        <strong>{{ line.quantity | quantity: line.product.unit }}</strong>
+                                        <strong>{{
+                                            line.quantity | quantity: line.product.unit
+                                        }}</strong>
                                     </small>
                                 </div>
                             } @else {

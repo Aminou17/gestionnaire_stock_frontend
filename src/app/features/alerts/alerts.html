@@ -215,7 +215,8 @@
                                         } @else {
                                             <span class="status">
                                                 <span class="sr-only">Stock faible,</span>
-                                                Stock : {{ alert.theoretical_stock | quantity: alert.unit }}
+                                                Stock :
+                                                {{ alert.theoretical_stock | quantity: alert.unit }}
                                             </span>
                                         }
                                         @if (alert.category_name) {
@@ -228,7 +229,11 @@
                                     class="order"
                                     title="De quoi tenir un mois de ventes, au moins le double du seuil"
                                 >
-                                    <strong>+{{ alert.suggested_quantity | quantity: alert.unit }}</strong>
+                                    <strong
+                                        >+{{
+                                            alert.suggested_quantity | quantity: alert.unit
+                                        }}</strong
+                                    >
                                     <span>À commander</span>
                                 </p>
 
@@ -325,7 +330,9 @@
                                                         "
                                                     >
                                                         <app-icon name="edit" [size]="18" />
-                                                        Modifier le seuil ({{ alert.min_stock | quantity: alert.unit }})
+                                                        Modifier le seuil ({{
+                                                            alert.min_stock | quantity: alert.unit
+                                                        }})
                                                     </button>
                                                     <p class="menu-label">Mettre en sourdine</p>
                                                     <div class="snooze-options">
@@ -352,7 +359,11 @@
                                             class="input threshold-input"
                                             type="text"
                                             autocomplete="off"
-                                            [attr.inputmode]="alert.unit && alert.unit !== 'PIECE' ? 'decimal' : 'numeric'"
+                                            [attr.inputmode]="
+                                                alert.unit && alert.unit !== 'PIECE'
+                                                    ? 'decimal'
+                                                    : 'numeric'
+                                            "
                                             [id]="'seuil-' + alert.id"
                                             [value]="editValue()"
                                             (input)="editValue.set($any($event.target).value)"

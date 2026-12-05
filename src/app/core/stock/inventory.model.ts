@@ -124,7 +124,13 @@ export interface MovementsSince {
         others: MovementTotal;
     };
     productsCount: number;
-    products: { productId: number; productName: string; unit?: Unit; movements: number; netChange: number }[];
+    products: {
+        productId: number;
+        productName: string;
+        unit?: Unit;
+        movements: number;
+        netChange: number;
+    }[];
 }
 
 // Réponse du serveur quand un comptage est déjà ouvert

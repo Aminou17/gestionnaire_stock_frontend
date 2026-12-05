@@ -231,9 +231,9 @@
                                             @if (sale.status === "CANCELLED") {
                                                 <span class="badge badge-danger">Remboursée</span>
                                             } @else if (due(sale) > 0) {
-                                                <span class="badge badge-warning"
-                                                    >{{ due(sale) | fcfa }}</span
-                                                >
+                                                <span class="badge badge-warning">{{
+                                                    due(sale) | fcfa
+                                                }}</span>
                                             }
                                         </span>
                                     </a>

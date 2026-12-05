@@ -105,7 +105,9 @@ export class ProductPage {
         const product = this.data();
         const min = product?.effective_min_stock;
         if (!product || !min) return null;
-        return { percent: Math.min(100, Math.round((product.theoretical_stock / (min * 2)) * 100)) };
+        return {
+            percent: Math.min(100, Math.round((product.theoretical_stock / (min * 2)) * 100)),
+        };
     });
 
     initials = productInitials;

@@ -12,6 +12,11 @@ export class PriceLinePipe implements PipeTransform {
         unit?: Unit | null;
         sale_step?: number | null;
     }): string {
-        return priceLine(item.quantity, item.unit_price ?? item.unitPrice ?? 0, item.unit, item.sale_step);
+        return priceLine(
+            item.quantity,
+            item.unit_price ?? item.unitPrice ?? 0,
+            item.unit,
+            item.sale_step,
+        );
     }
 }

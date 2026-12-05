@@ -116,7 +116,11 @@ export class NewStockEntry implements AfterViewInit {
     summary = computed(() => {
         const lines = this.lines();
         const unit = lines[0]?.product.unit;
-        if (lines.length > 0 && isMeasured(unit) && lines.every((line) => line.product.unit === unit)) {
+        if (
+            lines.length > 0 &&
+            isMeasured(unit) &&
+            lines.every((line) => line.product.unit === unit)
+        ) {
             const total = roundQuantity(lines.reduce((sum, line) => sum + line.quantity, 0));
             return { value: formatQuantity(total, unit), label: "reçus" };
         }
@@ -192,15 +196,25 @@ export class NewStockEntry implements AfterViewInit {
                         ? line
                         : line.packs !== null
                           ? this.withPacks(line, line.packs + 1)
-                          : { ...line, quantity: roundQuantity(line.quantity + (quantity ?? size)) },
+                          : {
+                                ...line,
+                                quantity: roundQuantity(line.quantity + (quantity ?? size)),
+                            },
                 ),
             );
         } else {
             const total = quantity ?? size;
-            const packs = size > 1 && Number.isInteger(roundQuantity(total / size)) ? roundQuantity(total / size) : null;
+            const packs =
+                size > 1 && Number.isInteger(roundQuantity(total / size))
+                    ? roundQuantity(total / size)
+                    : null;
             this.lines.set([
                 ...lines,
-                { product, quantity: total, packs: isMeasured(product.unit) && size > 1 ? packs : null },
+                {
+                    product,
+                    quantity: total,
+                    packs: isMeasured(product.unit) && size > 1 ? packs : null,
+                },
             ]);
         }
 

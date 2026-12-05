@@ -44,10 +44,16 @@ export class SaleReceipt {
         this.sale().items.reduce((sum, item) => sum + articleCount(item.quantity, item.unit), 0),
     );
     subtotal = computed(() =>
-        this.sale().items.reduce((sum, item) => sum + lineAmount(item.quantity, item.reference_price), 0),
+        this.sale().items.reduce(
+            (sum, item) => sum + lineAmount(item.quantity, item.reference_price),
+            0,
+        ),
     );
     discounts = computed(() =>
-        this.sale().items.reduce((sum, item) => sum + lineAmount(item.quantity, item.discount_amount), 0),
+        this.sale().items.reduce(
+            (sum, item) => sum + lineAmount(item.quantity, item.discount_amount),
+            0,
+        ),
     );
 
     lineTotal(item: { quantity: number; unit_price: number }) {
