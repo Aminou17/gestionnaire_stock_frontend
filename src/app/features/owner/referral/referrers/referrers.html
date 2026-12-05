@@ -1,0 +1,205 @@
+<app-page-header title="Démarcheurs" section="Espace propriétaire">
+    <button type="button" class="btn btn-primary btn-sm new-btn" (click)="openNew()">
+        <app-icon name="plus" [size]="18" />
+        <span>Nouveau</span>
+    </button>
+</app-page-header>
+
+<section class="totals" aria-label="Montants">
+    <div class="card total">
+        <span class="total-icon tone-blue"><app-icon name="wallet" [size]="18" /></span>
+        <span class="total-text">
+            <strong>{{ totals().requested | fcfa }}</strong>
+            <small class="muted">À verser maintenant</small>
+        </span>
+    </div>
+    <div class="card total">
+        <span class="total-icon tone-orange"><app-icon name="clock" [size]="18" /></span>
+        <span class="total-text">
+            <strong>{{ totals().owed | fcfa }}</strong>
+            <small class="muted">Gagnés, pas encore demandés</small>
+        </span>
+    </div>
+    <div class="card total">
+        <span class="total-icon tone-green"><app-icon name="check" [size]="18" /></span>
+        <span class="total-text">
+            <strong>{{ totals().paid | fcfa }}</strong>
+            <small class="muted">Déjà versés</small>
+        </span>
+    </div>
+</section>
+
+<section class="card list-card">
+    <div class="tabs" role="tablist" aria-label="Afficher">
+        <button
+            type="button"
+            role="tab"
+            class="tab"
+            [class.selected]="tab() === 'referrers'"
+            [attr.aria-selected]="tab() === 'referrers'"
+            (click)="setTab('referrers')"
+        >
+            Démarcheurs<span>{{ referrers.hasValue() ? referrers.value().length : "" }}</span>
+        </button>
+        <button
+            type="button"
+            role="tab"
+            class="tab"
+            [class.selected]="tab() === 'payouts'"
+            [attr.aria-selected]="tab() === 'payouts'"
+            (click)="setTab('payouts')"
+        >
+            Retraits
+            @if (openPayouts().length > 0) {
+                <span class="pill">{{ openPayouts().length }}</span>
+            }
+        </button>
+    </div>
+
+    @if (tab() === "referrers") {
+        @if (referrers.isLoading() && !referrers.hasValue()) {
+            <div class="loading">
+                @for (i of [1, 2, 3]; track i) {
+                    <div class="skeleton row-skeleton"></div>
+                }
+            </div>
+        } @else if (referrers.error() && !referrers.hasValue()) {
+            <div class="empty" role="alert">
+                Impossible de charger les démarcheurs.
+                <button type="button" class="btn btn-outline btn-sm" (click)="referrers.reload()">
+                    Réessayer
+                </button>
+            </div>
+        } @else if (referrers.value()?.length === 0) {
+            <app-empty-state
+                icon="users"
+                title="Aucun démarcheur"
+                text="Créez un démarcheur : il reçoit son code et touche une part de chaque paiement des boutiques qu'il amène."
+            />
+        } @else {
+            <ul class="rows">
+                @for (row of referrers.value(); track row.id) {
+                    <li class="row" [class.off]="row.status === 'SUSPENDED'">
+                        <span class="avatar" aria-hidden="true">{{ initials(row) }}</span>
+                        <span class="row-text">
+                            <a class="row-link" [routerLink]="['/owner/referrers', row.id]">
+                                <strong>{{ fullName(row) }}</strong>
+                            </a>
+                            <small class="muted">{{ subtitle(row) }}</small>
+                        </span>
+                        <span class="row-side">
+                            @if (badge(row); as b) {
+                                <span [class]="'badge badge-' + b.tone">{{ b.label }}</span>
+                            }
+                            <span class="amount">
+                                <strong>{{ row.balance.available | fcfa }}</strong>
+                                <small class="muted">{{
+                                    row.balance.available < 0 ? "à déduire" : "disponible"
+                                }}</small>
+                            </span>
+                            <app-icon class="chevron" name="chevron-right" [size]="18" />
+                        </span>
+                    </li>
+                }
+            </ul>
+        }
+    } @else {
+        @if (payouts.isLoading() && !payouts.hasValue()) {
+            <div class="loading">
+                <div class="skeleton row-skeleton"></div>
+                <div class="skeleton row-skeleton"></div>
+            </div>
+        } @else if (payouts.error() && !payouts.hasValue()) {
+            <div class="empty" role="alert">
+                Impossible de charger les retraits.
+                <button type="button" class="btn btn-outline btn-sm" (click)="payouts.reload()">
+                    Réessayer
+                </button>
+            </div>
+        } @else {
+            @if (openPayouts().length === 0) {
+                <app-empty-state
+                    icon="check"
+                    title="Aucun retrait à verser"
+                    text="Les demandes des démarcheurs apparaissent ici. À verser sous 3 jours ouvrés."
+                />
+            } @else {
+                <h2 class="group-title">À verser</h2>
+                <ul class="rows">
+                    @for (p of openPayouts(); track p.id) {
+                        <li class="row payout">
+                            <span class="avatar" aria-hidden="true">{{
+                                p.referrer ? initials(p.referrer) : "?"
+                            }}</span>
+                            <span class="row-text">
+                                <strong
+                                    >{{ p.amount | fcfa }} ·
+                                    {{ p.referrer ? fullName(p.referrer) : "" }}</strong
+                                >
+                                <small class="muted"
+                                    >{{ methodLabels[p.method] }} {{ p.phone }} · demandé le
+                                    {{ p.requestedAt | date: "d MMM à HH:mm" }}</small
+                                >
+                            </span>
+                            <span class="row-side">
+                                <button
+                                    type="button"
+                                    class="btn btn-outline btn-sm"
+                                    (click)="refuse(p)"
+                                >
+                                    Refuser
+                                </button>
+                                <button
+                                    type="button"
+                                    class="btn btn-primary btn-sm"
+                                    (click)="pay(p)"
+                                >
+                                    Verser
+                                </button>
+                            </span>
+                        </li>
+                    }
+                </ul>
+            }
+
+            @if (pastPayouts().length > 0) {
+                <h2 class="group-title">Historique</h2>
+                <ul class="rows">
+                    @for (p of pastPayouts(); track p.id) {
+                        <li class="row">
+                            <span class="avatar" aria-hidden="true">{{
+                                p.referrer ? initials(p.referrer) : "?"
+                            }}</span>
+                            <span class="row-text">
+                                <strong
+                                    >{{ p.amount | fcfa }} ·
+                                    {{ p.referrer ? fullName(p.referrer) : "" }}</strong
+                                >
+                                <small class="muted">
+                                    @if (p.status === "PAID") {
+                                        Versé le {{ p.processedAt | date: "d MMM y" }} · réf.
+                                        {{ p.reference }}
+                                    } @else {
+                                        Refusé le {{ p.processedAt | date: "d MMM y" }} ·
+                                        {{ p.rejectReason }}
+                                    }
+                                </small>
+                            </span>
+                            <span class="row-side">
+                                <span
+                                    class="badge"
+                                    [class.badge-success]="p.status === 'PAID'"
+                                    [class.badge-neutral]="p.status === 'REJECTED'"
+                                    >{{ p.status === "PAID" ? "Versé" : "Refusé" }}</span
+                                >
+                            </span>
+                        </li>
+                    }
+                </ul>
+            }
+        }
+    }
+</section>
+
+<app-new-referrer-dialog (created)="onCreated($event)" />
+<app-payout-dialog (done)="onPayoutDone($event)" />

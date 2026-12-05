@@ -1,0 +1,140 @@
+// Parrainage : démarcheurs, paiements des boutiques, gains et retraits, vus par le propriétaire
+
+export type ReferrerStatus = "ACTIVE" | "SUSPENDED";
+export type PayoutStatus = "REQUESTED" | "PAID" | "REJECTED";
+export type PayoutMethod = "orange_money" | "moov_money";
+export type EarningState = "PENDING" | "AVAILABLE" | "REQUESTED" | "PAID" | "CANCELLED";
+export type ReferredShopState = "TRIAL" | "PAID" | "LATE" | "STOPPED";
+
+export interface ReferrerBalance {
+    pending: number;
+    available: number;
+    requested: number;
+    paid: number;
+}
+
+export interface Referrer {
+    id: number;
+    code: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+    phone: string;
+    payoutMethod: PayoutMethod | null;
+    payoutPhone: string | null;
+    payoutPhoneChangedAt: string | null;
+    commissionRate: number;
+    status: ReferrerStatus;
+    rulesAcceptedAt: string | null;
+    rulesVersion: string | null;
+    lastLoginAt: string | null;
+    createdAt: string;
+    hasPassword: boolean;
+}
+
+export interface ReferrerRow extends Referrer {
+    shopsCount: number;
+    balance: ReferrerBalance;
+}
+
+export interface ReferredShop {
+    id: number;
+    name: string;
+    referredAt: string;
+    state: ReferredShopState;
+    lastPaymentAt: string | null;
+    earned: number;
+}
+
+export interface Earning {
+    id: number;
+    kind: "COMMISSION" | "CLAWBACK";
+    shopName: string;
+    baseAmount: number;
+    rate: number;
+    amount: number;
+    state: EarningState;
+    availableAt: string;
+    createdAt: string;
+    note: string | null;
+}
+
+export interface Payout {
+    id: number;
+    amount: number;
+    method: PayoutMethod;
+    phone: string;
+    status: PayoutStatus;
+    reference: string | null;
+    rejectReason: string | null;
+    requestedAt: string;
+    processedAt: string | null;
+    referrer?: { id: number; code: string; firstName: string; lastName: string };
+}
+
+export interface ReferrerDetail {
+    referrer: Referrer;
+    link: string;
+    balance: ReferrerBalance;
+    shops: ReferredShop[];
+    earnings: Earning[];
+    payouts: Payout[];
+}
+
+export interface NewReferrerInput {
+    firstName: string;
+    lastName: string;
+    email: string;
+    phone: string;
+    commissionRate: number;
+}
+
+export interface CreatedReferrer {
+    referrer: Referrer;
+    link: string;
+    inviteSent: boolean;
+}
+
+// Paiement d'abonnement d'une boutique (champs tels que l'API les renvoie)
+export interface ShopPayment {
+    id: number;
+    shop_id: number;
+    amount: number;
+    paid_until: string | null;
+    source: "manual" | "saaspay";
+    external_ref: string | null;
+    note: string | null;
+    refunded_at: string | null;
+    refund_reason: string | null;
+    created_at: string;
+    referrer_id: number | null;
+    commission_amount: number | null;
+    commission_cancelled_at: string | null;
+}
+
+export interface NewPaymentInput {
+    amount: number;
+    paidUntil: string | null;
+    reference: string | null;
+    note: string | null;
+}
+
+export interface ShopReferrer {
+    shopId: number;
+    referredAt: string | null;
+    referrer: {
+        id: number;
+        code: string;
+        firstName: string;
+        lastName: string;
+        status: ReferrerStatus;
+    } | null;
+}
+
+export const PAYOUT_METHOD_LABELS: Record<PayoutMethod, string> = {
+    orange_money: "Orange Money",
+    moov_money: "Moov Money",
+};
+
+export const fullName = (person: { firstName: string; lastName: string }) =>
+    `${person.firstName} ${person.lastName}`.trim();

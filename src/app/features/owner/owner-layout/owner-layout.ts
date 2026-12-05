@@ -8,6 +8,7 @@ import { AuthService } from "../../../core/auth/auth.service";
 import { HelpService } from "../../../core/help/help.service";
 import { SupportService } from "../../../core/support/support.service";
 import { ThemeService } from "../../../core/theme/theme.service";
+import { ReferralAdminService } from "../referral/referral-admin.service";
 import { Icon } from "../../../shared/icon/icon";
 import { IconName } from "../../../shared/icon/icons";
 import { LogoutDialog } from "../../../shared/logout-dialog/logout-dialog";
@@ -24,7 +25,7 @@ interface OwnerLink {
 }
 
 // Le propriétaire n'a pas de boutique : ni menu de la caisse, ni alertes de stock.
-// Ordinateur : les sept entrées dans le menu latéral. Téléphone : quatre entrées en bas
+// Ordinateur : les huit entrées dans le menu latéral. Téléphone : quatre entrées en bas
 // et un bouton "Plus" qui ouvre le reste dans une feuille, comme Shopify.
 @Component({
     selector: "app-owner-layout",
@@ -37,6 +38,7 @@ export class OwnerLayout {
     protected theme = inject(ThemeService);
     protected support = inject(SupportService);
     private help = inject(HelpService);
+    protected referral = inject(ReferralAdminService);
     private router = inject(Router);
 
     private sheet = viewChild.required<ElementRef<HTMLElement>>("sheet");
@@ -50,6 +52,7 @@ export class OwnerLayout {
         { path: "/owner/shops", label: "Boutiques", icon: "store" },
         { path: "/owner/subscriptions", label: "Abonnements", icon: "card" },
         { path: "/owner/support", label: "Messages", icon: "message" },
+        { path: "/owner/referrers", label: "Démarcheurs", icon: "users", inMore: true },
         { path: "/owner/stats", label: "Statistiques", icon: "trending-up", inMore: true },
         { path: "/owner/security", label: "Sécurité", icon: "shield", inMore: true },
         { path: "/owner/settings", label: "Réglages", icon: "settings", inMore: true },
@@ -75,6 +78,7 @@ export class OwnerLayout {
         const refresh = () => {
             this.support.refreshUnread("owner");
             this.help.refreshOpen();
+            this.referral.refreshOpenPayouts();
         };
         refresh();
 

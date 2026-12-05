@@ -18,6 +18,8 @@ import { shopStateOf, stateText } from "../shop-state";
 import { copyText } from "../../../shared/copy-text";
 import { ToastService } from "../../../shared/toast/toast.service";
 import { getBackLink } from "../../../core/back-link";
+import { extendedDate } from "../extend-date";
+import { ShopPayments } from "../referral/shop-payments/shop-payments";
 
 @Component({
     selector: "app-shop-page",
@@ -31,6 +33,7 @@ import { getBackLink } from "../../../core/back-link";
         ActionMenu,
         ShopMessages,
         ShopHealthCard,
+        ShopPayments,
     ],
     templateUrl: "./shop-page.html",
     styleUrls: ["../../../shared/dialog/dialog.css", "./shop-page.css"],
@@ -247,28 +250,27 @@ export class ShopPage {
         ].map((option) => {
             const date = this.extendedDate(current, option.months);
             const until = this.dayLabel(this.toDate(date));
-            return { ...option, date, until, aria: `${option.label}, accès jusqu'au ${until}` };
+            return {
+                ...option,
+                date,
+                until,
+                aria: `Noter un paiement de ${option.label.slice(1)}, accès jusqu'au ${until}`,
+            };
         });
     });
 
     // Prolonge à partir de la dernière date payée si elle est à venir, sinon d'aujourd'hui
     extendedDate(current: string | null, months: number) {
-        const today = new Date().toISOString().slice(0, 10);
-        const base = current && current >= today ? current : today;
-
-        const [year, month, day] = base.split("-").map(Number);
-        // Même jour le mois suivant, ramené au dernier jour du mois si besoin (31 janvier donne 28 février)
-        const target = new Date(Date.UTC(year, month - 1 + months, 1));
-        const lastDay = new Date(
-            Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0),
-        ).getUTCDate();
-        target.setUTCDate(Math.min(day, lastDay));
-
-        return target.toISOString().slice(0, 10);
+        return extendedDate(current, months);
     }
 
-    extend(date: string) {
-        this.savePaidUntil(date);
+    private payments = viewChild(ShopPayments);
+
+    // Une prolongation est un paiement : la fenêtre « Noter un paiement » s'ouvre avec la durée choisie,
+    // pour que le paiement soit gardé et que le démarcheur touche sa part.
+    // Un geste gratuit passe par « Autre date ou jours d'essai ».
+    extend(months: number) {
+        this.payments()?.openPay(months);
     }
 
     savePaidUntil(value: string | null) {

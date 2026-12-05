@@ -1,0 +1,356 @@
+<app-page-header
+    [title]="detail.hasValue() ? fullName(detail.value().referrer) : 'Démarcheur'"
+    section="Espace propriétaire"
+    [back]="back.link"
+    [backLabel]="back.label"
+/>
+
+@if (error(); as text) {
+    <div class="alert alert-error" role="alert">{{ text }}</div>
+}
+
+@if (detail.isLoading() && !detail.hasValue()) {
+    <div class="card block">
+        <div class="skeleton line"></div>
+        <div class="skeleton line"></div>
+    </div>
+} @else if (detail.error() && !detail.hasValue()) {
+    <div class="card block empty" role="alert">
+        Impossible de charger le démarcheur.
+        <button type="button" class="btn btn-outline btn-sm" (click)="detail.reload()">
+            Réessayer
+        </button>
+    </div>
+} @else if (detail.hasValue()) {
+    @let d = detail.value();
+    @let r = d.referrer;
+
+    <section class="card hero" aria-label="Résumé">
+        <div class="hero-top">
+            <span class="hero-icon" [class.off]="r.status === 'SUSPENDED'" aria-hidden="true">{{
+                initials()
+            }}</span>
+            <div class="hero-text">
+                <span class="badges">
+                    @if (r.status === "SUSPENDED") {
+                        <span class="badge badge-neutral">Suspendu</span>
+                    } @else if (!r.hasPassword) {
+                        <span class="badge badge-warning">Lien d'accueil non ouvert</span>
+                    } @else {
+                        <span class="badge badge-success">Actif</span>
+                    }
+                    <span class="badge badge-primary"
+                        >{{ r.commissionRate }} % de chaque paiement</span
+                    >
+                </span>
+                <small class="muted">Créé le {{ r.createdAt | date: "d MMM y" }}</small>
+            </div>
+            <app-action-menu
+                [items]="menuItems()"
+                [label]="'Actions pour ' + fullName(r)"
+                [title]="fullName(r)"
+                [disabled]="busy()"
+                (picked)="onMenu($event)"
+            />
+        </div>
+
+        <div class="code-row">
+            <span class="code-text">
+                <small class="muted">Code de parrainage</small>
+                <strong class="code">{{ r.code }}</strong>
+            </span>
+            <span class="code-actions">
+                <button type="button" class="btn btn-outline btn-sm" (click)="copy('code')">
+                    <app-icon [name]="copied() === 'code' ? 'check' : 'copy'" [size]="16" />
+                    Code
+                </button>
+                <button type="button" class="btn btn-outline btn-sm" (click)="copy('link')">
+                    <app-icon [name]="copied() === 'link' ? 'check' : 'copy'" [size]="16" />
+                    Lien d'inscription
+                </button>
+            </span>
+        </div>
+
+        <ul class="facts">
+            <li>
+                <app-icon name="mail" [size]="16" />
+                <a [href]="'mailto:' + r.email">{{ r.email }}</a>
+            </li>
+            <li>
+                <app-icon name="phone" [size]="16" />
+                <a [href]="'tel:' + r.phone">{{ r.phone }}</a>
+            </li>
+            <li>
+                <app-icon name="wallet" [size]="16" />
+                <span>
+                    @if (r.payoutPhone && r.payoutMethod) {
+                        Retraits sur {{ methodLabels[r.payoutMethod] }}
+                        <span class="nowrap">{{ r.payoutPhone }}</span>
+                    } @else {
+                        Pas encore de numéro de retrait
+                    }
+                </span>
+            </li>
+            <li>
+                <app-icon name="clock" [size]="16" />
+                <span>
+                    @if (r.lastLoginAt) {
+                        Dernière connexion le {{ r.lastLoginAt | date: "d MMM y" }}
+                    } @else {
+                        Jamais connecté
+                    }
+                </span>
+            </li>
+        </ul>
+    </section>
+
+    <section class="balance" aria-label="Gains">
+        <div class="card stat">
+            <small class="muted">En attente</small>
+            <strong>{{ d.balance.pending | fcfa }}</strong>
+        </div>
+        <div class="card stat">
+            <small class="muted">{{ d.balance.available < 0 ? "À déduire" : "Disponible" }}</small>
+            <strong>{{ d.balance.available | fcfa }}</strong>
+        </div>
+        <div class="card stat">
+            <small class="muted">Demandé</small>
+            <strong>{{ d.balance.requested | fcfa }}</strong>
+        </div>
+        <div class="card stat">
+            <small class="muted">Versé</small>
+            <strong>{{ d.balance.paid | fcfa }}</strong>
+        </div>
+    </section>
+
+    <section class="card block" aria-labelledby="payouts-title">
+        <div class="block-head">
+            <h2 id="payouts-title">Retraits</h2>
+            <span class="muted">{{ d.payouts.length }}</span>
+        </div>
+        <ul class="lines">
+            @for (p of d.payouts; track p.id) {
+                <li class="line">
+                    <span class="line-text">
+                        <strong>{{ p.amount | fcfa }}</strong>
+                        <small class="muted">
+                            @switch (p.status) {
+                                @case ("REQUESTED") {
+                                    Demandé le {{ p.requestedAt | date: "d MMM à HH:mm" }} ·
+                                    {{ methodLabels[p.method] }} {{ p.phone }}
+                                }
+                                @case ("PAID") {
+                                    Versé le {{ p.processedAt | date: "d MMM y" }} · réf.
+                                    {{ p.reference }}
+                                }
+                                @default {
+                                    Refusé le {{ p.processedAt | date: "d MMM y" }} ·
+                                    {{ p.rejectReason }}
+                                }
+                            }
+                        </small>
+                    </span>
+                    @if (p.status === "REQUESTED") {
+                        <span class="line-actions">
+                            <button
+                                type="button"
+                                class="btn btn-outline btn-sm"
+                                (click)="refuse(p)"
+                            >
+                                Refuser
+                            </button>
+                            <button type="button" class="btn btn-primary btn-sm" (click)="pay(p)">
+                                Verser
+                            </button>
+                        </span>
+                    } @else {
+                        <span
+                            class="badge"
+                            [class.badge-success]="p.status === 'PAID'"
+                            [class.badge-neutral]="p.status === 'REJECTED'"
+                            >{{ p.status === "PAID" ? "Versé" : "Refusé" }}</span
+                        >
+                    }
+                </li>
+            } @empty {
+                <li class="muted none">Aucune demande de retrait.</li>
+            }
+        </ul>
+    </section>
+
+    <section class="card block" aria-labelledby="shops-title">
+        <div class="block-head">
+            <h2 id="shops-title">Boutiques amenées</h2>
+            <span class="muted">{{ d.shops.length }}</span>
+        </div>
+        <ul class="lines">
+            @for (shop of d.shops; track shop.id) {
+                <li class="line">
+                    <span class="line-text">
+                        <a class="line-link" [routerLink]="['/owner/shops', shop.id]">
+                            <strong>{{ shop.name }}</strong>
+                        </a>
+                        <small class="muted">
+                            Inscrite le {{ shop.referredAt | date: "d MMM y" }}
+                            @if (shop.lastPaymentAt) {
+                                · dernier paiement le {{ shop.lastPaymentAt | date: "d MMM y" }}
+                            }
+                        </small>
+                    </span>
+                    <span class="line-side">
+                        <span [class]="'badge badge-' + shopStates[shop.state].tone">{{
+                            shopStates[shop.state].label
+                        }}</span>
+                        <strong class="num">{{ shop.earned | fcfa }}</strong>
+                    </span>
+                </li>
+            } @empty {
+                <li class="muted none">Aucune boutique inscrite avec ce code.</li>
+            }
+        </ul>
+    </section>
+
+    <section class="card block" aria-labelledby="earnings-title">
+        <div class="block-head">
+            <h2 id="earnings-title">Gains</h2>
+            <span class="muted">{{ d.earnings.length }}</span>
+        </div>
+        <ul class="lines">
+            @for (e of earnings(); track e.id) {
+                <li class="line">
+                    <span class="line-text">
+                        <strong>{{ e.shopName }}</strong>
+                        <small class="muted">
+                            @if (e.kind === "CLAWBACK") {
+                                Reprise, paiement remboursé · {{ e.createdAt | date: "d MMM y" }}
+                            } @else {
+                                {{ e.rate }} % de {{ e.baseAmount | fcfa }} ·
+                                {{ e.createdAt | date: "d MMM y" }}
+                                @if (e.state === "PENDING") {
+                                    · disponible le {{ e.availableAt | date: "d MMM" }}
+                                }
+                            }
+                        </small>
+                    </span>
+                    <span class="line-side">
+                        @if (e.kind === "CLAWBACK" && e.state === "AVAILABLE") {
+                            <span class="badge badge-warning">À déduire</span>
+                        } @else {
+                            <span [class]="'badge badge-' + earningStates[e.state].tone">{{
+                                earningStates[e.state].label
+                            }}</span>
+                        }
+                        <strong class="num" [class.minus]="e.amount < 0">{{
+                            e.amount | fcfa
+                        }}</strong>
+                    </span>
+                </li>
+            } @empty {
+                <li class="muted none">Aucun gain pour le moment.</li>
+            }
+        </ul>
+        @if (d.earnings.length > 10 && !showAllEarnings()) {
+            <button type="button" class="more-link" (click)="showAllEarnings.set(true)">
+                Voir les {{ d.earnings.length }} gains
+                <app-icon name="chevron-down" [size]="16" />
+            </button>
+        }
+    </section>
+}
+
+<dialog #rateDialog aria-labelledby="rate-title">
+    <form (submit)="$event.preventDefault(); saveRate()">
+        <h2 id="rate-title">Changer le taux</h2>
+        <p class="muted">
+            Le nouveau taux compte pour les prochains paiements seulement. Prévenez le démarcheur 30
+            jours avant une baisse.
+        </p>
+        <label class="field">
+            <span>Part de chaque paiement</span>
+            <span class="rate-input">
+                <input
+                    class="input"
+                    type="number"
+                    inputmode="decimal"
+                    min="0"
+                    max="100"
+                    step="0.5"
+                    name="rate"
+                    [ngModel]="rate()"
+                    (ngModelChange)="rate.set($event)"
+                />
+                <span aria-hidden="true">%</span>
+            </span>
+        </label>
+        @if (rateError(); as message) {
+            <div class="alert alert-error" role="alert">{{ message }}</div>
+        }
+        <div class="actions">
+            <button type="button" class="btn btn-outline" [disabled]="busy()" (click)="closeRate()">
+                Annuler
+            </button>
+            <button type="submit" class="btn btn-primary" [disabled]="busy()">
+                @if (busy()) {
+                    <span class="spinner"></span>
+                }
+                Enregistrer
+            </button>
+        </div>
+    </form>
+</dialog>
+
+<dialog #suspendDialog aria-labelledby="suspend-title">
+    <form (submit)="$event.preventDefault(); suspend()">
+        <h2 id="suspend-title">Suspendre ce démarcheur ?</h2>
+        <p class="muted">
+            Il ne touche plus rien sur les prochains paiements et son code ne marche plus à
+            l'inscription. Ses gains déjà acquis restent retirables.
+        </p>
+
+        <label class="check">
+            <input
+                type="checkbox"
+                name="fraud"
+                [ngModel]="fraud()"
+                (ngModelChange)="fraud.set($event)"
+            />
+            <span>Fraude : annuler aussi ses gains pas encore versés</span>
+        </label>
+
+        <label class="field">
+            <span>Motif{{ fraud() ? "" : " (facultatif)" }}</span>
+            <textarea
+                class="input"
+                name="reason"
+                rows="2"
+                maxlength="300"
+                placeholder="Ex: Fausses inscriptions"
+                [ngModel]="reason()"
+                (ngModelChange)="reason.set($event)"
+            ></textarea>
+        </label>
+
+        @if (suspendError(); as message) {
+            <div class="alert alert-error" role="alert">{{ message }}</div>
+        }
+
+        <div class="actions">
+            <button
+                type="button"
+                class="btn btn-outline"
+                [disabled]="busy()"
+                (click)="closeSuspend()"
+            >
+                Annuler
+            </button>
+            <button type="submit" class="btn btn-danger" [disabled]="busy()">
+                @if (busy()) {
+                    <span class="spinner"></span>
+                }
+                Suspendre
+            </button>
+        </div>
+    </form>
+</dialog>
+
+<app-payout-dialog (done)="onPayoutDone($event)" />

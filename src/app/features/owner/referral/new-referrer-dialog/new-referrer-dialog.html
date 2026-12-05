@@ -1,0 +1,132 @@
+<dialog #dialog aria-labelledby="new-referrer-title" (cancel)="onCancel($event)">
+    @if (done(); as d) {
+        <div class="done">
+            <span class="done-icon"><app-icon name="check" [size]="22" /></span>
+            <h2 id="new-referrer-title">{{ d.referrer.firstName }} est prêt(e)</h2>
+
+            @if (d.inviteSent) {
+                <p class="muted">
+                    Un e-mail est parti à {{ d.referrer.email }} pour choisir son mot de passe (lien
+                    valable 3 jours).
+                </p>
+            } @else {
+                <div class="alert alert-warning" role="alert">
+                    L'e-mail n'a pas pu partir. Renvoyez le lien depuis sa fiche.
+                </div>
+            }
+
+            <div class="code-box">
+                <small class="muted">Code de parrainage</small>
+                <strong class="code">{{ d.referrer.code }}</strong>
+                <small class="link">{{ d.link }}</small>
+            </div>
+
+            <div class="actions">
+                <button type="button" class="btn btn-outline" (click)="close()">Fermer</button>
+                <button type="button" class="btn btn-primary" (click)="copyLink()">
+                    <app-icon [name]="copied() ? 'check' : 'copy'" [size]="16" />
+                    {{ copied() ? "Copié" : "Copier le lien" }}
+                </button>
+            </div>
+        </div>
+    } @else {
+        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+            <h2 id="new-referrer-title">Nouveau démarcheur</h2>
+            <p class="muted">Il recevra un e-mail pour choisir son mot de passe.</p>
+
+            @if (error(); as message) {
+                <div class="alert alert-error" role="alert">{{ message }}</div>
+            }
+
+            <div class="name-row">
+                <label class="field">
+                    <span>Prénom</span>
+                    <input
+                        class="input"
+                        formControlName="firstName"
+                        maxlength="50"
+                        autocomplete="off"
+                        [class.invalid]="invalid('firstName')"
+                        [attr.aria-invalid]="invalid('firstName')"
+                    />
+                    @if (invalid("firstName")) {
+                        <small class="field-error">Indiquez le prénom.</small>
+                    }
+                </label>
+                <label class="field">
+                    <span>Nom</span>
+                    <input
+                        class="input"
+                        formControlName="lastName"
+                        maxlength="50"
+                        autocomplete="off"
+                        [class.invalid]="invalid('lastName')"
+                        [attr.aria-invalid]="invalid('lastName')"
+                    />
+                    @if (invalid("lastName")) {
+                        <small class="field-error">Indiquez le nom.</small>
+                    }
+                </label>
+            </div>
+
+            <label class="field">
+                <span>E-mail</span>
+                <input
+                    class="input"
+                    type="email"
+                    formControlName="email"
+                    maxlength="160"
+                    autocomplete="off"
+                    placeholder="Ex: awa@gmail.com"
+                    [class.invalid]="invalid('email')"
+                    [attr.aria-invalid]="invalid('email')"
+                />
+                @if (invalid("email")) {
+                    <small class="field-error">Indiquez une adresse e-mail valide.</small>
+                }
+            </label>
+
+            <app-phone-field
+                formControlName="phone"
+                label="Téléphone"
+                [initialCode]="'226'"
+                [required]="true"
+                [invalid]="invalid('phone')"
+            />
+
+            <label class="field rate">
+                <span>Part de chaque paiement</span>
+                <span class="rate-input">
+                    <input
+                        class="input"
+                        type="number"
+                        inputmode="decimal"
+                        min="0"
+                        max="100"
+                        step="0.5"
+                        formControlName="commissionRate"
+                        [class.invalid]="invalid('commissionRate')"
+                    />
+                    <span aria-hidden="true">%</span>
+                </span>
+            </label>
+
+            <div class="actions">
+                <button
+                    type="button"
+                    class="btn btn-outline"
+                    [disabled]="saving()"
+                    (click)="close()"
+                >
+                    Annuler
+                </button>
+                <button type="submit" class="btn btn-primary" [disabled]="saving()">
+                    @if (saving()) {
+                        <span class="spinner"></span>
+                    }
+                    Créer
+                </button>
+            </div>
+        </form>
+    }
+</dialog>

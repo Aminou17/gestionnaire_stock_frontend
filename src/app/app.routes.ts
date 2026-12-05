@@ -531,6 +531,22 @@ export const routes: Routes = [
                     ),
             },
             {
+                path: "referrers",
+                title: "Démarcheurs",
+                loadComponent: () =>
+                    import("./features/owner/referral/referrers/referrers").then(
+                        (m) => m.Referrers,
+                    ),
+            },
+            {
+                path: "referrers/:id",
+                title: "Démarcheur",
+                loadComponent: () =>
+                    import("./features/owner/referral/referrer-page/referrer-page").then(
+                        (m) => m.ReferrerPage,
+                    ),
+            },
+            {
                 path: "stats",
                 title: "Statistiques",
                 loadComponent: () =>

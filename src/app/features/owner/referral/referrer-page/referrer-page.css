@@ -1,0 +1,293 @@
+:host {
+    display: grid;
+    gap: 16px;
+    align-content: start;
+}
+
+.block {
+    display: grid;
+    gap: 12px;
+    padding: 16px;
+}
+
+.block-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.block-head h2 {
+    margin: 0;
+    font-size: var(--fs-lead);
+}
+
+.empty {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.line.skeleton,
+.skeleton.line {
+    height: 20px;
+}
+
+.hero {
+    display: grid;
+    gap: 14px;
+    padding: 16px;
+}
+
+.hero-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hero-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--icon-bg);
+    color: var(--icon-color);
+    font-size: var(--fs-lead);
+    font-weight: var(--fw-semibold);
+}
+
+.hero-icon.off {
+    background: var(--neutral-soft);
+    color: var(--text-muted);
+}
+
+.hero-text {
+    display: grid;
+    flex: 1;
+    gap: 4px;
+    min-width: 0;
+}
+
+.badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.code-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-hover);
+}
+
+.code-text {
+    display: grid;
+    gap: 2px;
+}
+
+.code {
+    font-size: var(--fs-heading);
+    letter-spacing: 0.08em;
+}
+
+.code-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.code-actions .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.facts {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--fs-body);
+}
+
+.facts li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.facts app-icon {
+    flex: none;
+    color: var(--text-muted);
+}
+
+.facts a {
+    color: inherit;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.balance {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.stat {
+    display: grid;
+    gap: 4px;
+    padding: 14px 16px;
+}
+
+.stat small {
+    font-size: var(--fs-small);
+}
+
+.stat strong {
+    font-size: var(--fs-lead);
+    font-variant-numeric: tabular-nums;
+}
+
+.lines {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.line {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-top: 1px solid var(--border);
+}
+
+.line:first-child {
+    border-top: 0;
+}
+
+.line-text {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+}
+
+.line-text strong,
+.line-text small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.line-text small {
+    font-size: var(--fs-small);
+}
+
+.line-link {
+    color: inherit;
+    text-decoration: none;
+}
+
+.line-link:hover {
+    text-decoration: underline;
+}
+
+.line-side,
+.line-actions {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 10px;
+}
+
+.num {
+    min-width: 80px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.num.minus {
+    color: var(--danger);
+}
+
+.none {
+    padding: 8px 0;
+    font-size: var(--fs-body);
+}
+
+.more-link {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    gap: 6px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--primary-text);
+    font: inherit;
+    font-weight: var(--fw-semibold);
+    cursor: pointer;
+}
+
+.rate-input {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 140px;
+}
+
+.check {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: var(--fs-body);
+    cursor: pointer;
+}
+
+.check input {
+    margin-top: 3px;
+}
+
+textarea.input {
+    min-height: 64px;
+    padding-top: 10px;
+    resize: vertical;
+}
+
+@media (max-width: 767px) {
+    .balance {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .line {
+        flex-wrap: wrap;
+    }
+
+    .line-side .badge {
+        display: none;
+    }
+
+    .line-actions {
+        width: 100%;
+        justify-content: flex-end;
+    }
+}
+
+.nowrap {
+    white-space: nowrap;
+}

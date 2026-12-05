@@ -27,8 +27,8 @@ describe("OwnerLayout", () => {
         expect(el.textContent).toContain("Yabré");
         const settings = el.querySelector('a[href="/owner/settings"]');
         expect(settings?.textContent).toContain("Réglages");
-        // Sept pages et le bouton "Plus", qui ne se montre que sur téléphone
-        expect(el.querySelectorAll("a.nav-link").length).toBe(7);
+        // Huit pages et le bouton "Plus", qui ne se montre que sur téléphone
+        expect(el.querySelectorAll("a.nav-link").length).toBe(8);
         expect(el.querySelector("a[href='/owner/subscriptions']")?.textContent).toContain(
             "Abonnements",
         );
@@ -38,7 +38,7 @@ describe("OwnerLayout", () => {
         expect(logoutAsked()).toBe(true);
     });
 
-    it("should put statistics, security, settings and sign out in the More sheet", async () => {
+    it("should put referrers, statistics, security, settings and sign out in the More sheet", async () => {
         const logoutAsked = signal(false);
         await TestBed.configureTestingModule({
             imports: [OwnerLayout],
@@ -58,7 +58,7 @@ describe("OwnerLayout", () => {
             a.textContent?.trim(),
         );
 
-        expect(labels).toEqual(["Statistiques", "Sécurité", "Réglages"]);
+        expect(labels).toEqual(["Démarcheurs", "Statistiques", "Sécurité", "Réglages"]);
         expect(sheet.textContent).toContain("Mode sombre");
         (sheet.querySelector(".sheet-item.danger") as HTMLButtonElement).click();
         expect(logoutAsked()).toBe(true);

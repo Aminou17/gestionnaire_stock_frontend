@@ -1,0 +1,79 @@
+<dialog #dialog aria-labelledby="payout-title" (cancel)="onCancel($event)">
+    @if (payout(); as p) {
+        <form (submit)="$event.preventDefault(); submit()">
+            @if (mode() === "paid") {
+                <h2 id="payout-title">Verser {{ p.amount | fcfa }}</h2>
+                <p class="muted">
+                    Envoyez le montant par {{ methodLabels[p.method] }}, puis notez la référence du
+                    transfert. {{ p.referrer ? fullName(p.referrer) : "Le démarcheur" }} reçoit un
+                    e-mail.
+                </p>
+
+                <div class="target">
+                    <span class="target-text">
+                        <small class="muted">{{ methodLabels[p.method] }}</small>
+                        <strong>{{ p.phone }}</strong>
+                    </span>
+                    <button type="button" class="btn btn-outline btn-sm" (click)="copyPhone()">
+                        <app-icon [name]="copied() ? 'check' : 'copy'" [size]="16" />
+                        {{ copied() ? "Copié" : "Copier" }}
+                    </button>
+                </div>
+
+                <label class="field">
+                    <span>Référence du transfert</span>
+                    <input
+                        class="input"
+                        name="reference"
+                        maxlength="120"
+                        autocomplete="off"
+                        placeholder="Ex: PP251205.1432.A12345"
+                        [ngModel]="text()"
+                        (ngModelChange)="text.set($event)"
+                    />
+                </label>
+            } @else {
+                <h2 id="payout-title">Refuser ce retrait ?</h2>
+                <p class="muted">
+                    Les {{ p.amount | fcfa }} redeviennent disponibles pour une prochaine demande.
+                    Le motif est envoyé par e-mail.
+                </p>
+
+                <label class="field">
+                    <span>Motif</span>
+                    <textarea
+                        class="input"
+                        name="reason"
+                        rows="3"
+                        maxlength="300"
+                        placeholder="Ex: Numéro de retrait injoignable"
+                        [ngModel]="text()"
+                        (ngModelChange)="text.set($event)"
+                    ></textarea>
+                </label>
+            }
+
+            @if (error(); as message) {
+                <div class="alert alert-error" role="alert">{{ message }}</div>
+            }
+
+            <div class="actions">
+                <button type="button" class="btn btn-outline" [disabled]="busy()" (click)="close()">
+                    Annuler
+                </button>
+                <button
+                    type="submit"
+                    class="btn"
+                    [class.btn-primary]="mode() === 'paid'"
+                    [class.btn-danger]="mode() === 'reject'"
+                    [disabled]="busy()"
+                >
+                    @if (busy()) {
+                        <span class="spinner"></span>
+                    }
+                    {{ mode() === "paid" ? "C'est versé" : "Refuser" }}
+                </button>
+            </div>
+        </form>
+    }
+</dialog>

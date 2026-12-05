@@ -1,0 +1,278 @@
+<section class="card block" aria-labelledby="payments-title">
+    <div class="block-head">
+        <h2 id="payments-title">Paiements</h2>
+        <button type="button" class="btn btn-primary btn-sm head-btn" (click)="openPay()">
+            <app-icon name="plus" [size]="16" />
+            Noter un paiement
+        </button>
+    </div>
+
+    @if (data.isLoading() && !data.hasValue()) {
+        <div class="skeleton line-skeleton"></div>
+    } @else if (data.error() && !data.hasValue()) {
+        <p class="muted" role="alert">
+            Impossible de charger les paiements.
+            <button type="button" class="btn btn-outline btn-sm" (click)="data.reload()">
+                Réessayer
+            </button>
+        </p>
+    } @else if (data.hasValue()) {
+        @let r = data.value().referrer.referrer;
+
+        <div class="referrer">
+            <app-icon name="users" [size]="16" />
+            <span class="referrer-text">
+                @if (r) {
+                    Amenée par
+                    <a [routerLink]="['/owner/referrers', r.id]">{{ fullName(r) }}</a
+                    >&nbsp;<span class="muted">({{ r.code }})</span>
+                    @if (r.status === "SUSPENDED") {
+                        <span class="badge badge-neutral">Suspendu</span>
+                    }
+                } @else {
+                    <span class="muted">Aucun démarcheur</span>
+                }
+            </span>
+            <button type="button" class="link-btn" (click)="openReferrer()">Changer</button>
+        </div>
+
+        <ul class="lines">
+            @for (p of payments(); track p.id) {
+                <li class="line" [class.refunded]="p.refunded_at">
+                    <span class="line-text">
+                        <strong>{{ p.amount | fcfa }}</strong>
+                        <small class="muted">
+                            {{ p.created_at | date: "d MMM y" }}
+                            @if (p.paid_until) {
+                                · jusqu'au {{ p.paid_until | date: "d MMM y" }}
+                            }
+                            @if (p.external_ref) {
+                                · réf. {{ p.external_ref }}
+                            }
+                            @if (p.source === "saaspay") {
+                                · en ligne
+                            }
+                        </small>
+                        @if (p.refunded_at) {
+                            <small class="muted">Remboursé : {{ p.refund_reason }}</small>
+                        } @else if (p.commission_amount !== null && !p.commission_cancelled_at) {
+                            <small class="muted"
+                                >Démarcheur : {{ p.commission_amount | fcfa }}</small
+                            >
+                        }
+                    </span>
+                    @if (p.refunded_at) {
+                        <span class="badge badge-neutral">Remboursé</span>
+                    } @else {
+                        <app-action-menu
+                            [items]="paymentItems"
+                            [label]="
+                                'Actions pour le paiement du ' + (p.created_at | date: 'd MMM y')
+                            "
+                            [disabled]="busy()"
+                            (picked)="onPaymentMenu($event, p)"
+                        />
+                    }
+                </li>
+            } @empty {
+                <li class="muted none">Aucun paiement noté.</li>
+            }
+        </ul>
+
+        @if (total() > 5 && !showAll()) {
+            <button type="button" class="link-btn" (click)="showAll.set(true)">
+                Voir les {{ total() }} paiements
+            </button>
+        }
+    }
+</section>
+
+<dialog #payDialog aria-labelledby="pay-title">
+    <form (submit)="$event.preventDefault(); savePayment()">
+        <h2 id="pay-title">Noter un paiement</h2>
+        <p class="muted">Un paiement reçu par Orange Money, Moov ou en espèces.</p>
+
+        <div class="durations" role="group" aria-label="Durée payée">
+            @for (d of durations; track d.key) {
+                <button
+                    type="button"
+                    class="duration"
+                    [class.selected]="duration()?.key === d.key"
+                    [attr.aria-pressed]="duration()?.key === d.key"
+                    (click)="pick(d)"
+                >
+                    {{ d.label }}
+                </button>
+            }
+        </div>
+
+        <label class="field">
+            <span>Montant reçu</span>
+            <input
+                class="input"
+                appAmountInput
+                name="amount"
+                placeholder="Ex: 5 000"
+                [ngModel]="amount()"
+                (ngModelChange)="amount.set($event)"
+            />
+        </label>
+
+        <label class="field">
+            <span>Payé jusqu'au (inclus)</span>
+            <input
+                class="input"
+                type="date"
+                name="until"
+                [ngModel]="until()"
+                (ngModelChange)="until.set($event)"
+            />
+            @if (until()) {
+                <small class="muted">Accès ouvert jusqu'au {{ dayLabel(until()) }}.</small>
+            } @else {
+                <small class="muted">Vide : la date de fin ne change pas.</small>
+            }
+        </label>
+
+        <label class="field">
+            <span>Référence du transfert (facultatif)</span>
+            <input
+                class="input"
+                name="reference"
+                maxlength="120"
+                autocomplete="off"
+                placeholder="Ex: PP251205.1432.A12345"
+                [ngModel]="reference()"
+                (ngModelChange)="reference.set($event)"
+            />
+        </label>
+
+        <label class="field">
+            <span>Note (facultatif)</span>
+            <input
+                class="input"
+                name="note"
+                maxlength="300"
+                autocomplete="off"
+                [ngModel]="note()"
+                (ngModelChange)="note.set($event)"
+            />
+        </label>
+
+        @if (payError(); as message) {
+            <div class="alert alert-error" role="alert">{{ message }}</div>
+        }
+
+        <div class="actions">
+            <button type="button" class="btn btn-outline" [disabled]="busy()" (click)="closePay()">
+                Annuler
+            </button>
+            <button type="submit" class="btn btn-primary" [disabled]="busy()">
+                @if (busy()) {
+                    <span class="spinner"></span>
+                }
+                Enregistrer
+            </button>
+        </div>
+    </form>
+</dialog>
+
+<dialog #refundDialog aria-labelledby="refund-title">
+    <form (submit)="$event.preventDefault(); confirmRefund()">
+        <h2 id="refund-title">Rembourser {{ refunding()?.amount | fcfa }} ?</h2>
+        <p class="muted">
+            Notez-le ici après avoir rendu l'argent. La part du démarcheur est annulée, ou reprise
+            sur ses prochains gains si elle lui a déjà été versée. La date de fin d'abonnement ne
+            change pas.
+        </p>
+        <label class="field">
+            <span>Motif</span>
+            <input
+                class="input"
+                name="reason"
+                maxlength="300"
+                autocomplete="off"
+                placeholder="Ex: Paiement en double"
+                [ngModel]="refundReason()"
+                (ngModelChange)="refundReason.set($event)"
+            />
+        </label>
+        @if (refundError(); as message) {
+            <div class="alert alert-error" role="alert">{{ message }}</div>
+        }
+        <div class="actions">
+            <button
+                type="button"
+                class="btn btn-outline"
+                [disabled]="busy()"
+                (click)="closeRefund()"
+            >
+                Annuler
+            </button>
+            <button type="submit" class="btn btn-danger" [disabled]="busy()">
+                @if (busy()) {
+                    <span class="spinner"></span>
+                }
+                Rembourser
+            </button>
+        </div>
+    </form>
+</dialog>
+
+<dialog #referrerDialog aria-labelledby="referrer-title">
+    <form (submit)="$event.preventDefault(); saveReferrer()">
+        <h2 id="referrer-title">Démarcheur de la boutique</h2>
+        <p class="muted">
+            Le changement compte pour les prochains paiements. Les parts déjà notées ne bougent pas.
+        </p>
+        <label class="field">
+            <span>Démarcheur</span>
+            <select
+                class="input"
+                name="referrer"
+                [ngModel]="chosen()"
+                (ngModelChange)="chosen.set($event)"
+            >
+                <option value="">Aucun</option>
+                @for (row of referrers(); track row.id) {
+                    <option [value]="'' + row.id">
+                        {{ fullName(row) }} ({{ row.code }}){{
+                            row.status === "SUSPENDED" ? " · suspendu" : ""
+                        }}
+                    </option>
+                }
+            </select>
+        </label>
+        <label class="field">
+            <span>Motif</span>
+            <input
+                class="input"
+                name="reason"
+                maxlength="300"
+                autocomplete="off"
+                placeholder="Ex: Code oublié à l'inscription"
+                [ngModel]="referrerReason()"
+                (ngModelChange)="referrerReason.set($event)"
+            />
+        </label>
+        @if (referrerError(); as message) {
+            <div class="alert alert-error" role="alert">{{ message }}</div>
+        }
+        <div class="actions">
+            <button
+                type="button"
+                class="btn btn-outline"
+                [disabled]="busy()"
+                (click)="closeReferrer()"
+            >
+                Annuler
+            </button>
+            <button type="submit" class="btn btn-primary" [disabled]="busy()">
+                @if (busy()) {
+                    <span class="spinner"></span>
+                }
+                Enregistrer
+            </button>
+        </div>
+    </form>
+</dialog>

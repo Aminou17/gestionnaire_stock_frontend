@@ -115,7 +115,7 @@
                 </div>
             </div>
 
-            <!-- Chaque bouton montre la nouvelle date avant le clic -->
+            <!-- Chaque bouton montre la nouvelle date, puis ouvre « Noter un paiement » avec cette durée -->
             <div class="extend" role="group" aria-label="Prolonger l'accès">
                 @for (option of extensions(); track option.months) {
                     <button
@@ -123,7 +123,7 @@
                         class="extend-btn"
                         [disabled]="busy()"
                         [attr.aria-label]="option.aria"
-                        (click)="extend(option.date)"
+                        (click)="extend(option.months)"
                     >
                         <strong>{{ option.label }}</strong>
                         <small>{{ option.until }}</small>
@@ -212,6 +212,7 @@
     }
 
     @if (!s.deleted_at) {
+        <app-shop-payments [shopId]="s.id" [paidUntil]="s.paid_until" (changed)="shop.reload()" />
         <app-shop-health [shopId]="s.id" />
     }
 

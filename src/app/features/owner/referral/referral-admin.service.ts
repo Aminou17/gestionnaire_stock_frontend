@@ -1,0 +1,124 @@
+import { HttpClient } from "@angular/common/http";
+import { Injectable, inject, signal } from "@angular/core";
+import { tap } from "rxjs";
+
+import { API_URL } from "../../../core/api.config";
+import {
+    CreatedReferrer,
+    NewPaymentInput,
+    NewReferrerInput,
+    Payout,
+    PayoutStatus,
+    Referrer,
+    ReferrerDetail,
+    ReferrerRow,
+    ReferrerStatus,
+    ShopPayment,
+    ShopReferrer,
+} from "./referral.model";
+
+// Appels du propriétaire pour le parrainage
+@Injectable({ providedIn: "root" })
+export class ReferralAdminService {
+    private http = inject(HttpClient);
+
+    // Demandes de retrait à verser : le menu affiche ce nombre
+    readonly openPayouts = signal(0);
+
+    getReferrers() {
+        return this.http.get<ReferrerRow[]>(`${API_URL}/platform/referrers`);
+    }
+
+    getReferrer(id: number) {
+        return this.http.get<ReferrerDetail>(`${API_URL}/platform/referrers/${id}`);
+    }
+
+    createReferrer(input: NewReferrerInput) {
+        return this.http.post<CreatedReferrer>(`${API_URL}/platform/referrers`, input);
+    }
+
+    resendInvite(id: number) {
+        return this.http.post<{ message: string }>(
+            `${API_URL}/platform/referrers/${id}/invite`,
+            {},
+        );
+    }
+
+    // cancelUnpaid : fraude, les gains pas encore versés sont annulés (motif obligatoire)
+    setStatus(
+        id: number,
+        status: ReferrerStatus,
+        cancelUnpaid = false,
+        reason: string | null = null,
+    ) {
+        return this.http.patch<{ referrer: Referrer; cancelledAmount: number }>(
+            `${API_URL}/platform/referrers/${id}/status`,
+            { status, cancelUnpaid, reason },
+        );
+    }
+
+    setRate(id: number, commissionRate: number) {
+        return this.http.patch<Referrer>(`${API_URL}/platform/referrers/${id}/rate`, {
+            commissionRate,
+        });
+    }
+
+    getPayouts(status?: PayoutStatus) {
+        return this.http
+            .get<Payout[]>(`${API_URL}/platform/payouts`, { params: status ? { status } : {} })
+            .pipe(
+                tap((list) => {
+                    if (!status || status === "REQUESTED") {
+                        this.openPayouts.set(list.filter((p) => p.status === "REQUESTED").length);
+                    }
+                }),
+            );
+    }
+
+    refreshOpenPayouts() {
+        this.getPayouts("REQUESTED").subscribe({ error: () => undefined });
+    }
+
+    markPaid(id: number, reference: string) {
+        return this.http
+            .post<Payout>(`${API_URL}/platform/payouts/${id}/paid`, { reference })
+            .pipe(tap(() => this.openPayouts.update((n) => Math.max(0, n - 1))));
+    }
+
+    reject(id: number, reason: string) {
+        return this.http
+            .post<Payout>(`${API_URL}/platform/payouts/${id}/reject`, { reason })
+            .pipe(tap(() => this.openPayouts.update((n) => Math.max(0, n - 1))));
+    }
+
+    // --- paiements d'une boutique
+
+    getShopPayments(shopId: number) {
+        return this.http.get<ShopPayment[]>(`${API_URL}/shops/${shopId}/payments`);
+    }
+
+    recordPayment(shopId: number, input: NewPaymentInput) {
+        return this.http.post<{ payment: ShopPayment; commission: { amount: number } | null }>(
+            `${API_URL}/shops/${shopId}/payments`,
+            input,
+        );
+    }
+
+    refundPayment(paymentId: number, reason: string) {
+        return this.http.post<{ effect: "none" | "cancelled" | "clawback" }>(
+            `${API_URL}/platform/payments/${paymentId}/refund`,
+            { reason },
+        );
+    }
+
+    getShopReferrer(shopId: number) {
+        return this.http.get<ShopReferrer>(`${API_URL}/shops/${shopId}/referrer`);
+    }
+
+    setShopReferrer(shopId: number, referrerId: number | null, reason: string) {
+        return this.http.put<ShopReferrer>(`${API_URL}/shops/${shopId}/referrer`, {
+            referrerId,
+            reason,
+        });
+    }
+}

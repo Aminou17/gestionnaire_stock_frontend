@@ -19,6 +19,13 @@
             >
                 <span class="nav-icon">
                     <app-icon [name]="link.icon" [size]="20" />
+                    @if (link.path === "/owner/referrers" && referral.openPayouts() > 0) {
+                        <span
+                            class="badge-count"
+                            [attr.aria-label]="referral.openPayouts() + ' retraits à verser'"
+                            >{{ referral.openPayouts() }}</span
+                        >
+                    }
                     @if (link.path === "/owner/support" && messagesBadge() > 0) {
                         <span
                             class="badge-count"
@@ -39,7 +46,16 @@
             aria-haspopup="dialog"
             (click)="openMore()"
         >
-            <span class="nav-icon"><app-icon name="more" [size]="20" /></span>
+            <span class="nav-icon">
+                <app-icon name="more" [size]="20" />
+                @if (referral.openPayouts() > 0) {
+                    <span
+                        class="badge-count"
+                        [attr.aria-label]="referral.openPayouts() + ' retraits à verser'"
+                        >{{ referral.openPayouts() }}</span
+                    >
+                }
+            </span>
             <span class="nav-label">Plus</span>
         </button>
     </nav>

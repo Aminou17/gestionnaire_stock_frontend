@@ -1,0 +1,51 @@
+dialog {
+    width: min(460px, calc(100% - 32px));
+}
+
+.name-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.rate-input {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 140px;
+}
+
+.done {
+    display: grid;
+    gap: 16px;
+    padding: 24px;
+}
+
+.done-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--success-soft);
+    color: var(--success);
+}
+
+.code-box {
+    display: grid;
+    gap: 4px;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-hover);
+}
+
+.code {
+    font-size: var(--fs-heading);
+    letter-spacing: 0.08em;
+}
+
+.link {
+    color: var(--text-muted);
+    word-break: break-all;
+}

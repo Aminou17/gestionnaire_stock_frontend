@@ -6,6 +6,7 @@ import { of, throwError } from "rxjs";
 import { ToastService } from "../../../shared/toast/toast.service";
 import { OwnedShopDetail, ShopHealth } from "../owned-shop.model";
 import { OwnerShopService } from "../owner-shop.service";
+import { ReferralAdminService } from "../referral/referral-admin.service";
 import { ShopPage } from "./shop-page";
 
 const detail = (overrides: Partial<OwnedShopDetail> = {}): OwnedShopDetail => ({
@@ -74,6 +75,7 @@ describe("ShopPage", () => {
         restoreShop: ReturnType<typeof vi.fn>;
         purgeShop: ReturnType<typeof vi.fn>;
         getShopHealth: ReturnType<typeof vi.fn>;
+        getPricing?: ReturnType<typeof vi.fn>;
     };
 
     const render = async (shop: OwnedShopDetail = detail()) => {
@@ -102,6 +104,14 @@ describe("ShopPage", () => {
             providers: [
                 provideRouter([{ path: "owner/shops", children: [] }]),
                 { provide: OwnerShopService, useValue: service },
+                // La carte Paiements a ses propres appels : vide ici
+                {
+                    provide: ReferralAdminService,
+                    useValue: {
+                        getShopPayments: () => of([]),
+                        getShopReferrer: () => of({ shopId: 5, referredAt: null, referrer: null }),
+                    },
+                },
                 {
                     provide: ActivatedRoute,
                     useValue: { snapshot: { paramMap: convertToParamMap({ id: "5" }) } },
@@ -424,19 +434,25 @@ describe("ShopPage", () => {
         expect(service.restoreShop).toHaveBeenCalledWith(5);
     });
 
-    it("should extend the paid date by one month from today in one click", async () => {
+    it("should open the payment window with one month chosen, without changing the date yet", async () => {
         const fixture = await render();
         const el = fixture.nativeElement as HTMLElement;
+        service.getPricing = vi.fn(() =>
+            of({ prices: { month: 5000, quarter: 13500, year: 50000, extraShop: 3000 } }),
+        );
 
         el.querySelector<HTMLButtonElement>(".extend-btn")!.click();
         await fixture.whenStable();
+        fixture.detectChanges();
 
         const expected = new Date();
         expected.setMonth(expected.getMonth() + 1);
-        const sent = service.setPaidUntil.mock.calls[0];
-        expect(sent[0]).toBe(5);
-        expect(sent[1].slice(0, 7)).toBe(expected.toISOString().slice(0, 7));
-        expect(TestBed.inject(ToastService).message()).toContain("Accès payé jusqu'au");
+        const until = el.querySelector<HTMLInputElement>("#pay-title")?.closest("dialog");
+        expect(until?.open).toBe(true);
+        expect(el.querySelector<HTMLInputElement>('input[name="until"]')!.value.slice(0, 7)).toBe(
+            expected.toISOString().slice(0, 7),
+        );
+        expect(service.setPaidUntil).not.toHaveBeenCalled();
     });
 
     it("should extend from the paid date when it is still to come", async () => {
