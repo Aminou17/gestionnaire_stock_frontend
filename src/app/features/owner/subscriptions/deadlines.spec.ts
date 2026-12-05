@@ -85,7 +85,7 @@ describe("upcomingDeadlines", () => {
         );
 
         expect(reminderText(item.shop, item.state)).toBe(
-            "Bonjour Awa, l'accès de Boutique 1 à Boutiki est arrivé à son terme. Souhaitez-vous continuer ?",
+            "Bonjour Awa, l'accès de Boutique 1 à Caissoro est arrivé à son terme. Souhaitez-vous continuer ?",
         );
     });
 });

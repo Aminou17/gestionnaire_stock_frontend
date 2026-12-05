@@ -7,7 +7,7 @@ import { PageHeader } from "../../../layout/page-header/page-header";
 import { Icon } from "../../../shared/icon/icon";
 import { ToastService } from "../../../shared/toast/toast.service";
 
-// Page "Installer Boutiki" : le bouton quand le navigateur le propose, sinon les gestes pas à pas
+// Page "Installer Caissoro" : le bouton quand le navigateur le propose, sinon les gestes pas à pas
 @Component({
     selector: "app-settings-install",
     imports: [PageHeader, Icon],
@@ -36,20 +36,20 @@ export class SettingsInstall {
     protected steps = computed(() => {
         if (this.platform === "ios") {
             return [
-                "Ouvrez Boutiki dans Safari (pas dans une autre application).",
+                "Ouvrez Caissoro dans Safari (pas dans une autre application).",
                 "Touchez le bouton Partager, en bas de l'écran.",
                 "Choisissez « Sur l'écran d'accueil », puis « Ajouter ».",
             ];
         }
         if (this.platform === "android") {
             return [
-                "Ouvrez Boutiki dans Chrome.",
+                "Ouvrez Caissoro dans Chrome.",
                 "Touchez le menu ⋮ en haut à droite.",
                 "Choisissez « Installer l'application » (ou « Ajouter à l'écran d'accueil »), puis « Installer ».",
             ];
         }
         return [
-            "Ouvrez Boutiki dans Chrome ou Edge.",
+            "Ouvrez Caissoro dans Chrome ou Edge.",
             "Cliquez sur l'icône d'installation, à droite de la barre d'adresse.",
             "Confirmez avec « Installer ».",
         ];

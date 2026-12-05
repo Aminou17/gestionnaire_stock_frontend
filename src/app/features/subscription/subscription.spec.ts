@@ -91,7 +91,7 @@ describe("Subscription", () => {
         const el = await render();
 
         expect(el.querySelectorAll(".plan").length).toBe(1);
-        expect(norm(el.querySelector("#plan-title")?.textContent)).toContain("Boutiki complet");
+        expect(norm(el.querySelector("#plan-title")?.textContent)).toContain("Caissoro complet");
         expect(el.querySelectorAll(".included li").length).toBe(9);
         expect(norm(el.querySelector(".extra")?.textContent)).toContain("3 000 F");
     });

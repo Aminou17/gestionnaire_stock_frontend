@@ -47,7 +47,7 @@ describe("SettingsInstall", () => {
         const { el, install } = await render({ canInstall: signal(true), platform: "ios" });
 
         const button = el.querySelector<HTMLButtonElement>("button.big")!;
-        expect(button.textContent).toContain("Installer Boutiki");
+        expect(button.textContent).toContain("Installer Caissoro");
         expect(el.querySelector(".hero .steps")).toBeNull();
 
         button.click();

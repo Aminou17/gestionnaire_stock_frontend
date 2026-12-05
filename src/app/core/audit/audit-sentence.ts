@@ -334,7 +334,7 @@ export const getAuditSentence = (log: AuditLog): AuditSentence => {
         case "ALERT_EMAIL_TEST_SENT":
             return { verb: "a envoyé un e-mail d'essai des alertes" };
 
-        // Actions du propriétaire de Boutiki, visibles dans son propre journal
+        // Actions du propriétaire de Caissoro, visibles dans son propre journal
         case "SHOP_REGISTERED":
             return { verb: "a créé sa boutique", object: text(d["name"]) ?? name };
         case "SHOP_CREATED":

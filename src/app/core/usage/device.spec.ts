@@ -39,10 +39,10 @@ describe("device", () => {
         expect(deviceType(fakeWindow({ width: 800 }))).toBe("desktop");
     });
 
-    it("should know when Boutiki is opened as an installed app", () => {
+    it("should know when Caissoro is opened as an installed app", () => {
         expect(isInstalledApp(fakeWindow({}))).toBe(false);
         expect(isInstalledApp(fakeWindow({ standalone: true }))).toBe(true);
-        expect(isInstalledApp(fakeWindow({ referrer: "android-app://com.boutiki.app" }))).toBe(
+        expect(isInstalledApp(fakeWindow({ referrer: "android-app://com.caissoro.app" }))).toBe(
             true,
         );
     });

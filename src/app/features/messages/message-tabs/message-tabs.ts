@@ -4,7 +4,7 @@ import { RouterLink, RouterLinkActive } from "@angular/router";
 import { AnnouncementService } from "../../../core/announcements/announcement.service";
 import { SupportService } from "../../../core/support/support.service";
 
-// Une seule boîte pour l'administrateur : les annonces de Boutiki et ses conversations avec le support
+// Une seule boîte pour l'administrateur : les annonces de Caissoro et ses conversations avec le support
 @Component({
     selector: "app-message-tabs",
     imports: [RouterLink, RouterLinkActive],

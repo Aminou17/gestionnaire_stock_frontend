@@ -67,7 +67,7 @@ describe("NewStockEntry", () => {
         await TestBed.configureTestingModule({
             imports: [NewStockEntry],
             providers: [
-                provideRouter([]),
+                provideRouter([{ path: "**", children: [] }]),
                 {
                     provide: ActivatedRoute,
                     useValue: { snapshot: { queryParamMap: convertToParamMap(query) } },

@@ -1,4 +1,4 @@
-// Formule unique de Boutiki : prix réglés par le propriétaire, lus par la page Abonnement des boutiques
+// Formule unique de Caissoro : prix réglés par le propriétaire, lus par la page Abonnement des boutiques
 
 export interface Prices {
     month: number;

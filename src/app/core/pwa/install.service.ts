@@ -35,7 +35,7 @@ export class InstallService {
         });
     }
 
-    // Visible tant que Boutiki n'est pas déjà ouvert comme une application installée
+    // Visible tant que Caissoro n'est pas déjà ouvert comme une application installée
     get available() {
         return !this.installed();
     }
@@ -68,7 +68,7 @@ export class InstallService {
             return "Ouvrez le menu ⋮ de Chrome, puis « Installer l'application »";
         }
         if (/firefox/i.test(ua)) {
-            return "Firefox n'installe pas les applications : ouvrez Boutiki dans Chrome ou Edge";
+            return "Firefox n'installe pas les applications : ouvrez Caissoro dans Chrome ou Edge";
         }
         return "Cliquez sur l'icône d'installation à droite de la barre d'adresse";
     }

@@ -76,7 +76,7 @@ export class Register {
     // L'adresse e-mail a déjà un compte : rien n'a été créé
     emailTaken = signal(false);
 
-    // Indicatif proposé au départ : celui du pays où Boutiki démarre
+    // Indicatif proposé au départ : celui du pays où Caissoro démarre
     protected defaultCode = "226";
 
     // Le numéro est vérifié pendant la saisie, comme chez Shopify ou Stripe

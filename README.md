@@ -1,6 +1,6 @@
-# Boutiki, front
+# Caissoro, front
 
-Application web de Boutiki, un logiciel de gestion de stock pour plusieurs boutiques : ventes et tickets, produits, caisse, inventaires, alertes de stock, clients et dettes. Pensée pour le téléphone d'abord.
+Application web de Caissoro, un logiciel de gestion de stock pour plusieurs boutiques : ventes et tickets, produits, caisse, inventaires, alertes de stock, clients et dettes. Pensée pour le téléphone d'abord.
 
 Angular 22 (composants autonomes et signals). L'API est dans le dépôt `gestionnaire_stock`.
 

@@ -27,7 +27,7 @@ export const routes: Routes = [
         // Visiteur : la page d'accueil ; déjà connecté : directement le tableau de bord
         path: "",
         pathMatch: "full",
-        title: "Boutiki · Gérez votre boutique facilement",
+        title: "Caissoro · Gérez votre boutique facilement",
         canActivate: [guestGuard],
         loadComponent: () => import("./features/landing/landing").then((m) => m.Landing),
     },

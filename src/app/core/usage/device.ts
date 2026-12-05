@@ -1,4 +1,4 @@
-// Ce que l'on dit de l'appareil au propriétaire : son type et si Boutiki y est installé. Rien d'autre.
+// Ce que l'on dit de l'appareil au propriétaire : son type et si Caissoro y est installé. Rien d'autre.
 export type DeviceType = "phone" | "tablet" | "desktop";
 
 // D'abord le navigateur (user-agent), sinon la largeur de l'écran

@@ -2,6 +2,7 @@
 // "kv" garde le catalogue et l'état de la caisse, "outbox" les ventes qui attendent d'être envoyées,
 // "copies" les pages consultées en ligne (produits, clients, ventes) pour les relire sans réseau.
 // Sans IndexedDB (navigation privée très stricte, tests), les données restent en mémoire.
+// Ancien nom gardé : le changer ferait perdre les données déjà rangées sur les appareils
 const DB_NAME = "boutiki";
 const DB_VERSION = 2;
 

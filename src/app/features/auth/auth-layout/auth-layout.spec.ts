@@ -20,7 +20,7 @@ describe("AuthLayout", () => {
         const page = await render();
 
         expect(page.querySelector(".brand-logo")).not.toBeNull();
-        expect(page.textContent).toContain("Boutiki");
+        expect(page.textContent).toContain("Caissoro");
         expect(page.textContent).not.toContain("Adam Ouédraogo");
     });
 
