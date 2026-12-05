@@ -1,0 +1,81 @@
+<header class="head">
+    <div>
+        <h1>Mes gains</h1>
+        <p>Votre part de chaque paiement des boutiques.</p>
+    </div>
+    <label class="month">
+        <span class="sr-only">Mois</span>
+        <select class="input" [value]="month()" (change)="month.set($any($event.target).value)">
+            <option value="">Tous les mois</option>
+            @for (m of months; track m.value) {
+                <option [value]="m.value">{{ m.label }}</option>
+            }
+        </select>
+    </label>
+</header>
+
+@if (earnings.isLoading() && !earnings.hasValue()) {
+    <div class="card block">
+        <div class="skeleton line"></div>
+        <div class="skeleton line"></div>
+    </div>
+} @else if (earnings.error() && !earnings.hasValue()) {
+    <div class="card block empty" role="alert">
+        Impossible de charger vos gains.
+        <button type="button" class="btn btn-outline btn-sm" (click)="earnings.reload()">
+            Réessayer
+        </button>
+    </div>
+} @else if (earnings.hasValue()) {
+    @let list = earnings.value();
+
+    <section class="card block" aria-label="Gains">
+        @if (list.length) {
+            <div class="block-head">
+                <span class="muted">{{ list.length }} ligne{{ list.length > 1 ? "s" : "" }}</span>
+                <span
+                    >Total <strong>{{ total() | fcfa }}</strong></span
+                >
+            </div>
+        }
+        <ul class="lines">
+            @for (e of list; track e.id) {
+                <li class="line" [class.cancelled]="e.state === 'CANCELLED'">
+                    <span class="line-text">
+                        <strong>{{ e.shopName }}</strong>
+                        <small>
+                            @if (e.kind === "CLAWBACK") {
+                                Remboursement du {{ e.createdAt | date: "d MMM y" }}
+                            } @else {
+                                {{ e.rate }} % de {{ e.baseAmount | fcfa }} · payé le
+                                {{ e.createdAt | date: "d MMM y" }}
+                            }
+                        </small>
+                        @if (e.state === "PENDING") {
+                            <small>Disponible le {{ e.availableAt | date: "d MMM" }}</small>
+                        } @else if (e.note) {
+                            <small>{{ e.note }}</small>
+                        }
+                    </span>
+                    <span class="line-side">
+                        <span [class]="'badge badge-' + earningStates[e.state].tone">{{
+                            earningStates[e.state].label
+                        }}</span>
+                        <strong class="num" [class.minus]="e.amount < 0">{{
+                            e.amount | fcfa: true
+                        }}</strong>
+                    </span>
+                </li>
+            } @empty {
+                <li class="none">
+                    @if (month()) {
+                        Aucun gain ce mois-ci.
+                    } @else {
+                        Pas encore de gain. Dès qu'une boutique inscrite avec votre code paie son
+                        abonnement, votre part apparaît ici.
+                    }
+                </li>
+            }
+        </ul>
+    </section>
+}

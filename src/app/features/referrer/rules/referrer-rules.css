@@ -1,0 +1,22 @@
+.agree {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: var(--field-radius);
+    background: var(--soft-line);
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.agree input {
+    width: 16px;
+    height: 16px;
+    margin: 2px 0 0;
+    flex: none;
+    accent-color: var(--primary);
+}
+
+.rules-skeleton {
+    height: 220px;
+}

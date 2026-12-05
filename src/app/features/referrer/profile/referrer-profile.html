@@ -1,0 +1,273 @@
+<header class="head">
+    <div>
+        <h1>Mon profil</h1>
+        <p>Vos informations, votre numéro de retrait et votre mot de passe.</p>
+    </div>
+</header>
+
+@if (auth.profile(); as p) {
+    @let r = p.referrer;
+
+    <section class="card block" aria-labelledby="info-title">
+        <h2 id="info-title">Mes informations</h2>
+        <form class="fields" [formGroup]="info" (ngSubmit)="saveInfo()" novalidate>
+            @if (infoError(); as message) {
+                <div class="alert alert-error" role="alert">{{ message }}</div>
+            }
+            <div class="two">
+                <label class="field">
+                    <span>Prénom</span>
+                    <input
+                        class="input"
+                        formControlName="firstName"
+                        autocomplete="given-name"
+                        maxlength="50"
+                        [class.invalid]="invalidInfo('firstName')"
+                    />
+                    @if (invalidInfo("firstName")) {
+                        <small class="field-error">Le prénom est obligatoire.</small>
+                    }
+                </label>
+                <label class="field">
+                    <span>Nom</span>
+                    <input
+                        class="input"
+                        formControlName="lastName"
+                        autocomplete="family-name"
+                        maxlength="50"
+                        [class.invalid]="invalidInfo('lastName')"
+                    />
+                    @if (invalidInfo("lastName")) {
+                        <small class="field-error">Le nom est obligatoire.</small>
+                    }
+                </label>
+            </div>
+            <div class="field">
+                <app-phone-field
+                    formControlName="phone"
+                    label="Téléphone"
+                    autocomplete="tel"
+                    initialCode="226"
+                    [showCountry]="false"
+                    [invalid]="invalidInfo('phone')"
+                />
+                @if (invalidInfo("phone")) {
+                    <small class="field-error">Le numéro n'est pas valide.</small>
+                }
+            </div>
+            <div class="field">
+                <span>Adresse e-mail</span>
+                <p class="readonly">{{ r.email }}</p>
+            </div>
+            <button type="submit" class="btn btn-primary" [disabled]="infoBusy() || info.pristine">
+                @if (infoBusy()) {
+                    <span class="spinner"></span>
+                }
+                Enregistrer
+            </button>
+        </form>
+    </section>
+
+    <section class="card block" aria-labelledby="payout-title">
+        <div class="block-head">
+            <h2 id="payout-title">Numéro de retrait</h2>
+            <button type="button" class="btn btn-outline btn-sm" (click)="openPhone()">
+                {{ r.payoutPhone ? "Changer" : "Ajouter" }}
+            </button>
+        </div>
+        @if (r.payoutPhone && r.payoutMethod) {
+            <p class="payout">
+                <app-icon name="wallet" [size]="18" />
+                <span>
+                    <strong>{{ methodLabels[r.payoutMethod] }}</strong>
+                    <span class="nowrap">{{ r.payoutPhone }}</span>
+                </span>
+            </p>
+            @if (lockedUntil(); as until) {
+                <small class="warn"
+                    >Nouveau numéro : retraits possibles le
+                    {{ until | date: "d MMM à HH:mm" }}.</small
+                >
+            }
+        } @else {
+            <p class="muted note">
+                Vos gains sont envoyés sur ce numéro. Ajoutez-le avant votre premier retrait.
+            </p>
+        }
+    </section>
+
+    <section class="card block" aria-labelledby="password-title">
+        <h2 id="password-title">Mot de passe</h2>
+        <form class="fields" [formGroup]="password" (ngSubmit)="savePassword()" novalidate>
+            @if (passwordError(); as message) {
+                <div class="alert alert-error" role="alert">{{ message }}</div>
+            }
+            <label class="field">
+                <span>Mot de passe actuel</span>
+                <input
+                    class="input"
+                    [type]="showPassword() ? 'text' : 'password'"
+                    formControlName="currentPassword"
+                    autocomplete="current-password"
+                    [class.invalid]="invalidPassword('currentPassword')"
+                />
+                @if (invalidPassword("currentPassword")) {
+                    <small class="field-error">Le mot de passe actuel est obligatoire.</small>
+                }
+            </label>
+            <label class="field">
+                <span>Nouveau mot de passe</span>
+                <input
+                    class="input"
+                    [type]="showPassword() ? 'text' : 'password'"
+                    formControlName="newPassword"
+                    autocomplete="new-password"
+                    [class.invalid]="invalidPassword('newPassword')"
+                />
+                @if (invalidPassword("newPassword")) {
+                    <small class="field-error">Entre 8 et 72 caractères.</small>
+                }
+                <app-password-hint [password]="password.controls.newPassword.value" />
+            </label>
+            <label class="check">
+                <input
+                    type="checkbox"
+                    [checked]="showPassword()"
+                    (change)="showPassword.set($any($event.target).checked)"
+                />
+                Afficher les mots de passe
+            </label>
+            <p class="muted note">Vos autres appareils seront déconnectés.</p>
+            <button type="submit" class="btn btn-outline" [disabled]="passwordBusy()">
+                @if (passwordBusy()) {
+                    <span class="spinner"></span>
+                }
+                Changer le mot de passe
+            </button>
+        </form>
+    </section>
+
+    <section class="card block" aria-labelledby="rules-title">
+        <details class="rules">
+            <summary>
+                <h2 id="rules-title">Règles du parrainage</h2>
+                @if (r.rulesAcceptedAt) {
+                    <small class="muted"
+                        >Acceptées le {{ r.rulesAcceptedAt | date: "d MMM y" }}</small
+                    >
+                }
+            </summary>
+            <app-rules-list [rules]="p.rules" [rate]="r.commissionRate" />
+        </details>
+    </section>
+
+    <section class="card session" aria-label="Session">
+        <button
+            type="button"
+            class="session-item"
+            role="switch"
+            [attr.aria-checked]="theme.theme() === 'dark'"
+            (click)="theme.toggle()"
+        >
+            <app-icon name="moon" [size]="18" />
+            Mode sombre
+            <span class="switch" [class.on]="theme.theme() === 'dark'" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="session-item danger" (click)="auth.logout()">
+            <app-icon name="logout" [size]="18" />
+            Se déconnecter
+        </button>
+    </section>
+} @else {
+    <div class="card block">
+        <div class="skeleton line"></div>
+        <div class="skeleton line"></div>
+    </div>
+}
+
+<dialog #phoneDialog aria-labelledby="phone-title">
+    @if (phoneStep() === "number") {
+        <form (submit)="$event.preventDefault(); sendCode()">
+            <h2 id="phone-title">Numéro de retrait</h2>
+            <p class="muted">
+                Un code part sur votre e-mail pour confirmer. Les retraits reprennent
+                {{ lockHours() }} heures après le changement.
+            </p>
+            <div class="methods" role="radiogroup" aria-label="Service">
+                @for (m of methods; track m) {
+                    <label class="method" [class.on]="payoutMethod() === m">
+                        <input
+                            class="sr-only"
+                            type="radio"
+                            name="method"
+                            [checked]="payoutMethod() === m"
+                            (change)="payoutMethod.set(m)"
+                        />
+                        {{ methodLabels[m] }}
+                    </label>
+                }
+            </div>
+            <app-phone-field
+                [formControl]="payoutPhone"
+                label="Numéro"
+                initialCode="226"
+                [showCountry]="false"
+            />
+            @if (phoneError(); as message) {
+                <div class="alert alert-error" role="alert">{{ message }}</div>
+            }
+            <div class="actions">
+                <button
+                    type="button"
+                    class="btn btn-outline"
+                    [disabled]="phoneBusy()"
+                    (click)="closePhone()"
+                >
+                    Annuler
+                </button>
+                <button type="submit" class="btn btn-primary" [disabled]="phoneBusy()">
+                    @if (phoneBusy()) {
+                        <span class="spinner"></span>
+                    }
+                    Envoyer le code
+                </button>
+            </div>
+        </form>
+    } @else {
+        <form (submit)="$event.preventDefault(); confirmCode()">
+            <h2 id="phone-title">Code reçu par e-mail</h2>
+            <p class="muted">
+                Saisissez le code envoyé à {{ sentTo() }}. Il est valable 15 minutes.
+            </p>
+            <input
+                class="input code-input"
+                [formControl]="code"
+                type="text"
+                inputmode="numeric"
+                maxlength="6"
+                autocomplete="one-time-code"
+                placeholder="000000"
+                aria-label="Code à 6 chiffres"
+            />
+            @if (phoneError(); as message) {
+                <div class="alert alert-error" role="alert">{{ message }}</div>
+            }
+            <div class="actions">
+                <button
+                    type="button"
+                    class="btn btn-outline"
+                    [disabled]="phoneBusy()"
+                    (click)="phoneStep.set('number')"
+                >
+                    Retour
+                </button>
+                <button type="submit" class="btn btn-primary" [disabled]="phoneBusy()">
+                    @if (phoneBusy()) {
+                        <span class="spinner"></span>
+                    }
+                    Confirmer
+                </button>
+            </div>
+        </form>
+    }
+</dialog>

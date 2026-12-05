@@ -1,0 +1,61 @@
+.withdraw {
+    display: grid;
+    gap: 14px;
+    padding: 18px 16px;
+}
+
+.withdraw-text {
+    display: grid;
+    gap: 2px;
+}
+
+.withdraw-text small {
+    font-size: var(--fs-small);
+}
+
+.amount {
+    font-size: var(--fs-kpi);
+    font-variant-numeric: tabular-nums;
+}
+
+.withdraw .btn {
+    justify-self: start;
+}
+
+.state {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    color: var(--text-muted);
+    font-size: var(--fs-body);
+}
+
+.state app-icon {
+    flex: none;
+}
+
+.state.warn {
+    color: var(--warning);
+}
+
+.state a,
+.to a {
+    color: var(--primary-text);
+    font-weight: var(--fw-semibold);
+}
+
+.to {
+    margin: -6px 0 0;
+    font-size: var(--fs-small);
+}
+
+.nowrap {
+    white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+    .withdraw .btn {
+        justify-self: stretch;
+    }
+}

@@ -11,6 +11,11 @@ import { shopGuard } from "./core/auth/shop.guard";
 import { AuthLayout } from "./features/auth/auth-layout/auth-layout";
 import { unsavedChangesGuard } from "./features/settings/unsaved-changes.guard";
 import { MainLayout } from "./layout/main-layout/main-layout";
+import {
+    referrerGuard,
+    referrerGuestGuard,
+    referrerRulesGuard,
+} from "./features/referrer/referrer.guard";
 
 const comingSoon = () => import("./features/coming-soon/coming-soon").then((m) => m.ComingSoon);
 
@@ -98,6 +103,92 @@ export const routes: Routes = [
                     import("./features/auth/forgot-password/forgot-password").then(
                         (m) => m.ForgotPassword,
                     ),
+            },
+        ],
+    },
+    {
+        // Espace démarcheur : comptes à part, sans aucun accès aux données des boutiques
+        path: "referrer",
+        canActivate: [referrerGuard, referrerRulesGuard],
+        loadComponent: () =>
+            import("./features/referrer/referrer-layout/referrer-layout").then(
+                (m) => m.ReferrerLayout,
+            ),
+        children: [
+            {
+                path: "",
+                title: "Accueil",
+                loadComponent: () =>
+                    import("./features/referrer/home/referrer-home").then((m) => m.ReferrerHome),
+            },
+            {
+                path: "shops",
+                title: "Mes boutiques",
+                loadComponent: () =>
+                    import("./features/referrer/shops/referrer-shops").then((m) => m.ReferrerShops),
+            },
+            {
+                path: "earnings",
+                title: "Mes gains",
+                loadComponent: () =>
+                    import("./features/referrer/earnings/referrer-earnings").then(
+                        (m) => m.ReferrerEarnings,
+                    ),
+            },
+            {
+                path: "payouts",
+                title: "Retraits",
+                loadComponent: () =>
+                    import("./features/referrer/payouts/referrer-payouts").then(
+                        (m) => m.ReferrerPayouts,
+                    ),
+            },
+            {
+                path: "profile",
+                title: "Mon profil",
+                loadComponent: () =>
+                    import("./features/referrer/profile/referrer-profile").then(
+                        (m) => m.ReferrerProfile,
+                    ),
+            },
+        ],
+    },
+    {
+        // Connexion et mots de passe du démarcheur. Après l'espace : sinon /referrer tomberait ici, sur une page vide
+        path: "referrer",
+        component: AuthLayout,
+        children: [
+            {
+                path: "login",
+                title: "Espace démarcheur",
+                canActivate: [referrerGuestGuard],
+                loadComponent: () =>
+                    import("./features/referrer/login/referrer-login").then((m) => m.ReferrerLogin),
+            },
+            {
+                path: "forgot-password",
+                title: "Mot de passe oublié",
+                canActivate: [referrerGuestGuard],
+                loadComponent: () =>
+                    import("./features/referrer/forgot-password/referrer-forgot-password").then(
+                        (m) => m.ReferrerForgotPassword,
+                    ),
+            },
+            {
+                // Le lien reçu par e-mail s'ouvre même si une session est ouverte sur cet appareil
+                path: "set-password",
+                title: "Choisir un mot de passe",
+                loadComponent: () =>
+                    import("./features/referrer/set-password/referrer-set-password").then(
+                        (m) => m.ReferrerSetPassword,
+                    ),
+            },
+            {
+                path: "rules",
+                title: "Règles du parrainage",
+                canActivate: [referrerGuard],
+                loadComponent: () =>
+                    import("./features/referrer/rules/referrer-rules").then((m) => m.ReferrerRules),
             },
         ],
     },

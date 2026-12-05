@@ -1,0 +1,14 @@
+.month select {
+    min-width: 180px;
+}
+
+.block-head {
+    font-size: var(--fs-body);
+}
+
+@media (max-width: 767px) {
+    .month,
+    .month select {
+        width: 100%;
+    }
+}

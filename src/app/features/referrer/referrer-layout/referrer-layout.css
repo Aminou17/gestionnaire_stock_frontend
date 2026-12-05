@@ -1,0 +1,17 @@
+.suspended {
+    margin-bottom: 16px;
+}
+
+.nav-label.short {
+    display: none;
+}
+
+@media (max-width: 899px) {
+    .nav-label.long {
+        display: none;
+    }
+
+    .nav-label.short {
+        display: inline;
+    }
+}

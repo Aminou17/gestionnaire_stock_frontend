@@ -170,6 +170,45 @@
         </div>
     }
 
+    @if (showReferral()) {
+        <div class="group">
+            <div class="float has-status">
+                <app-icon name="tag" [size]="18" />
+                <input
+                    id="register-referral"
+                    class="input code"
+                    type="text"
+                    [formControl]="referralCode"
+                    autocomplete="off"
+                    autocapitalize="characters"
+                    spellcheck="false"
+                    maxlength="12"
+                    placeholder="Code de parrainage"
+                    [class.invalid]="referralStatus() === 'invalid'"
+                    [attr.aria-invalid]="referralStatus() === 'invalid'"
+                />
+                <label for="register-referral">Code de parrainage (facultatif)</label>
+                @if (referralStatus() === "valid") {
+                    <span class="valid-mark" aria-hidden="true">
+                        <app-icon name="check" [size]="12" />
+                    </span>
+                }
+            </div>
+            @if (referralStatus() === "valid") {
+                <small class="referral-ok" role="status"
+                    >Code valable : {{ referralBonusDays() }} jours d'essai en plus.</small
+                >
+            } @else if (referralStatus() === "invalid") {
+                <small class="field-error" role="alert">{{ referralMessage() }}</small>
+            }
+        </div>
+    } @else {
+        <button type="button" class="text-link referral-toggle" (click)="showReferral.set(true)">
+            <app-icon name="tag" [size]="16" />
+            J'ai un code de parrainage
+        </button>
+    }
+
     <button
         type="submit"
         class="btn btn-primary btn-block"

@@ -1,0 +1,164 @@
+<header class="head">
+    <div>
+        <h1>Retraits</h1>
+        <p>Versés par mobile money sous 3 jours ouvrés.</p>
+    </div>
+</header>
+
+@if (summary.isLoading() && !summary.hasValue()) {
+    <div class="card block">
+        <div class="skeleton line"></div>
+        <div class="skeleton line"></div>
+    </div>
+} @else if (summary.error() && !summary.hasValue()) {
+    <div class="card block empty" role="alert">
+        Impossible de charger votre solde.
+        <button type="button" class="btn btn-outline btn-sm" (click)="summary.reload()">
+            Réessayer
+        </button>
+    </div>
+} @else if (summary.hasValue()) {
+    @let s = summary.value();
+    @let r = auth.referrer();
+
+    <section class="card withdraw" aria-labelledby="available-title">
+        <div class="withdraw-text">
+            <small id="available-title" class="muted">{{
+                s.balance.available < 0 ? "À déduire de vos prochains gains" : "Disponible"
+            }}</small>
+            <strong class="amount">{{ s.balance.available | fcfa }}</strong>
+            <small class="muted">
+                En attente : {{ s.balance.pending | fcfa }} · minimum de retrait
+                {{ s.minPayout | fcfa }}
+            </small>
+        </div>
+
+        @if (s.openPayout; as p) {
+            <p class="state">
+                <app-icon name="clock" [size]="16" />
+                Demande de {{ p.amount | fcfa }} en cours, envoyée le
+                {{ p.requestedAt | date: "d MMM à HH:mm" }}.
+            </p>
+        } @else if (!r?.payoutPhone) {
+            <p class="state">
+                <app-icon name="phone" [size]="16" />
+                <span
+                    >Indiquez d'abord votre numéro de retrait dans
+                    <a routerLink="/referrer/profile">Mon profil</a>.</span
+                >
+            </p>
+        } @else if (lockedUntil(); as until) {
+            <p class="state warn">
+                <app-icon name="lock" [size]="16" />
+                Nouveau numéro : retraits possibles le {{ until | date: "d MMM à HH:mm" }}.
+            </p>
+        } @else if (s.balance.available < s.minPayout) {
+            <p class="state">
+                <app-icon name="wallet" [size]="16" />
+                Retrait possible dès {{ s.minPayout | fcfa }} disponibles.
+            </p>
+        }
+
+        @if (!s.openPayout) {
+            <button
+                type="button"
+                class="btn btn-primary"
+                [disabled]="!canRequest()"
+                (click)="open()"
+            >
+                Demander le retrait
+            </button>
+        }
+    </section>
+
+    @if (r?.payoutPhone && r?.payoutMethod) {
+        <p class="to muted">
+            Versement sur {{ methodLabels[r!.payoutMethod!] }}
+            <span class="nowrap">{{ r!.payoutPhone }}</span> ·
+            <a routerLink="/referrer/profile">changer</a>
+        </p>
+    }
+}
+
+<section class="card block" aria-labelledby="history-title">
+    <h2 id="history-title">Mes demandes</h2>
+    @if (payouts.hasValue()) {
+        <ul class="lines">
+            @for (p of payouts.value(); track p.id) {
+                <li class="line">
+                    <span class="line-text">
+                        <strong>{{ p.amount | fcfa }}</strong>
+                        <small>
+                            @switch (p.status) {
+                                @case ("REQUESTED") {
+                                    Demandé le {{ p.requestedAt | date: "d MMM à HH:mm" }} ·
+                                    {{ methodLabels[p.method] }} {{ p.phone }}
+                                }
+                                @case ("PAID") {
+                                    Versé le {{ p.processedAt | date: "d MMM y" }} sur
+                                    {{ p.phone }} · réf. {{ p.reference }}
+                                }
+                                @default {
+                                    Refusé le {{ p.processedAt | date: "d MMM y" }}
+                                    @if (p.rejectReason) {
+                                        · {{ p.rejectReason }}
+                                    }
+                                }
+                            }
+                        </small>
+                    </span>
+                    <span
+                        class="badge"
+                        [class.badge-violet]="p.status === 'REQUESTED'"
+                        [class.badge-success]="p.status === 'PAID'"
+                        [class.badge-neutral]="p.status === 'REJECTED'"
+                        >{{
+                            p.status === "REQUESTED"
+                                ? "En cours"
+                                : p.status === "PAID"
+                                  ? "Versé"
+                                  : "Refusé"
+                        }}</span
+                    >
+                </li>
+            } @empty {
+                <li class="none">Aucune demande pour l'instant.</li>
+            }
+        </ul>
+    } @else if (payouts.error()) {
+        <div class="empty" role="alert">
+            Impossible de charger vos demandes.
+            <button type="button" class="btn btn-outline btn-sm" (click)="payouts.reload()">
+                Réessayer
+            </button>
+        </div>
+    } @else {
+        <div class="skeleton line"></div>
+    }
+</section>
+
+<dialog #confirmDialog aria-labelledby="confirm-title">
+    <form (submit)="$event.preventDefault(); request()">
+        <h2 id="confirm-title">Demander le retrait ?</h2>
+        @if (summary.hasValue() && auth.referrer(); as r) {
+            <p class="muted">
+                {{ summary.value().balance.available | fcfa }} seront envoyés sur
+                {{ methodLabels[r.payoutMethod!] }} {{ r.payoutPhone }}, sous 3 jours ouvrés.
+            </p>
+        }
+        @if (error(); as message) {
+            <div class="alert alert-error" role="alert">{{ message }}</div>
+        }
+        <div class="actions">
+            <button type="button" class="btn btn-outline" [disabled]="busy()" (click)="close()">
+                Annuler
+            </button>
+            <button type="submit" class="btn btn-primary" [disabled]="busy()">
+                @if (busy()) {
+                    <span class="spinner"></span>
+                }
+                Confirmer
+            </button>
+        </div>
+    </form>
+</dialog>

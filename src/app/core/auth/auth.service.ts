@@ -81,6 +81,8 @@ export interface RegisterData {
     password: string;
     phone: string;
     country: string;
+    // Code d'un démarcheur, facultatif
+    referralCode?: string | null;
 }
 
 // Compte Google sans boutique : il reste à la créer (nom, téléphone, pays, ville)
@@ -95,6 +97,7 @@ export interface GoogleRegisterData {
     credential: string;
     phone: string;
     country: string;
+    referralCode?: string | null;
 }
 
 @Injectable({ providedIn: "root" })

@@ -125,6 +125,7 @@ describe("Register", () => {
             country: "Burkina Faso",
             email: "fatou@exemple.com",
             password: "Boutique-2026!",
+            referralCode: null,
             website: "",
             elapsedMs: expect.any(Number),
         });
@@ -209,6 +210,7 @@ describe("Register", () => {
                 credential: "jeton-google",
                 phone: "+226 70 12 34 56",
                 country: "Burkina Faso",
+                referralCode: null,
             });
             expect(router.navigate).toHaveBeenCalledWith(["/dashboard"]);
         });

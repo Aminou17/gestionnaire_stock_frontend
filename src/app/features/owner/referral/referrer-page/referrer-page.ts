@@ -14,29 +14,14 @@ import { FcfaPipe } from "../../../../shared/pipes/fcfa.pipe";
 import { ToastService } from "../../../../shared/toast/toast.service";
 import { PayoutDialog } from "../payout-dialog/payout-dialog";
 import {
-    EarningState,
+    EARNING_STATES,
     PAYOUT_METHOD_LABELS,
     Payout,
-    ReferredShopState,
     ReferrerHistoryEvent,
+    SHOP_STATES,
     fullName,
 } from "../referral.model";
 import { ReferralAdminService } from "../referral-admin.service";
-
-const SHOP_STATES: Record<ReferredShopState, { label: string; tone: string }> = {
-    TRIAL: { label: "En essai", tone: "primary" },
-    PAID: { label: "Payée", tone: "success" },
-    LATE: { label: "En retard", tone: "warning" },
-    STOPPED: { label: "Arrêtée", tone: "neutral" },
-};
-
-const EARNING_STATES: Record<EarningState, { label: string; tone: string }> = {
-    PENDING: { label: "En attente", tone: "warning" },
-    AVAILABLE: { label: "Disponible", tone: "primary" },
-    REQUESTED: { label: "Demandé", tone: "violet" },
-    PAID: { label: "Versé", tone: "success" },
-    CANCELLED: { label: "Annulé", tone: "neutral" },
-};
 
 // Ce que le propriétaire a fait sur ce démarcheur, en une phrase
 const historyLabel = (event: ReferrerHistoryEvent): string => {

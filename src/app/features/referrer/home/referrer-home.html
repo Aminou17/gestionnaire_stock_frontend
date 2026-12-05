@@ -1,0 +1,126 @@
+<header class="head">
+    <div>
+        <h1>Bonjour {{ auth.referrer()?.firstName }}</h1>
+        <p>Votre code, vos gains et vos dernières commissions.</p>
+    </div>
+</header>
+
+@if (summary.isLoading() && !summary.hasValue()) {
+    <div class="card block">
+        <div class="skeleton line"></div>
+        <div class="skeleton line"></div>
+    </div>
+} @else if (summary.error() && !summary.hasValue()) {
+    <div class="card block empty" role="alert">
+        Impossible de charger votre accueil.
+        <button type="button" class="btn btn-outline btn-sm" (click)="summary.reload()">
+            Réessayer
+        </button>
+    </div>
+} @else if (summary.hasValue()) {
+    @let s = summary.value();
+
+    <section class="card code-card" aria-labelledby="code-title">
+        <div class="code-text">
+            <small id="code-title" class="muted">Votre code de parrainage</small>
+            <strong class="code">{{ s.code }}</strong>
+            <small class="muted"
+                >Les boutiques inscrites avec ce code ont {{ trialBonusDays() }} jours d'essai en
+                plus.</small
+            >
+        </div>
+        <div class="code-actions">
+            <button type="button" class="btn btn-outline btn-sm" (click)="copy('code')">
+                <app-icon [name]="copied() === 'code' ? 'check' : 'copy'" [size]="16" />
+                {{ copied() === "code" ? "Copié" : "Copier le code" }}
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" (click)="copy('link')">
+                <app-icon [name]="copied() === 'link' ? 'check' : 'copy'" [size]="16" />
+                {{ copied() === "link" ? "Copié" : "Copier le lien" }}
+            </button>
+            @if (canShare) {
+                <button type="button" class="btn btn-primary btn-sm" (click)="share()">
+                    <app-icon name="arrow-up-right" [size]="16" />
+                    Partager
+                </button>
+            }
+        </div>
+    </section>
+
+    <section class="stats" aria-label="Vos gains">
+        <div class="card stat main">
+            <small>{{ s.balance.available < 0 ? "À déduire" : "Disponible" }}</small>
+            <strong>{{ s.balance.available | fcfa }}</strong>
+        </div>
+        <div class="card stat">
+            <small>En attente</small>
+            <strong>{{ s.balance.pending | fcfa }}</strong>
+        </div>
+        <div class="card stat">
+            <small>Déjà versé</small>
+            <strong>{{ s.balance.paid | fcfa }}</strong>
+        </div>
+        <a class="card stat link" routerLink="/referrer/shops">
+            <small>Boutiques</small>
+            <strong>{{ s.shopsCount }}</strong>
+        </a>
+    </section>
+
+    @if (s.openPayout; as p) {
+        <div class="card notice" role="status">
+            <app-icon name="clock" [size]="18" />
+            <span>
+                Retrait de <strong>{{ p.amount | fcfa }}</strong> demandé le
+                {{ p.requestedAt | date: "d MMM" }}, versé sous 3 jours ouvrés.
+            </span>
+        </div>
+    } @else if (missing() === 0 && s.balance.available > 0) {
+        <div class="card notice ready">
+            <app-icon name="wallet" [size]="18" />
+            <span>Vous pouvez retirer {{ s.balance.available | fcfa }}.</span>
+            <a class="btn btn-primary btn-sm" routerLink="/referrer/payouts">Demander</a>
+        </div>
+    } @else {
+        <p class="hint muted">
+            Retrait possible à partir de {{ s.minPayout | fcfa }} disponibles.
+            @if (s.balance.available > 0) {
+                Encore {{ missing() | fcfa }}.
+            }
+        </p>
+    }
+
+    <section class="card block" aria-labelledby="recent-title">
+        <div class="block-head">
+            <h2 id="recent-title">Derniers gains</h2>
+            @if (s.recent.length) {
+                <a routerLink="/referrer/earnings">Tout voir</a>
+            }
+        </div>
+        <ul class="lines">
+            @for (e of s.recent; track e.id) {
+                <li class="line" [class.cancelled]="e.state === 'CANCELLED'">
+                    <span class="line-text">
+                        <strong>{{ e.shopName }}</strong>
+                        <small>
+                            {{ e.kind === "CLAWBACK" ? "Remboursement" : "Paiement" }} du
+                            {{ e.createdAt | date: "d MMM" }}
+                        </small>
+                    </span>
+                    <span class="line-side">
+                        <span [class]="'badge badge-' + earningStates[e.state].tone">{{
+                            earningStates[e.state].label
+                        }}</span>
+                        <strong class="num" [class.minus]="e.amount < 0">{{
+                            e.amount | fcfa: true
+                        }}</strong>
+                    </span>
+                </li>
+            } @empty {
+                <li class="none">
+                    Pas encore de gain. Dès qu'une boutique inscrite avec votre code paie son
+                    abonnement, votre part apparaît ici.
+                </li>
+            }
+        </ul>
+    </section>
+}

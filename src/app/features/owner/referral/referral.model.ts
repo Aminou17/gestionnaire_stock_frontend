@@ -166,5 +166,21 @@ export const PAYOUT_METHOD_LABELS: Record<PayoutMethod, string> = {
     moov_money: "Moov Money",
 };
 
+// États affichés en badge, chez le propriétaire comme dans l'espace démarcheur
+export const SHOP_STATES: Record<ReferredShopState, { label: string; tone: string }> = {
+    TRIAL: { label: "En essai", tone: "primary" },
+    PAID: { label: "Payée", tone: "success" },
+    LATE: { label: "En retard", tone: "warning" },
+    STOPPED: { label: "Arrêtée", tone: "neutral" },
+};
+
+export const EARNING_STATES: Record<EarningState, { label: string; tone: string }> = {
+    PENDING: { label: "En attente", tone: "warning" },
+    AVAILABLE: { label: "Disponible", tone: "primary" },
+    REQUESTED: { label: "Demandé", tone: "violet" },
+    PAID: { label: "Versé", tone: "success" },
+    CANCELLED: { label: "Annulé", tone: "neutral" },
+};
+
 export const fullName = (person: { firstName: string; lastName: string }) =>
     `${person.firstName} ${person.lastName}`.trim();

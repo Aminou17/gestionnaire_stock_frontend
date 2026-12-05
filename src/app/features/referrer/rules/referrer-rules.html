@@ -1,0 +1,44 @@
+<div class="heading">
+    <span class="status"><app-icon name="file-text" [size]="26" /></span>
+    <h1>
+        @if (auth.referrer(); as r) {
+            Bienvenue {{ r.firstName }}
+        } @else {
+            Bienvenue
+        }
+    </h1>
+    <p>Voici les règles du parrainage. Lisez-les avant d'entrer dans votre espace.</p>
+</div>
+
+@if (auth.profile(); as p) {
+    <app-rules-list [rules]="p.rules" [rate]="p.referrer.commissionRate" />
+
+    <form (submit)="$event.preventDefault(); accept()" novalidate>
+        @if (error()) {
+            <div class="alert alert-error" role="alert">{{ error() }}</div>
+        }
+
+        <label class="agree">
+            <input
+                type="checkbox"
+                [checked]="accepted()"
+                (change)="accepted.set($any($event.target).checked)"
+            />
+            J'ai lu ces règles et je les accepte.
+        </label>
+
+        <button type="submit" class="btn btn-primary btn-block" [disabled]="loading()">
+            @if (loading()) {
+                <span class="spinner"></span> Enregistrement…
+            } @else {
+                Accepter et continuer
+            }
+        </button>
+    </form>
+} @else if (error()) {
+    <div class="alert alert-error" role="alert">{{ error() }}</div>
+} @else {
+    <div class="skeleton rules-skeleton"></div>
+}
+
+<button type="button" class="text-link" (click)="auth.logout()">Se déconnecter</button>

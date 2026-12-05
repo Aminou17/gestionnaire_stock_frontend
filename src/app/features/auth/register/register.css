@@ -77,3 +77,24 @@
     color: var(--primary-text);
     text-decoration: underline;
 }
+
+/* Code de parrainage : un lien discret, le champ s'ouvre au clic ou tout seul avec ?ref= */
+.referral-toggle {
+    justify-self: start;
+    margin: -4px 0 -4px -12px;
+}
+
+.input.code {
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.input.code::placeholder {
+    text-transform: none;
+    letter-spacing: normal;
+}
+
+.referral-ok {
+    color: var(--success);
+    font-size: 13px;
+}

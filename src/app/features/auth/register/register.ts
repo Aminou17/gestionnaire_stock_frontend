@@ -7,11 +7,12 @@ import {
     ValidatorFn,
     Validators,
 } from "@angular/forms";
-import { Router, RouterLink } from "@angular/router";
+import { ActivatedRoute, Router, RouterLink } from "@angular/router";
 import { catchError, debounceTime, distinctUntilChanged, filter, of, switchMap, tap } from "rxjs";
 
 import { AuthService } from "../../../core/auth/auth.service";
 import { DemoService } from "../../../core/demo/demo.service";
+import { ReferrerService } from "../../referrer/referrer.service";
 import { DemoOverlay } from "../../../shared/demo-overlay/demo-overlay";
 import { countryForCode } from "../../../shared/country-codes";
 import { Icon } from "../../../shared/icon/icon";
@@ -27,6 +28,9 @@ const phoneLength: ValidatorFn = (control) => {
 };
 
 type Field = "adminName" | "phone" | "email" | "password";
+
+// Gardé pour la session : le code du lien reste là si la personne passe par la connexion Google
+const REFERRAL_KEY = "referralCode";
 
 @Component({
     selector: "app-register",
@@ -82,8 +86,55 @@ export class Register {
     // Compte Google en attente de sa boutique : seul le numéro reste à donner
     google = this.auth.googleSignup;
 
+    // Code de parrainage facultatif : rempli par le lien ?ref=, vérifié pendant la saisie
+    private referrers = inject(ReferrerService);
+    referralCode = this.fb.control(
+        inject(ActivatedRoute).snapshot.queryParamMap.get("ref") ??
+            sessionStorage.getItem(REFERRAL_KEY) ??
+            "",
+    );
+    showReferral = signal(this.referralCode.value !== "");
+    referralStatus = signal<"idle" | "checking" | "valid" | "invalid" | "unknown">("idle");
+    referralBonusDays = signal(0);
+    referralMessage = signal("Ce code n'existe pas. Vérifiez-le ou laissez le champ vide.");
+
     constructor() {
         const phone = this.form.controls.phone;
+
+        this.referralCode.valueChanges
+            .pipe(
+                tap((value) => {
+                    this.referralStatus.set(value.trim() ? "checking" : "idle");
+                    if (value.trim()) sessionStorage.setItem(REFERRAL_KEY, value.trim());
+                    else sessionStorage.removeItem(REFERRAL_KEY);
+                }),
+                debounceTime(400),
+                distinctUntilChanged(),
+                filter((value) => value.trim() !== ""),
+                switchMap((value) =>
+                    this.referrers.checkCode(value.trim()).pipe(catchError(() => of(null))),
+                ),
+                takeUntilDestroyed(),
+            )
+            .subscribe((result) => {
+                // Serveur injoignable : l'API revérifie le code à l'inscription
+                if (!result) {
+                    this.referralStatus.set("unknown");
+                    return;
+                }
+                this.referralStatus.set(result.valid ? "valid" : "invalid");
+                // « bk8bbr » s'affiche comme le démarcheur l'a reçu : BK-8BBR
+                if (result.code && result.code !== this.referralCode.value) {
+                    this.referralCode.setValue(result.code, { emitEvent: false });
+                }
+                this.referralMessage.set(
+                    "Ce code n'existe pas. Vérifiez-le ou laissez le champ vide.",
+                );
+                this.referralBonusDays.set(result.trialBonusDays);
+            });
+
+        // Arrivée par le lien d'un démarcheur : le code est vérifié tout de suite
+        if (this.referralCode.value) this.referralCode.setValue(this.referralCode.value);
 
         phone.valueChanges
             .pipe(
@@ -173,7 +224,7 @@ export class Register {
             this.form.markAllAsTouched();
             return;
         }
-        if (this.phoneStatus() === "taken") return;
+        if (this.phoneStatus() === "taken" || this.referralStatus() === "invalid") return;
 
         this.startSending();
 
@@ -186,11 +237,13 @@ export class Register {
                 ...this.contact(),
                 email: email.trim().toLowerCase(),
                 password,
+                referralCode: this.referral(),
                 website: this.website(),
                 elapsedMs: Date.now() - this.startedAt,
             })
             .subscribe({
                 next: (result) => {
+                    sessionStorage.removeItem(REFERRAL_KEY);
                     this.done.set(true);
                     this.router.navigate(["/verify-email"], {
                         queryParams: { email: result.email },
@@ -203,26 +256,39 @@ export class Register {
     private submitGoogle(credential: string) {
         const phone = this.form.controls.phone;
         phone.markAsTouched();
-        if (phone.invalid || this.phoneStatus() === "taken") return;
+        if (
+            phone.invalid ||
+            this.phoneStatus() === "taken" ||
+            this.referralStatus() === "invalid"
+        ) {
+            return;
+        }
 
         this.startSending();
 
-        this.auth.registerWithGoogle({ credential, ...this.contact() }).subscribe({
-            next: () => {
-                this.done.set(true);
-                this.router.navigate(["/dashboard"]);
-            },
-            error: (err: HttpErrorResponse) => {
-                // Le jeton Google dure environ une heure
-                if (err.status === 401) {
-                    this.loading.set(false);
-                    this.leaveGoogle();
-                    this.error.set("La connexion avec Google a expiré, recommencez.");
-                    return;
-                }
-                this.showError(err);
-            },
-        });
+        this.auth
+            .registerWithGoogle({ credential, ...this.contact(), referralCode: this.referral() })
+            .subscribe({
+                next: () => {
+                    sessionStorage.removeItem(REFERRAL_KEY);
+                    this.done.set(true);
+                    this.router.navigate(["/dashboard"]);
+                },
+                error: (err: HttpErrorResponse) => {
+                    // Le jeton Google dure environ une heure
+                    if (err.status === 401) {
+                        this.loading.set(false);
+                        this.leaveGoogle();
+                        this.error.set("La connexion avec Google a expiré, recommencez.");
+                        return;
+                    }
+                    this.showError(err);
+                },
+            });
+    }
+
+    private referral() {
+        return this.referralCode.value.trim() || null;
     }
 
     private startSending() {
@@ -234,8 +300,12 @@ export class Register {
     private showError(err: HttpErrorResponse) {
         this.loading.set(false);
 
-        // Le numéro a été pris entre-temps : le message s'affiche sous le champ
-        if (err.status === 409 && err.error?.message?.includes("numéro")) {
+        // Code refusé par l'API : le message s'affiche sous le champ du code
+        if (err.error?.code === "REFERRAL_CODE_INVALID" || err.error?.code === "REFERRAL_SELF") {
+            this.referralStatus.set("invalid");
+            this.referralMessage.set(err.error.message);
+            this.showReferral.set(true);
+        } else if (err.status === 409 && err.error?.message?.includes("numéro")) {
             this.phoneStatus.set("taken");
             this.phoneMessage.set(err.error.message);
         } else if (err.status === 409) {

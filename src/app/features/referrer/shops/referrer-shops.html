@@ -1,0 +1,70 @@
+<header class="head">
+    <div>
+        <h1>Mes boutiques</h1>
+        <p>Les boutiques inscrites avec votre code.</p>
+    </div>
+</header>
+
+@if (shops.isLoading() && !shops.hasValue()) {
+    <div class="card block">
+        <div class="skeleton line"></div>
+        <div class="skeleton line"></div>
+    </div>
+} @else if (shops.error() && !shops.hasValue()) {
+    <div class="card block empty" role="alert">
+        Impossible de charger vos boutiques.
+        <button type="button" class="btn btn-outline btn-sm" (click)="shops.reload()">
+            Réessayer
+        </button>
+    </div>
+} @else if (shops.hasValue()) {
+    @let list = shops.value();
+
+    @if (list.length) {
+        <section class="stats three" aria-label="Résumé">
+            <div class="card stat">
+                <small>Boutiques</small>
+                <strong>{{ list.length }}</strong>
+            </div>
+            <div class="card stat">
+                <small>Payantes</small>
+                <strong>{{ paidCount() }}</strong>
+            </div>
+            <div class="card stat main">
+                <small>Rapporté en tout</small>
+                <strong>{{ totalEarned() | fcfa }}</strong>
+            </div>
+        </section>
+    }
+
+    <section class="card block" aria-label="Liste des boutiques">
+        <ul class="lines">
+            @for (shop of list; track shop.id) {
+                <li class="line">
+                    <span class="line-text">
+                        <strong>{{ shop.name }}</strong>
+                        <small>
+                            Inscrite le {{ shop.referredAt | date: "d MMM y" }}
+                            @if (shop.lastPaymentAt) {
+                                · dernier paiement le {{ shop.lastPaymentAt | date: "d MMM y" }}
+                            } @else {
+                                · pas encore de paiement
+                            }
+                        </small>
+                    </span>
+                    <span class="line-side">
+                        <span [class]="'badge badge-' + shopStates[shop.state].tone">{{
+                            shopStates[shop.state].label
+                        }}</span>
+                        <strong class="num">{{ shop.earned | fcfa }}</strong>
+                    </span>
+                </li>
+            } @empty {
+                <li class="none">
+                    Aucune boutique pour l'instant. Partagez votre code ou votre lien depuis
+                    l'accueil : chaque boutique inscrite avec lui apparaît ici.
+                </li>
+            }
+        </ul>
+    </section>
+}

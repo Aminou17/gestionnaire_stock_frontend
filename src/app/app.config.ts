@@ -13,6 +13,7 @@ import { routes } from "./app.routes";
 import { authInterceptor } from "./core/auth/auth.interceptor";
 import { networkInterceptor } from "./core/offline/network.interceptor";
 import { offlineCopyInterceptor } from "./core/offline/offline-copy.interceptor";
+import { referrerInterceptor } from "./features/referrer/referrer.interceptor";
 import { ShopTitleStrategy } from "./core/shop/shop-title-strategy";
 import { provideServiceWorker } from "@angular/service-worker";
 
@@ -24,7 +25,12 @@ export const appConfig: ApplicationConfig = {
         provideRouter(routes),
         // La copie hors ligne passe en premier : elle répond aussi quand le jeton ne peut pas être renouvelé
         provideHttpClient(
-            withInterceptors([offlineCopyInterceptor, authInterceptor, networkInterceptor]),
+            withInterceptors([
+                offlineCopyInterceptor,
+                authInterceptor,
+                referrerInterceptor,
+                networkInterceptor,
+            ]),
         ),
         { provide: LOCALE_ID, useValue: "fr" },
         { provide: TitleStrategy, useClass: ShopTitleStrategy },

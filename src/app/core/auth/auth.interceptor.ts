@@ -26,6 +26,9 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
     if (!isApi || PUBLIC_AUTH.test(req.url.split("?")[0])) return next(req);
 
+    // L'espace démarcheur a son propre jeton (referrerInterceptor)
+    if (req.url.startsWith(`${API_URL}/referrer/`)) return next(req);
+
     const canRefresh = !!auth.refreshToken;
 
     // Jeton expiré : on le renouvelle d'abord avec la session de 30 jours de l'appareil
