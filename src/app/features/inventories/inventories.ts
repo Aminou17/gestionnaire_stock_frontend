@@ -13,6 +13,9 @@ import { LoadError } from "../../shared/load-error/load-error";
 import { Pagination } from "../../shared/pagination/pagination";
 import { STATUS_ICONS, STATUS_TONES, inventoryTitle, listResult } from "./inventory-look";
 import { InventoryStatusBadge } from "./inventory-status";
+import { NetworkService } from "../../core/offline/network.service";
+import { NeedsNetwork } from "../../shared/needs-network/needs-network";
+import { OfflineEmpty } from "../../shared/offline-empty/offline-empty";
 
 const PAGE_SIZE = 20;
 
@@ -29,12 +32,16 @@ const PAGE_SIZE = 20;
         Pagination,
         LoadError,
         InventoryStatusBadge,
+        NeedsNetwork,
+        OfflineEmpty,
     ],
     templateUrl: "./inventories.html",
     styleUrl: "./inventories.css",
 })
 export class Inventories {
     private inventoryService = inject(InventoryService);
+    private network = inject(NetworkService);
+    protected offline = computed(() => !this.network.online());
     protected auth = inject(AuthService);
 
     page = signal(1);

@@ -49,7 +49,14 @@
     }
 </div>
 
-@if (failed()) {
+@if (failed() && offline()) {
+    <div class="card error-card">
+        <app-offline-empty
+            current="/admin"
+            text="Cette période n'a pas été ouverte avec internet. Choisissez une période déjà consultée."
+        />
+    </div>
+} @else if (failed()) {
     <ng-container *ngTemplateOutlet="errorTpl" />
 } @else {
     <section class="card block" aria-labelledby="period-title">
@@ -83,7 +90,14 @@
                 <div class="figure loss">
                     <dt>
                         Pertes de stock
-                        <small>{{ data()?.losses?.units }} {{ (data()?.losses?.units ?? 0) > 1 ? 'articles perdus' : 'article perdu' }}</small>
+                        <small
+                            >{{ data()?.losses?.units }}
+                            {{
+                                (data()?.losses?.units ?? 0) > 1
+                                    ? "articles perdus"
+                                    : "article perdu"
+                            }}</small
+                        >
                     </dt>
                     <dd appMoney>{{ -(data()?.losses?.value ?? 0) | fcfa }}</dd>
                 </div>

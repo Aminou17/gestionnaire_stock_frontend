@@ -1,10 +1,13 @@
-import { Injectable, inject } from "@angular/core";
+import { formatDate } from "@angular/common";
+import { Injectable, LOCALE_ID, inject } from "@angular/core";
 import { EMPTY, Observable, switchMap } from "rxjs";
 
 import { savedPageSize } from "../../shared/pagination/pagination";
 import { AuthService } from "../auth/auth.service";
+import { CashMovementService } from "../cash/cash-movement.service";
 import { CashSessionService } from "../cash/cash-session.service";
 import { CustomerService } from "../customers/customer.service";
+import { ReportService } from "../reports/report.service";
 import { SaleService } from "../sales/sale.service";
 import { CategoryService } from "../stock/category.service";
 import { ProductService } from "../stock/product.service";
@@ -13,7 +16,7 @@ import { NetworkService } from "./network.service";
 // Pas plus d'une préparation toutes les 10 minutes : les forfaits internet sont petits
 const EVERY = 10 * 60_000;
 
-// Produits, clients, ventes et caisse sont lisibles hors ligne sans avoir été ouverts : on demande en avance
+// Produits, clients, ventes et caisse (plus dépenses et bilan pour l'admin) sont lisibles hors ligne sans avoir été ouverts : on demande en avance
 // la première vue de chaque page, et l'intercepteur des copies garde les réponses sur l'appareil.
 @Injectable({ providedIn: "root" })
 export class OfflinePrefetchService {
@@ -24,6 +27,9 @@ export class OfflinePrefetchService {
     private customers = inject(CustomerService);
     private sales = inject(SaleService);
     private cash = inject(CashSessionService);
+    private cashMovements = inject(CashMovementService);
+    private reports = inject(ReportService);
+    private locale = inject(LOCALE_ID);
 
     private doneFor: number | null = null;
     private doneAt = 0;
@@ -63,6 +69,7 @@ export class OfflinePrefetchService {
                 limit: savedPageSize("sales"),
             }),
             this.cashView(),
+            ...(this.auth.isAdmin() ? this.adminViews() : []),
         ];
 
         // Une page refusée (fonction non ouverte à la boutique) ne gêne pas les autres
@@ -74,6 +81,28 @@ export class OfflinePrefetchService {
         return this.cash
             .getToday()
             .pipe(switchMap((today) => (today.cash ? this.cash.getSession(today.cash.id) : EMPTY)));
+    }
+
+    // Dépenses du mois en cours et bilan du jour, les vues ouvertes par défaut
+    private adminViews() {
+        const today = new Date();
+        const day = (date: Date) => formatDate(date, "yyyy-MM-dd", this.locale);
+        const from = day(new Date(today.getFullYear(), today.getMonth(), 1));
+        const to = day(today);
+
+        return [
+            this.cashMovements.getExpenseSummary(from, to),
+            this.cashMovements.getMovements({
+                type: "EXPENSE",
+                from,
+                to,
+                category: null,
+                search: null,
+                page: 1,
+                limit: savedPageSize("expenses"),
+            }),
+            this.reports.getBalance({ date: to, from: to, to }),
+        ];
     }
 
     // La liste, les deux compteurs de ses puces, puis la vue des crédits

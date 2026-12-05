@@ -30,6 +30,9 @@ import { PhotoZoom } from "../../shared/photo-zoom/photo-zoom";
 import { categoryTone, productInitials } from "../products/product-look";
 import { ToastService } from "../../shared/toast/toast.service";
 import { QuantityPipe } from "../../shared/quantity/quantity.pipe";
+import { NetworkService } from "../../core/offline/network.service";
+import { NeedsNetwork } from "../../shared/needs-network/needs-network";
+import { OfflineEmpty } from "../../shared/offline-empty/offline-empty";
 
 const toId = (value: string | null) => {
     const id = Number(value);
@@ -51,12 +54,16 @@ const toId = (value: string | null) => {
         PhotoZoom,
         Pagination,
         EmptyState,
+        NeedsNetwork,
+        OfflineEmpty,
     ],
     templateUrl: "./stock-entries.html",
     styleUrl: "./stock-entries.css",
 })
 export class StockEntries {
     private entryService = inject(StockEntryService);
+    private network = inject(NetworkService);
+    protected offline = computed(() => !this.network.online());
     private productService = inject(ProductService);
     private supplierService = inject(SupplierService);
     private stockAlerts = inject(LowStockAlertService);

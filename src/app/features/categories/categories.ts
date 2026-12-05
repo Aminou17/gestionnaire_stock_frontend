@@ -20,17 +20,31 @@ import { ActionItem, ActionMenu } from "../../shared/action-menu/action-menu";
 import { Icon } from "../../shared/icon/icon";
 import { EmptyState } from "../../shared/empty-state/empty-state";
 import { Pagination, clientPaging } from "../../shared/pagination/pagination";
+import { NetworkService } from "../../core/offline/network.service";
+import { NeedsNetwork } from "../../shared/needs-network/needs-network";
+import { OfflineEmpty } from "../../shared/offline-empty/offline-empty";
 
 type View = "active" | "deleted";
 
 @Component({
     selector: "app-categories",
-    imports: [ReactiveFormsModule, PageHeader, Icon, ActionMenu, Pagination, EmptyState],
+    imports: [
+        ReactiveFormsModule,
+        PageHeader,
+        Icon,
+        ActionMenu,
+        Pagination,
+        EmptyState,
+        NeedsNetwork,
+        OfflineEmpty,
+    ],
     templateUrl: "./categories.html",
     styleUrl: "./categories.css",
 })
 export class Categories {
     private categoryService = inject(CategoryService);
+    private network = inject(NetworkService);
+    protected offline = computed(() => !this.network.online());
     private router = inject(Router);
     private destroyRef = inject(DestroyRef);
     protected auth = inject(AuthService);

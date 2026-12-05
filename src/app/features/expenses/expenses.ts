@@ -7,11 +7,14 @@ import { CashMovementPage, CashMovementRow } from "../../core/cash/cash.model";
 import { CashMovementService } from "../../core/cash/cash-movement.service";
 import { EXPENSE_CATEGORIES, expenseCategory } from "../../core/cash/expense-look";
 import { ExportFormat } from "../../core/export-format";
+import { NetworkService } from "../../core/offline/network.service";
 import { ExportMenu } from "../../shared/export-menu/export-menu";
 import { PageHeader } from "../../layout/page-header/page-header";
 import { EmptyState } from "../../shared/empty-state/empty-state";
 import { Icon } from "../../shared/icon/icon";
 import { MoneyToggle } from "../../shared/money/money-toggle";
+import { NeedsNetwork } from "../../shared/needs-network/needs-network";
+import { OfflineEmpty } from "../../shared/offline-empty/offline-empty";
 import { Pagination, storedPageSize } from "../../shared/pagination/pagination";
 import { FcfaPipe } from "../../shared/pipes/fcfa.pipe";
 
@@ -35,6 +38,8 @@ interface DayGroup {
         Pagination,
         EmptyState,
         ExportMenu,
+        NeedsNetwork,
+        OfflineEmpty,
     ],
     templateUrl: "./expenses.html",
     styleUrl: "./expenses.css",
@@ -43,6 +48,9 @@ export class Expenses {
     private movements = inject(CashMovementService);
     private router = inject(Router);
     private locale = inject(LOCALE_ID);
+    private network = inject(NetworkService);
+
+    protected offline = computed(() => !this.network.online());
 
     protected categories = EXPENSE_CATEGORIES;
     protected look = expenseCategory;

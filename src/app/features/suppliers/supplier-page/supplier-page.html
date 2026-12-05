@@ -10,6 +10,8 @@
         @for (i of [1, 2, 3, 4]; track i) {
             <div class="skeleton row-skeleton"></div>
         }
+    } @else if (!data() && supplier.error() && offline()) {
+        <app-offline-empty />
     } @else if (!data() && (supplier.error() || notFound())) {
         <div class="empty">
             @if (notFound()) {
@@ -194,7 +196,9 @@
                                             : (entry.date_creation | date: "d MMM y")
                                     }}
                                 </small>
-                                <strong class="quantity">+{{ entry.quantity | quantity: entry.unit }}</strong>
+                                <strong class="quantity"
+                                    >+{{ entry.quantity | quantity: entry.unit }}</strong
+                                >
                                 <app-icon name="chevron-right" [size]="16" class="chevron" />
                             </a>
                         </li>

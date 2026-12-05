@@ -41,6 +41,9 @@ import { Icon } from "../../shared/icon/icon";
 import { Pagination, storedPageSize } from "../../shared/pagination/pagination";
 import { PeriodFilter, PeriodRange } from "../../shared/period-filter/period-filter";
 import { QuantityPipe } from "../../shared/quantity/quantity.pipe";
+import { NetworkService } from "../../core/offline/network.service";
+import { NeedsNetwork } from "../../shared/needs-network/needs-network";
+import { OfflineEmpty } from "../../shared/offline-empty/offline-empty";
 
 // Petite icône de type dans le coin de la miniature (téléphone)
 const TYPE_ICONS = {
@@ -72,6 +75,8 @@ const toId = (value: string | null) => {
         MovementDetail,
         AdjustDialog,
         Pagination,
+        NeedsNetwork,
+        OfflineEmpty,
     ],
     templateUrl: "./stock-movements.html",
     styleUrl: "./stock-movements.css",
@@ -81,6 +86,8 @@ const toId = (value: string | null) => {
 })
 export class StockMovements {
     private locale = inject(LOCALE_ID);
+    private network = inject(NetworkService);
+    protected offline = computed(() => !this.network.online());
     private destroyRef = inject(DestroyRef);
 
     private outsideClick = closeOnOutsideClick(

@@ -1,5 +1,10 @@
 <app-page-header title="Entrées de stock" section="Plus d'outils">
-    <a routerLink="/stock-entries/new" [state]="backState()" class="btn btn-primary new-entry">
+    <a
+        routerLink="/stock-entries/new"
+        [state]="backState()"
+        class="btn btn-primary new-entry"
+        appNeedsNetwork
+    >
         <app-icon name="plus" [size]="18" />
         <span class="long">Nouvelle entrée</span><span class="short">Entrée</span>
     </a>
@@ -52,6 +57,8 @@
                 <div class="skeleton row-skeleton"></div>
             }
         </div>
+    } @else if (entries.error() && list().length === 0 && offline()) {
+        <app-offline-empty current="/stock-entries" />
     } @else if (entries.error() && list().length === 0) {
         <div class="empty">
             Impossible de charger les entrées de stock.
@@ -159,7 +166,9 @@
                                 </span>
                             </td>
                             <td class="num">
-                                <span class="qty-pill">+{{ entry.quantity | quantity: entry.unit }}</span>
+                                <span class="qty-pill"
+                                    >+{{ entry.quantity | quantity: entry.unit }}</span
+                                >
                             </td>
                             <td class="muted">{{ entry.user_name }}</td>
                             <td class="actions-col">
@@ -202,7 +211,9 @@
                                 class="product-link"
                                 >{{ entry.product_name }}</a
                             >
-                            <span class="qty-pill">+{{ entry.quantity | quantity: entry.unit }}</span>
+                            <span class="qty-pill"
+                                >+{{ entry.quantity | quantity: entry.unit }}</span
+                            >
                         </div>
                         <span class="meta muted">
                             {{

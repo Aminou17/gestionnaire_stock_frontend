@@ -1,6 +1,11 @@
 <app-page-header title="Catégories" section="Plus d'outils">
     @if (auth.isAdmin()) {
-        <button type="button" class="btn btn-primary new-category" (click)="newCategory()">
+        <button
+            type="button"
+            class="btn btn-primary new-category"
+            appNeedsNetwork
+            (click)="newCategory()"
+        >
             <app-icon name="plus" [size]="18" />
             <span>Nouvelle <span class="more">catégorie</span></span>
         </button>
@@ -52,6 +57,8 @@
                 <div class="skeleton row-skeleton"></div>
             }
         </div>
+    } @else if (categories.error() && all().length === 0 && offline()) {
+        <app-offline-empty current="/categories" />
     } @else if (categories.error() && all().length === 0) {
         <div class="empty">
             Impossible de charger les catégories.

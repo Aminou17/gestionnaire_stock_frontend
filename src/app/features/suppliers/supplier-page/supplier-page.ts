@@ -28,9 +28,20 @@ const PREVIEW_SIZE = 5;
 
 import { injectGoBack } from "../../../shared/back-link/back-link";
 import { QuantityPipe } from "../../../shared/quantity/quantity.pipe";
+import { NetworkService } from "../../../core/offline/network.service";
+import { OfflineEmpty } from "../../../shared/offline-empty/offline-empty";
 @Component({
     selector: "app-supplier-page",
-    imports: [QuantityPipe, RouterLink, DatePipe, PageHeader, Icon, WhatsappIcon, SupplierForm],
+    imports: [
+        QuantityPipe,
+        RouterLink,
+        DatePipe,
+        PageHeader,
+        Icon,
+        WhatsappIcon,
+        SupplierForm,
+        OfflineEmpty,
+    ],
     templateUrl: "./supplier-page.html",
     styleUrl: "./supplier-page.css",
 })
@@ -38,6 +49,8 @@ export class SupplierPage {
     private goBack = injectGoBack();
     protected back = getBackLink("/suppliers", "Retour aux fournisseurs");
     private supplierService = inject(SupplierService);
+    private network = inject(NetworkService);
+    protected offline = computed(() => !this.network.online());
     private entryService = inject(StockEntryService);
     private router = inject(Router);
     private shop = inject(ShopSettingsService);

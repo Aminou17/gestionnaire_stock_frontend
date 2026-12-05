@@ -11,10 +11,13 @@ import { expenseCategory } from "../../../core/cash/expense-look";
 import { PageHeader } from "../../../layout/page-header/page-header";
 import { Icon } from "../../../shared/icon/icon";
 import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
+import { NetworkService } from "../../../core/offline/network.service";
+import { NeedsNetwork } from "../../../shared/needs-network/needs-network";
+import { OfflineEmpty } from "../../../shared/offline-empty/offline-empty";
 
 @Component({
     selector: "app-expense-page",
-    imports: [DatePipe, RouterLink, PageHeader, Icon, FcfaPipe],
+    imports: [DatePipe, RouterLink, PageHeader, Icon, FcfaPipe, NeedsNetwork, OfflineEmpty],
     templateUrl: "./expense-page.html",
     styleUrl: "./expense-page.css",
 })
@@ -22,6 +25,9 @@ export class ExpensePage {
     private movements = inject(CashMovementService);
     private route = inject(ActivatedRoute);
     private toast = inject(ToastService);
+    private network = inject(NetworkService);
+
+    protected offline = computed(() => !this.network.online());
 
     protected back = getBackLink("/expenses", "Dépenses");
     // La fiche de la caisse ramène ici

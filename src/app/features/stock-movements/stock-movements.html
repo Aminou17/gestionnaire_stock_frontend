@@ -6,6 +6,7 @@
             [busy]="exporting()"
             [disabled]="list().length === 0"
             (picked)="exportFile($event)"
+            appNeedsNetwork
         />
         <!-- Téléphone : les exports se rangent dans un menu, comme sur la page Produits -->
         <div class="head-menu">
@@ -15,6 +16,7 @@
                 aria-haspopup="menu"
                 [attr.aria-expanded]="menuOpen()"
                 aria-label="Exporter les mouvements"
+                appNeedsNetwork
                 (click)="toggleMenu()"
             >
                 <app-icon name="download" />
@@ -230,6 +232,8 @@
                 <div class="skeleton row-skeleton"></div>
             }
         </div>
+    } @else if (movements.error() && list().length === 0 && offline()) {
+        <app-offline-empty current="/stock-movements" />
     } @else if (movements.error() && list().length === 0) {
         <div class="empty">
             {{ errorMessage() }}
@@ -354,9 +358,12 @@
                                 [class.in]="types[movement.type].sign === '+'"
                                 [class.out]="types[movement.type].sign !== '+'"
                             >
-                                {{ types[movement.type].sign }}{{ movement.quantity | quantity: movement.unit }}
+                                {{ types[movement.type].sign
+                                }}{{ movement.quantity | quantity: movement.unit }}
                             </td>
-                            <td class="num stock-after">{{ movement.stock_after | quantity: movement.unit }}</td>
+                            <td class="num stock-after">
+                                {{ movement.stock_after | quantity: movement.unit }}
+                            </td>
                             <td>
                                 @if (saleId(movement); as id) {
                                     <a
@@ -494,7 +501,8 @@
                                         }}{{ movement.quantity | quantity: movement.unit }}
                                     </strong>
                                     <small class="after"
-                                        >Stock : {{ movement.stock_after | quantity: movement.unit }}</small
+                                        >Stock :
+                                        {{ movement.stock_after | quantity: movement.unit }}</small
                                     >
                                 </div>
                             </li>

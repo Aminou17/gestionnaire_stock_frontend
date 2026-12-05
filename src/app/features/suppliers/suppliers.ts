@@ -21,13 +21,25 @@ import { Pagination, clientPaging } from "../../shared/pagination/pagination";
 import { ShopSettingsService } from "../../core/shop/shop-settings.service";
 import { formatPhone } from "../../shared/phone";
 import { SupplierForm } from "./supplier-form/supplier-form";
+import { NetworkService } from "../../core/offline/network.service";
+import { NeedsNetwork } from "../../shared/needs-network/needs-network";
+import { OfflineEmpty } from "../../shared/offline-empty/offline-empty";
 
 type View = "active" | "deleted";
 
 // Page réservée à l'administrateur (adminGuard sur la route, 403 côté backend)
 @Component({
     selector: "app-suppliers",
-    imports: [PageHeader, Icon, ActionMenu, SupplierForm, Pagination, EmptyState],
+    imports: [
+        PageHeader,
+        Icon,
+        ActionMenu,
+        SupplierForm,
+        Pagination,
+        EmptyState,
+        NeedsNetwork,
+        OfflineEmpty,
+    ],
     templateUrl: "./suppliers.html",
     styleUrl: "./suppliers.css",
 })
@@ -38,6 +50,8 @@ export class Suppliers {
     ];
 
     private supplierService = inject(SupplierService);
+    private network = inject(NetworkService);
+    protected offline = computed(() => !this.network.online());
     private router = inject(Router);
     private shop = inject(ShopSettingsService);
     private destroyRef = inject(DestroyRef);

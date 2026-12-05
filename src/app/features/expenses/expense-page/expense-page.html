@@ -6,6 +6,10 @@
         <div class="skeleton sk-amount"></div>
         <div class="skeleton sk-line"></div>
     </section>
+} @else if (expense.error() && offline()) {
+    <section class="card">
+        <app-offline-empty />
+    </section>
 } @else if (expense.error() || !expense.hasValue() || notExpense()) {
     <section class="card empty">
         <p>Cette dépense est introuvable.</p>
@@ -17,9 +21,9 @@
     <section class="card hero" [style.--cat]="look().color">
         <span class="hero-icon"><app-icon [name]="look().icon" [size]="24" /></span>
         <span class="hero-category">{{ look().label }}</span>
-        <strong class="hero-amount" [class.cancelled]="item.cancelled"
-            >{{ item.amount | fcfa }}</strong
-        >
+        <strong class="hero-amount" [class.cancelled]="item.cancelled">{{
+            item.amount | fcfa
+        }}</strong>
         @if (item.cancelled) {
             <span class="badge badge-danger">Annulée : l'argent est revenu dans la caisse</span>
         }
@@ -85,7 +89,12 @@
                     </button>
                 </div>
             } @else {
-                <button type="button" class="btn btn-outline" (click)="confirming.set(true)">
+                <button
+                    type="button"
+                    class="btn btn-outline"
+                    appNeedsNetwork
+                    (click)="confirming.set(true)"
+                >
                     <app-icon name="undo" [size]="18" />
                     Annuler cette dépense
                 </button>

@@ -27,6 +27,8 @@ import { categoryTone, productInitials } from "../../products/product-look";
 import { BackState, getBackLink } from "../../../core/back-link";
 import { QuantityPipe } from "../../../shared/quantity/quantity.pipe";
 import { FormatPricePipe } from "../../../shared/quantity/format-price.pipe";
+import { NetworkService } from "../../../core/offline/network.service";
+import { OfflineEmpty } from "../../../shared/offline-empty/offline-empty";
 
 // Nombre de produits montrés directement sur la fiche
 const PREVIEW_SIZE = 5;
@@ -52,6 +54,7 @@ const CHANGE_LABELS: Record<string, string> = {
         FcfaPipe,
         ProductForm,
         RevealToggle,
+        OfflineEmpty,
     ],
     templateUrl: "./category-page.html",
     styleUrl: "./category-page.css",
@@ -63,6 +66,8 @@ export class CategoryPage {
 
     protected back = getBackLink("/categories", "Retour aux catégories");
     protected secret = inject(SecretValues);
+    private network = inject(NetworkService);
+    protected offline = computed(() => !this.network.online());
     private categoryService = inject(CategoryService);
     private productService = inject(ProductService);
     private router = inject(Router);

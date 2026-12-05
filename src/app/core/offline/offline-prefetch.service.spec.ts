@@ -11,6 +11,7 @@ describe("OfflinePrefetchService", () => {
     let remembered: boolean;
     let owner: boolean;
     let online: boolean;
+    let admin: boolean;
 
     function setup() {
         TestBed.configureTestingModule({
@@ -22,6 +23,7 @@ describe("OfflinePrefetchService", () => {
                     useValue: {
                         user: () => ({ id: 4 }),
                         isOwner: () => owner,
+                        isAdmin: () => admin,
                         isRemembered: () => remembered,
                     },
                 },
@@ -39,6 +41,7 @@ describe("OfflinePrefetchService", () => {
         remembered = true;
         owner = false;
         online = true;
+        admin = false;
     });
 
     it("should ask for the first view of products, customers and sales", () => {
@@ -58,6 +61,26 @@ describe("OfflinePrefetchService", () => {
         httpMock.expectOne("/api/dashboard/summary").flush({ cash: { id: 9 } });
 
         expect(asked()).toContain("/api/cash_sessions/9");
+    });
+
+    it("should ask for this month's expenses and today's balance for the admin only", () => {
+        admin = true;
+        setup().run();
+
+        const urls = asked();
+        expect(urls.some((url) => url.startsWith("/api/cash_movements/expenses/summary?"))).toBe(
+            true,
+        );
+        expect(urls.some((url) => url.startsWith("/api/cash_movements?"))).toBe(true);
+        expect(urls.some((url) => url.startsWith("/api/reports/balance?"))).toBe(true);
+    });
+
+    it("should not ask for expenses or the balance for an employee", () => {
+        setup().run();
+
+        const urls = asked();
+        expect(urls.some((url) => url.includes("cash_movements"))).toBe(false);
+        expect(urls.some((url) => url.includes("reports"))).toBe(false);
     });
 
     it("should follow the page size chosen on the list", () => {

@@ -5,8 +5,14 @@
         [busy]="exporting()"
         [disabled]="list().length === 0"
         (picked)="exportFile($event)"
+        appNeedsNetwork
     />
-    <a routerLink="/expenses/new" [state]="backState" class="btn btn-primary new-expense">
+    <a
+        routerLink="/expenses/new"
+        [state]="backState"
+        class="btn btn-primary new-expense"
+        appNeedsNetwork
+    >
         <app-icon name="plus" [size]="18" />
         <span>Nouvelle dépense</span>
     </a>
@@ -108,7 +114,9 @@
             <p class="muted split-empty">Aucune dépense sur cette période.</p>
         }
     } @else {
-        <span class="muted">Total indisponible.</span>
+        <span class="muted">{{
+            offline() ? "Total indisponible hors ligne pour cette période." : "Total indisponible."
+        }}</span>
     }
 </section>
 
@@ -148,6 +156,8 @@
                 <div class="skeleton row-skeleton"></div>
             }
         </div>
+    } @else if (expenses.error() && list().length === 0 && offline()) {
+        <app-offline-empty current="/expenses" />
     } @else if (expenses.error() && list().length === 0) {
         <div class="empty">
             Impossible de charger les dépenses.

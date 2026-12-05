@@ -1,5 +1,10 @@
 <app-page-header title="Fournisseurs" section="Plus d'outils">
-    <button type="button" class="btn btn-primary new-supplier" (click)="newSupplier()">
+    <button
+        type="button"
+        class="btn btn-primary new-supplier"
+        appNeedsNetwork
+        (click)="newSupplier()"
+    >
         <app-icon name="plus" [size]="18" />
         <span>Nouveau <span class="more">fournisseur</span></span>
     </button>
@@ -47,6 +52,8 @@
                 <div class="skeleton row-skeleton"></div>
             }
         </div>
+    } @else if (suppliers.error() && all().length === 0 && offline()) {
+        <app-offline-empty current="/suppliers" />
     } @else if (suppliers.error() && all().length === 0) {
         <div class="empty">
             Impossible de charger les fournisseurs.

@@ -2,11 +2,13 @@ import { NgTemplateOutlet, formatDate } from "@angular/common";
 import { Component, LOCALE_ID, computed, inject, signal } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
 
+import { NetworkService } from "../../core/offline/network.service";
 import { ReportService } from "../../core/reports/report.service";
 import { PageHeader } from "../../layout/page-header/page-header";
 import { EmptyState } from "../../shared/empty-state/empty-state";
 import { Icon } from "../../shared/icon/icon";
 import { MoneyToggle } from "../../shared/money/money-toggle";
+import { OfflineEmpty } from "../../shared/offline-empty/offline-empty";
 import { Period, validateRange } from "../../shared/period-filter/period-filter";
 import { FcfaPipe } from "../../shared/pipes/fcfa.pipe";
 
@@ -20,13 +22,16 @@ const PERIOD_PILLS: { value: Period; label: string }[] = [
 
 @Component({
     selector: "app-admin-space",
-    imports: [NgTemplateOutlet, PageHeader, EmptyState, Icon, MoneyToggle, FcfaPipe],
+    imports: [NgTemplateOutlet, PageHeader, EmptyState, Icon, MoneyToggle, FcfaPipe, OfflineEmpty],
     templateUrl: "./admin-space.html",
     styleUrl: "./admin-space.css",
 })
 export class AdminSpace {
     private reports = inject(ReportService);
     private locale = inject(LOCALE_ID);
+    private network = inject(NetworkService);
+
+    protected offline = computed(() => !this.network.online());
 
     periodPills = PERIOD_PILLS;
     today = this.daysAgo(0);

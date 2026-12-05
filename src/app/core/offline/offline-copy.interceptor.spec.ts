@@ -31,7 +31,7 @@ const get = (url: string, params: Record<string, string> = {}) =>
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 describe("isReadable", () => {
-    it("garde les pages Produits, Clients, Ventes, Caisse et Alertes", () => {
+    it("garde les pages de consultation", () => {
         for (const url of [
             "/api/products",
             "/api/products/12",
@@ -45,12 +45,21 @@ describe("isReadable", () => {
             "/api/dashboard/summary",
             "/api/cash_sessions/4",
             "/api/low-stock-alerts",
+            "/api/cash_movements",
+            "/api/cash_movements/9",
+            "/api/cash_movements/expenses/summary",
+            "/api/reports/balance",
+            "/api/suppliers/2",
+            "/api/stock_entries",
+            "/api/stock_movements",
+            "/api/inventories/5",
+            "/api/categories/3",
         ]) {
             expect(isReadable(get(url)), url).toBe(true);
         }
     });
 
-    it("ne garde jamais les rapports, l'audit, les réglages ni les exports", () => {
+    it("ne garde jamais l'audit, les employés, les réglages ni les exports", () => {
         for (const url of [
             "/api/reports/summary",
             "/api/audit-logs",
@@ -62,7 +71,9 @@ describe("isReadable", () => {
             "/api/cash_sessions/export",
             "/api/dashboard/daily-sales",
             "/api/low-stock-alerts/rotation",
-            "/api/stock_movements",
+            "/api/cash_movements/expenses/export",
+            "/api/stock_movements/export",
+            "/api/inventories/export",
         ]) {
             expect(isReadable(get(url)), url).toBe(false);
         }

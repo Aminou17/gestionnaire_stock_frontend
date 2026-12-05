@@ -34,6 +34,8 @@ import { STATUS_TONES, heroSentence, reasonLabel } from "./inventory-look";
 import { InventoryStatusBadge } from "./inventory-status";
 import { InventoryThumb } from "./inventory-thumb";
 import { QuantityPipe } from "../../shared/quantity/quantity.pipe";
+import { NetworkService } from "../../core/offline/network.service";
+import { OfflineEmpty } from "../../shared/offline-empty/offline-empty";
 
 // Un inventaire ne contient que les produits choisis : une seule page suffit
 const MAX_LINES = 500;
@@ -57,12 +59,15 @@ const MAX_LINES = 500;
         InventoryApplyDialog,
         InventoryCancelDialog,
         InventoryLineDialog,
+        OfflineEmpty,
     ],
     templateUrl: "./inventory-page.html",
     styleUrl: "./inventory-page.css",
 })
 export class InventoryPage {
     private inventoryService = inject(InventoryService);
+    private network = inject(NetworkService);
+    protected offline = computed(() => !this.network.online());
     private destroyRef = inject(DestroyRef);
     private toast = inject(ToastService);
     protected auth = inject(AuthService);
