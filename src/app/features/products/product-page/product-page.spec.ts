@@ -121,7 +121,7 @@ describe("ProductPage", () => {
     it("should show the cost price and calculate the margin on it", async () => {
         await render(true);
         expect(text()).toContain("Prix de revient");
-        expect(text()).toMatch(/achat\s+600\sF\s+\+ frais/);
+        expect(text()).toMatch(/Achat\s+600\sF\s+\+ frais/);
         expect(text()).toContain("+300");
     });
 

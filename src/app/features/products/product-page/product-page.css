@@ -162,10 +162,6 @@ button.photo:focus-visible {
     color: var(--text-muted);
 }
 
-.profit {
-    grid-column: 1 / -1;
-}
-
 .profit .kpi-value {
     color: var(--success);
 }

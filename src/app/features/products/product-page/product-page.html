@@ -125,32 +125,32 @@
             </div>
 
             @if (auth.isAdmin()) {
+                <div class="tile">
+                    <span class="kpi-label">Prix de revient</span>
+                    <strong class="kpi-value">{{
+                        unitCost() ?? 0 | formatPrice: product.unit : product.purchase_size
+                    }}</strong>
+                    @if (unitCost() !== product.purchase_price) {
+                        <span class="kpi-note"
+                            >Achat
+                            {{
+                                product.purchase_price ?? 0
+                                    | formatPrice: product.unit : product.purchase_size
+                            }}
+                            + frais</span
+                        >
+                    }
+                </div>
+
                 @if (margin(); as margin) {
                     <div class="tile profit" [class.loss]="margin.amount < 0">
                         <span class="kpi-label">Bénéfice</span>
                         <strong class="kpi-value"
-                            >{{ margin.amount > 0 ? "+" : "" }}{{ margin.amount | fcfa }}
-                            <span class="percent"
-                                >{{ margin.per }}{{ margin.percent }} %</span
-                            ></strong
+                            >{{ margin.amount > 0 ? "+" : "" }}{{ margin.amount | fcfa }}</strong
                         >
-                        <span class="kpi-note">
-                            Prix de revient
-                            {{
-                                unitCost() ?? 0 | formatPrice: product.unit : product.purchase_size
-                            }}
-                            @if (unitCost() !== product.purchase_price) {
-                                (achat
-                                {{
-                                    product.purchase_price ?? 0
-                                        | formatPrice: product.unit : product.purchase_size
-                                }}
-                                + frais)
-                            }
-                        </span>
-                        @if (unitCost() !== product.purchase_price) {
-                            <span class="kpi-note">Moyenne de vos achats encore en stock.</span>
-                        }
+                        <span class="kpi-note"
+                            >{{ margin.per }}{{ margin.percent }} % de marge</span
+                        >
                     </div>
                 }
             }
