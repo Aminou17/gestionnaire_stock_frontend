@@ -100,11 +100,15 @@ export class ReceiveOrder {
 
     arriving = computed(() => this.lines().filter((line) => line.quantity > 0));
 
-    // Terminer sans rien recevoir reste permis : le reste ne viendra pas
+    // Terminer sans rien recevoir n'est permis que si une arrivée a déjà eu lieu : le reste ne viendra pas
+    private alreadyReceived = computed(() =>
+        (this.data()?.items ?? []).some((item) => item.received_quantity > 0),
+    );
+
     canSave = computed(
         () =>
             !this.saving() &&
-            (this.arriving().length > 0 || this.finish()) &&
+            (this.arriving().length > 0 || (this.finish() && this.alreadyReceived())) &&
             this.lines().every((line) => this.priceOf(line) !== null),
     );
 

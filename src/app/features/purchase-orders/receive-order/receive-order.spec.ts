@@ -110,6 +110,18 @@ describe("ReceiveOrder", () => {
         expect(save().disabled).toBe(false);
     });
 
+    it("should not allow finishing an order when nothing has arrived yet", async () => {
+        const data = order(false);
+        data.items[0].received_quantity = 0;
+        await render(false, data);
+        const input = el.querySelector<HTMLInputElement>(".stepper input")!;
+        input.value = "0";
+        input.dispatchEvent(new Event("change"));
+        el.querySelector<HTMLInputElement>(".finish input")!.click();
+        await fixture.whenStable();
+        expect(save().disabled).toBe(true);
+    });
+
     it("should say a closed order expects nothing", async () => {
         await render(true, order(true, { status: "RECEIVED" }));
 

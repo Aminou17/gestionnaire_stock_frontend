@@ -1,6 +1,6 @@
 import { categoryTone, productInitials } from "../../products/product-look";
-import { Component, computed, inject, signal } from "@angular/core";
-import { rxResource, toSignal } from "@angular/core/rxjs-interop";
+import { Component, DestroyRef, ElementRef, computed, inject, signal, viewChild } from "@angular/core";
+import { rxResource, takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import { ActivatedRoute, RouterLink } from "@angular/router";
 import { HttpErrorResponse } from "@angular/common/http";
 import { FormsModule } from "@angular/forms";
@@ -31,7 +31,7 @@ import { ToastService } from "../../../shared/toast/toast.service";
     selector: "app-purchase-order-page",
     imports: [RouterLink, FormsModule, AmountInput, NeedsNetwork, Icon, PageHeader, OfflineEmpty, FcfaPipe, ShopDatePipe, QuantityPipe],
     templateUrl: "./purchase-order-page.html",
-    styleUrls: ["../order-common.css", "./purchase-order-page.css"],
+    styleUrls: ["../../../shared/dialog/dialog.css", "../order-common.css", "./purchase-order-page.css"],
 })
 export class PurchaseOrderPage {
     protected back = getBackLink("/purchase-orders", "Retour aux commandes");
@@ -47,6 +47,7 @@ export class PurchaseOrderPage {
     protected costLabels = COST_LABELS;
     protected costKinds = Object.keys(COST_LABELS) as PurchaseCostKind[];
     private toast = inject(ToastService);
+    private destroyRef = inject(DestroyRef);
 
     // Formulaire d'ajout d'un frais, la caisse est cochée par défaut
     adding = signal(false);
@@ -101,6 +102,7 @@ export class PurchaseOrderPage {
         this.costError.set(null);
         this.orderService
             .addCost(id, { kind: this.costKind(), amount, paidFromCash: this.costFromCash() })
+            .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe({
                 next: () => {
                     this.savingCost.set(false);
@@ -111,6 +113,46 @@ export class PurchaseOrderPage {
                 error: (err: HttpErrorResponse) => {
                     this.savingCost.set(false);
                     this.costError.set(err.error?.message ?? "Impossible d'ajouter le frais. Réessayez.");
+                },
+            });
+    }
+
+    // Une commande ne s'annule que tant que rien n'est arrivé et qu'aucun frais n'est noté
+    canCancel = computed(
+        () => this.isAdmin() && this.data()?.status === "PENDING" && (this.data()?.costs.length ?? 0) === 0,
+    );
+    cancelling = signal(false);
+    cancelError = signal<string | null>(null);
+
+    private cancelDialog = viewChild<ElementRef<HTMLDialogElement>>("cancelDialog");
+
+    askCancel() {
+        this.cancelError.set(null);
+        this.cancelDialog()?.nativeElement.showModal();
+    }
+
+    closeCancel() {
+        if (!this.cancelling()) this.cancelDialog()?.nativeElement.close();
+    }
+
+    cancelOrder() {
+        const id = this.id();
+        if (!id || this.cancelling()) return;
+        this.cancelling.set(true);
+        this.cancelError.set(null);
+        this.orderService
+            .cancelOrder(id)
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe({
+                next: () => {
+                    this.cancelling.set(false);
+                    this.cancelDialog()?.nativeElement.close();
+                    this.toast.show("Commande annulée.");
+                    this.order.reload();
+                },
+                error: (err: HttpErrorResponse) => {
+                    this.cancelling.set(false);
+                    this.cancelError.set(err.error?.message ?? "Impossible d'annuler la commande. Réessayez.");
                 },
             });
     }

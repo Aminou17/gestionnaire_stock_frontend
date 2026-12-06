@@ -30,6 +30,10 @@ export class PurchaseOrderService {
         return this.http.post<unknown>(`${API_URL}/purchase_orders/${id}/costs`, cost);
     }
 
+    cancelOrder(id: number) {
+        return this.http.post<unknown>(`${API_URL}/purchase_orders/${id}/cancel`, {});
+    }
+
     receiveOrder(id: number, reception: PurchaseReception) {
         return this.http.post<unknown>(`${API_URL}/purchase_orders/${id}/receive`, reception);
     }

@@ -208,7 +208,40 @@
                         Réceptionner la marchandise
                     </a>
                 }
+                @if (canCancel()) {
+                    <button
+                        type="button"
+                        class="btn btn-outline btn-block"
+                        (click)="askCancel()"
+                        appNeedsNetwork
+                    >
+                        Annuler la commande
+                    </button>
+                }
             </section>
         </aside>
     </div>
 }
+
+<dialog #cancelDialog aria-labelledby="cancel-title" (cancel)="cancelling() && $event.preventDefault()">
+    <form (submit)="$event.preventDefault(); cancelOrder()">
+        <h2 id="cancel-title">Annuler cette commande ?</h2>
+        <p class="muted">Rien n'est encore arrivé : la commande sera simplement fermée.</p>
+
+        @if (cancelError()) {
+            <div class="alert alert-error" role="alert">{{ cancelError() }}</div>
+        }
+
+        <div class="actions">
+            <button type="button" class="btn btn-outline" [disabled]="cancelling()" (click)="closeCancel()">
+                Garder la commande
+            </button>
+            <button type="submit" class="btn btn-danger" [disabled]="cancelling()" appNeedsNetwork>
+                @if (cancelling()) {
+                    <span class="spinner"></span>
+                }
+                Oui, annuler
+            </button>
+        </div>
+    </form>
+</dialog>

@@ -73,6 +73,7 @@ export class NewPurchaseOrder {
     search = signal("");
     searchFocused = signal(false);
     private searchTimer?: ReturnType<typeof setTimeout>;
+    private blurTimer?: ReturnType<typeof setTimeout>;
     showResults = computed(() => this.searchFocused() || this.search().trim().length > 0);
 
     products = rxResource({
@@ -110,7 +111,10 @@ export class NewPurchaseOrder {
     );
 
     constructor() {
-        this.destroyRef.onDestroy(() => clearTimeout(this.searchTimer));
+        this.destroyRef.onDestroy(() => {
+            clearTimeout(this.searchTimer);
+            clearTimeout(this.blurTimer);
+        });
 
         // Depuis les alertes ou la fiche produit : ?supplierId=2&items=5:12,7:3
         const params = inject(ActivatedRoute).snapshot.queryParamMap;
@@ -149,7 +153,8 @@ export class NewPurchaseOrder {
 
     // Le délai laisse passer le clic sur un résultat avant de replier la liste
     onSearchBlur() {
-        setTimeout(() => this.searchFocused.set(false), 150);
+        clearTimeout(this.blurTimer);
+        this.blurTimer = setTimeout(() => this.searchFocused.set(false), 150);
     }
 
     addProduct(product: Product, quantity?: number) {

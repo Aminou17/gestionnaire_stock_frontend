@@ -259,7 +259,7 @@ describe("Alerts", () => {
     it("should not show any cost", async () => {
         await render({ value: [tissu, pagne] });
 
-        expect(text()).not.toContain("Coût d'achat");
+        expect(text()).not.toContain("Prix de revient");
         expect(el.querySelector(".export")).toBeNull();
     });
 

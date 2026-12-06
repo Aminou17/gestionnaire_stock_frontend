@@ -86,4 +86,21 @@ describe("PurchaseOrderPage costs", () => {
         await render(false);
         expect(button("Ajouter un frais")).toBeUndefined();
     });
+
+    it("should offer to cancel only a pending order without costs", async () => {
+        await render(true, order({ status: "PENDING" }));
+        expect(button("Annuler la commande")).toBeDefined();
+        TestBed.resetTestingModule();
+
+        await render(true, order({ status: "PARTIAL" }));
+        expect(button("Annuler la commande")).toBeUndefined();
+        TestBed.resetTestingModule();
+
+        await render(true, order({ status: "PENDING", costs: [{ id: 1, kind: "TRANSPORT", amount: 500 } as never] }));
+        expect(button("Annuler la commande")).toBeUndefined();
+        TestBed.resetTestingModule();
+
+        await render(false, order({ status: "PENDING" }));
+        expect(button("Annuler la commande")).toBeUndefined();
+    });
 });
