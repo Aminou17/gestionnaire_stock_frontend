@@ -214,7 +214,9 @@ export class Dashboard {
                 link: "/sales/new",
             },
         ];
-        return { steps, doneCount: steps.filter((step) => step.done).length };
+        // Une étape faite disparaît de la liste au lieu d'être barrée
+        const remaining = steps.filter((step) => !step.done);
+        return { steps: remaining, doneCount: steps.length - remaining.length, total: steps.length };
     });
 
     // Ouvert sans internet : une seule explication, pas des erreurs partout. Des chiffres déjà

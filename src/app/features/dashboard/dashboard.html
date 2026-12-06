@@ -33,7 +33,7 @@
         <section class="start" aria-labelledby="start-title">
             <div class="start-head">
                 <h2 id="start-title">Pour bien démarrer</h2>
-                <span class="start-count">{{ start.doneCount }} sur {{ start.steps.length }}</span>
+                <span class="start-count">{{ start.doneCount }} sur {{ start.total }}</span>
             </div>
             <ol>
                 @for (step of start.steps; track step.label) {
