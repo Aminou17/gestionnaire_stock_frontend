@@ -64,12 +64,6 @@
                         </li>
                     }
                 </ul>
-                @if (isAdmin()) {
-                    <div class="total">
-                        <span class="muted">Valeur commandée</span>
-                        <strong>{{ orderedValue() | fcfa }}</strong>
-                    </div>
-                }
             </section>
 
             @if (isAdmin()) {
@@ -181,44 +175,40 @@
         </div>
 
         <aside class="side">
-            <section class="card summary">
-                <dl>
-                    <div>
-                        <dt>Statut</dt>
-                        <dd>
-                            <span class="badge" [class]="'badge ' + badges[order.status]">{{
-                                labels[order.status]
-                            }}</span>
-                        </dd>
+            <section class="hero">
+                <div class="hero-top">
+                    <span class="pill s-{{ order.status }}">{{ labels[order.status] }}</span>
+                    <span class="hero-date">{{ order.created_at | date: "d MMM y" }}</span>
+                </div>
+
+                @if (isAdmin()) {
+                    <div class="hero-amount">
+                        <strong>{{ orderedValue() | fcfa }}</strong>
+                        <span>Valeur commandée</span>
                     </div>
-                    <div>
-                        <dt>Fournisseur</dt>
-                        <dd>{{ order.supplier_name || "Sans fournisseur" }}</dd>
-                    </div>
-                    <div>
-                        <dt>Créée le</dt>
-                        <dd>
-                            {{ order.created_at | date: "d MMMM y" }}
-                            @if (order.user_name) {
-                                <small class="muted">par {{ order.user_name }}</small>
-                            }
-                        </dd>
-                    </div>
+                }
+
+                <div class="hero-meta">
+                    <span>{{ order.supplier_name || "Sans fournisseur" }}</span>
+                    @if (order.user_name) {
+                        <span>par {{ order.user_name }}</span>
+                    }
                     @if (order.closed_at) {
-                        <div>
-                            <dt>
-                                {{ order.status === "CANCELLED" ? "Annulée le" : "Terminée le" }}
-                            </dt>
-                            <dd>{{ order.closed_at | date: "d MMMM y" }}</dd>
-                        </div>
+                        <span>
+                            {{ order.status === "CANCELLED" ? "Annulée" : "Terminée" }} le
+                            {{ order.closed_at | date: "d MMM y" }}
+                        </span>
                     }
-                    @if (order.note) {
-                        <div class="note">
-                            <dt>Note</dt>
-                            <dd>{{ order.note }}</dd>
-                        </div>
-                    }
-                </dl>
+                </div>
+
+                <div class="progress" role="img" [attr.aria-label]="receivedPercent() + ' % reçu'">
+                    <i [style.width.%]="receivedPercent()"></i>
+                </div>
+                <small class="hero-progress">{{ receivedPercent() }} % reçu</small>
+
+                @if (order.note) {
+                    <p class="hero-note">{{ order.note }}</p>
+                }
 
                 @if (canReceive()) {
                     <a
@@ -233,7 +223,7 @@
                 @if (canCancel()) {
                     <button
                         type="button"
-                        class="btn btn-outline btn-block"
+                        class="btn btn-block hero-cancel"
                         (click)="askCancel()"
                         appNeedsNetwork
                     >

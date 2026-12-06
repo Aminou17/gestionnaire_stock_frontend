@@ -3,19 +3,44 @@
     padding: 40px 16px;
 }
 
-/* Quantité et prix sur leur propre ligne, pour laisser le nom respirer */
+/* Lignes à plat : nom et quantité sur une ligne, prix dessous */
+.line {
+    padding: 14px 0;
+    border: 0;
+    border-top: 1px solid var(--border);
+    border-radius: 0;
+    background: transparent;
+}
+
+.lines {
+    gap: 0;
+}
+
+.lines li:first-child {
+    border-top: 0;
+}
+
 .line .stepper {
-    flex: 1 1 100%;
-    justify-content: space-between;
-    height: 44px;
+    height: 40px;
+    background: var(--surface-hover);
+    border-color: transparent;
 }
 
 .line .stepper button {
-    width: 48px;
+    width: 40px;
 }
 
 .price {
+    display: flex;
     flex: 1 1 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.price .input {
+    width: 150px;
+    text-align: right;
 }
 
 .finish {
@@ -30,23 +55,14 @@
     height: 52px;
 }
 
-@media (min-width: 768px) {
-    .line .stepper {
-        flex: none;
-        justify-content: flex-start;
-        height: 32px;
-    }
-
-    .line .stepper button {
-        width: 34px;
-    }
-}
-
 .choice {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 8px;
+    gap: 4px;
     margin: 4px 0 12px;
+    padding: 4px;
+    border-radius: 14px;
+    background: var(--surface-hover);
 }
 
 .choice-btn {
@@ -54,11 +70,11 @@
     align-items: center;
     justify-content: center;
     gap: 6px;
-    min-height: 48px;
+    min-height: 44px;
     padding: 8px 10px;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    background: var(--surface);
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
     color: var(--text);
     font: inherit;
     font-weight: 600;
@@ -66,8 +82,8 @@
 }
 
 .choice-btn.on {
-    border-color: var(--primary);
-    background: var(--primary-soft);
+    background: var(--surface);
+    box-shadow: var(--shadow-card, 0 1px 3px rgb(0 0 0 / 0.12));
     color: var(--primary);
 }
 

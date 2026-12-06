@@ -192,6 +192,12 @@ export class PurchaseOrderPage {
     orderedValue = computed(() =>
         (this.data()?.items ?? []).reduce((sum, i) => sum + i.quantity * (i.unit_price ?? 0), 0),
     );
+    receivedPercent = computed(() => {
+        const items = this.data()?.items ?? [];
+        const wanted = items.reduce((sum, i) => sum + i.quantity, 0);
+        const got = items.reduce((sum, i) => sum + Math.min(i.received_quantity, i.quantity), 0);
+        return wanted > 0 ? Math.round((got / wanted) * 100) : 0;
+    });
     feesTotal = computed(() => (this.data()?.costs ?? []).reduce((sum, c) => sum + c.amount, 0));
 
     // Prix de revient d'une ligne reçue : valeur reçue et frais répartis, divisés par la quantité reçue

@@ -114,3 +114,134 @@ small {
         order: -1;
     }
 }
+
+/* Carte de tête, aux couleurs du menu */
+.hero {
+    display: grid;
+    gap: 14px;
+    padding: 20px;
+    border-radius: 20px;
+    background: linear-gradient(
+        140deg,
+        var(--sidebar-bg),
+        color-mix(in srgb, var(--primary) 38%, var(--sidebar-bg))
+    );
+    color: var(--sidebar-text-strong);
+    box-shadow: var(--shadow-menu);
+}
+
+.hero-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.14);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+}
+
+.pill::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--warning);
+}
+
+.pill.s-RECEIVED::before {
+    background: var(--success);
+}
+
+.pill.s-CANCELLED::before {
+    background: var(--text-muted);
+}
+
+.hero-date,
+.hero-meta,
+.hero-progress,
+.hero-amount span {
+    color: var(--sidebar-sub);
+    font-size: var(--fs-small);
+}
+
+.hero-amount {
+    display: grid;
+    gap: 2px;
+}
+
+.hero-amount strong {
+    font-size: 2rem;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+
+.hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+}
+
+.progress {
+    height: 8px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.16);
+}
+
+.progress i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--success);
+    transition: width 0.3s;
+}
+
+.hero-progress {
+    margin-top: -8px;
+}
+
+.hero-note {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgb(255 255 255 / 0.08);
+    font-size: var(--fs-small);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.hero-cancel {
+    border: 1px solid rgb(255 255 255 / 0.25);
+    background: transparent;
+    color: var(--sidebar-text-strong);
+}
+
+/* Lignes à plat, sans cadres imbriqués */
+.line {
+    padding: 12px 0;
+    border: 0;
+    border-top: 1px solid var(--border);
+    border-radius: 0;
+    background: transparent;
+}
+
+.lines {
+    gap: 0;
+}
+
+.lines li:first-child {
+    border-top: 0;
+}
+
+.total {
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+}
