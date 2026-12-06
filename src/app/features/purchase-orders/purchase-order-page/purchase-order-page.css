@@ -273,3 +273,22 @@ small {
 .product-link:hover {
     color: var(--primary);
 }
+
+/* Page plus large et carte bleue plus large : les infos tiennent sur une ligne */
+:host {
+    max-width: 1280px;
+}
+
+.layout {
+    grid-template-columns: minmax(0, 1fr) 420px;
+}
+
+.hero-meta {
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+}
+
+@media (max-width: 1023px) {
+    .layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
