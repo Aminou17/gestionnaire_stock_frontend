@@ -77,10 +77,11 @@
                 }
             </div>
 
-            <button type="button" class="btn btn-outline new-product" (click)="newProduct()">
-                <app-icon name="plus" [size]="16" />
-                <span>Créer un nouveau produit</span>
-            </button>
+            <div class="add-row">
+                <button type="button" class="add-link" (click)="newProduct()">
+                    <app-icon name="plus" [size]="14" /> Nouveau produit
+                </button>
+            </div>
 
             @if (unknownCode(); as code) {
                 <div class="unknown" role="status">
@@ -102,6 +103,11 @@
                             ><app-icon name="alert" [size]="16"
                         /></span>
                         À réapprovisionner
+                        @if (suggestionList().length > 1) {
+                            <button type="button" class="add-link" (click)="addAllSuggestions()">
+                                Tout ajouter
+                            </button>
+                        }
                     </p>
                     <ul class="suggest-list">
                         @for (product of suggestionList(); track product.id) {
@@ -210,6 +216,16 @@
                                     </span>
                                 </label>
                             </div>
+                            @if (priceOf(line) !== null) {
+                                <p class="line-total">
+                                    @if (changed(line); as last) {
+                                        <span class="muted">Dernier prix : {{ last | fcfa }}</span>
+                                    }
+                                    <span
+                                        >Total <strong>{{ amount(line) | fcfa }}</strong></span
+                                    >
+                                </p>
+                            }
                         </li>
                     }
                 </ul>
@@ -221,25 +237,98 @@
 
     <aside class="side">
         <section class="card block supplier-card">
-            <label class="field">
-                <span>Fournisseur <small class="muted">(facultatif)</small></span>
-                <select
-                    class="input"
-                    [value]="supplierId() ?? ''"
-                    (change)="
-                        supplierId.set(
-                            $any($event.target).value ? +$any($event.target).value : null
-                        )
-                    "
-                >
-                    <option value="">Sans fournisseur</option>
-                    @for (s of supplierList(); track s.id) {
-                        <option [value]="s.id" [selected]="supplierId() === s.id">
-                            {{ s.name }}
-                        </option>
+            <div class="field">
+                <div class="field-head">
+                    <label for="order-supplier">
+                        Fournisseur <small class="muted">(facultatif)</small>
+                    </label>
+                    @if (!addingSupplier()) {
+                        <button type="button" class="add-link" (click)="openSupplierForm()">
+                            <app-icon name="plus" [size]="14" /> Nouveau fournisseur
+                        </button>
                     }
-                </select>
-            </label>
+                </div>
+                @if (!addingSupplier()) {
+                    <select
+                        id="order-supplier"
+                        class="input"
+                        [value]="supplierId() ?? ''"
+                        (change)="
+                            supplierId.set(
+                                $any($event.target).value ? +$any($event.target).value : null
+                            )
+                        "
+                    >
+                        <option value="">Sans fournisseur</option>
+                        @for (s of supplierList(); track s.id) {
+                            <option [value]="s.id" [selected]="supplierId() === s.id">
+                                {{ s.name }}
+                            </option>
+                        }
+                    </select>
+                }
+            </div>
+
+            @if (addingSupplier()) {
+                <div
+                    class="new-box"
+                    role="group"
+                    aria-label="Nouveau fournisseur"
+                    (keydown.enter)="$event.preventDefault(); addSupplier()"
+                >
+                    <div class="new-box-head">
+                        <strong>Nouveau fournisseur</strong>
+                        <button
+                            type="button"
+                            class="new-box-close"
+                            aria-label="Annuler, revenir à la liste"
+                            [disabled]="savingSupplier()"
+                            (click)="cancelSupplier()"
+                        >
+                            <app-icon name="close" [size]="16" />
+                        </button>
+                    </div>
+                    @if (supplierError()) {
+                        <div class="alert alert-error" role="alert">{{ supplierError() }}</div>
+                    }
+                    <label class="field">
+                        <span>Nom du fournisseur</span>
+                        <input
+                            id="new-supplier-name"
+                            class="input"
+                            type="text"
+                            maxlength="100"
+                            autocomplete="off"
+                            placeholder="Ex: Tissus du Faso"
+                            [value]="supplierName()"
+                            (input)="supplierName.set($any($event.target).value)"
+                        />
+                    </label>
+                    <label class="field">
+                        <span>Téléphone</span>
+                        <input
+                            class="input"
+                            type="tel"
+                            maxlength="50"
+                            autocomplete="off"
+                            placeholder="Facultatif"
+                            [value]="supplierPhone()"
+                            (input)="supplierPhone.set($any($event.target).value)"
+                        />
+                    </label>
+                    <button
+                        type="button"
+                        class="btn btn-primary"
+                        [disabled]="savingSupplier()"
+                        (click)="addSupplier()"
+                    >
+                        @if (savingSupplier()) {
+                            <span class="spinner"></span>
+                        }
+                        Ajouter le fournisseur
+                    </button>
+                </div>
+            }
             <label class="field">
                 <span>Note <small class="muted">(facultatif)</small></span>
                 <input

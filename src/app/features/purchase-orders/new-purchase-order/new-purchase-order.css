@@ -221,8 +221,94 @@ select.input {
     color: var(--primary);
 }
 
-.new-product {
+.add-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 4px;
+}
+
+.suggest-title .add-link {
+    margin-left: auto;
+}
+
+.line-total {
+    display: flex;
+    flex: 1 1 100%;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0;
+    font-size: var(--fs-small);
+}
+
+.field-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.field-head label,
+.field > span:first-child {
+    color: var(--text);
+    font-weight: var(--fw-semibold);
+}
+
+.add-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 32px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--primary-text);
+    font: inherit;
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+    cursor: pointer;
+}
+
+.add-link:hover {
+    text-decoration: underline;
+}
+
+.new-box {
+    display: grid;
+    gap: 12px;
+    padding: 16px;
+    border: 2px solid var(--primary);
+    border-radius: 12px;
+    background: var(--primary-soft);
+}
+
+.new-box-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.new-box-head strong {
+    color: var(--primary-text);
+}
+
+.new-box-close {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    margin: -4px -4px -4px 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--primary-text);
+    cursor: pointer;
+}
+
+.new-box .input {
+    background: var(--surface);
+}
+
+.new-box .btn {
     width: 100%;
-    margin-top: 12px;
-    gap: 6px;
 }

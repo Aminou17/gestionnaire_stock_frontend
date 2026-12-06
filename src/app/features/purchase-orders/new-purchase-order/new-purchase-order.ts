@@ -72,6 +72,13 @@ export class NewPurchaseOrder {
     private productForm = viewChild.required(ProductForm);
     error = signal<string | null>(null);
 
+    // Panneau « Nouveau fournisseur », comme sur la fiche produit
+    addingSupplier = signal(false);
+    savingSupplier = signal(false);
+    supplierError = signal<string | null>(null);
+    supplierName = signal("");
+    supplierPhone = signal("");
+
     suppliers = rxResource({ stream: () => this.supplierService.getSuppliers() });
     supplierList = computed(() => (this.suppliers.hasValue() ? this.suppliers.value() : []));
 
@@ -243,6 +250,67 @@ export class NewPurchaseOrder {
             });
     }
 
+    // Ajoute d'un coup tous les produits à réapprovisionner
+    addAllSuggestions() {
+        this.suggestionList().forEach((product) => this.addProduct(product));
+    }
+
+    openSupplierForm() {
+        this.supplierName.set("");
+        this.supplierPhone.set("");
+        this.supplierError.set(null);
+        this.addingSupplier.set(true);
+        setTimeout(() => document.getElementById("new-supplier-name")?.focus());
+    }
+
+    cancelSupplier() {
+        if (this.savingSupplier()) return;
+        this.addingSupplier.set(false);
+    }
+
+    addSupplier() {
+        if (this.savingSupplier()) return;
+        const name = this.supplierName().trim();
+        if (!name) {
+            this.supplierError.set("Le nom est obligatoire.");
+            return;
+        }
+
+        // Déjà dans la liste : on le choisit au lieu de créer un doublon
+        const existing = this.supplierList().find(
+            (s) => s.name.toLowerCase() === name.toLowerCase(),
+        );
+        if (existing) {
+            this.supplierId.set(existing.id);
+            this.addingSupplier.set(false);
+            return;
+        }
+
+        this.savingSupplier.set(true);
+        this.supplierError.set(null);
+        this.supplierService
+            .createSupplier({ name, telephone: this.supplierPhone().trim() || null })
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe({
+                next: (supplier) => {
+                    this.savingSupplier.set(false);
+                    this.addingSupplier.set(false);
+                    if (this.suppliers.hasValue()) {
+                        this.suppliers.update((list) => [...(list ?? []), supplier]);
+                    } else {
+                        this.suppliers.reload();
+                    }
+                    this.supplierId.set(supplier.id);
+                },
+                error: (err: HttpErrorResponse) => {
+                    this.savingSupplier.set(false);
+                    this.supplierError.set(
+                        err.error?.message ?? "Impossible d'ajouter le fournisseur.",
+                    );
+                },
+            });
+    }
+
     remove(id: number) {
         this.lines.update((lines) => lines.filter((line) => line.product.id !== id));
     }
@@ -278,6 +346,13 @@ export class NewPurchaseOrder {
 
     priceOf(line: Line): number | null {
         return readPrice(line.price);
+    }
+
+    // Ancien prix d'achat du produit, seulement s'il diffère de celui saisi
+    changed(line: Line): number | null {
+        const last = Number(line.product.purchase_price) || 0;
+        const price = this.priceOf(line);
+        return last > 0 && price !== null && price !== last ? last : null;
     }
 
     amount(line: Line) {

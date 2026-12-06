@@ -468,7 +468,7 @@ app-page-header {
     background: transparent;
     color: var(--text);
     font: inherit;
-    text-align: right;
+    text-align: left;
 }
 
 .money span {
