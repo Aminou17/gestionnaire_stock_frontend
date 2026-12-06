@@ -192,18 +192,26 @@
                     </div>
                 }
 
-                <div class="hero-meta">
-                    <span>{{ order.supplier_name || "Sans fournisseur" }}</span>
+                <dl class="hero-meta">
+                    <div>
+                        <dt>Fournisseur</dt>
+                        <dd>{{ order.supplier_name || "Sans fournisseur" }}</dd>
+                    </div>
                     @if (order.user_name) {
-                        <span>par {{ order.user_name }}</span>
+                        <div>
+                            <dt>Créée par</dt>
+                            <dd>{{ order.user_name }}</dd>
+                        </div>
                     }
                     @if (order.closed_at) {
-                        <span>
-                            {{ order.status === "CANCELLED" ? "Annulée" : "Terminée" }} le
-                            {{ order.closed_at | date: "d MMM y" }}
-                        </span>
+                        <div>
+                            <dt>
+                                {{ order.status === "CANCELLED" ? "Annulée le" : "Terminée le" }}
+                            </dt>
+                            <dd>{{ order.closed_at | date: "d MMM y" }}</dd>
+                        </div>
                     }
-                </div>
+                </dl>
 
                 <div class="progress" role="img" [attr.aria-label]="receivedPercent() + ' % reçu'">
                     <i [style.width.%]="receivedPercent()"></i>

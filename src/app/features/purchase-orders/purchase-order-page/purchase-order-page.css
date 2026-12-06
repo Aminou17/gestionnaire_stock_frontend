@@ -165,7 +165,7 @@ small {
 }
 
 .hero-date,
-.hero-meta,
+.hero-meta dt,
 .hero-progress,
 .hero-amount span {
     color: var(--sidebar-sub);
@@ -184,9 +184,23 @@ small {
 }
 
 .hero-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 14px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding-top: 14px;
+    border-top: 1px solid rgb(255 255 255 / 0.12);
+}
+
+.hero-meta dt {
+    font-size: var(--fs-small);
+}
+
+.hero-meta dd {
+    margin: 2px 0 0;
+    color: var(--sidebar-text-strong);
+    font-weight: 600;
+    overflow-wrap: anywhere;
 }
 
 .progress {
