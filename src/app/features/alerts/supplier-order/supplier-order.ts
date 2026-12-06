@@ -131,6 +131,14 @@ export class SupplierOrder {
         return toWhatsAppLink(phone, this.shopService.defaultCountryCode(), this.message());
     });
 
+    // Même sélection, transformée en vraie commande à suivre jusqu'à l'arrivée
+    orderQuery = computed(() => ({
+        supplierId: this.id(),
+        items: this.chosen()
+            .map((row) => `${row.alert.id}:${plainQuantity(row.quantity).replace(",", ".")}`)
+            .join(","),
+    }));
+
     copied = signal(false);
     orderBusy = signal(false);
     error = signal<string | null>(null);

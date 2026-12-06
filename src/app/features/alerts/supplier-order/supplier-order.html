@@ -165,6 +165,16 @@
                 </p>
             }
             <div class="actions-row">
+                @if (chosen().length > 0) {
+                    <a
+                        class="btn btn-outline create-order"
+                        routerLink="/purchase-orders/new"
+                        [queryParams]="orderQuery()"
+                    >
+                        <app-icon name="truck" [size]="16" />
+                        Créer la commande
+                    </a>
+                }
                 <button type="button" class="btn btn-outline copy" (click)="copy()">
                     <app-icon [name]="copied() ? 'check' : 'copy'" [size]="16" />
                     {{ copied() ? "Copié" : "Copier le texte" }}

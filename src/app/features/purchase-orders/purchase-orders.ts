@@ -1,6 +1,6 @@
 import { Component, computed, inject, linkedSignal, signal } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
-import { Router } from "@angular/router";
+import { Router, RouterLink } from "@angular/router";
 
 import { AuthService } from "../../core/auth/auth.service";
 import { NetworkService } from "../../core/offline/network.service";
@@ -16,6 +16,7 @@ import { PageHeader } from "../../layout/page-header/page-header";
 import { EmptyState } from "../../shared/empty-state/empty-state";
 import { Icon } from "../../shared/icon/icon";
 import { OfflineEmpty } from "../../shared/offline-empty/offline-empty";
+import { NeedsNetwork } from "../../shared/needs-network/needs-network";
 import { Pagination, storedPageSize } from "../../shared/pagination/pagination";
 import { FcfaPipe } from "../../shared/pipes/fcfa.pipe";
 import { ShopDatePipe } from "../../shared/pipes/shop-date.pipe";
@@ -24,7 +25,7 @@ type Filter = PurchaseOrderStatus | "ALL";
 
 @Component({
     selector: "app-purchase-orders",
-    imports: [PageHeader, Icon, EmptyState, Pagination, OfflineEmpty, FcfaPipe, ShopDatePipe],
+    imports: [RouterLink, NeedsNetwork, PageHeader, Icon, EmptyState, Pagination, OfflineEmpty, FcfaPipe, ShopDatePipe],
     templateUrl: "./purchase-orders.html",
     styleUrl: "./purchase-orders.css",
 })

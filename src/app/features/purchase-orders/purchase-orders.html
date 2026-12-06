@@ -1,4 +1,11 @@
-<app-page-header title="Commandes fournisseur" section="Plus d'outils" />
+<app-page-header title="Commandes fournisseur" section="Plus d'outils">
+    @if (isAdmin()) {
+        <a routerLink="/purchase-orders/new" class="btn btn-primary" appNeedsNetwork>
+            <app-icon name="plus" [size]="18" />
+            Nouvelle commande
+        </a>
+    }
+</app-page-header>
 
 <section class="card list-card">
     <div class="toolbar">
@@ -38,7 +45,7 @@
             [title]="filter() === 'ALL' ? 'Aucune commande pour le moment' : 'Aucune commande ici'"
             [text]="
                 filter() === 'ALL' && isAdmin()
-                    ? 'Créez une commande depuis les alertes de stock ou la fiche d\'un produit.'
+                    ? 'Créez une commande ici, depuis les alertes de stock ou la fiche d\'un produit.'
                     : ''
             "
         />

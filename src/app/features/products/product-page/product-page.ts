@@ -178,6 +178,7 @@ export class ProductPage {
     // Menu des trois points : la photo ne peut être retirée que si elle existe
     menuItems = computed<ActionItem[]>(() => [
         { id: "adjust", label: "Ajuster le stock", icon: "movements" },
+        { id: "order", label: "Commander ce produit", icon: "truck" },
         ...(this.data()?.image
             ? [{ id: "photo", label: "Retirer la photo", icon: "image" } as ActionItem]
             : []),
@@ -186,6 +187,7 @@ export class ProductPage {
 
     onPick(id: string) {
         if (id === "adjust") this.adjust();
+        else if (id === "order") this.orderProduct();
         else if (id === "edit") this.edit();
         else if (id === "photo") this.removePhoto();
         else if (id === "delete") this.askDelete();
@@ -209,6 +211,19 @@ export class ProductPage {
     addStock() {
         this.router.navigate(["/stock-entries/new"], {
             queryParams: { productId: this.id() },
+            state: { backTo: this.router.url, backLabel: "Produit" },
+        });
+    }
+
+    // Nouvelle commande avec ce produit et son fournisseur déjà choisis
+    orderProduct() {
+        const product = this.data();
+        if (!product) return;
+        this.router.navigate(["/purchase-orders/new"], {
+            queryParams: {
+                items: String(product.id),
+                ...(product.supplier_id ? { supplierId: product.supplier_id } : {}),
+            },
             state: { backTo: this.router.url, backLabel: "Produit" },
         });
     }

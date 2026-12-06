@@ -1,0 +1,145 @@
+<app-page-header
+    title="Nouvelle commande"
+    section="Plus d'outils"
+    [back]="back.link"
+    [backLabel]="back.label"
+/>
+
+<section class="card block">
+    <label class="field">
+        <span>Fournisseur <small class="muted">(facultatif)</small></span>
+        <select
+            class="input"
+            aria-label="Fournisseur"
+            [value]="supplierId() ?? ''"
+            (change)="supplierId.set($any($event.target).value ? +$any($event.target).value : null)"
+        >
+            <option value="">Sans fournisseur</option>
+            @for (s of supplierList(); track s.id) {
+                <option [value]="s.id" [selected]="supplierId() === s.id">{{ s.name }}</option>
+            }
+        </select>
+    </label>
+</section>
+
+<section class="card block">
+    <h2>Produits commandés</h2>
+
+    <div class="search">
+        <app-icon name="search" [size]="18" />
+        <input
+            class="input"
+            type="search"
+            placeholder="Chercher un produit à ajouter…"
+            aria-label="Ajouter un produit"
+            autocomplete="off"
+            [value]="search()"
+            (focus)="searchFocused.set(true)"
+            (blur)="onSearchBlur()"
+            (input)="onSearch($any($event.target).value)"
+        />
+    </div>
+
+    @if (showResults()) {
+        <ul class="results" role="listbox" aria-label="Produits trouvés">
+            @for (product of results(); track product.id) {
+                <li>
+                    <button type="button" class="result" (click)="addProduct(product)">
+                        <span class="thumb" aria-hidden="true">{{ initials(product.name) }}</span>
+                        <span class="result-name">{{ product.name }}</span>
+                        <app-icon name="plus" [size]="16" />
+                    </button>
+                </li>
+            } @empty {
+                @if (!products.isLoading()) {
+                    <li class="no-result muted">Aucun produit à ajouter.</li>
+                }
+            }
+        </ul>
+    }
+
+    @if (lines().length === 0) {
+        <p class="muted hint">Ajoutez les produits que vous commandez au fournisseur.</p>
+    } @else {
+        <ul class="lines">
+            @for (line of lines(); track line.product.id) {
+                <li>
+                    <div class="line-head">
+                        <strong class="line-name">{{ line.product.name }}</strong>
+                        <button
+                            type="button"
+                            class="remove"
+                            [attr.aria-label]="'Retirer ' + line.product.name"
+                            (click)="remove(line.product.id)"
+                        >
+                            <app-icon name="close" [size]="16" />
+                        </button>
+                    </div>
+                    <div class="line-fields">
+                        <label class="field">
+                            <span>Quantité @if (measured(line)) { ({{ unitOf(line) }}) }</span>
+                            <input
+                                #qty
+                                class="input"
+                                type="text"
+                                autocomplete="off"
+                                [attr.inputmode]="measured(line) ? 'decimal' : 'numeric'"
+                                [value]="plain(line.quantity)"
+                                [attr.aria-label]="'Quantité de ' + line.product.name"
+                                (change)="setQuantity(line, qty.value, qty)"
+                            />
+                        </label>
+                        <label class="field">
+                            <span>Prix d'achat @if (measured(line)) { (F / {{ unitOf(line) }}) } @else { (F) }</span>
+                            <input
+                                #price
+                                class="input"
+                                type="text"
+                                inputmode="decimal"
+                                autocomplete="off"
+                                placeholder="0"
+                                [value]="line.price"
+                                [attr.aria-label]="'Prix d\'achat de ' + line.product.name"
+                                (input)="setPrice(line, price.value)"
+                            />
+                        </label>
+                        <p class="line-total">{{ amount(line) | fcfa }}</p>
+                    </div>
+                </li>
+            }
+        </ul>
+
+        <p class="total">
+            <span>Total</span>
+            <strong>{{ total() | fcfa }}</strong>
+        </p>
+    }
+</section>
+
+<section class="card block">
+    <label class="field">
+        <span>Note <small class="muted">(facultatif)</small></span>
+        <input
+            class="input"
+            type="text"
+            maxlength="200"
+            autocomplete="off"
+            placeholder="Ex : livraison prévue vendredi"
+            [value]="note()"
+            (input)="note.set($any($event.target).value)"
+        />
+    </label>
+</section>
+
+@if (error()) {
+    <div class="alert alert-error" role="alert">{{ error() }}</div>
+}
+
+<div class="actions">
+    <button type="button" class="btn btn-primary" [disabled]="!canSave()" (click)="save()">
+        {{ saving() ? "Enregistrement…" : "Enregistrer la commande" }}
+    </button>
+    @if (lines().length > 0 && !canSave() && !saving()) {
+        <p class="muted hint">Indiquez le prix d'achat de chaque produit.</p>
+    }
+</div>

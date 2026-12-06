@@ -301,6 +301,15 @@ export const routes: Routes = [
                     ),
             },
             {
+                path: "purchase-orders/new",
+                title: "Nouvelle commande",
+                canActivate: [adminGuard],
+                loadComponent: () =>
+                    import("./features/purchase-orders/new-purchase-order/new-purchase-order").then(
+                        (m) => m.NewPurchaseOrder,
+                    ),
+            },
+            {
                 path: "purchase-orders/:id",
                 title: "Commande fournisseur",
                 loadComponent: () =>

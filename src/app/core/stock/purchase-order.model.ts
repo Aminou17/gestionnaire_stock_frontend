@@ -50,6 +50,12 @@ export interface PurchaseOrder extends Omit<PurchaseOrderSummary, "products_coun
     costs: PurchaseOrderCost[];
 }
 
+export interface NewPurchaseOrder {
+    supplierId: number | null;
+    note: string | null;
+    items: { productId: number; quantity: number; unitPrice: number }[];
+}
+
 export interface PurchaseOrderFilters {
     status: PurchaseOrderStatus | null;
     page: number;
