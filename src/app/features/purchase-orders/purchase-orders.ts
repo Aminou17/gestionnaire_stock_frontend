@@ -57,6 +57,8 @@ export class PurchaseOrders {
     ];
 
     filter = signal<Filter>("ALL");
+    menuOpen = signal(false);
+    currentLabel = computed(() => this.filters.find((f) => f.id === this.filter())?.label ?? "");
     page = signal(1);
     pageSize = storedPageSize("purchase-orders");
 
@@ -80,6 +82,7 @@ export class PurchaseOrders {
 
     selectFilter(filter: Filter) {
         this.filter.set(filter);
+        this.menuOpen.set(false);
         this.page.set(1);
     }
 

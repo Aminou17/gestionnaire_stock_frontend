@@ -9,17 +9,40 @@
 
 <section class="card list-card">
     <div class="toolbar">
-        <div class="chips" role="group" aria-label="Afficher">
-            @for (item of filters; track item.id) {
-                <button
-                    type="button"
-                    class="chip"
-                    [class.selected]="filter() === item.id"
-                    [attr.aria-pressed]="filter() === item.id"
-                    (click)="selectFilter(item.id)"
-                >
-                    {{ item.label }}
-                </button>
+        <div class="filter">
+            <button
+                type="button"
+                class="filter-btn"
+                [class.active]="filter() !== 'ALL'"
+                aria-haspopup="listbox"
+                [attr.aria-expanded]="menuOpen()"
+                (click)="menuOpen.set(!menuOpen())"
+            >
+                <app-icon name="filter" [size]="18" />
+                <span>{{ filter() === "ALL" ? "Filtre" : currentLabel() }}</span>
+                <app-icon name="chevron-down" [size]="16" />
+            </button>
+            @if (menuOpen()) {
+                <div class="backdrop" (click)="menuOpen.set(false)"></div>
+                <ul class="menu" role="listbox" aria-label="Afficher">
+                    @for (item of filters; track item.id) {
+                        <li>
+                            <button
+                                type="button"
+                                class="option"
+                                role="option"
+                                [class.selected]="filter() === item.id"
+                                [attr.aria-selected]="filter() === item.id"
+                                (click)="selectFilter(item.id)"
+                            >
+                                <span>{{ item.label }}</span>
+                                @if (filter() === item.id) {
+                                    <app-icon name="check" [size]="16" />
+                                }
+                            </button>
+                        </li>
+                    }
+                </ul>
             }
         </div>
     </div>

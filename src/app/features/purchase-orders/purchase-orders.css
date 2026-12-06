@@ -20,22 +20,19 @@ app-page-header {
     border-bottom: 1px solid var(--border);
 }
 
-/* Les puces défilent sur un petit écran plutôt que de passer à la ligne */
-.chips {
-    display: flex;
-    gap: 8px;
-    overflow-x: auto;
-    scrollbar-width: none;
-    /* Fondu à droite : indique qu'il reste des puces à découvrir */
-    mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+.filter {
+    position: relative;
+    display: inline-block;
 }
 
-.chip {
-    flex-shrink: 0;
-    height: 36px;
-    padding: 0 12px;
+.filter-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 14px;
     border: 1px solid var(--border);
-    border-radius: 999px;
+    border-radius: 12px;
     background: var(--surface);
     color: var(--text);
     font: inherit;
@@ -44,13 +41,62 @@ app-page-header {
     cursor: pointer;
 }
 
-.chip.selected {
-    background: var(--primary-soft);
+.filter-btn.active {
     border-color: var(--primary);
+    background: var(--primary-soft);
     color: var(--primary-text);
 }
 
-.chip:focus-visible,
+.backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+}
+
+.menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 21;
+    min-width: 220px;
+    margin: 0;
+    padding: 6px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 14%);
+    list-style: none;
+}
+
+.option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.option:hover {
+    background: var(--bg);
+}
+
+.option.selected {
+    background: var(--primary-soft);
+    color: var(--primary-text);
+    font-weight: var(--fw-semibold);
+}
+
+.filter-btn:focus-visible,
+.option:focus-visible,
 .name:focus-visible {
     outline: 2px solid var(--primary);
     outline-offset: 2px;
