@@ -82,18 +82,8 @@ app-page-header {
     color: var(--icon-color);
 }
 
-.start li.done .step-icon {
-    background: var(--success-soft, var(--icon-bg));
-    color: var(--success);
-}
-
 .step-label {
     flex: 1;
-}
-
-.start li.done .step-label {
-    color: var(--text-muted);
-    text-decoration: line-through;
 }
 
 .start .btn {

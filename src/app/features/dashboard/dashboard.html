@@ -37,14 +37,12 @@
             </div>
             <ol>
                 @for (step of start.steps; track step.label) {
-                    <li [class.done]="step.done">
+                    <li>
                         <span class="step-icon"
-                            ><app-icon [name]="step.done ? 'check' : step.icon" [size]="16"
+                            ><app-icon [name]="step.icon" [size]="16"
                         /></span>
                         <span class="step-label">{{ step.label }}</span>
-                        @if (!step.done) {
-                            <a class="btn btn-outline btn-sm" [routerLink]="step.link">Commencer</a>
-                        }
+                        <a class="btn btn-outline btn-sm" [routerLink]="step.link">Commencer</a>
                     </li>
                 }
             </ol>
