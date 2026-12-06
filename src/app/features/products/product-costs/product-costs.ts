@@ -1,14 +1,11 @@
-import { HttpClient } from "@angular/common/http";
-import { Component, computed, inject, input } from "@angular/core";
-import { rxResource } from "@angular/core/rxjs-interop";
+import { Component, ResourceRef, computed, input } from "@angular/core";
 
-import { API_URL } from "../../../core/api.config";
 import { FormatPricePipe } from "../../../shared/quantity/format-price.pipe";
 import { QuantityPipe } from "../../../shared/quantity/quantity.pipe";
 import { ShopDatePipe } from "../../../shared/pipes/shop-date.pipe";
 import { Unit } from "../../../shared/quantity/quantity";
 
-interface CostLine {
+export interface CostLine {
     order_id: number;
     received_at: string;
     quantity: number;
@@ -17,7 +14,7 @@ interface CostLine {
     fees: number;
 }
 
-// Prix d'achat et prix de revient de chaque commande reçue, sur la fiche du produit (administrateur)
+// Historique des achats d'un produit, replié par défaut, sur la fiche (administrateur)
 @Component({
     selector: "app-product-costs",
     imports: [FormatPricePipe, QuantityPipe, ShopDatePipe],
@@ -25,19 +22,10 @@ interface CostLine {
     styleUrl: "./product-costs.css",
 })
 export class ProductCosts {
-    private http = inject(HttpClient);
-
-    productId = input.required<number>();
     unit = input.required<Unit>();
     purchaseSize = input.required<number>();
-    // Revient moyen actuel, tel que la fiche le calcule
-    current = input<number | null>(null);
-    purchase = input<number | null>(null);
+    // Chargé par la fiche, qui s'en sert aussi pour son alerte
+    costs = input.required<ResourceRef<CostLine[] | undefined>>();
 
-    costs = rxResource({
-        params: () => this.productId(),
-        stream: ({ params }) => this.http.get<CostLine[]>(`${API_URL}/products/${params}/costs`),
-    });
-
-    list = computed(() => (this.costs.hasValue() ? this.costs.value() : []));
+    list = computed(() => (this.costs().hasValue() ? this.costs().value() : []));
 }

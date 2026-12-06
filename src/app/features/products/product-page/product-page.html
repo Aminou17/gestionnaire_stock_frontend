@@ -43,27 +43,26 @@
                             *ngTemplateOutlet="photoView; context: { $implicit: product }"
                         />
                     </button>
+                } @else if (auth.isAdmin()) {
+                    <label class="photo av-{{ tone(product.category_name) }}" appNeedsNetwork>
+                        <ng-container
+                            *ngTemplateOutlet="photoView; context: { $implicit: product }"
+                        />
+                        <input
+                            type="file"
+                            accept="image/png,image/jpeg"
+                            class="sr-only"
+                            aria-label="Ajouter une photo"
+                            [disabled]="photoSaving()"
+                            (change)="pickPhoto($event)"
+                        />
+                    </label>
                 } @else {
                     <span class="photo av-{{ tone(product.category_name) }}">
                         <ng-container
                             *ngTemplateOutlet="photoView; context: { $implicit: product }"
                         />
                     </span>
-                }
-                @if (auth.isAdmin()) {
-                    <label class="photo-badge" [class.busy]="photoSaving()" appNeedsNetwork>
-                        <app-icon name="camera" [size]="14" />
-                        <input
-                            type="file"
-                            accept="image/png,image/jpeg"
-                            class="sr-only"
-                            [attr.aria-label]="
-                                product.image ? 'Changer la photo' : 'Ajouter une photo'
-                            "
-                            [disabled]="photoSaving()"
-                            (change)="pickPhoto($event)"
-                        />
-                    </label>
                 }
             </div>
             <div class="identity-text">
@@ -109,7 +108,11 @@
                 </div>
                 @if (gauge(); as gauge) {
                     <div class="gauge" aria-hidden="true">
-                        <span class="gauge-fill" [style.width.%]="gauge.percent"></span>
+                        <span
+                            class="gauge-fill"
+                            [class.near]="gauge.near"
+                            [style.width.%]="gauge.percent"
+                        ></span>
                         <span class="gauge-mark"></span>
                     </div>
                 }
@@ -122,44 +125,54 @@
             </div>
 
             @if (auth.isAdmin()) {
-                <!-- Avec des frais de commande, le prix de revient prend la place du prix d'achat, qui passe dessous -->
-                @if (unitCost() !== product.purchase_price) {
-                    <div class="tile small">
-                        <span class="kpi-label">Prix de revient</span>
-                        <strong class="kpi-small">{{
-                            unitCost() ?? 0 | formatPrice: product.unit : product.purchase_size
-                        }}</strong>
-                        <span class="kpi-note"
-                            >Achat
-                            {{
-                                product.purchase_price ?? 0
-                                    | formatPrice: product.unit : product.purchase_size
-                            }}
-                            + frais</span
-                        >
-                    </div>
-                } @else {
-                    <div class="tile small">
-                        <span class="kpi-label">Prix d'achat</span>
-                        <strong class="kpi-small">{{
-                            product.purchase_price ?? 0
-                                | formatPrice: product.unit : product.purchase_size
-                        }}</strong>
-                    </div>
-                }
                 @if (margin(); as margin) {
-                    <div class="tile small">
-                        <span class="kpi-label">Marge</span>
-                        <strong class="kpi-small"
+                    <div class="tile profit" [class.loss]="margin.amount < 0">
+                        <span class="kpi-label">Bénéfice</span>
+                        <strong class="kpi-value"
                             >{{ margin.amount > 0 ? "+" : "" }}{{ margin.amount | fcfa }}
                             <span class="percent"
                                 >{{ margin.per }}{{ margin.percent }} %</span
                             ></strong
                         >
+                        <span class="kpi-note">
+                            Prix de revient
+                            {{
+                                unitCost() ?? 0 | formatPrice: product.unit : product.purchase_size
+                            }}
+                            @if (unitCost() !== product.purchase_price) {
+                                (achat
+                                {{
+                                    product.purchase_price ?? 0
+                                        | formatPrice: product.unit : product.purchase_size
+                                }}
+                                + frais)
+                            }
+                        </span>
+                        @if (unitCost() !== product.purchase_price) {
+                            <span class="kpi-note">Moyenne de vos achats encore en stock.</span>
+                        }
                     </div>
                 }
             }
         </div>
+
+        @if (auth.isAdmin() && lossCost(); as cost) {
+            <div class="alert alert-warning loss-alert" role="alert">
+                <span
+                    >Votre dernier achat vous coûte
+                    {{ cost | formatPrice: product.unit : product.purchase_size }}, plus cher que
+                    votre prix de vente. Pensez à augmenter le prix.</span
+                >
+                <button
+                    type="button"
+                    class="btn btn-outline btn-sm"
+                    appNeedsNetwork
+                    (click)="edit()"
+                >
+                    Modifier le prix
+                </button>
+            </div>
+        }
 
         <!-- Vendre en grand, les autres actions dessous ; le menu des trois points est dans le coin de la carte -->
         <div class="actions">
@@ -180,16 +193,16 @@
                 <div class="secondary">
                     <button
                         type="button"
-                        class="btn btn-outline add-stock"
+                        class="link-action add-stock"
                         appNeedsNetwork
                         (click)="addStock()"
                     >
-                        <app-icon name="stock-entry" [size]="18" />
+                        <app-icon name="stock-entry" [size]="16" />
                         Ajouter du stock
                     </button>
 
-                    <button type="button" class="btn btn-outline" appNeedsNetwork (click)="edit()">
-                        <app-icon name="edit" [size]="18" />
+                    <button type="button" class="link-action" appNeedsNetwork (click)="edit()">
+                        <app-icon name="edit" [size]="16" />
                         Modifier
                     </button>
                 </div>
@@ -202,11 +215,9 @@
     <div class="side">
         @if (auth.isAdmin()) {
             <app-product-costs
-                [productId]="product.id"
                 [unit]="product.unit"
                 [purchaseSize]="product.purchase_size"
-                [current]="unitCost() ?? null"
-                [purchase]="product.purchase_price ?? null"
+                [costs]="costs"
             />
         }
         <app-product-movements [productId]="product.id" />
@@ -258,6 +269,19 @@
 <dialog #viewer class="viewer" (click)="onViewerClick($event)">
     @if (data()?.image) {
         <img [src]="data()!.image" alt="Photo de {{ data()!.name }}" />
+    }
+    @if (auth.isAdmin()) {
+        <label class="viewer-change btn btn-outline" appNeedsNetwork>
+            <app-icon name="camera" [size]="16" />
+            Changer la photo
+            <input
+                type="file"
+                accept="image/png,image/jpeg"
+                class="sr-only"
+                [disabled]="photoSaving()"
+                (change)="pickPhoto($event); closePhoto()"
+            />
+        </label>
     }
     <button type="button" class="viewer-close" aria-label="Fermer" (click)="closePhoto()">
         <app-icon name="close" [size]="20" />

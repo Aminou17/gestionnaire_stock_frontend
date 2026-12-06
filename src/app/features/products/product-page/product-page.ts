@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from "@angular/common";
-import { HttpErrorResponse } from "@angular/common/http";
+import { HttpClient, HttpErrorResponse } from "@angular/common/http";
 import { Component, ElementRef, computed, inject, signal, viewChild } from "@angular/core";
 import { rxResource, toSignal } from "@angular/core/rxjs-interop";
 import { ActivatedRoute, Router } from "@angular/router";
@@ -17,7 +17,8 @@ import { Icon } from "../../../shared/icon/icon";
 import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
 import { ProductForm } from "../product-form/product-form";
 import { AdjustDialog } from "../../stock-movements/adjust-dialog/adjust-dialog";
-import { ProductCosts } from "../product-costs/product-costs";
+import { CostLine, ProductCosts } from "../product-costs/product-costs";
+import { API_URL } from "../../../core/api.config";
 import { ProductMovements } from "../product-movements/product-movements";
 import { categoryTone, marginPercent, productInitials } from "../product-look";
 import { ToastService } from "../../../shared/toast/toast.service";
@@ -88,6 +89,21 @@ export class ProductPage {
         return err?.error?.message ?? "Impossible de charger le produit.";
     });
 
+    private http = inject(HttpClient);
+
+    // Historique des achats, lu ici pour prévenir quand le dernier achat dépasse le prix de vente
+    costs = rxResource({
+        params: () => (this.auth.isAdmin() ? this.id() : undefined),
+        stream: ({ params }) => this.http.get<CostLine[]>(`${API_URL}/products/${params}/costs`),
+    });
+
+    // Revient du dernier achat reçu, s'il dépasse le prix de vente
+    lossCost = computed(() => {
+        const product = this.data();
+        const last = this.costs.hasValue() ? this.costs.value()[0] : undefined;
+        return product && last && last.cost_price > product.sale_price ? last.cost_price : null;
+    });
+
     // Le prix de revient (achat et frais) ; à défaut, le prix d'achat
     unitCost = computed(() => {
         const product = this.data();
@@ -118,6 +134,8 @@ export class ProductPage {
         if (!product || !min) return null;
         return {
             percent: Math.min(100, Math.round((product.theoretical_stock / (min * 2)) * 100)),
+            // Orange avant d'atteindre le seuil, pour prévenir à temps
+            near: product.theoretical_stock <= min * 1.25,
         };
     });
 

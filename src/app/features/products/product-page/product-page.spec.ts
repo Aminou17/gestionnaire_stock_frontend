@@ -114,20 +114,20 @@ describe("ProductPage", () => {
 
     it("should show the purchase price and the margin to the admin only", async () => {
         await render(true);
-        expect(text()).toContain("Marge");
+        expect(text()).toContain("Bénéfice");
         expect(el.querySelector(".add-stock")).not.toBeNull();
     });
 
     it("should show the cost price and calculate the margin on it", async () => {
         await render(true);
         expect(text()).toContain("Prix de revient");
-        expect(text()).toMatch(/Achat\s+600\sF\s+\+ frais/);
+        expect(text()).toMatch(/achat\s+600\sF\s+\+ frais/);
         expect(text()).toContain("+300");
     });
 
     it("should hide the margin and the add stock button from the manager", async () => {
         await render(false);
-        expect(text()).not.toContain("Marge");
+        expect(text()).not.toContain("Bénéfice");
         expect(el.querySelector(".add-stock")).toBeNull();
     });
 

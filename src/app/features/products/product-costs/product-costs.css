@@ -2,21 +2,33 @@
     padding: 20px;
 }
 
-.now {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
+summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    list-style: none;
+}
+
+summary::-webkit-details-marker {
+    display: none;
+}
+
+summary::after {
+    content: "▾";
+    color: var(--text-muted);
+}
+
+details[open] summary::after {
+    content: "▴";
+}
+
+summary h2 {
+    margin: 0;
+}
+
+details[open] summary {
     margin-bottom: 8px;
-}
-
-.now div {
-    display: grid;
-    gap: 2px;
-}
-
-.now strong {
-    font-size: var(--fs-figure);
-    font-variant-numeric: tabular-nums;
 }
 
 ul {
