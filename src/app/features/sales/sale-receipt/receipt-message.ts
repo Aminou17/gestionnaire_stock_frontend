@@ -10,9 +10,7 @@ const formatter = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 });
 const amount = (value: number) => `${formatter.format(value).replace(/\s/g, " ")} F`;
 
 const dateOf = (iso: string) =>
-    shopIntl({ dateStyle: "short", timeStyle: "short" }).format(
-        new Date(iso),
-    );
+    shopIntl({ dateStyle: "short", timeStyle: "short" }).format(new Date(iso));
 
 export const receiptMessage = (
     sale: SaleDetail,

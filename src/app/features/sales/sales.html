@@ -92,21 +92,66 @@
             />
         </div>
 
-        <!-- Icône de filtre : la liste native s'ouvre au toucher, sans bouton de plus -->
-        <label class="filter-icon" [class.active]="status() !== null || unpaid()">
-            <app-icon name="filter" [size]="18" />
-            <span class="filter-word">Filtre</span>
-            <select
-                aria-label="Filtrer les ventes"
-                (change)="selectStatus(tabs()[+$any($event.target).value].value)"
+        <div class="filter-menu">
+            <button
+                type="button"
+                class="filter-icon"
+                [class.active]="status() !== null || unpaid()"
+                aria-haspopup="listbox"
+                [attr.aria-expanded]="filtersOpen()"
+                (click)="filtersOpen.set(!filtersOpen())"
             >
-                @for (tab of tabs(); track tab.label; let i = $index) {
-                    <option [value]="i" [selected]="isSelected(tab.value)">
-                        {{ tab.short }}{{ tab.count ? " (" + tab.count + ")" : "" }}
-                    </option>
-                }
-            </select>
-        </label>
+                <app-icon name="filter" [size]="18" />
+                <span class="filter-word">Filtre</span>
+                <app-icon name="chevron-down" [size]="16" />
+            </button>
+            @if (filtersOpen()) {
+                <div class="menu-backdrop" (click)="filtersOpen.set(false)"></div>
+                <ul class="menu" role="listbox" aria-label="Filtrer les ventes">
+                    <li class="group">Statut</li>
+                    @for (tab of tabs(); track tab.label) {
+                        <li>
+                            <button
+                                type="button"
+                                class="option"
+                                role="option"
+                                [class.selected]="tab.value !== null && isSelected(tab.value)"
+                                [attr.aria-selected]="isSelected(tab.value)"
+                                (click)="selectStatus(tab.value); filtersOpen.set(false)"
+                            >
+                                <span>
+                                    {{ tab.short }}
+                                    @if (tab.count) {
+                                        <small class="muted">({{ tab.count }})</small>
+                                    }
+                                </span>
+                                @if (tab.value !== null && isSelected(tab.value)) {
+                                    <app-icon name="check" [size]="16" />
+                                }
+                            </button>
+                        </li>
+                    }
+                    <li class="group">Date</li>
+                    @for (choice of periodChoices; track choice.value) {
+                        <li>
+                            <button
+                                type="button"
+                                class="option"
+                                role="option"
+                                [class.selected]="range().period === choice.value"
+                                [attr.aria-selected]="range().period === choice.value"
+                                (click)="selectPeriod(choice.value); filtersOpen.set(false)"
+                            >
+                                <span>{{ choice.label }}</span>
+                                @if (range().period === choice.value) {
+                                    <app-icon name="check" [size]="16" />
+                                }
+                            </button>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
     </div>
 
     @if (firstLoad()) {

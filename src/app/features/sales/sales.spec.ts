@@ -113,7 +113,7 @@ describe("Sales", () => {
     it("should list the sales of the day with their status", async () => {
         await render();
 
-        expect(text()).toContain("Toutes");
+        expect(text()).toContain("Filtre");
         expect(text()).toContain("3 000 F");
         expect(el.querySelectorAll(".sale-row").length).toBe(2);
         // Une vente normale n'a pas de marque, le remboursement a un petit mot gris
@@ -166,12 +166,11 @@ describe("Sales", () => {
         expect(filters.from).toBeNull();
     });
 
+    // Ouvre le menu Filtre, puis choisit le statut (les trois premières lignes)
     const chooseStatus = (index: number) => {
-        const select = el.querySelector<HTMLSelectElement>(
-            'select[aria-label="Filtrer les ventes"]',
-        )!;
-        select.value = String(index);
-        select.dispatchEvent(new Event("change"));
+        el.querySelector<HTMLButtonElement>(".filter-icon")!.click();
+        fixture.detectChanges();
+        el.querySelectorAll<HTMLButtonElement>(".menu .option")[index].click();
     };
 
     it("should filter by status from page 1", async () => {

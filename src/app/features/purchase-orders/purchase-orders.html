@@ -38,12 +38,12 @@
                                 type="button"
                                 class="option"
                                 role="option"
-                                [class.selected]="filter() === item.id"
+                                [class.selected]="item.id !== 'ALL' && filter() === item.id"
                                 [attr.aria-selected]="filter() === item.id"
                                 (click)="selectFilter(item.id)"
                             >
                                 <span>{{ item.label }}</span>
-                                @if (filter() === item.id) {
+                                @if (item.id !== "ALL" && filter() === item.id) {
                                     <app-icon name="check" [size]="16" />
                                 }
                             </button>

@@ -634,13 +634,70 @@ app-page-header {
     color: var(--primary-text);
 }
 
-.filter-icon select {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0;
+.filter-icon {
+    font: inherit;
+    font-weight: var(--fw-semibold);
     cursor: pointer;
+}
+
+.filter-menu {
+    position: relative;
+    flex: none;
+}
+
+.menu-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+}
+
+.menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 21;
+    min-width: 230px;
+    margin: 0;
+    padding: 6px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 14%);
+    list-style: none;
+}
+
+.menu .group {
+    padding: 10px 12px 4px;
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+}
+
+.option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.option:hover {
+    background: var(--bg);
+}
+
+.option.selected {
+    background: var(--primary-soft);
+    color: var(--primary-text);
+    font-weight: var(--fw-semibold);
 }
 
 .filter-icon:focus-within {
