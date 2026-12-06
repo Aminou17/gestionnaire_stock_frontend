@@ -32,7 +32,7 @@
                 </div>
 
                 @if (showResults()) {
-                    <ul class="results" [class.reloading]="products.isLoading()">
+                    <ul class="results" [class.reloading]="products.isLoading()" (mousedown)="$event.preventDefault()">
                         @for (product of results(); track product.id) {
                             <li>
                                 <button type="button" class="result" (click)="addProduct(product)">
