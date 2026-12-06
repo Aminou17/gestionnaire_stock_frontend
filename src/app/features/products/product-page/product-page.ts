@@ -86,15 +86,24 @@ export class ProductPage {
         return err?.error?.message ?? "Impossible de charger le produit.";
     });
 
-    // Marge en francs et en pourcentage, seulement si le prix d'achat est connu (admin)
+    // Le prix de revient (achat et frais) ; à défaut, le prix d'achat
+    unitCost = computed(() => {
+        const product = this.data();
+        if (product?.purchase_price === undefined) return undefined;
+        const cost = Number(product.cost_price);
+        return cost > 0 ? cost : product.purchase_price;
+    });
+
+    // Marge en francs et en pourcentage sur le prix de revient, seulement pour l'admin
     margin = computed(() => {
         const product = this.data();
-        const percent = product ? marginPercent(product.sale_price, product.purchase_price) : null;
+        const cost = this.unitCost();
+        const percent = product ? marginPercent(product.sale_price, cost) : null;
         if (!product || percent === null) return null;
         // Produit au mètre : marge sur le pas de vente (3 m), comme dans le formulaire
         const step = isMeasured(product.unit) ? Number(product.sale_step) || 1 : 1;
         return {
-            amount: Math.round((product.sale_price - (product.purchase_price ?? 0)) * step),
+            amount: Math.round((product.sale_price - (cost ?? 0)) * step),
             per: isMeasured(product.unit) ? `/ ${formatQuantity(step, product.unit)} · ` : "",
             percent,
         };

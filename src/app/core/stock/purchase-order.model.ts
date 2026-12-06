@@ -56,6 +56,12 @@ export interface NewPurchaseOrder {
     items: { productId: number; quantity: number; unitPrice: number }[];
 }
 
+export interface NewPurchaseCost {
+    kind: PurchaseCostKind;
+    amount: number;
+    paidFromCash: boolean;
+}
+
 export interface PurchaseReception {
     // Une ligne par produit ; 0 = rien reçu. unitPrice est ignoré pour un employé
     lines: { productId: number; quantity: number; unitPrice?: number }[];

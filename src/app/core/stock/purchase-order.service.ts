@@ -2,7 +2,7 @@ import { HttpClient } from "@angular/common/http";
 import { Injectable, inject } from "@angular/core";
 
 import { API_URL } from "../api.config";
-import { NewPurchaseOrder, PurchaseReception, PurchaseOrder, PurchaseOrderFilters, PurchaseOrderPage } from "./purchase-order.model";
+import { NewPurchaseCost, NewPurchaseOrder, PurchaseReception, PurchaseOrder, PurchaseOrderFilters, PurchaseOrderPage } from "./purchase-order.model";
 
 @Injectable({ providedIn: "root" })
 export class PurchaseOrderService {
@@ -24,6 +24,10 @@ export class PurchaseOrderService {
 
     createOrder(order: NewPurchaseOrder) {
         return this.http.post<{ id: number }>(`${API_URL}/purchase_orders`, order);
+    }
+
+    addCost(id: number, cost: NewPurchaseCost) {
+        return this.http.post<unknown>(`${API_URL}/purchase_orders/${id}/costs`, cost);
     }
 
     receiveOrder(id: number, reception: PurchaseReception) {

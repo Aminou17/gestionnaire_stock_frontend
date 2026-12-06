@@ -39,6 +39,7 @@ describe("ProductPage", () => {
                       name: "Savon Marseille",
                       category_name: "Hygiène",
                       purchase_price: 600,
+                      cost_price: 700,
                       sale_price: 1000,
                       pricing_mode: "NEGOTIABLE",
                       max_discount: 100,
@@ -115,6 +116,12 @@ describe("ProductPage", () => {
         await render(true);
         expect(text()).toContain("Marge");
         expect(el.querySelector(".add-stock")).not.toBeNull();
+    });
+
+    it("should show the cost price and calculate the margin on it", async () => {
+        await render(true);
+        expect(text()).toContain("Prix de revient");
+        expect(text()).toContain("+300");
     });
 
     it("should hide the margin and the add stock button from the manager", async () => {

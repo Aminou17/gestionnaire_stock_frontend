@@ -113,3 +113,44 @@ small {
 .receive-btn {
     justify-self: start;
 }
+
+.add-cost {
+    justify-self: start;
+    margin-top: 14px;
+}
+
+.cost-form {
+    display: grid;
+    gap: 14px;
+    margin-top: 14px;
+}
+
+.kinds {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.amount {
+    display: grid;
+    gap: 6px;
+    font-size: var(--fs-small);
+}
+
+.amount .input {
+    max-width: 200px;
+}
+
+.check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    cursor: pointer;
+}
+
+.form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}

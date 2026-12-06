@@ -10,6 +10,8 @@ export interface Product {
     category_name: string | null;
     // Envoyé seulement à l'admin
     purchase_price?: number;
+    // Prix d'achat moyen avec les frais de commande (admin, fiche produit)
+    cost_price?: number;
     sale_price: number;
     pricing_mode: PricingMode;
     max_discount: number;

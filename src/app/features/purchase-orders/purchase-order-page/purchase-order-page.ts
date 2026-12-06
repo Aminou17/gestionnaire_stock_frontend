@@ -1,7 +1,8 @@
-import { Component, computed, inject } from "@angular/core";
+import { Component, computed, inject, signal } from "@angular/core";
 import { rxResource, toSignal } from "@angular/core/rxjs-interop";
 import { ActivatedRoute, RouterLink } from "@angular/router";
 import { HttpErrorResponse } from "@angular/common/http";
+import { FormsModule } from "@angular/forms";
 import { map } from "rxjs";
 
 import { getBackLink } from "../../../core/back-link";
@@ -9,6 +10,7 @@ import { AuthService } from "../../../core/auth/auth.service";
 import { NetworkService } from "../../../core/offline/network.service";
 import {
     COST_LABELS,
+    PurchaseCostKind,
     PurchaseOrderItem,
     STATUS_BADGES,
     STATUS_LABELS,
@@ -17,14 +19,16 @@ import { PurchaseOrderService } from "../../../core/stock/purchase-order.service
 import { PageHeader } from "../../../layout/page-header/page-header";
 import { Icon } from "../../../shared/icon/icon";
 import { NeedsNetwork } from "../../../shared/needs-network/needs-network";
+import { AmountInput } from "../../../shared/amount-input/amount-input";
 import { OfflineEmpty } from "../../../shared/offline-empty/offline-empty";
 import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
 import { ShopDatePipe } from "../../../shared/pipes/shop-date.pipe";
 import { QuantityPipe } from "../../../shared/quantity/quantity.pipe";
+import { ToastService } from "../../../shared/toast/toast.service";
 
 @Component({
     selector: "app-purchase-order-page",
-    imports: [RouterLink, NeedsNetwork, Icon, PageHeader, OfflineEmpty, FcfaPipe, ShopDatePipe, QuantityPipe],
+    imports: [RouterLink, FormsModule, AmountInput, NeedsNetwork, Icon, PageHeader, OfflineEmpty, FcfaPipe, ShopDatePipe, QuantityPipe],
     templateUrl: "./purchase-order-page.html",
     styleUrl: "./purchase-order-page.css",
 })
@@ -38,6 +42,16 @@ export class PurchaseOrderPage {
     protected labels = STATUS_LABELS;
     protected badges = STATUS_BADGES;
     protected costLabels = COST_LABELS;
+    protected costKinds = Object.keys(COST_LABELS) as PurchaseCostKind[];
+    private toast = inject(ToastService);
+
+    // Formulaire d'ajout d'un frais, la caisse est cochée par défaut
+    adding = signal(false);
+    costKind = signal<PurchaseCostKind>("TRANSPORT");
+    costAmount = signal<number | null>(null);
+    costFromCash = signal(true);
+    savingCost = signal(false);
+    costError = signal<string | null>(null);
 
     private id = toSignal(
         inject(ActivatedRoute).paramMap.pipe(map((params) => Number(params.get("id")))),
@@ -64,6 +78,39 @@ export class PurchaseOrderPage {
         const status = this.data()?.status;
         return status === "PENDING" || status === "PARTIAL";
     });
+
+    canAddCost = computed(() => this.isAdmin() && this.data()?.status !== "CANCELLED");
+    canSaveCost = computed(() => (this.costAmount() ?? 0) > 0 && !this.savingCost());
+
+    openCostForm() {
+        this.costKind.set("TRANSPORT");
+        this.costAmount.set(null);
+        this.costFromCash.set(true);
+        this.costError.set(null);
+        this.adding.set(true);
+    }
+
+    saveCost() {
+        const id = this.id();
+        const amount = this.costAmount();
+        if (!id || !amount || this.savingCost()) return;
+        this.savingCost.set(true);
+        this.costError.set(null);
+        this.orderService
+            .addCost(id, { kind: this.costKind(), amount, paidFromCash: this.costFromCash() })
+            .subscribe({
+                next: () => {
+                    this.savingCost.set(false);
+                    this.adding.set(false);
+                    this.toast.show("Frais ajouté.");
+                    this.order.reload();
+                },
+                error: (err: HttpErrorResponse) => {
+                    this.savingCost.set(false);
+                    this.costError.set(err.error?.message ?? "Impossible d'ajouter le frais. Réessayez.");
+                },
+            });
+    }
 
     orderedValue = computed(() =>
         (this.data()?.items ?? []).reduce((sum, i) => sum + i.quantity * (i.unit_price ?? 0), 0),

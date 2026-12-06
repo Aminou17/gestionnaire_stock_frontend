@@ -133,6 +133,60 @@
                     <strong>{{ feesTotal() | fcfa }}</strong>
                 </div>
             }
+            @if (canAddCost()) {
+                @if (adding()) {
+                    <form class="cost-form" (ngSubmit)="saveCost()">
+                        <div class="kinds" role="group" aria-label="Type de frais">
+                            @for (kind of costKinds; track kind) {
+                                <button
+                                    type="button"
+                                    class="chip"
+                                    [attr.aria-pressed]="costKind() === kind"
+                                    (click)="costKind.set(kind)"
+                                >
+                                    {{ costLabels[kind] }}
+                                </button>
+                            }
+                        </div>
+                        <label class="amount">
+                            <span class="muted">Montant (F)</span>
+                            <input
+                                class="input"
+                                appAmountInput
+                                name="amount"
+                                aria-label="Montant du frais"
+                                [ngModel]="costAmount()"
+                                (ngModelChange)="costAmount.set($event)"
+                            />
+                        </label>
+                        <label class="check">
+                            <input
+                                type="checkbox"
+                                name="fromCash"
+                                [checked]="costFromCash()"
+                                (change)="costFromCash.set($any($event.target).checked)"
+                            />
+                            <span>Payé avec l'argent de la caisse</span>
+                        </label>
+                        @if (costError()) {
+                            <div class="alert alert-error" role="alert">{{ costError() }}</div>
+                        }
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary" [disabled]="!canSaveCost()" appNeedsNetwork>
+                                {{ savingCost() ? "Enregistrement…" : "Ajouter le frais" }}
+                            </button>
+                            <button type="button" class="btn btn-outline" (click)="adding.set(false)">
+                                Annuler
+                            </button>
+                        </div>
+                    </form>
+                } @else {
+                    <button type="button" class="btn btn-outline add-cost" (click)="openCostForm()">
+                        <app-icon name="plus" [size]="16" />
+                        Ajouter un frais
+                    </button>
+                }
+            }
         </section>
     }
 }
