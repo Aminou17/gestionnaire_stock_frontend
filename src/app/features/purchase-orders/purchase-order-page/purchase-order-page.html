@@ -46,7 +46,11 @@
                                 {{ initials(item.product_name) }}
                             </span>
                             <span class="line-text">
-                                <strong class="clamp-2">{{ item.product_name }}</strong>
+                                <a
+                                    class="clamp-2 product-link"
+                                    [routerLink]="['/products', item.product_id]"
+                                    ><strong>{{ item.product_name }}</strong></a
+                                >
                                 <small class="muted">
                                     Reçu
                                     {{ item.received_quantity | quantity: $any(item.unit) }} sur

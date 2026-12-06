@@ -70,7 +70,11 @@
                     <ul class="recap">
                         @for (line of lines(); track line.item.id) {
                             <li>
-                                <span class="clamp-2">{{ line.item.product_name }}</span>
+                                <a
+                                    class="clamp-2 product-link"
+                                    [routerLink]="['/products', line.item.product_id]"
+                                    >{{ line.item.product_name }}</a
+                                >
                                 <strong>{{ plain(line.quantity) }}</strong>
                             </li>
                         }
@@ -83,7 +87,11 @@
                                     {{ initials(line.item.product_name) }}
                                 </span>
                                 <span class="line-text">
-                                    <strong class="clamp-2">{{ line.item.product_name }}</strong>
+                                    <a
+                                        class="clamp-2 product-link"
+                                        [routerLink]="['/products', line.item.product_id]"
+                                        ><strong>{{ line.item.product_name }}</strong></a
+                                    >
                                     <small class="muted">
                                         Attendu : {{ plain(line.remaining) }}
                                         @if (measured(line)) {

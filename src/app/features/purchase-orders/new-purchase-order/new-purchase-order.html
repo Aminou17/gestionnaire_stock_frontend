@@ -122,16 +122,21 @@
                                 <app-icon name="trash" [size]="16" />
                             </button>
                             <div class="fields">
-                                <label class="field">
-                                    <span
-                                        >Quantité
-                                        @if (measured(line)) {
-                                            ({{ unitOf(line) }})
-                                        }
-                                    </span>
+                                <div
+                                    class="stepper"
+                                    role="group"
+                                    [attr.aria-label]="'Quantité de ' + line.product.name"
+                                >
+                                    <button
+                                        type="button"
+                                        aria-label="Une de moins"
+                                        [disabled]="line.quantity <= 1"
+                                        (click)="step(line, -1)"
+                                    >
+                                        <app-icon name="minus" [size]="16" />
+                                    </button>
                                     <input
                                         #qty
-                                        class="input"
                                         type="text"
                                         autocomplete="off"
                                         [attr.inputmode]="measured(line) ? 'decimal' : 'numeric'"
@@ -140,19 +145,21 @@
                                         (focus)="qty.select()"
                                         (change)="setQuantity(line, qty.value, qty)"
                                     />
-                                </label>
-                                <label class="field">
-                                    <span
-                                        >Prix d'achat
-                                        @if (measured(line)) {
-                                            (F / {{ unitOf(line) }})
-                                        } @else {
-                                            (F)
-                                        }
-                                    </span>
+                                    @if (measured(line)) {
+                                        <span class="stepper-unit">{{ unitOf(line) }}</span>
+                                    }
+                                    <button
+                                        type="button"
+                                        aria-label="Une de plus"
+                                        (click)="step(line, 1)"
+                                    >
+                                        <app-icon name="plus" [size]="16" />
+                                    </button>
+                                </div>
+                                <label class="price-field">
+                                    <span>Prix</span>
                                     <input
                                         #price
-                                        class="input"
                                         type="text"
                                         inputmode="decimal"
                                         autocomplete="off"
@@ -163,6 +170,7 @@
                                         (input)="setPrice(line, price.value)"
                                         (blur)="tidy(line)"
                                     />
+                                    <span>F</span>
                                 </label>
                             </div>
                         </li>

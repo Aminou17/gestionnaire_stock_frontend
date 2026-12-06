@@ -203,6 +203,11 @@ export class NewPurchaseOrder {
         this.lines.update((lines) => lines.filter((line) => line.product.id !== id));
     }
 
+    step(line: Line, delta: number) {
+        const quantity = roundQuantity(Math.max(1, line.quantity + delta));
+        this.update(line, { quantity });
+    }
+
     // Une saisie invalide garde l'ancienne quantité
     setQuantity(line: Line, value: string, input: HTMLInputElement) {
         const quantity = readQuantity(value);

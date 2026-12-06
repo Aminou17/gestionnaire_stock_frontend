@@ -100,3 +100,17 @@
     padding: 10px 0;
     border-top: 1px solid var(--border);
 }
+
+.product-link {
+    color: inherit;
+    text-decoration: none;
+}
+
+.product-link:hover {
+    color: var(--primary);
+}
+
+.recap li {
+    align-items: center;
+    min-height: 48px;
+}
