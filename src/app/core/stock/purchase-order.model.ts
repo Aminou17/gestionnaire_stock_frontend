@@ -71,6 +71,7 @@ export interface PurchaseReception {
 
 export interface PurchaseOrderFilters {
     status: PurchaseOrderStatus | null;
+    from?: string | null;
     page: number;
     limit: number;
 }

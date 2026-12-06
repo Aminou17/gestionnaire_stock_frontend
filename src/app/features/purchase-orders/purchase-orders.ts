@@ -21,6 +21,20 @@ import { Pagination, storedPageSize } from "../../shared/pagination/pagination";
 import { FcfaPipe } from "../../shared/pipes/fcfa.pipe";
 import { ShopDatePipe } from "../../shared/pipes/shop-date.pipe";
 
+type Period = "ALL" | "TODAY" | "WEEK" | "MONTH";
+
+const dayText = (date: Date) =>
+    `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+
+// Début de la période choisie, à l'heure de l'appareil
+const periodStart = (period: Period): string | null => {
+    const day = new Date();
+    if (period === "ALL") return null;
+    if (period === "WEEK") day.setDate(day.getDate() - 6);
+    if (period === "MONTH") day.setDate(1);
+    return dayText(day);
+};
+
 type Filter = PurchaseOrderStatus | "ALL";
 
 @Component({
@@ -56,15 +70,32 @@ export class PurchaseOrders {
         { id: "CANCELLED", label: "Annulées" },
     ];
 
+    protected periods: { id: Period; label: string }[] = [
+        { id: "ALL", label: "Toutes les dates" },
+        { id: "TODAY", label: "Aujourd'hui" },
+        { id: "WEEK", label: "7 derniers jours" },
+        { id: "MONTH", label: "Ce mois-ci" },
+    ];
+
     filter = signal<Filter>("ALL");
+    period = signal<Period>("ALL");
+    activeCount = computed(
+        () => (this.filter() !== "ALL" ? 1 : 0) + (this.period() !== "ALL" ? 1 : 0),
+    );
     menuOpen = signal(false);
-    currentLabel = computed(() => this.filters.find((f) => f.id === this.filter())?.label ?? "");
+    // Libellé du bouton quand un seul filtre est actif
+    currentLabel = computed(() =>
+        this.filter() !== "ALL"
+            ? this.filters.find((f) => f.id === this.filter())?.label
+            : this.periods.find((p) => p.id === this.period())?.label,
+    );
     page = signal(1);
     pageSize = storedPageSize("purchase-orders");
 
     orders = rxResource({
         params: () => ({
             status: this.filter() === "ALL" ? null : (this.filter() as PurchaseOrderStatus),
+            from: periodStart(this.period()),
             page: this.page(),
             limit: this.pageSize(),
         }),
@@ -82,6 +113,12 @@ export class PurchaseOrders {
 
     selectFilter(filter: Filter) {
         this.filter.set(filter);
+        this.menuOpen.set(false);
+        this.page.set(1);
+    }
+
+    selectPeriod(period: Period) {
+        this.period.set(period);
         this.menuOpen.set(false);
         this.page.set(1);
     }

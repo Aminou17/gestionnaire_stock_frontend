@@ -13,18 +13,25 @@
             <button
                 type="button"
                 class="filter-btn"
-                [class.active]="filter() !== 'ALL'"
+                [class.active]="activeCount() > 0"
                 aria-haspopup="listbox"
                 [attr.aria-expanded]="menuOpen()"
                 (click)="menuOpen.set(!menuOpen())"
             >
                 <app-icon name="filter" [size]="18" />
-                <span>{{ filter() === "ALL" ? "Filtre" : currentLabel() }}</span>
+                <span>{{
+                    activeCount() === 0
+                        ? "Filtre"
+                        : activeCount() === 1
+                          ? currentLabel()
+                          : "Filtres · 2"
+                }}</span>
                 <app-icon name="chevron-down" [size]="16" />
             </button>
             @if (menuOpen()) {
                 <div class="backdrop" (click)="menuOpen.set(false)"></div>
                 <ul class="menu" role="listbox" aria-label="Afficher">
+                    <li class="group">Statut</li>
                     @for (item of filters; track item.id) {
                         <li>
                             <button
@@ -37,6 +44,24 @@
                             >
                                 <span>{{ item.label }}</span>
                                 @if (filter() === item.id) {
+                                    <app-icon name="check" [size]="16" />
+                                }
+                            </button>
+                        </li>
+                    }
+                    <li class="group">Date</li>
+                    @for (item of periods; track item.id) {
+                        <li>
+                            <button
+                                type="button"
+                                class="option"
+                                role="option"
+                                [class.selected]="period() === item.id"
+                                [attr.aria-selected]="period() === item.id"
+                                (click)="selectPeriod(item.id)"
+                            >
+                                <span>{{ item.label }}</span>
+                                @if (period() === item.id) {
                                     <app-icon name="check" [size]="16" />
                                 }
                             </button>

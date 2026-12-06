@@ -2,7 +2,14 @@ import { HttpClient } from "@angular/common/http";
 import { Injectable, inject } from "@angular/core";
 
 import { API_URL } from "../api.config";
-import { NewPurchaseCost, NewPurchaseOrder, PurchaseReception, PurchaseOrder, PurchaseOrderFilters, PurchaseOrderPage } from "./purchase-order.model";
+import {
+    NewPurchaseCost,
+    NewPurchaseOrder,
+    PurchaseReception,
+    PurchaseOrder,
+    PurchaseOrderFilters,
+    PurchaseOrderPage,
+} from "./purchase-order.model";
 
 @Injectable({ providedIn: "root" })
 export class PurchaseOrderService {
@@ -14,6 +21,7 @@ export class PurchaseOrderService {
             limit: filters.limit,
         };
         if (filters.status) params["status"] = filters.status;
+        if (filters.from) params["from"] = filters.from;
 
         return this.http.get<PurchaseOrderPage>(`${API_URL}/purchase_orders`, { params });
     }
