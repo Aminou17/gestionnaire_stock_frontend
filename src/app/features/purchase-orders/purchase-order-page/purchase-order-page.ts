@@ -1,5 +1,13 @@
 import { categoryTone, productInitials } from "../../products/product-look";
-import { Component, DestroyRef, ElementRef, computed, inject, signal, viewChild } from "@angular/core";
+import {
+    Component,
+    DestroyRef,
+    ElementRef,
+    computed,
+    inject,
+    signal,
+    viewChild,
+} from "@angular/core";
 import { rxResource, takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import { ActivatedRoute, RouterLink } from "@angular/router";
 import { HttpErrorResponse } from "@angular/common/http";
@@ -29,9 +37,24 @@ import { ToastService } from "../../../shared/toast/toast.service";
 
 @Component({
     selector: "app-purchase-order-page",
-    imports: [RouterLink, FormsModule, AmountInput, NeedsNetwork, Icon, PageHeader, OfflineEmpty, FcfaPipe, ShopDatePipe, QuantityPipe],
+    imports: [
+        RouterLink,
+        FormsModule,
+        AmountInput,
+        NeedsNetwork,
+        Icon,
+        PageHeader,
+        OfflineEmpty,
+        FcfaPipe,
+        ShopDatePipe,
+        QuantityPipe,
+    ],
     templateUrl: "./purchase-order-page.html",
-    styleUrls: ["../../../shared/dialog/dialog.css", "../order-common.css", "./purchase-order-page.css"],
+    styleUrls: [
+        "../../../shared/dialog/dialog.css",
+        "../order-common.css",
+        "./purchase-order-page.css",
+    ],
 })
 export class PurchaseOrderPage {
     protected back = getBackLink("/purchase-orders", "Retour aux commandes");
@@ -75,7 +98,9 @@ export class PurchaseOrderPage {
     data = computed(() => (this.order.hasValue() ? this.order.value() : undefined));
 
     notFound = computed(
-        () => !this.validId() || (this.order.error() as HttpErrorResponse | undefined)?.status === 404,
+        () =>
+            !this.validId() ||
+            (this.order.error() as HttpErrorResponse | undefined)?.status === 404,
     );
 
     canReceive = computed(() => {
@@ -112,14 +137,19 @@ export class PurchaseOrderPage {
                 },
                 error: (err: HttpErrorResponse) => {
                     this.savingCost.set(false);
-                    this.costError.set(err.error?.message ?? "Impossible d'ajouter le frais. Réessayez.");
+                    this.costError.set(
+                        err.error?.message ?? "Impossible d'ajouter le frais. Réessayez.",
+                    );
                 },
             });
     }
 
     // Une commande ne s'annule que tant que rien n'est arrivé et qu'aucun frais n'est noté
     canCancel = computed(
-        () => this.isAdmin() && this.data()?.status === "PENDING" && (this.data()?.costs.length ?? 0) === 0,
+        () =>
+            this.isAdmin() &&
+            this.data()?.status === "PENDING" &&
+            (this.data()?.costs.length ?? 0) === 0,
     );
     cancelling = signal(false);
     cancelError = signal<string | null>(null);
@@ -152,7 +182,9 @@ export class PurchaseOrderPage {
                 },
                 error: (err: HttpErrorResponse) => {
                     this.cancelling.set(false);
-                    this.cancelError.set(err.error?.message ?? "Impossible d'annuler la commande. Réessayez.");
+                    this.cancelError.set(
+                        err.error?.message ?? "Impossible d'annuler la commande. Réessayez.",
+                    );
                 },
             });
     }

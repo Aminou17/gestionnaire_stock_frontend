@@ -29,7 +29,10 @@ describe("PurchaseOrderPage costs", () => {
             imports: [PurchaseOrderPage],
             providers: [
                 provideRouter([]),
-                { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ id: "3" })) } },
+                {
+                    provide: ActivatedRoute,
+                    useValue: { paramMap: of(convertToParamMap({ id: "3" })) },
+                },
                 {
                     provide: AuthService,
                     useValue: {
@@ -47,7 +50,9 @@ describe("PurchaseOrderPage costs", () => {
     }
 
     const button = (text: string) =>
-        [...el.querySelectorAll<HTMLButtonElement>("button")].find((b) => b.textContent?.includes(text));
+        [...el.querySelectorAll<HTMLButtonElement>("button")].find((b) =>
+            b.textContent?.includes(text),
+        );
 
     it("should add a cost paid from the cash register by default", async () => {
         await render(true);
@@ -62,7 +67,11 @@ describe("PurchaseOrderPage costs", () => {
         await fixture.whenStable();
         el.querySelector<HTMLFormElement>("form")!.dispatchEvent(new Event("submit"));
 
-        expect(addCost).toHaveBeenCalledWith(3, { kind: "CUSTOMS", amount: 12500, paidFromCash: true });
+        expect(addCost).toHaveBeenCalledWith(3, {
+            kind: "CUSTOMS",
+            amount: 12500,
+            paidFromCash: true,
+        });
     });
 
     it("should not send a cost without an amount", async () => {
@@ -96,7 +105,13 @@ describe("PurchaseOrderPage costs", () => {
         expect(button("Annuler la commande")).toBeUndefined();
         TestBed.resetTestingModule();
 
-        await render(true, order({ status: "PENDING", costs: [{ id: 1, kind: "TRANSPORT", amount: 500 } as never] }));
+        await render(
+            true,
+            order({
+                status: "PENDING",
+                costs: [{ id: 1, kind: "TRANSPORT", amount: 500 } as never],
+            }),
+        );
         expect(button("Annuler la commande")).toBeUndefined();
         TestBed.resetTestingModule();
 

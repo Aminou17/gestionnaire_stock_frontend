@@ -61,7 +61,9 @@
         <ul class="rows" [class.reloading]="orders.isLoading()">
             @for (order of list(); track order.id) {
                 <li class="row" (click)="openOrder(order)">
-                    <span class="icon"><app-icon name="truck" [size]="18" /></span>
+                    <span class="icon" [attr.data-tone]="badges[order.status].slice(6)">
+                        <app-icon name="truck" [size]="18" />
+                    </span>
 
                     <div class="text">
                         <button
@@ -84,7 +86,9 @@
                             <small class="muted">
                                 {{ order.ordered_value | fcfa }}
                                 @if (order.fees_total) {
-                                    <span class="fees">· dont frais {{ order.fees_total | fcfa }}</span>
+                                    <span class="fees"
+                                        >· dont frais {{ order.fees_total | fcfa }}</span
+                                    >
                                 }
                             </small>
                         }

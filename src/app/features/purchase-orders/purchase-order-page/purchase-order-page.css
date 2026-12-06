@@ -107,3 +107,10 @@ small {
     justify-content: flex-end;
     gap: 8px;
 }
+
+/* Sur téléphone, le statut et le bouton de réception passent avant les produits */
+@media (max-width: 1023px) {
+    .side {
+        order: -1;
+    }
+}

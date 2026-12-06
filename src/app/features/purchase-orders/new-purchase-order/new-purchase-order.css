@@ -93,7 +93,104 @@
     opacity: 0.6;
 }
 
-/* Quantité et prix sous le nom, sur toute la largeur de la carte */
+/* Produits à réapprovisionner, en puces à ajouter d'un clic */
+.suggest {
+    display: grid;
+    gap: 10px;
+    padding: 12px;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--warning) 7%, var(--surface));
+}
+
+.suggest-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    color: var(--text);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+}
+
+.suggest-title .tone-icon {
+    width: 26px;
+    height: 26px;
+}
+
+.suggest-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 100%;
+    min-height: 36px;
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: var(--fs-small);
+    cursor: pointer;
+}
+
+.pill:hover,
+.pill:focus-visible {
+    border-color: var(--primary);
+    outline: none;
+}
+
+.pill-name {
+    overflow: hidden;
+    min-width: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pill-stock {
+    flex: none;
+    font-weight: var(--fw-semibold);
+}
+
+.pill app-icon {
+    flex: none;
+    color: var(--primary);
+}
+
+.empty-hint {
+    margin: 0;
+    padding: 8px 0;
+    font-size: var(--fs-small);
+    text-align: center;
+}
+
+/* Une ligne par produit : montant à droite, quantité et prix dessous */
+.line {
+    background: var(--surface-hover);
+}
+
+.line-amount {
+    flex: none;
+    color: var(--primary-text);
+    font-size: var(--fs-lead);
+    font-variant-numeric: tabular-nums;
+}
+
+.remove {
+    justify-content: center;
+    width: 36px;
+    min-height: 36px;
+    padding: 0;
+}
+
 .fields {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -101,37 +198,14 @@
     gap: 12px;
 }
 
-.supplier-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
+.supplier-card {
+    gap: 14px;
 }
 
-.supplier-icon {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 44px;
+.supplier-card .input {
     height: 44px;
-    border-radius: 12px;
-    background: var(--neutral-soft);
-    color: var(--text-muted);
 }
 
-.supplier-row .input {
-    flex: 1;
-    height: 44px;
+select.input {
     cursor: pointer;
-}
-
-@media (max-width: 767px) {
-    .remove span {
-        display: none;
-    }
-
-    .remove {
-        width: 44px;
-        padding: 0;
-        justify-content: center;
-    }
 }

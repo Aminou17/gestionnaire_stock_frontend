@@ -26,12 +26,14 @@ app-page-header {
     gap: 8px;
     overflow-x: auto;
     scrollbar-width: none;
+    /* Fondu à droite : indique qu'il reste des puces à découvrir */
+    mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
 }
 
 .chip {
     flex-shrink: 0;
-    height: 40px;
-    padding: 0 14px;
+    height: 36px;
+    padding: 0 12px;
     border: 1px solid var(--border);
     border-radius: 999px;
     background: var(--surface);
@@ -93,8 +95,21 @@ app-page-header {
     display: grid;
     place-items: center;
     border-radius: 10px;
-    background: var(--icon-bg);
-    color: var(--icon-color);
+    --tone: var(--primary);
+    background: color-mix(in srgb, var(--tone) 12%, var(--surface));
+    color: var(--tone);
+}
+
+.icon[data-tone="warning"] {
+    --tone: var(--warning);
+}
+
+.icon[data-tone="success"] {
+    --tone: var(--success);
+}
+
+.icon[data-tone="neutral"] {
+    --tone: var(--text-muted);
 }
 
 .text {

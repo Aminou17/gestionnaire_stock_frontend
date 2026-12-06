@@ -40,14 +40,22 @@ describe("ReceiveOrder", () => {
             imports: [ReceiveOrder],
             providers: [
                 provideRouter([]),
-                { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ id: "3" })) } },
-                { provide: AuthService, useValue: {
+                {
+                    provide: ActivatedRoute,
+                    useValue: { paramMap: of(convertToParamMap({ id: "3" })) },
+                },
+                {
+                    provide: AuthService,
+                    useValue: {
                         isAdmin: signal(admin),
                         isOwner: signal(false),
                         user: signal({ id: 1, name: "Yabre Moussa", email: "y@test.com" }),
                     },
                 },
-                { provide: PurchaseOrderService, useValue: { getOrder: () => of(data), receiveOrder } },
+                {
+                    provide: PurchaseOrderService,
+                    useValue: { getOrder: () => of(data), receiveOrder },
+                },
             ],
         }).compileComponents();
         navigate = vi.spyOn(TestBed.inject(Router), "navigate").mockResolvedValue(true);
@@ -56,10 +64,17 @@ describe("ReceiveOrder", () => {
         el = fixture.nativeElement as HTMLElement;
     }
 
-    const save = () => el.querySelector<HTMLButtonElement>(".summary .btn-primary")!;
+    async function showLines() {
+        el.querySelectorAll<HTMLButtonElement>(".choice-btn")[1].click();
+        fixture.detectChanges();
+        await fixture.whenStable();
+    }
+
+    const save = () => el.querySelector<HTMLButtonElement>(".bar .btn-primary")!;
 
     it("should prefill what is still expected and send it with the price for the admin", async () => {
         await render(true);
+        await showLines();
         expect(el.querySelector<HTMLInputElement>(".stepper input")!.value).toBe("6");
         save().click();
 
@@ -85,6 +100,7 @@ describe("ReceiveOrder", () => {
 
     it("should lower the quantity with the minus button and refuse more than expected", async () => {
         await render(false);
+        await showLines();
         const input = el.querySelector<HTMLInputElement>(".stepper input")!;
 
         el.querySelector<HTMLButtonElement>('button[aria-label="Une de moins"]')!.click();
@@ -99,6 +115,7 @@ describe("ReceiveOrder", () => {
 
     it("should refuse saving when nothing arrives, unless the order is finished", async () => {
         await render(false);
+        await showLines();
         const input = el.querySelector<HTMLInputElement>(".stepper input")!;
         input.value = "0";
         input.dispatchEvent(new Event("change"));
@@ -114,6 +131,7 @@ describe("ReceiveOrder", () => {
         const data = order(false);
         data.items[0].received_quantity = 0;
         await render(false, data);
+        await showLines();
         const input = el.querySelector<HTMLInputElement>(".stepper input")!;
         input.value = "0";
         input.dispatchEvent(new Event("change"));
@@ -126,6 +144,6 @@ describe("ReceiveOrder", () => {
         await render(true, order(true, { status: "RECEIVED" }));
 
         expect(el.textContent).toContain("n'attend plus de marchandise");
-        expect(el.querySelector(".summary .btn-primary")).toBeNull();
+        expect(el.querySelector(".bar .btn-primary")).toBeNull();
     });
 });

@@ -25,7 +25,17 @@ type Filter = PurchaseOrderStatus | "ALL";
 
 @Component({
     selector: "app-purchase-orders",
-    imports: [RouterLink, NeedsNetwork, PageHeader, Icon, EmptyState, Pagination, OfflineEmpty, FcfaPipe, ShopDatePipe],
+    imports: [
+        RouterLink,
+        NeedsNetwork,
+        PageHeader,
+        Icon,
+        EmptyState,
+        Pagination,
+        OfflineEmpty,
+        FcfaPipe,
+        ShopDatePipe,
+    ],
     templateUrl: "./purchase-orders.html",
     styleUrl: "./purchase-orders.css",
 })

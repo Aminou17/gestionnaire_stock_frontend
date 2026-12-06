@@ -35,125 +35,170 @@
         <div class="main">
             <section class="card block">
                 <div class="block-head">
-                    <span class="step">1</span>
+                    <span class="tone-icon" data-tone="success"
+                        ><app-icon name="truck" [size]="16"
+                    /></span>
                     <h2>Ce qui est arrivé</h2>
                 </div>
-                <p class="muted hint">
-                    {{ data()!.supplier_name || "Sans fournisseur" }} · retirez la quantité
-                    manquante : le reste pourra arriver plus tard.
-                </p>
+                <p class="muted hint">{{ data()!.supplier_name || "Sans fournisseur" }}</p>
 
-                <ul class="lines">
-                    @for (line of lines(); track line.item.id) {
-                        <li class="line">
-                            <span class="thumb av-{{ tone(line.item.product_name) }}">
-                                {{ initials(line.item.product_name) }}
-                            </span>
-                            <span class="line-text">
-                                <strong class="clamp-2">{{ line.item.product_name }}</strong>
-                                <small class="muted">
-                                    Attendu : {{ plain(line.remaining) }}
-                                    @if (measured(line)) {
-                                        {{ unitOf(line) }}
-                                    }
-                                </small>
-                            </span>
-                            <div class="stepper" role="group" [attr.aria-label]="'Quantité reçue de ' + line.item.product_name">
-                                <button
-                                    type="button"
-                                    aria-label="Une de moins"
-                                    [disabled]="line.quantity <= 0"
-                                    (click)="step(line, -1)"
-                                >
-                                    <app-icon name="minus" [size]="16" />
-                                </button>
-                                <input
-                                    #qty
-                                    type="text"
-                                    autocomplete="off"
-                                    [attr.inputmode]="measured(line) ? 'decimal' : 'numeric'"
-                                    [value]="plain(line.quantity)"
-                                    [attr.aria-label]="'Quantité reçue de ' + line.item.product_name"
-                                    (focus)="qty.select()"
-                                    (change)="setQuantity(line, qty.value, qty)"
-                                />
-                                @if (measured(line)) {
-                                    <span class="stepper-unit">{{ unitOf(line) }}</span>
-                                }
-                                <button
-                                    type="button"
-                                    aria-label="Une de plus"
-                                    [disabled]="line.quantity >= line.remaining"
-                                    (click)="step(line, 1)"
-                                >
-                                    <app-icon name="plus" [size]="16" />
-                                </button>
-                            </div>
+                <div class="choice" role="radiogroup" aria-label="Tout est-il arrivé ?">
+                    <button
+                        type="button"
+                        role="radio"
+                        class="choice-btn"
+                        [class.on]="all()"
+                        [attr.aria-checked]="all()"
+                        (click)="chooseAll(true)"
+                    >
+                        <app-icon name="check" [size]="18" />
+                        Oui, tout est arrivé
+                    </button>
+                    <button
+                        type="button"
+                        role="radio"
+                        class="choice-btn"
+                        [class.on]="!all()"
+                        [attr.aria-checked]="!all()"
+                        (click)="chooseAll(false)"
+                    >
+                        Non, pas tout
+                    </button>
+                </div>
 
-                            @if (isAdmin()) {
-                                <label class="field price">
-                                    <span>Prix d'achat (F)</span>
+                @if (all()) {
+                    <ul class="recap">
+                        @for (line of lines(); track line.item.id) {
+                            <li>
+                                <span class="clamp-2">{{ line.item.product_name }}</span>
+                                <strong>{{ plain(line.quantity) }}</strong>
+                            </li>
+                        }
+                    </ul>
+                } @else {
+                    <ul class="lines">
+                        @for (line of lines(); track line.item.id) {
+                            <li class="line">
+                                <span class="thumb av-{{ tone(line.item.product_name) }}">
+                                    {{ initials(line.item.product_name) }}
+                                </span>
+                                <span class="line-text">
+                                    <strong class="clamp-2">{{ line.item.product_name }}</strong>
+                                    <small class="muted">
+                                        Attendu : {{ plain(line.remaining) }}
+                                        @if (measured(line)) {
+                                            {{ unitOf(line) }}
+                                        }
+                                    </small>
+                                </span>
+                                <div
+                                    class="stepper"
+                                    role="group"
+                                    [attr.aria-label]="
+                                        'Quantité reçue de ' + line.item.product_name
+                                    "
+                                >
+                                    <button
+                                        type="button"
+                                        aria-label="Une de moins"
+                                        [disabled]="line.quantity <= 0"
+                                        (click)="step(line, -1)"
+                                    >
+                                        <app-icon name="minus" [size]="16" />
+                                    </button>
                                     <input
-                                        #price
-                                        class="input"
+                                        #qty
                                         type="text"
-                                        inputmode="decimal"
                                         autocomplete="off"
-                                        [value]="line.price"
-                                        [attr.aria-label]="'Prix d\'achat de ' + line.item.product_name"
-                                        (focus)="price.select()"
-                                        (input)="setPrice(line, price.value)"
-                                        (blur)="tidy(line)"
+                                        [attr.inputmode]="measured(line) ? 'decimal' : 'numeric'"
+                                        [value]="plain(line.quantity)"
+                                        [attr.aria-label]="
+                                            'Quantité reçue de ' + line.item.product_name
+                                        "
+                                        (focus)="qty.select()"
+                                        (change)="setQuantity(line, qty.value, qty)"
                                     />
-                                </label>
-                            }
-                        </li>
-                    }
-                </ul>
+                                    @if (measured(line)) {
+                                        <span class="stepper-unit">{{ unitOf(line) }}</span>
+                                    }
+                                    <button
+                                        type="button"
+                                        aria-label="Une de plus"
+                                        [disabled]="line.quantity >= line.remaining"
+                                        (click)="step(line, 1)"
+                                    >
+                                        <app-icon name="plus" [size]="16" />
+                                    </button>
+                                </div>
 
-                <label class="finish">
-                    <input
-                        type="checkbox"
-                        [checked]="finish()"
-                        (change)="finish.set($any($event.target).checked)"
-                    />
-                    <span>Le reste ne viendra pas : terminer la commande</span>
-                </label>
+                                @if (isAdmin()) {
+                                    <label class="field price">
+                                        <span>Prix d'achat (F)</span>
+                                        <input
+                                            #price
+                                            class="input"
+                                            type="text"
+                                            inputmode="decimal"
+                                            autocomplete="off"
+                                            [value]="line.price"
+                                            [attr.aria-label]="
+                                                'Prix d\'achat de ' + line.item.product_name
+                                            "
+                                            (focus)="price.select()"
+                                            (input)="setPrice(line, price.value)"
+                                            (blur)="tidy(line)"
+                                        />
+                                    </label>
+                                }
+                            </li>
+                        }
+                    </ul>
+
+                    <label class="finish">
+                        <input
+                            type="checkbox"
+                            [checked]="finish()"
+                            (change)="finish.set($any($event.target).checked)"
+                        />
+                        <span>Le reste ne viendra pas : terminer la commande</span>
+                    </label>
+                }
             </section>
         </div>
 
         <aside class="side">
-            <section class="card summary tinted" data-tone="success">
-                <div class="block-head">
-                    <span class="step">2</span>
-                    <h2>Résumé</h2>
-                </div>
-
-                <div class="figures">
-                    <div class="figure">
-                        <strong>{{ arriving().length }}</strong>
-                        <span class="muted">produit{{ arriving().length > 1 ? "s" : "" }} reçu{{ arriving().length > 1 ? "s" : "" }}</span>
-                    </div>
-                    @if (isAdmin()) {
-                        <div class="figure">
-                            <strong class="amount">{{ total() | fcfa }}</strong>
-                            <span class="muted">valeur reçue</span>
-                        </div>
-                    }
-                </div>
-
+            <section class="bar" [class.empty]="arriving().length === 0">
                 @if (error()) {
                     <div class="alert alert-error" role="alert">{{ error() }}</div>
                 }
 
-                <button type="button" class="btn btn-primary btn-block" [disabled]="!canSave()" (click)="save()">
-                    @if (saving()) {
-                        <span class="spinner"></span>
-                    }
-                    {{ saving() ? "Enregistrement…" : "Enregistrer l'arrivée" }}
-                </button>
+                <div class="bar-row">
+                    <div class="bar-total">
+                        <span class="bar-label">
+                            {{ arriving().length }} produit{{
+                                arriving().length > 1 ? "s" : ""
+                            }}
+                            reçu{{ arriving().length > 1 ? "s" : "" }}
+                        </span>
+                        @if (isAdmin()) {
+                            <strong>{{ total() | fcfa }}</strong>
+                        }
+                    </div>
+                    <button
+                        type="button"
+                        class="btn btn-primary"
+                        [disabled]="!canSave()"
+                        (click)="save()"
+                    >
+                        @if (saving()) {
+                            <span class="spinner"></span>
+                        }
+                        {{ saving() ? "Enregistrement…" : "Enregistrer" }}
+                    </button>
+                </div>
+
                 @if (!canSave() && !saving() && arriving().length === 0 && !finish()) {
-                    <p class="muted hint">Indiquez au moins un produit arrivé.</p>
+                    <p class="bar-hint">Indiquez au moins un produit arrivé.</p>
                 }
             </section>
         </aside>

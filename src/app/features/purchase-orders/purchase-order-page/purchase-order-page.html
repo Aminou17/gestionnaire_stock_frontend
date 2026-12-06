@@ -34,7 +34,9 @@
         <div class="main">
             <section class="card block">
                 <div class="block-head">
-                    <span class="step"><app-icon name="truck" [size]="16" /></span>
+                    <span class="tone-icon" data-tone="primary"
+                        ><app-icon name="truck" [size]="16"
+                    /></span>
                     <h2>Produits</h2>
                 </div>
                 <ul class="lines">
@@ -46,7 +48,8 @@
                             <span class="line-text">
                                 <strong class="clamp-2">{{ item.product_name }}</strong>
                                 <small class="muted">
-                                    Reçu {{ item.received_quantity | quantity: $any(item.unit) }} sur
+                                    Reçu
+                                    {{ item.received_quantity | quantity: $any(item.unit) }} sur
                                     {{ item.quantity | quantity: $any(item.unit) }}
                                 </small>
                             </span>
@@ -72,7 +75,9 @@
             @if (isAdmin()) {
                 <section class="card block">
                     <div class="block-head">
-                        <span class="step"><app-icon name="banknote" [size]="16" /></span>
+                        <span class="tone-icon" data-tone="warning"
+                            ><app-icon name="banknote" [size]="16"
+                        /></span>
                         <h2>Frais</h2>
                     </div>
                     @if (order.costs.length === 0) {
@@ -138,19 +143,34 @@
                                     <span>Payé avec l'argent de la caisse</span>
                                 </label>
                                 @if (costError()) {
-                                    <div class="alert alert-error" role="alert">{{ costError() }}</div>
+                                    <div class="alert alert-error" role="alert">
+                                        {{ costError() }}
+                                    </div>
                                 }
                                 <div class="form-actions">
-                                    <button type="button" class="btn btn-outline" (click)="adding.set(false)">
+                                    <button
+                                        type="button"
+                                        class="btn btn-outline"
+                                        (click)="adding.set(false)"
+                                    >
                                         Annuler
                                     </button>
-                                    <button type="submit" class="btn btn-primary" [disabled]="!canSaveCost()" appNeedsNetwork>
+                                    <button
+                                        type="submit"
+                                        class="btn btn-primary"
+                                        [disabled]="!canSaveCost()"
+                                        appNeedsNetwork
+                                    >
                                         {{ savingCost() ? "Enregistrement…" : "Ajouter le frais" }}
                                     </button>
                                 </div>
                             </form>
                         } @else {
-                            <button type="button" class="btn btn-outline add-cost" (click)="openCostForm()">
+                            <button
+                                type="button"
+                                class="btn btn-outline add-cost"
+                                (click)="openCostForm()"
+                            >
                                 <app-icon name="plus" [size]="16" />
                                 Ajouter un frais
                             </button>
@@ -186,7 +206,9 @@
                     </div>
                     @if (order.closed_at) {
                         <div>
-                            <dt>{{ order.status === "CANCELLED" ? "Annulée le" : "Terminée le" }}</dt>
+                            <dt>
+                                {{ order.status === "CANCELLED" ? "Annulée le" : "Terminée le" }}
+                            </dt>
                             <dd>{{ order.closed_at | date: "d MMMM y" }}</dd>
                         </div>
                     }
@@ -223,7 +245,11 @@
     </div>
 }
 
-<dialog #cancelDialog aria-labelledby="cancel-title" (cancel)="cancelling() && $event.preventDefault()">
+<dialog
+    #cancelDialog
+    aria-labelledby="cancel-title"
+    (cancel)="cancelling() && $event.preventDefault()"
+>
     <form (submit)="$event.preventDefault(); cancelOrder()">
         <h2 id="cancel-title">Annuler cette commande ?</h2>
         <p class="muted">Rien n'est encore arrivé : la commande sera simplement fermée.</p>
@@ -233,7 +259,12 @@
         }
 
         <div class="actions">
-            <button type="button" class="btn btn-outline" [disabled]="cancelling()" (click)="closeCancel()">
+            <button
+                type="button"
+                class="btn btn-outline"
+                [disabled]="cancelling()"
+                (click)="closeCancel()"
+            >
                 Garder la commande
             </button>
             <button type="submit" class="btn btn-danger" [disabled]="cancelling()" appNeedsNetwork>

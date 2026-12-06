@@ -12,6 +12,7 @@ import { SupplierService } from "../../../core/stock/supplier.service";
 import { PageHeader } from "../../../layout/page-header/page-header";
 import { Icon } from "../../../shared/icon/icon";
 import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
+import { QuantityPipe } from "../../../shared/quantity/quantity.pipe";
 import {
     isMeasured,
     lineAmount,
@@ -41,7 +42,7 @@ const toId = (value: string | null) => {
 
 @Component({
     selector: "app-new-purchase-order",
-    imports: [PageHeader, Icon, FcfaPipe],
+    imports: [PageHeader, Icon, FcfaPipe, QuantityPipe],
     templateUrl: "./new-purchase-order.html",
     styleUrls: ["../order-common.css", "./new-purchase-order.css"],
 })
@@ -95,13 +96,34 @@ export class NewPurchaseOrder {
         );
     });
 
-    supplierName = computed(
-        () => this.supplierList().find((supplier) => supplier.id === this.supplierId())?.name ?? null,
-    );
+    // Produits en rupture ou presque, proposés en un clic
+    suggestions = rxResource({
+        stream: () =>
+            forkJoin(
+                (["OUT_OF_STOCK", "LOW"] as const).map((stockStatus) =>
+                    this.productService
+                        .getProducts({
+                            search: "",
+                            categoryId: null,
+                            stockStatus,
+                            status: "active",
+                            page: 1,
+                            limit: 6,
+                        })
+                        .pipe(catchError(() => of(null))),
+                ),
+            ),
+    });
+    suggestionList = computed(() => {
+        const taken = new Set(this.lines().map((line) => line.product.id));
+        const found = this.suggestions.hasValue() ? this.suggestions.value() : [];
+        return found
+            .flatMap((page) => page?.data ?? [])
+            .filter((product) => !taken.has(product.id))
+            .slice(0, 6);
+    });
 
-    total = computed(() =>
-        this.lines().reduce((sum, line) => sum + this.amount(line), 0),
-    );
+    total = computed(() => this.lines().reduce((sum, line) => sum + this.amount(line), 0));
 
     canSave = computed(
         () =>

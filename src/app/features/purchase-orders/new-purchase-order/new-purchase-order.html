@@ -7,13 +7,7 @@
 
 <div class="layout">
     <div class="main">
-        <!-- 1. Produits commandés -->
         <section class="card block">
-            <div class="block-head">
-                <span class="step">1</span>
-                <h2>Produits commandés</h2>
-            </div>
-
             <div class="picker">
                 <div class="search">
                     <app-icon name="search" [size]="18" />
@@ -32,7 +26,11 @@
                 </div>
 
                 @if (showResults()) {
-                    <ul class="results" [class.reloading]="products.isLoading()" (mousedown)="$event.preventDefault()">
+                    <ul
+                        class="results"
+                        [class.reloading]="products.isLoading()"
+                        (mousedown)="$event.preventDefault()"
+                    >
                         @for (product of results(); track product.id) {
                             <li>
                                 <button type="button" class="result" (click)="addProduct(product)">
@@ -45,7 +43,12 @@
                                     </span>
                                     <span class="result-text">
                                         <strong class="clamp-2">{{ product.name }}</strong>
-                                        <small class="muted">{{ product.category_name }}</small>
+                                        <small class="muted">
+                                            {{ product.category_name }} · Stock :
+                                            <span class="stock-{{ product.stock_status }}">{{
+                                                product.theoretical_stock | quantity: product.unit
+                                            }}</span>
+                                        </small>
                                     </span>
                                     <span class="result-add" aria-hidden="true">
                                         <app-icon name="plus" [size]="16" />
@@ -63,13 +66,33 @@
                 }
             </div>
 
-            @if (lines().length === 0) {
-                <div class="empty-lines">
-                    <span class="empty-icon"><app-icon name="truck" [size]="24" /></span>
-                    <strong>Aucun produit pour l'instant</strong>
-                    <span class="muted">Cherchez chaque produit que vous commandez.</span>
+            @if (suggestionList().length > 0) {
+                <div class="suggest">
+                    <p class="suggest-title">
+                        <span class="tone-icon" data-tone="warning"
+                            ><app-icon name="alert" [size]="16"
+                        /></span>
+                        À réapprovisionner
+                    </p>
+                    <ul class="suggest-list">
+                        @for (product of suggestionList(); track product.id) {
+                            <li>
+                                <button type="button" class="pill" (click)="addProduct(product)">
+                                    <span class="pill-name">{{ product.name }}</span>
+                                    <span class="pill-stock stock-{{ product.stock_status }}">{{
+                                        product.stock_status === "OUT_OF_STOCK"
+                                            ? "Rupture"
+                                            : (product.theoretical_stock | quantity: product.unit)
+                                    }}</span>
+                                    <app-icon name="plus" [size]="14" />
+                                </button>
+                            </li>
+                        }
+                    </ul>
                 </div>
-            } @else {
+            }
+
+            @if (lines().length > 0) {
                 <ul class="lines">
                     @for (line of lines(); track line.product.id) {
                         <li class="line">
@@ -82,8 +105,14 @@
                             </span>
                             <span class="line-text">
                                 <strong class="clamp-2">{{ line.product.name }}</strong>
-                                <small class="muted">{{ amount(line) | fcfa }}</small>
+                                <small class="muted">
+                                    Stock :
+                                    <span class="stock-{{ line.product.stock_status }}">{{
+                                        line.product.theoretical_stock | quantity: line.product.unit
+                                    }}</span>
+                                </small>
                             </span>
+                            <strong class="line-amount">{{ amount(line) | fcfa }}</strong>
                             <button
                                 type="button"
                                 class="remove"
@@ -91,11 +120,15 @@
                                 (click)="remove(line.product.id)"
                             >
                                 <app-icon name="trash" [size]="16" />
-                                <span>Retirer</span>
                             </button>
                             <div class="fields">
                                 <label class="field">
-                                    <span>Quantité @if (measured(line)) { ({{ unitOf(line) }}) }</span>
+                                    <span
+                                        >Quantité
+                                        @if (measured(line)) {
+                                            ({{ unitOf(line) }})
+                                        }
+                                    </span>
                                     <input
                                         #qty
                                         class="input"
@@ -109,7 +142,14 @@
                                     />
                                 </label>
                                 <label class="field">
-                                    <span>Prix d'achat @if (measured(line)) { (F / {{ unitOf(line) }}) } @else { (F) }</span>
+                                    <span
+                                        >Prix d'achat
+                                        @if (measured(line)) {
+                                            (F / {{ unitOf(line) }})
+                                        } @else {
+                                            (F)
+                                        }
+                                    </span>
                                     <input
                                         #price
                                         class="input"
@@ -128,29 +168,33 @@
                         </li>
                     }
                 </ul>
+            } @else if (suggestionList().length === 0) {
+                <p class="muted empty-hint">Cherchez les produits que vous commandez.</p>
             }
         </section>
+    </div>
 
-        <!-- 2. Fournisseur et note -->
-        <section class="card block">
-            <div class="block-head">
-                <span class="step">2</span>
-                <h2>Fournisseur <span class="optional">(facultatif)</span></h2>
-            </div>
-            <div class="supplier-row">
-                <span class="supplier-icon"><app-icon name="truck" [size]="18" /></span>
+    <aside class="side">
+        <section class="card block supplier-card">
+            <label class="field">
+                <span>Fournisseur <small class="muted">(facultatif)</small></span>
                 <select
                     class="input"
-                    aria-label="Fournisseur"
                     [value]="supplierId() ?? ''"
-                    (change)="supplierId.set($any($event.target).value ? +$any($event.target).value : null)"
+                    (change)="
+                        supplierId.set(
+                            $any($event.target).value ? +$any($event.target).value : null
+                        )
+                    "
                 >
                     <option value="">Sans fournisseur</option>
                     @for (s of supplierList(); track s.id) {
-                        <option [value]="s.id" [selected]="supplierId() === s.id">{{ s.name }}</option>
+                        <option [value]="s.id" [selected]="supplierId() === s.id">
+                            {{ s.name }}
+                        </option>
                     }
                 </select>
-            </div>
+            </label>
             <label class="field">
                 <span>Note <small class="muted">(facultatif)</small></span>
                 <input
@@ -164,44 +208,34 @@
                 />
             </label>
         </section>
-    </div>
 
-    <!-- 3. Résumé et validation -->
-    <aside class="side">
-        <section class="card summary tinted" data-tone="success">
-            <div class="block-head">
-                <span class="step">3</span>
-                <h2>Résumé</h2>
-            </div>
-
-            <div class="figures">
-                <div class="figure">
-                    <strong>{{ lines().length }}</strong>
-                    <span class="muted">produit{{ lines().length > 1 ? "s" : "" }}</span>
-                </div>
-                <div class="figure">
-                    <strong class="amount">{{ total() | fcfa }}</strong>
-                    <span class="muted">à payer</span>
-                </div>
-            </div>
-
-            <p class="supplier-line">
-                <app-icon name="truck" [size]="16" />
-                <span>{{ supplierName() ?? "Sans fournisseur" }}</span>
-            </p>
-
+        <section class="bar" [class.empty]="lines().length === 0">
             @if (error()) {
                 <div class="alert alert-error" role="alert">{{ error() }}</div>
             }
 
-            <button type="button" class="btn btn-primary btn-block" [disabled]="!canSave()" (click)="save()">
-                @if (saving()) {
-                    <span class="spinner"></span>
-                }
-                {{ saving() ? "Enregistrement…" : "Enregistrer la commande" }}
-            </button>
+            <div class="bar-row">
+                <div class="bar-total">
+                    <span class="bar-label">
+                        {{ lines().length }} produit{{ lines().length > 1 ? "s" : "" }}
+                    </span>
+                    <strong>{{ total() | fcfa }}</strong>
+                </div>
+                <button
+                    type="button"
+                    class="btn btn-primary"
+                    [disabled]="!canSave()"
+                    (click)="save()"
+                >
+                    @if (saving()) {
+                        <span class="spinner"></span>
+                    }
+                    {{ saving() ? "Enregistrement…" : "Enregistrer" }}
+                </button>
+            </div>
+
             @if (lines().length > 0 && !canSave() && !saving()) {
-                <p class="muted hint">Indiquez le prix d'achat de chaque produit.</p>
+                <p class="bar-hint">Indiquez le prix d'achat de chaque produit.</p>
             }
         </section>
     </aside>

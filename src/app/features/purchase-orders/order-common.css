@@ -257,6 +257,8 @@ app-page-header {
 .side {
     position: sticky;
     top: 16px;
+    display: grid;
+    gap: 16px;
 }
 
 .summary {
@@ -327,5 +329,77 @@ app-page-header {
     .block,
     .summary {
         padding: 16px;
+    }
+}
+
+/* Barre du total : bleu nuit comme le menu, fixée au-dessus de la navigation sur téléphone */
+.bar {
+    display: grid;
+    gap: 10px;
+    padding: 14px 16px;
+    border-radius: 16px;
+    background: var(--sidebar-bg);
+    color: var(--sidebar-text-strong);
+    box-shadow: var(--shadow-menu);
+}
+
+.bar-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.bar-total {
+    text-align: left;
+    display: grid;
+    flex: 1;
+    min-width: 0;
+}
+
+.bar-label {
+    color: var(--sidebar-sub);
+    font-size: var(--fs-small);
+}
+
+.bar-total strong {
+    font-size: var(--fs-figure);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.bar.empty .bar-total strong {
+    opacity: 0.5;
+}
+
+.bar .btn-primary {
+    min-height: 44px;
+    padding: 0 22px;
+}
+
+.bar-hint {
+    margin: 0;
+    color: var(--sidebar-sub);
+    font-size: var(--fs-small);
+}
+
+.stock-LOW {
+    color: var(--warning);
+}
+
+.stock-OUT_OF_STOCK {
+    color: var(--danger);
+}
+
+@media (max-width: 1023px) {
+    :host {
+        padding-bottom: 76px;
+    }
+
+    .bar {
+        position: fixed;
+        right: 12px;
+        bottom: calc(var(--bottom-nav-height) + 8px + env(safe-area-inset-bottom));
+        left: 12px;
+        z-index: 20;
     }
 }

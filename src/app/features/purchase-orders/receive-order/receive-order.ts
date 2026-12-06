@@ -94,6 +94,7 @@ export class ReceiveOrder {
                 .filter((line) => line.remaining > 0),
     });
 
+    all = signal(true);
     finish = signal(false);
     saving = signal(false);
     error = signal<string | null>(null);
@@ -122,6 +123,16 @@ export class ReceiveOrder {
     }
 
     total = computed(() => this.lines().reduce((sum, line) => sum + this.amount(line), 0));
+
+    chooseAll(value: boolean) {
+        this.all.set(value);
+        if (value) {
+            this.lines.update((lines) =>
+                lines.map((line) => ({ ...line, quantity: line.remaining })),
+            );
+            this.finish.set(false);
+        }
+    }
 
     step(line: Line, delta: number) {
         const quantity = roundQuantity(
