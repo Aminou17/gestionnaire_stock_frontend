@@ -52,6 +52,7 @@ export const SECTIONS: NavSection[] = [
                     },
                     { label: "Catégories", path: "/categories", icon: "tag" },
                     { label: "Fournisseurs", path: "/suppliers", icon: "truck", adminOnly: true },
+                    { label: "Commandes fournisseur", path: "/purchase-orders", icon: "stock-entry" },
                     { label: "Historique du stock", path: "/stock-movements", icon: "movements" },
                     {
                         label: "Vitesse de vente",

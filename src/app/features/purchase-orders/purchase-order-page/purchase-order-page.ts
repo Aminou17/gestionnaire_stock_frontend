@@ -1,0 +1,71 @@
+import { Component, computed, inject } from "@angular/core";
+import { rxResource, toSignal } from "@angular/core/rxjs-interop";
+import { ActivatedRoute, RouterLink } from "@angular/router";
+import { HttpErrorResponse } from "@angular/common/http";
+import { map } from "rxjs";
+
+import { getBackLink } from "../../../core/back-link";
+import { AuthService } from "../../../core/auth/auth.service";
+import { NetworkService } from "../../../core/offline/network.service";
+import {
+    COST_LABELS,
+    PurchaseOrderItem,
+    STATUS_BADGES,
+    STATUS_LABELS,
+} from "../../../core/stock/purchase-order.model";
+import { PurchaseOrderService } from "../../../core/stock/purchase-order.service";
+import { PageHeader } from "../../../layout/page-header/page-header";
+import { OfflineEmpty } from "../../../shared/offline-empty/offline-empty";
+import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
+import { ShopDatePipe } from "../../../shared/pipes/shop-date.pipe";
+import { QuantityPipe } from "../../../shared/quantity/quantity.pipe";
+
+@Component({
+    selector: "app-purchase-order-page",
+    imports: [RouterLink, PageHeader, OfflineEmpty, FcfaPipe, ShopDatePipe, QuantityPipe],
+    templateUrl: "./purchase-order-page.html",
+    styleUrl: "./purchase-order-page.css",
+})
+export class PurchaseOrderPage {
+    protected back = getBackLink("/purchase-orders", "Retour aux commandes");
+    private orderService = inject(PurchaseOrderService);
+    private network = inject(NetworkService);
+    protected offline = computed(() => !this.network.online());
+    protected isAdmin = inject(AuthService).isAdmin;
+
+    protected labels = STATUS_LABELS;
+    protected badges = STATUS_BADGES;
+    protected costLabels = COST_LABELS;
+
+    private id = toSignal(
+        inject(ActivatedRoute).paramMap.pipe(map((params) => Number(params.get("id")))),
+    );
+
+    // Un identifiant qui n'est pas un entier n'est même pas demandé au backend
+    validId = computed(() => {
+        const id = this.id();
+        return id !== undefined && Number.isInteger(id) && id > 0;
+    });
+
+    order = rxResource({
+        params: () => (this.validId() ? this.id() : undefined),
+        stream: ({ params }) => this.orderService.getOrder(params),
+    });
+
+    data = computed(() => (this.order.hasValue() ? this.order.value() : undefined));
+
+    notFound = computed(
+        () => !this.validId() || (this.order.error() as HttpErrorResponse | undefined)?.status === 404,
+    );
+
+    orderedValue = computed(() =>
+        (this.data()?.items ?? []).reduce((sum, i) => sum + i.quantity * (i.unit_price ?? 0), 0),
+    );
+    feesTotal = computed(() => (this.data()?.costs ?? []).reduce((sum, c) => sum + c.amount, 0));
+
+    // Prix de revient d'une ligne reçue : valeur reçue et frais répartis, divisés par la quantité reçue
+    lineCost(item: PurchaseOrderItem) {
+        if (!item.received_quantity) return null;
+        return ((item.received_value ?? 0) + (item.fees_allocated ?? 0)) / item.received_quantity;
+    }
+}

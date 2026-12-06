@@ -1,0 +1,131 @@
+<app-page-header
+    [title]="data() ? 'Commande n° ' + data()!.id : 'Commande'"
+    section="Commandes fournisseur"
+    [back]="back.link"
+    [backLabel]="back.label"
+/>
+
+@if (order.isLoading() && !data()) {
+    <section class="card sheet">
+        @for (i of [1, 2, 3]; track i) {
+            <div class="skeleton row-skeleton"></div>
+        }
+    </section>
+} @else if (!data() && order.error() && offline()) {
+    <section class="card sheet"><app-offline-empty /></section>
+} @else if (!data()) {
+    <section class="card sheet">
+        <div class="empty">
+            @if (notFound()) {
+                Cette commande est introuvable.
+                <a routerLink="/purchase-orders" class="btn btn-outline btn-sm">
+                    Retour aux commandes
+                </a>
+            } @else {
+                Impossible de charger la commande.
+                <button type="button" class="btn btn-outline btn-sm" (click)="order.reload()">
+                    Réessayer
+                </button>
+            }
+        </div>
+    </section>
+} @else if (data(); as order) {
+    <section class="card sheet">
+        <dl>
+            <div>
+                <dt>Statut</dt>
+                <dd>
+                    <span class="badge" [class]="'badge ' + badges[order.status]">{{
+                        labels[order.status]
+                    }}</span>
+                </dd>
+            </div>
+            <div>
+                <dt>Fournisseur</dt>
+                <dd>{{ order.supplier_name || "Sans fournisseur" }}</dd>
+            </div>
+            <div>
+                <dt>Créée le</dt>
+                <dd>
+                    {{ order.created_at | date: "d MMMM y" }}
+                    @if (order.user_name) {
+                        <span class="muted"> · {{ order.user_name }}</span>
+                    }
+                </dd>
+            </div>
+            @if (order.closed_at) {
+                <div>
+                    <dt>{{ order.status === "CANCELLED" ? "Annulée le" : "Terminée le" }}</dt>
+                    <dd>{{ order.closed_at | date: "d MMMM y" }}</dd>
+                </div>
+            }
+            @if (order.note) {
+                <div class="block">
+                    <dt>Note</dt>
+                    <dd>{{ order.note }}</dd>
+                </div>
+            }
+        </dl>
+    </section>
+
+    <section class="card sheet">
+        <h2>Produits</h2>
+        <ul class="lines">
+            @for (item of order.items; track item.id) {
+                <li>
+                    <div class="line-name">
+                        <strong>{{ item.product_name }}</strong>
+                        <small class="muted">
+                            Reçu {{ item.received_quantity | quantity: $any(item.unit) }} sur
+                            {{ item.quantity | quantity: $any(item.unit) }}
+                        </small>
+                    </div>
+                    @if (isAdmin()) {
+                        <div class="line-price">
+                            <span>{{ item.unit_price | fcfa }}</span>
+                            @if (lineCost(item); as cost) {
+                                <small class="muted">Revient {{ cost | fcfa }}</small>
+                            }
+                        </div>
+                    }
+                </li>
+            }
+        </ul>
+        @if (isAdmin()) {
+            <div class="total">
+                <span>Valeur commandée</span>
+                <strong>{{ orderedValue() | fcfa }}</strong>
+            </div>
+        }
+    </section>
+
+    @if (isAdmin()) {
+        <section class="card sheet">
+            <h2>Frais</h2>
+            @if (order.costs.length === 0) {
+                <p class="muted">Aucun frais noté pour cette commande.</p>
+            } @else {
+                <ul class="lines">
+                    @for (cost of order.costs; track cost.id) {
+                        <li>
+                            <div class="line-name">
+                                <strong>{{ costLabels[cost.kind] }}</strong>
+                                <small class="muted">
+                                    {{ cost.created_at | date: "d MMMM y" }}
+                                    @if (cost.paid_from_cash) {
+                                        · payé avec la caisse
+                                    }
+                                </small>
+                            </div>
+                            <div class="line-price">{{ cost.amount | fcfa }}</div>
+                        </li>
+                    }
+                </ul>
+                <div class="total">
+                    <span>Total des frais</span>
+                    <strong>{{ feesTotal() | fcfa }}</strong>
+                </div>
+            }
+        </section>
+    }
+}

@@ -1,0 +1,96 @@
+<app-page-header title="Commandes fournisseur" section="Plus d'outils" />
+
+<section class="card list-card">
+    <div class="toolbar">
+        <div class="chips" role="group" aria-label="Afficher">
+            @for (item of filters; track item.id) {
+                <button
+                    type="button"
+                    class="chip"
+                    [class.selected]="filter() === item.id"
+                    [attr.aria-pressed]="filter() === item.id"
+                    (click)="selectFilter(item.id)"
+                >
+                    {{ item.label }}
+                </button>
+            }
+        </div>
+    </div>
+
+    @if (orders.isLoading() && list().length === 0) {
+        <div class="loading">
+            @for (i of [1, 2, 3, 4]; track i) {
+                <div class="skeleton row-skeleton"></div>
+            }
+        </div>
+    } @else if (orders.error() && list().length === 0 && offline()) {
+        <app-offline-empty current="/purchase-orders" />
+    } @else if (orders.error() && list().length === 0) {
+        <div class="empty">
+            Impossible de charger les commandes.
+            <button type="button" class="btn btn-outline btn-sm" (click)="orders.reload()">
+                Réessayer
+            </button>
+        </div>
+    } @else if (list().length === 0) {
+        <app-empty-state
+            icon="truck"
+            [title]="filter() === 'ALL' ? 'Aucune commande pour le moment' : 'Aucune commande ici'"
+            [text]="
+                filter() === 'ALL' && isAdmin()
+                    ? 'Créez une commande depuis les alertes de stock ou la fiche d\'un produit.'
+                    : ''
+            "
+        />
+    } @else {
+        @if (orders.error()) {
+            <div class="alert alert-error list-error" role="alert">
+                Impossible de recharger les commandes.
+                <button type="button" class="btn btn-outline btn-sm" (click)="orders.reload()">
+                    Réessayer
+                </button>
+            </div>
+        }
+        <ul class="rows" [class.reloading]="orders.isLoading()">
+            @for (order of list(); track order.id) {
+                <li class="row" (click)="openOrder(order)">
+                    <span class="icon"><app-icon name="truck" [size]="18" /></span>
+
+                    <div class="text">
+                        <button
+                            type="button"
+                            class="name"
+                            [attr.aria-label]="'Voir la commande ' + order.id"
+                        >
+                            {{ order.supplier_name || "Sans fournisseur" }}
+                        </button>
+                        <small class="muted">
+                            {{ order.created_at | date: "d MMMM y" }} · {{ productsLabel(order) }}
+                        </small>
+                    </div>
+
+                    <div class="end">
+                        <span class="badge" [class]="'badge ' + badges[order.status]">{{
+                            labels[order.status]
+                        }}</span>
+                        @if (order.ordered_value !== undefined) {
+                            <small class="muted">
+                                {{ order.ordered_value | fcfa }}
+                                @if (order.fees_total) {
+                                    · dont frais {{ order.fees_total | fcfa }}
+                                }
+                            </small>
+                        }
+                    </div>
+                </li>
+            }
+        </ul>
+
+        <app-pagination
+            [total]="total()"
+            [(page)]="page"
+            [(pageSize)]="pageSize"
+            [attached]="true"
+        />
+    }
+</section>

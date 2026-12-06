@@ -84,6 +84,7 @@ describe("Sidebar", () => {
             "Alertes de stock",
             "Inventaires",
             "Catégories",
+            "Commandes fournisseur",
             "Historique du stock",
             "Vitesse de vente",
         ]);
@@ -109,6 +110,7 @@ describe("Sidebar", () => {
             "Corriger la quantité",
             "Catégories",
             "Fournisseurs",
+            "Commandes fournisseur",
             "Historique du stock",
             "Vitesse de vente",
             "Employés",
@@ -137,6 +139,7 @@ describe("Sidebar", () => {
             "Corriger la quantité",
             "Catégories",
             "Fournisseurs",
+            "Commandes fournisseur",
             "Historique du stock",
             "Vitesse de vente",
             "Employés",

@@ -293,6 +293,22 @@ export const routes: Routes = [
                     ),
             },
             {
+                path: "purchase-orders",
+                title: "Commandes fournisseur",
+                loadComponent: () =>
+                    import("./features/purchase-orders/purchase-orders").then(
+                        (m) => m.PurchaseOrders,
+                    ),
+            },
+            {
+                path: "purchase-orders/:id",
+                title: "Commande fournisseur",
+                loadComponent: () =>
+                    import("./features/purchase-orders/purchase-order-page/purchase-order-page").then(
+                        (m) => m.PurchaseOrderPage,
+                    ),
+            },
+            {
                 path: "users",
                 title: "Employés",
                 canActivate: [adminGuard],

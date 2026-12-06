@@ -51,6 +51,7 @@ const ROUTE_MODULES: [string, ModuleKey][] = [
     ["/admin", "report"],
     ["/inventories", "inventories"],
     ["/suppliers", "purchases"],
+    ["/purchase-orders", "purchases"],
     ["/stock-entries", "purchases"],
     ["/alerts/rotation", "alerts_pro"],
     ["/alerts/supplier", "alerts_pro"],
