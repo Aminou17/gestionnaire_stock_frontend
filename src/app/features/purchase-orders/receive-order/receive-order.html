@@ -93,6 +93,7 @@
                                     [value]="line.price"
                                     [attr.aria-label]="'Prix d\'achat de ' + line.item.product_name"
                                     (input)="setPrice(line, price.value)"
+                                    (blur)="tidy(line)"
                                 />
                             </label>
                         }

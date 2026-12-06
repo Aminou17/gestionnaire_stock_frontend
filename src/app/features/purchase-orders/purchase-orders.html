@@ -1,8 +1,8 @@
 <app-page-header title="Commandes fournisseur" section="Plus d'outils">
     @if (isAdmin()) {
-        <a routerLink="/purchase-orders/new" class="btn btn-primary" appNeedsNetwork>
+        <a routerLink="/purchase-orders/new" class="btn btn-primary new-order" appNeedsNetwork>
             <app-icon name="plus" [size]="18" />
-            Nouvelle commande
+            <span>Nouvelle <span class="more">commande</span></span>
         </a>
     }
 </app-page-header>
@@ -72,7 +72,7 @@
                             {{ order.supplier_name || "Sans fournisseur" }}
                         </button>
                         <small class="muted">
-                            {{ order.created_at | date: "d MMMM y" }} · {{ productsLabel(order) }}
+                            {{ order.created_at | date: "d MMM y" }} · {{ productsLabel(order) }}
                         </small>
                     </div>
 
@@ -84,7 +84,7 @@
                             <small class="muted">
                                 {{ order.ordered_value | fcfa }}
                                 @if (order.fees_total) {
-                                    · dont frais {{ order.fees_total | fcfa }}
+                                    <span class="fees">· dont frais {{ order.fees_total | fcfa }}</span>
                                 }
                             </small>
                         }

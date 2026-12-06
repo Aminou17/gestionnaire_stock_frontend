@@ -101,6 +101,7 @@
                                 [value]="line.price"
                                 [attr.aria-label]="'Prix d\'achat de ' + line.product.name"
                                 (input)="setPrice(line, price.value)"
+                                (blur)="tidy(line)"
                             />
                         </label>
                         <p class="line-total">{{ amount(line) | fcfa }}</p>

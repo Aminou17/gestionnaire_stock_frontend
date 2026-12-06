@@ -23,6 +23,7 @@ import {
 } from "../../../shared/quantity/quantity";
 import { ToastService } from "../../../shared/toast/toast.service";
 import { productInitials } from "../../products/product-look";
+import { readPrice, showPrice, tidyPrice } from "../price-text";
 
 interface Line {
     product: Product;
@@ -156,7 +157,7 @@ export class NewPurchaseOrder {
             {
                 product,
                 quantity: quantity && quantity > 0 ? quantity : size,
-                price: product.purchase_price ? String(product.purchase_price) : "",
+                price: product.purchase_price ? showPrice(product.purchase_price) : "",
             },
         ]);
         this.search.set("");
@@ -181,6 +182,10 @@ export class NewPurchaseOrder {
         this.update(line, { price: value });
     }
 
+    tidy(line: Line) {
+        this.update(line, { price: tidyPrice(line.price) });
+    }
+
     private update(line: Line, changes: Partial<Line>) {
         this.lines.update((lines) =>
             lines.map((current) => (current === line ? { ...current, ...changes } : current)),
@@ -188,10 +193,7 @@ export class NewPurchaseOrder {
     }
 
     priceOf(line: Line): number | null {
-        const text = line.price.trim().replace(/\s/g, "").replace(",", ".");
-        if (text === "") return null;
-        const price = Number(text);
-        return Number.isFinite(price) && price >= 0 ? price : null;
+        return readPrice(line.price);
     }
 
     amount(line: Line) {

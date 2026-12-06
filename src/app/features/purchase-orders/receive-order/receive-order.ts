@@ -22,6 +22,7 @@ import {
     Unit,
 } from "../../../shared/quantity/quantity";
 import { ToastService } from "../../../shared/toast/toast.service";
+import { readPrice, showPrice, tidyPrice } from "../price-text";
 
 interface Line {
     item: PurchaseOrderItem;
@@ -85,7 +86,7 @@ export class ReceiveOrder {
                     item,
                     remaining: roundQuantity(item.quantity - item.received_quantity),
                     quantity: roundQuantity(item.quantity - item.received_quantity),
-                    price: item.unit_price !== undefined ? String(item.unit_price) : "",
+                    price: item.unit_price !== undefined ? showPrice(item.unit_price) : "",
                 }))
                 .filter((line) => line.remaining > 0),
     });
@@ -106,10 +107,7 @@ export class ReceiveOrder {
 
     priceOf(line: Line): number | null {
         if (!this.isAdmin()) return 0;
-        const text = line.price.trim().replace(/\s/g, "").replace(",", ".");
-        if (text === "") return null;
-        const price = Number(text);
-        return Number.isFinite(price) && price >= 0 ? price : null;
+        return readPrice(line.price);
     }
 
     amount(line: Line) {
@@ -141,6 +139,10 @@ export class ReceiveOrder {
 
     setPrice(line: Line, value: string) {
         this.update(line, { price: value });
+    }
+
+    tidy(line: Line) {
+        this.update(line, { price: tidyPrice(line.price) });
     }
 
     private update(line: Line, changes: Partial<Line>) {

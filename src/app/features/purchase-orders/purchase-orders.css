@@ -7,6 +7,10 @@ app-page-header {
     margin-bottom: -4px;
 }
 
+.new-order {
+    white-space: nowrap;
+}
+
 .list-card {
     min-width: 0;
 }
@@ -125,6 +129,18 @@ app-page-header {
     justify-items: end;
     gap: 4px;
     text-align: right;
+    white-space: nowrap;
+}
+
+/* Sur téléphone, le nom garde la place : les frais se lisent sur la fiche */
+@media (max-width: 599px) {
+    .row {
+        padding: 12px;
+    }
+
+    .fees {
+        display: none;
+    }
 }
 
 .reloading {

@@ -122,20 +122,29 @@
             </div>
 
             @if (auth.isAdmin()) {
-                <div class="tile small">
-                    <span class="kpi-label">Prix d'achat</span>
-                    <strong class="kpi-small">{{
-                        product.purchase_price ?? 0
-                            | formatPrice: product.unit : product.purchase_size
-                    }}</strong>
-                </div>
+                <!-- Avec des frais de commande, le prix de revient prend la place du prix d'achat, qui passe dessous -->
                 @if (unitCost() !== product.purchase_price) {
                     <div class="tile small">
                         <span class="kpi-label">Prix de revient</span>
                         <strong class="kpi-small">{{
                             unitCost() ?? 0 | formatPrice: product.unit : product.purchase_size
                         }}</strong>
-                        <span class="kpi-note">Achat et frais de commande</span>
+                        <span class="kpi-note"
+                            >Achat
+                            {{
+                                product.purchase_price ?? 0
+                                    | formatPrice: product.unit : product.purchase_size
+                            }}
+                            + frais</span
+                        >
+                    </div>
+                } @else {
+                    <div class="tile small">
+                        <span class="kpi-label">Prix d'achat</span>
+                        <strong class="kpi-small">{{
+                            product.purchase_price ?? 0
+                                | formatPrice: product.unit : product.purchase_size
+                        }}</strong>
                     </div>
                 }
                 @if (margin(); as margin) {
