@@ -61,7 +61,9 @@
                                 <span class="line-price">
                                     <strong>{{ item.unit_price | fcfa }}</strong>
                                     @if (lineCost(item); as cost) {
-                                        <small class="muted">Revient {{ cost | fcfa }}</small>
+                                        <small class="muted"
+                                            >Prix de revient {{ cost | fcfa }}</small
+                                        >
                                     }
                                 </span>
                             }
@@ -192,26 +194,30 @@
                     </div>
                 }
 
-                <dl class="hero-meta">
+                <div class="hero-meta">
                     <div>
-                        <dt>Fournisseur</dt>
-                        <dd>{{ order.supplier_name || "Sans fournisseur" }}</dd>
+                        <span class="meta-label">Fournisseur</span>
+                        <strong class="meta-value">{{
+                            order.supplier_name || "Sans fournisseur"
+                        }}</strong>
                     </div>
                     @if (order.user_name) {
                         <div>
-                            <dt>Créée par</dt>
-                            <dd>{{ order.user_name }}</dd>
+                            <span class="meta-label">Créée par</span>
+                            <strong class="meta-value">{{ order.user_name }}</strong>
                         </div>
                     }
                     @if (order.closed_at) {
                         <div>
-                            <dt>
+                            <span class="meta-label">
                                 {{ order.status === "CANCELLED" ? "Annulée le" : "Terminée le" }}
-                            </dt>
-                            <dd>{{ order.closed_at | date: "d MMM y" }}</dd>
+                            </span>
+                            <strong class="meta-value">{{
+                                order.closed_at | date: "d MMM y"
+                            }}</strong>
                         </div>
                     }
-                </dl>
+                </div>
 
                 <div class="progress" role="img" [attr.aria-label]="receivedPercent() + ' % reçu'">
                     <i [style.width.%]="receivedPercent()"></i>
