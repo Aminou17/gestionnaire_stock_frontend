@@ -1,0 +1,182 @@
+import { HttpErrorResponse } from "@angular/common/http";
+import { Component, DestroyRef, computed, inject, linkedSignal, signal } from "@angular/core";
+import { rxResource, takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
+import { ActivatedRoute, Router, RouterLink } from "@angular/router";
+import { map } from "rxjs";
+
+import { getBackLink } from "../../../core/back-link";
+import { AuthService } from "../../../core/auth/auth.service";
+import { PurchaseOrderItem } from "../../../core/stock/purchase-order.model";
+import { PurchaseOrderService } from "../../../core/stock/purchase-order.service";
+import { PageHeader } from "../../../layout/page-header/page-header";
+import { Icon } from "../../../shared/icon/icon";
+import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
+import {
+    isMeasured,
+    lineAmount,
+    plainQuantity,
+    quantityError,
+    readQuantity,
+    roundQuantity,
+    unitShort,
+    Unit,
+} from "../../../shared/quantity/quantity";
+import { ToastService } from "../../../shared/toast/toast.service";
+
+interface Line {
+    item: PurchaseOrderItem;
+    remaining: number;
+    // Quantité qui arrive maintenant
+    quantity: number;
+    // Prix d'achat à l'arrivée (administrateur seulement)
+    price: string;
+}
+
+@Component({
+    selector: "app-receive-order",
+    imports: [RouterLink, PageHeader, Icon, FcfaPipe],
+    templateUrl: "./receive-order.html",
+    styleUrl: "./receive-order.css",
+})
+export class ReceiveOrder {
+    private orderService = inject(PurchaseOrderService);
+    private toast = inject(ToastService);
+    private router = inject(Router);
+    private destroyRef = inject(DestroyRef);
+    protected isAdmin = inject(AuthService).isAdmin;
+
+    protected back = getBackLink("/purchase-orders", "Commandes");
+    protected plain = plainQuantity;
+    protected unitOf = (line: Line) => unitShort(line.item.unit as Unit);
+    protected measured = (line: Line) => isMeasured(line.item.unit as Unit);
+
+    private id = toSignal(
+        inject(ActivatedRoute).paramMap.pipe(map((params) => Number(params.get("id")))),
+    );
+    validId = computed(() => {
+        const id = this.id();
+        return id !== undefined && Number.isInteger(id) && id > 0;
+    });
+
+    order = rxResource({
+        params: () => (this.validId() ? this.id() : undefined),
+        stream: ({ params }) => this.orderService.getOrder(params),
+    });
+    data = computed(() => (this.order.hasValue() ? this.order.value() : undefined));
+
+    notFound = computed(
+        () =>
+            !this.validId() ||
+            (this.order.error() as HttpErrorResponse | undefined)?.status === 404,
+    );
+
+    // Une commande terminée ou annulée n'attend plus rien
+    open = computed(() => {
+        const status = this.data()?.status;
+        return status === "PENDING" || status === "PARTIAL";
+    });
+
+    // Tout le reste arrive par défaut ; l'utilisateur corrige un manque
+    lines = linkedSignal<PurchaseOrderItem[] | undefined, Line[]>({
+        source: () => (this.open() ? this.data()?.items : undefined),
+        computation: (items) =>
+            (items ?? [])
+                .map((item) => ({
+                    item,
+                    remaining: roundQuantity(item.quantity - item.received_quantity),
+                    quantity: roundQuantity(item.quantity - item.received_quantity),
+                    price: item.unit_price !== undefined ? String(item.unit_price) : "",
+                }))
+                .filter((line) => line.remaining > 0),
+    });
+
+    finish = signal(false);
+    saving = signal(false);
+    error = signal<string | null>(null);
+
+    arriving = computed(() => this.lines().filter((line) => line.quantity > 0));
+
+    // Terminer sans rien recevoir reste permis : le reste ne viendra pas
+    canSave = computed(
+        () =>
+            !this.saving() &&
+            (this.arriving().length > 0 || this.finish()) &&
+            this.lines().every((line) => this.priceOf(line) !== null),
+    );
+
+    priceOf(line: Line): number | null {
+        if (!this.isAdmin()) return 0;
+        const text = line.price.trim().replace(/\s/g, "").replace(",", ".");
+        if (text === "") return null;
+        const price = Number(text);
+        return Number.isFinite(price) && price >= 0 ? price : null;
+    }
+
+    amount(line: Line) {
+        return lineAmount(line.quantity, this.priceOf(line) ?? 0);
+    }
+
+    total = computed(() => this.lines().reduce((sum, line) => sum + this.amount(line), 0));
+
+    step(line: Line, delta: number) {
+        const quantity = roundQuantity(
+            Math.min(line.remaining, Math.max(0, line.quantity + delta)),
+        );
+        this.update(line, { quantity });
+    }
+
+    // Une saisie invalide ou trop grande garde l'ancienne quantité
+    setQuantity(line: Line, value: string, input: HTMLInputElement) {
+        const quantity = readQuantity(value);
+        if (
+            quantity === null ||
+            quantity > line.remaining ||
+            quantityError(quantity, line.item.unit as Unit, true)
+        ) {
+            input.value = plainQuantity(line.quantity);
+            return;
+        }
+        this.update(line, { quantity: roundQuantity(quantity) });
+    }
+
+    setPrice(line: Line, value: string) {
+        this.update(line, { price: value });
+    }
+
+    private update(line: Line, changes: Partial<Line>) {
+        this.lines.update((lines) =>
+            lines.map((current) => (current === line ? { ...current, ...changes } : current)),
+        );
+    }
+
+    save() {
+        const id = this.id();
+        if (!this.canSave() || !id) return;
+
+        this.saving.set(true);
+        this.error.set(null);
+
+        this.orderService
+            .receiveOrder(id, {
+                finish: this.finish(),
+                lines: this.lines().map((line) => ({
+                    productId: line.item.product_id,
+                    quantity: line.quantity,
+                    ...(this.isAdmin() ? { unitPrice: this.priceOf(line) ?? 0 } : {}),
+                })),
+            })
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe({
+                next: () => {
+                    this.toast.show("Arrivée enregistrée : le stock est à jour.");
+                    this.router.navigate(["/purchase-orders", id], { replaceUrl: true });
+                },
+                error: (err: HttpErrorResponse) => {
+                    this.saving.set(false);
+                    this.error.set(
+                        err.error?.message ?? "Impossible d'enregistrer l'arrivée. Réessayez.",
+                    );
+                },
+            });
+    }
+}

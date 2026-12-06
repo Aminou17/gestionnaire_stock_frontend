@@ -310,6 +310,14 @@ export const routes: Routes = [
                     ),
             },
             {
+                path: "purchase-orders/:id/receive",
+                title: "Arrivée de marchandise",
+                loadComponent: () =>
+                    import("./features/purchase-orders/receive-order/receive-order").then(
+                        (m) => m.ReceiveOrder,
+                    ),
+            },
+            {
                 path: "purchase-orders/:id",
                 title: "Commande fournisseur",
                 loadComponent: () =>

@@ -1,0 +1,131 @@
+:host {
+    display: grid;
+    gap: 16px;
+    max-width: 720px;
+}
+
+.block {
+    display: grid;
+    gap: 14px;
+    padding: 16px 20px;
+}
+
+.empty {
+    justify-items: center;
+    padding: 40px 16px;
+}
+
+.intro {
+    margin: 0;
+}
+
+.lines {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.lines li {
+    display: grid;
+    gap: 10px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.line-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.line-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.line-fields {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.stepper {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+.stepper button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+}
+
+.stepper button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.stepper input {
+    width: 64px;
+    height: 44px;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    text-align: center;
+}
+
+.stepper-unit {
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+}
+
+.price {
+    display: grid;
+    gap: 6px;
+    font-size: var(--fs-small);
+}
+
+.price .input {
+    width: 140px;
+}
+
+.total {
+    display: flex;
+    justify-content: space-between;
+    margin: 0;
+}
+
+.finish {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    cursor: pointer;
+}
+
+.hint {
+    margin: 0;
+    font-size: var(--fs-small);
+}
+
+.actions {
+    display: grid;
+    gap: 8px;
+}
+
+.row-skeleton {
+    height: 52px;
+}

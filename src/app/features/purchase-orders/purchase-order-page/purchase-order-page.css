@@ -109,3 +109,7 @@ small {
     height: 52px;
     margin-top: 12px;
 }
+
+.receive-btn {
+    justify-self: start;
+}

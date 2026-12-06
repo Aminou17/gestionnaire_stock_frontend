@@ -15,6 +15,8 @@ import {
 } from "../../../core/stock/purchase-order.model";
 import { PurchaseOrderService } from "../../../core/stock/purchase-order.service";
 import { PageHeader } from "../../../layout/page-header/page-header";
+import { Icon } from "../../../shared/icon/icon";
+import { NeedsNetwork } from "../../../shared/needs-network/needs-network";
 import { OfflineEmpty } from "../../../shared/offline-empty/offline-empty";
 import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
 import { ShopDatePipe } from "../../../shared/pipes/shop-date.pipe";
@@ -22,7 +24,7 @@ import { QuantityPipe } from "../../../shared/quantity/quantity.pipe";
 
 @Component({
     selector: "app-purchase-order-page",
-    imports: [RouterLink, PageHeader, OfflineEmpty, FcfaPipe, ShopDatePipe, QuantityPipe],
+    imports: [RouterLink, NeedsNetwork, Icon, PageHeader, OfflineEmpty, FcfaPipe, ShopDatePipe, QuantityPipe],
     templateUrl: "./purchase-order-page.html",
     styleUrl: "./purchase-order-page.css",
 })
@@ -57,6 +59,11 @@ export class PurchaseOrderPage {
     notFound = computed(
         () => !this.validId() || (this.order.error() as HttpErrorResponse | undefined)?.status === 404,
     );
+
+    canReceive = computed(() => {
+        const status = this.data()?.status;
+        return status === "PENDING" || status === "PARTIAL";
+    });
 
     orderedValue = computed(() =>
         (this.data()?.items ?? []).reduce((sum, i) => sum + i.quantity * (i.unit_price ?? 0), 0),

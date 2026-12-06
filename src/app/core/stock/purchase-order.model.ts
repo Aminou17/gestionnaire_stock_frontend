@@ -56,6 +56,13 @@ export interface NewPurchaseOrder {
     items: { productId: number; quantity: number; unitPrice: number }[];
 }
 
+export interface PurchaseReception {
+    // Une ligne par produit ; 0 = rien reçu. unitPrice est ignoré pour un employé
+    lines: { productId: number; quantity: number; unitPrice?: number }[];
+    // true : le reste ne viendra pas, la commande est terminée
+    finish: boolean;
+}
+
 export interface PurchaseOrderFilters {
     status: PurchaseOrderStatus | null;
     page: number;

@@ -68,6 +68,13 @@
         </dl>
     </section>
 
+    @if (canReceive()) {
+        <a class="btn btn-primary receive-btn" [routerLink]="['/purchase-orders', order.id, 'receive']" appNeedsNetwork>
+            <app-icon name="stock-entry" [size]="18" />
+            Réceptionner la marchandise
+        </a>
+    }
+
     <section class="card sheet">
         <h2>Produits</h2>
         <ul class="lines">
