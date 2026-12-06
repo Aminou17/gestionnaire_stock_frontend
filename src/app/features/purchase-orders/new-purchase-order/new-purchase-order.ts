@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from "@angular/common/http";
-import { Component, DestroyRef, computed, inject, signal } from "@angular/core";
+import { Component, DestroyRef, computed, inject, signal, viewChild } from "@angular/core";
 import { rxResource, takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { ActivatedRoute, Router } from "@angular/router";
 import { catchError, forkJoin, of } from "rxjs";
@@ -11,6 +11,7 @@ import { PurchaseOrderService } from "../../../core/stock/purchase-order.service
 import { SupplierService } from "../../../core/stock/supplier.service";
 import { PageHeader } from "../../../layout/page-header/page-header";
 import { Icon } from "../../../shared/icon/icon";
+import { ScanButton } from "../../../shared/scan-button/scan-button";
 import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
 import { QuantityPipe } from "../../../shared/quantity/quantity.pipe";
 import {
@@ -23,6 +24,7 @@ import {
     unitShort,
 } from "../../../shared/quantity/quantity";
 import { ToastService } from "../../../shared/toast/toast.service";
+import { ProductForm } from "../../products/product-form/product-form";
 import { categoryTone, productInitials } from "../../products/product-look";
 import { readPrice, showPrice, tidyPrice } from "../price-text";
 
@@ -42,7 +44,7 @@ const toId = (value: string | null) => {
 
 @Component({
     selector: "app-new-purchase-order",
-    imports: [PageHeader, Icon, FcfaPipe, QuantityPipe],
+    imports: [PageHeader, Icon, ScanButton, ProductForm, FcfaPipe, QuantityPipe],
     templateUrl: "./new-purchase-order.html",
     styleUrls: ["../order-common.css", "./new-purchase-order.css"],
 })
@@ -65,6 +67,9 @@ export class NewPurchaseOrder {
     supplierId = signal<number | null>(null);
     note = signal("");
     saving = signal(false);
+    // Code scanné sans produit : on propose de le créer
+    unknownCode = signal<string | null>(null);
+    private productForm = viewChild.required(ProductForm);
     error = signal<string | null>(null);
 
     suppliers = rxResource({ stream: () => this.supplierService.getSuppliers() });
@@ -197,6 +202,45 @@ export class NewPurchaseOrder {
         this.searchFocused.set(false);
         const box = document.getElementById("order-search") as HTMLInputElement | null;
         if (box) box.value = "";
+    }
+
+    // Code scanné : le produit qui le porte est ajouté, sinon on propose de le créer
+    onScanned(code: string) {
+        this.unknownCode.set(null);
+        this.productService
+            .getProducts({
+                search: code,
+                categoryId: null,
+                stockStatus: null,
+                status: "active",
+                page: 1,
+                limit: 2,
+            })
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe({
+                next: (page) => {
+                    const match = page.data.find((p) => p.barcode === code) ?? page.data[0];
+                    if (match) this.addProduct(match);
+                    else this.unknownCode.set(code);
+                },
+                error: () => this.error.set("Impossible de chercher ce code."),
+            });
+    }
+
+    newProduct(barcode = "") {
+        this.productForm().openNew(null, barcode);
+    }
+
+    // Le produit créé arrive directement dans la commande
+    onProductCreated(id: number) {
+        this.unknownCode.set(null);
+        this.productService
+            .getProduct(id)
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe({
+                next: (product) => this.addProduct(product),
+                error: () => this.error.set("Produit créé, mais impossible de l'ajouter."),
+            });
     }
 
     remove(id: number) {

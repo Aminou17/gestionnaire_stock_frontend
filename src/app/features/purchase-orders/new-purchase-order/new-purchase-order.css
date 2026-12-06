@@ -195,3 +195,34 @@
 select.input {
     cursor: pointer;
 }
+
+.unknown {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+    padding: 12px 14px;
+    border: 1px solid color-mix(in srgb, var(--warning) 35%, var(--border));
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--warning) 8%, var(--surface));
+}
+
+.unknown span {
+    flex: 1;
+    min-width: 0;
+}
+
+.unknown > app-icon {
+    color: var(--warning);
+}
+
+.result.create {
+    color: var(--primary);
+}
+
+.new-product {
+    width: 100%;
+    margin-top: 12px;
+    gap: 6px;
+}

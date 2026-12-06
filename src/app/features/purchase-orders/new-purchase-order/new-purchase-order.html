@@ -9,20 +9,21 @@
     <div class="main">
         <section class="card block">
             <div class="picker">
-                <div class="search">
+                <div class="search has-scan">
                     <app-icon name="search" [size]="18" />
                     <input
                         id="order-search"
                         class="input"
                         type="search"
                         autocomplete="off"
-                        placeholder="Chercher un produit…"
+                        placeholder="Chercher ou scanner…"
                         aria-label="Ajouter un produit"
                         (input)="onSearch($any($event.target).value)"
                         (focus)="searchFocused.set(true)"
                         (blur)="onSearchBlur()"
                         (keydown.escape)="$any($event.target).value = ''; onSearch('')"
                     />
+                    <app-scan-button (scanned)="onScanned($event)" />
                 </div>
 
                 @if (showResults()) {
@@ -62,9 +63,37 @@
                                 <li class="no-result muted">Aucun produit à ajouter.</li>
                             }
                         }
+                        <li>
+                            <button type="button" class="result create" (click)="newProduct()">
+                                <span class="result-add" aria-hidden="true">
+                                    <app-icon name="plus" [size]="16" />
+                                </span>
+                                <span class="result-text"
+                                    ><strong>Créer un nouveau produit</strong></span
+                                >
+                            </button>
+                        </li>
                     </ul>
                 }
             </div>
+
+            <button type="button" class="btn btn-outline new-product" (click)="newProduct()">
+                <app-icon name="plus" [size]="16" />
+                <span>Créer un nouveau produit</span>
+            </button>
+
+            @if (unknownCode(); as code) {
+                <div class="unknown" role="status">
+                    <app-icon name="scan" [size]="18" />
+                    <span
+                        >Aucun produit ne porte le code <strong>{{ code }}</strong
+                        >.</span
+                    >
+                    <button type="button" class="btn btn-primary btn-sm" (click)="newProduct(code)">
+                        Créer le produit
+                    </button>
+                </div>
+            }
 
             @if (suggestionList().length > 0) {
                 <div class="suggest">
@@ -256,3 +285,5 @@
         </section>
     </aside>
 </div>
+
+<app-product-form (saved)="onProductCreated($event)" />

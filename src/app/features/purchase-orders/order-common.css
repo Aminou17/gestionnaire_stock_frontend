@@ -471,6 +471,11 @@ app-page-header {
     text-align: right;
 }
 
+.money span {
+    color: var(--text-muted);
+    font-weight: var(--fw-normal, 400);
+}
+
 .money input:focus {
     outline: none;
 }
