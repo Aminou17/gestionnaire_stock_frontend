@@ -30,7 +30,8 @@
                     <span class="when">
                         <strong>{{ line.received_at | date: "d MMM y" }}</strong>
                         <small class="muted"
-                            >Commande n° {{ line.order_id }} · {{ line.quantity | quantity: unit() }}</small
+                            >Commande n° {{ line.order_id }} ·
+                            {{ line.quantity | quantity: unit() }}</small
                         >
                     </span>
                     <span class="figure">
@@ -39,7 +40,9 @@
                     </span>
                     <span class="figure">
                         <small class="muted">Revient</small>
-                        <strong>{{ line.cost_price | formatPrice: unit() : purchaseSize() }}</strong>
+                        <strong>{{
+                            line.cost_price | formatPrice: unit() : purchaseSize()
+                        }}</strong>
                     </span>
                 </li>
             } @empty {
