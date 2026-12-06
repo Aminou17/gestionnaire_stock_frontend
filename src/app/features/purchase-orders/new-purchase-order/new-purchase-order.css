@@ -177,68 +177,11 @@
     background: var(--surface-hover);
 }
 
-.line-amount {
-    flex: none;
-    color: var(--primary-text);
-    font-size: var(--fs-lead);
-    font-variant-numeric: tabular-nums;
-}
-
 .remove {
     justify-content: center;
     width: 36px;
     min-height: 36px;
     padding: 0;
-}
-
-.fields {
-    display: flex;
-    flex: 1 1 100%;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-}
-
-.line .stepper {
-    height: 44px;
-    border-color: transparent;
-    background: var(--surface);
-}
-
-.line .stepper button {
-    width: 44px;
-}
-
-.price-field {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    height: 44px;
-    padding: 0 14px;
-    border-radius: 999px;
-    background: var(--surface);
-    color: var(--text-muted);
-    font-size: var(--fs-small);
-}
-
-.price-field input {
-    width: 7ch;
-    min-width: 0;
-    border: 0;
-    background: transparent;
-    color: var(--text);
-    font: inherit;
-    font-size: var(--fs-body, 1rem);
-    font-weight: var(--fw-semibold);
-    text-align: right;
-}
-
-.price-field input:focus {
-    outline: none;
-}
-
-.price-field:focus-within {
-    outline: 2px solid var(--primary);
 }
 
 .supplier-card {

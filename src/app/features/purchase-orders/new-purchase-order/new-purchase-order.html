@@ -112,7 +112,6 @@
                                     }}</span>
                                 </small>
                             </span>
-                            <strong class="line-amount">{{ amount(line) | fcfa }}</strong>
                             <button
                                 type="button"
                                 class="remove"
@@ -122,55 +121,64 @@
                                 <app-icon name="trash" [size]="16" />
                             </button>
                             <div class="fields">
-                                <div
-                                    class="stepper"
-                                    role="group"
-                                    [attr.aria-label]="'Quantité de ' + line.product.name"
-                                >
-                                    <button
-                                        type="button"
-                                        aria-label="Une de moins"
-                                        [disabled]="line.quantity <= 1"
-                                        (click)="step(line, -1)"
-                                    >
-                                        <app-icon name="minus" [size]="16" />
-                                    </button>
-                                    <input
-                                        #qty
-                                        type="text"
-                                        autocomplete="off"
-                                        [attr.inputmode]="measured(line) ? 'decimal' : 'numeric'"
-                                        [value]="plain(line.quantity)"
+                                <div class="col">
+                                    <span class="col-label">Quantité</span>
+                                    <div
+                                        class="stepper"
+                                        role="group"
                                         [attr.aria-label]="'Quantité de ' + line.product.name"
-                                        (focus)="qty.select()"
-                                        (change)="setQuantity(line, qty.value, qty)"
-                                    />
-                                    @if (measured(line)) {
-                                        <span class="stepper-unit">{{ unitOf(line) }}</span>
-                                    }
-                                    <button
-                                        type="button"
-                                        aria-label="Une de plus"
-                                        (click)="step(line, 1)"
                                     >
-                                        <app-icon name="plus" [size]="16" />
-                                    </button>
+                                        <button
+                                            type="button"
+                                            aria-label="Une de moins"
+                                            [disabled]="line.quantity <= 1"
+                                            (click)="step(line, -1)"
+                                        >
+                                            <app-icon name="minus" [size]="16" />
+                                        </button>
+                                        <input
+                                            #qty
+                                            type="text"
+                                            autocomplete="off"
+                                            [attr.inputmode]="
+                                                measured(line) ? 'decimal' : 'numeric'
+                                            "
+                                            [value]="plain(line.quantity)"
+                                            [attr.aria-label]="'Quantité de ' + line.product.name"
+                                            (focus)="qty.select()"
+                                            (change)="setQuantity(line, qty.value, qty)"
+                                        />
+                                        @if (measured(line)) {
+                                            <span class="stepper-unit">{{ unitOf(line) }}</span>
+                                        }
+                                        <button
+                                            type="button"
+                                            aria-label="Une de plus"
+                                            (click)="step(line, 1)"
+                                        >
+                                            <app-icon name="plus" [size]="16" />
+                                        </button>
+                                    </div>
                                 </div>
-                                <label class="price-field">
-                                    <span>Prix</span>
-                                    <input
-                                        #price
-                                        type="text"
-                                        inputmode="decimal"
-                                        autocomplete="off"
-                                        placeholder="0"
-                                        [value]="line.price"
-                                        [attr.aria-label]="'Prix d\'achat de ' + line.product.name"
-                                        (focus)="price.select()"
-                                        (input)="setPrice(line, price.value)"
-                                        (blur)="tidy(line)"
-                                    />
-                                    <span>F</span>
+                                <label class="col">
+                                    <span class="col-label">Prix d'achat</span>
+                                    <span class="money">
+                                        <input
+                                            #price
+                                            type="text"
+                                            inputmode="decimal"
+                                            autocomplete="off"
+                                            placeholder="0"
+                                            [value]="line.price"
+                                            [attr.aria-label]="
+                                                'Prix d\'achat de ' + line.product.name
+                                            "
+                                            (focus)="price.select()"
+                                            (input)="setPrice(line, price.value)"
+                                            (blur)="tidy(line)"
+                                        />
+                                        <span>F</span>
+                                    </span>
                                 </label>
                             </div>
                         </li>

@@ -20,29 +20,6 @@
     border-top: 0;
 }
 
-.line .stepper {
-    height: 40px;
-    background: var(--surface-hover);
-    border-color: transparent;
-}
-
-.line .stepper button {
-    width: 40px;
-}
-
-.price {
-    display: flex;
-    flex: 1 1 100%;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-}
-
-.price .input {
-    width: 150px;
-    text-align: right;
-}
-
 .finish {
     display: flex;
     align-items: center;

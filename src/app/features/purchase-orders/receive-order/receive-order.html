@@ -108,65 +108,74 @@
                                         }
                                     </small>
                                 </span>
-                                <div
-                                    class="stepper"
-                                    role="group"
-                                    [attr.aria-label]="
-                                        'Quantité reçue de ' + line.item.product_name
-                                    "
-                                >
-                                    <button
-                                        type="button"
-                                        aria-label="Une de moins"
-                                        [disabled]="line.quantity <= 0"
-                                        (click)="step(line, -1)"
-                                    >
-                                        <app-icon name="minus" [size]="16" />
-                                    </button>
-                                    <input
-                                        #qty
-                                        type="text"
-                                        autocomplete="off"
-                                        [attr.inputmode]="measured(line) ? 'decimal' : 'numeric'"
-                                        [value]="plain(line.quantity)"
-                                        [attr.aria-label]="
-                                            'Quantité reçue de ' + line.item.product_name
-                                        "
-                                        (focus)="qty.select()"
-                                        (change)="setQuantity(line, qty.value, qty)"
-                                    />
-                                    @if (measured(line)) {
-                                        <span class="stepper-unit">{{ unitOf(line) }}</span>
-                                    }
-                                    <button
-                                        type="button"
-                                        aria-label="Une de plus"
-                                        [disabled]="line.quantity >= line.remaining"
-                                        (click)="step(line, 1)"
-                                    >
-                                        <app-icon name="plus" [size]="16" />
-                                    </button>
-                                </div>
-
-                                @if (isAdmin()) {
-                                    <label class="field price">
-                                        <span>Prix d'achat (F)</span>
-                                        <input
-                                            #price
-                                            class="input"
-                                            type="text"
-                                            inputmode="decimal"
-                                            autocomplete="off"
-                                            [value]="line.price"
+                                <div class="fields">
+                                    <div class="col">
+                                        <span class="col-label">Quantité reçue</span>
+                                        <div
+                                            class="stepper"
+                                            role="group"
                                             [attr.aria-label]="
-                                                'Prix d\'achat de ' + line.item.product_name
+                                                'Quantité reçue de ' + line.item.product_name
                                             "
-                                            (focus)="price.select()"
-                                            (input)="setPrice(line, price.value)"
-                                            (blur)="tidy(line)"
-                                        />
-                                    </label>
-                                }
+                                        >
+                                            <button
+                                                type="button"
+                                                aria-label="Une de moins"
+                                                [disabled]="line.quantity <= 0"
+                                                (click)="step(line, -1)"
+                                            >
+                                                <app-icon name="minus" [size]="16" />
+                                            </button>
+                                            <input
+                                                #qty
+                                                type="text"
+                                                autocomplete="off"
+                                                [attr.inputmode]="
+                                                    measured(line) ? 'decimal' : 'numeric'
+                                                "
+                                                [value]="plain(line.quantity)"
+                                                [attr.aria-label]="
+                                                    'Quantité reçue de ' + line.item.product_name
+                                                "
+                                                (focus)="qty.select()"
+                                                (change)="setQuantity(line, qty.value, qty)"
+                                            />
+                                            @if (measured(line)) {
+                                                <span class="stepper-unit">{{ unitOf(line) }}</span>
+                                            }
+                                            <button
+                                                type="button"
+                                                aria-label="Une de plus"
+                                                [disabled]="line.quantity >= line.remaining"
+                                                (click)="step(line, 1)"
+                                            >
+                                                <app-icon name="plus" [size]="16" />
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    @if (isAdmin()) {
+                                        <label class="col">
+                                            <span class="col-label">Prix d'achat</span>
+                                            <span class="money">
+                                                <input
+                                                    #price
+                                                    type="text"
+                                                    inputmode="decimal"
+                                                    autocomplete="off"
+                                                    [value]="line.price"
+                                                    [attr.aria-label]="
+                                                        'Prix d\'achat de ' + line.item.product_name
+                                                    "
+                                                    (focus)="price.select()"
+                                                    (input)="setPrice(line, price.value)"
+                                                    (blur)="tidy(line)"
+                                                />
+                                                <span>F</span>
+                                            </span>
+                                        </label>
+                                    }
+                                </div>
                             </li>
                         }
                     </ul>
