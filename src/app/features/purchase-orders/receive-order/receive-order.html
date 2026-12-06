@@ -51,7 +51,11 @@
                         [attr.aria-checked]="all()"
                         (click)="chooseAll(true)"
                     >
-                        <app-icon name="check" [size]="18" />
+                        <span class="dot">
+                            @if (all()) {
+                                <app-icon name="check" [size]="14" />
+                            }
+                        </span>
                         Tout est arrivé
                     </button>
                     <button
@@ -62,6 +66,11 @@
                         [attr.aria-checked]="!all()"
                         (click)="chooseAll(false)"
                     >
+                        <span class="dot">
+                            @if (!all()) {
+                                <app-icon name="check" [size]="14" />
+                            }
+                        </span>
                         Pas tout
                     </button>
                 </div>

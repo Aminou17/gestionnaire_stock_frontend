@@ -58,23 +58,20 @@
 .choice {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 4px;
-    margin: 4px 0 12px;
-    padding: 4px;
-    border-radius: 14px;
-    background: var(--surface-hover);
+    gap: 10px;
+    margin: 4px 0 14px;
 }
 
 .choice-btn {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    min-height: 44px;
+    gap: 8px;
+    min-height: 52px;
     padding: 8px 10px;
-    border: 0;
-    border-radius: 10px;
-    background: transparent;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
     color: var(--text);
     font: inherit;
     font-weight: 600;
@@ -82,8 +79,24 @@
 }
 
 .choice-btn.on {
-    background: var(--surface);
-    box-shadow: var(--shadow-card, 0 1px 3px rgb(0 0 0 / 0.12));
+    border-color: var(--primary);
+    background: var(--primary);
+    color: #fff;
+}
+
+.dot {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 22px;
+    height: 22px;
+    border: 2px solid var(--border);
+    border-radius: 50%;
+}
+
+.choice-btn.on .dot {
+    border-color: #fff;
+    background: #fff;
     color: var(--primary);
 }
 
