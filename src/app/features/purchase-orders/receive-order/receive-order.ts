@@ -22,6 +22,7 @@ import {
     Unit,
 } from "../../../shared/quantity/quantity";
 import { ToastService } from "../../../shared/toast/toast.service";
+import { categoryTone, productInitials } from "../../products/product-look";
 import { readPrice, showPrice, tidyPrice } from "../price-text";
 
 interface Line {
@@ -37,7 +38,7 @@ interface Line {
     selector: "app-receive-order",
     imports: [RouterLink, PageHeader, Icon, FcfaPipe],
     templateUrl: "./receive-order.html",
-    styleUrl: "./receive-order.css",
+    styleUrls: ["../order-common.css", "./receive-order.css"],
 })
 export class ReceiveOrder {
     private orderService = inject(PurchaseOrderService);
@@ -48,6 +49,8 @@ export class ReceiveOrder {
 
     protected back = getBackLink("/purchase-orders", "Commandes");
     protected plain = plainQuantity;
+    protected initials = productInitials;
+    protected tone = categoryTone;
     protected unitOf = (line: Line) => unitShort(line.item.unit as Unit);
     protected measured = (line: Line) => isMeasured(line.item.unit as Unit);
 

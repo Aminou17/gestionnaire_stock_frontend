@@ -58,21 +58,21 @@ describe("NewPurchaseOrder", () => {
     it("should prefill the products, quantities, prices and supplier from the link", async () => {
         await render({ supplierId: "4", items: "5:12,7:3" });
 
-        const names = [...el.querySelectorAll(".line-name")].map((n) => n.textContent);
+        const names = [...el.querySelectorAll(".line-text strong")].map((n) => n.textContent);
         expect(names).toEqual(["Produit 5", "Produit 7"]);
         const quantities = [...el.querySelectorAll<HTMLInputElement>("li input")]
             .filter((i) => i.getAttribute("aria-label")?.startsWith("Quantité"))
             .map((i) => i.value);
         expect(quantities).toEqual(["12", "3"]);
         expect(el.querySelector<HTMLSelectElement>("select")!.value).toBe("4");
-        expect(el.querySelector(".total strong")?.textContent).toContain("30");
+        expect(el.querySelector(".summary .amount")?.textContent).toContain("30");
     });
 
     it("should send the order and open it", async () => {
         await render({ supplierId: "4", items: "5:12" });
         const navigate = vi.spyOn(TestBed.inject(Router), "navigate").mockResolvedValue(true);
 
-        el.querySelector<HTMLButtonElement>(".actions .btn-primary")!.click();
+        el.querySelector<HTMLButtonElement>(".summary .btn-primary")!.click();
 
         expect(createOrder).toHaveBeenCalledWith({
             supplierId: 4,
@@ -89,7 +89,7 @@ describe("NewPurchaseOrder", () => {
         price.dispatchEvent(new Event("input"));
         await fixture.whenStable();
 
-        expect(el.querySelector<HTMLButtonElement>(".actions .btn-primary")!.disabled).toBe(true);
+        expect(el.querySelector<HTMLButtonElement>(".summary .btn-primary")!.disabled).toBe(true);
     });
 
     it("should show the API message when the order is refused", async () => {
@@ -98,7 +98,7 @@ describe("NewPurchaseOrder", () => {
             throwError(() => ({ error: { message: "Fournisseur inexistant." } })) as never,
         );
 
-        el.querySelector<HTMLButtonElement>(".actions .btn-primary")!.click();
+        el.querySelector<HTMLButtonElement>(".summary .btn-primary")!.click();
         await fixture.whenStable();
 
         expect(el.querySelector(".alert-error")?.textContent).toContain("Fournisseur inexistant.");

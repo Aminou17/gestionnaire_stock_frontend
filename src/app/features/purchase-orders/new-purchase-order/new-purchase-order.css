@@ -1,53 +1,39 @@
-:host {
-    display: grid;
-    gap: 16px;
-    max-width: 720px;
-}
-
-.block {
-    display: grid;
-    gap: 12px;
-    padding: 16px 20px;
-}
-
-h2 {
-    margin: 0;
-    font-size: var(--fs-lead);
-    font-weight: var(--fw-semibold);
-}
-
-.field {
-    display: grid;
-    gap: 6px;
-    font-size: var(--fs-small);
-    color: var(--text-muted);
+/* Recherche et résultats juste en dessous */
+.picker {
+    position: relative;
 }
 
 .search {
     position: relative;
-    display: flex;
-    align-items: center;
+    display: block;
 }
 
-.search app-icon {
+.search > app-icon {
     position: absolute;
-    left: 12px;
+    top: 50%;
+    left: 14px;
+    transform: translateY(-50%);
     color: var(--text-muted);
     pointer-events: none;
 }
 
 .search .input {
     width: 100%;
-    padding-left: 40px;
+    height: 48px;
+    padding-left: 42px;
+    border-radius: 12px;
 }
 
 .results {
-    margin: 0;
-    padding: 0;
+    display: grid;
+    gap: 2px;
+    margin: 8px 0 0;
+    padding: 6px;
     list-style: none;
     border: 1px solid var(--border);
-    border-radius: var(--radius);
-    overflow: hidden;
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: var(--shadow-menu);
 }
 
 .result {
@@ -55,115 +41,97 @@ h2 {
     align-items: center;
     gap: 12px;
     width: 100%;
-    min-height: 48px;
-    padding: 0 12px;
+    padding: 8px;
     border: 0;
-    border-bottom: 1px solid var(--border);
-    background: var(--surface);
+    border-radius: 8px;
+    background: none;
     color: var(--text);
     font: inherit;
     text-align: left;
     cursor: pointer;
 }
 
-.result-name {
-    flex: 1;
-    min-width: 0;
-    overflow-wrap: anywhere;
+.result:hover,
+.result:focus-visible {
+    background: var(--surface-hover);
+    outline: none;
 }
 
-.thumb {
+.result .thumb {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+}
+
+.result-text {
     display: grid;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
-    background: var(--surface-muted, var(--border));
+    flex: 1;
+    min-width: 0;
+}
+
+.result-text small {
     font-size: var(--fs-small);
-    font-weight: var(--fw-semibold);
+}
+
+.result-add {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--primary-soft);
+    color: var(--primary);
 }
 
 .no-result {
-    padding: 14px 12px;
+    padding: 10px;
+    font-size: var(--fs-body);
 }
 
-.lines {
-    margin: 0;
-    padding: 0;
-    list-style: none;
+.reloading {
+    opacity: 0.6;
 }
 
-.lines li {
+/* Quantité et prix sous le nom, sur toute la largeur de la carte */
+.fields {
     display: grid;
-    gap: 10px;
-    padding: 14px 0;
-    border-bottom: 1px solid var(--border);
-}
-
-.line-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+    grid-template-columns: 1fr 1fr;
+    flex: 1 1 100%;
     gap: 12px;
 }
 
-.line-name {
-    min-width: 0;
-    overflow-wrap: anywhere;
+.supplier-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
 }
 
-.remove {
+.supplier-icon {
     display: grid;
+    flex: none;
     place-items: center;
-    flex-shrink: 0;
-    width: 40px;
-    height: 40px;
-    border: 0;
-    border-radius: 50%;
-    background: transparent;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--neutral-soft);
     color: var(--text-muted);
+}
+
+.supplier-row .input {
+    flex: 1;
+    height: 44px;
     cursor: pointer;
 }
 
-.line-fields {
-    display: grid;
-    grid-template-columns: 1fr 1fr auto;
-    align-items: end;
-    gap: 12px;
-}
-
-.line-total {
-    margin: 0;
-    min-width: 80px;
-    padding-bottom: 12px;
-    text-align: right;
-    white-space: nowrap;
-    font-weight: var(--fw-semibold);
-}
-
-.total {
-    display: flex;
-    justify-content: space-between;
-    margin: 0;
-}
-
-.hint {
-    margin: 0;
-    font-size: var(--fs-small);
-}
-
-.actions {
-    display: grid;
-    gap: 8px;
-}
-
-@media (max-width: 480px) {
-    .line-fields {
-        grid-template-columns: 1fr 1fr;
+@media (max-width: 767px) {
+    .remove span {
+        display: none;
     }
 
-    .line-total {
-        grid-column: 1 / -1;
-        padding-bottom: 0;
+    .remove {
+        width: 44px;
+        padding: 0;
+        justify-content: center;
     }
 }

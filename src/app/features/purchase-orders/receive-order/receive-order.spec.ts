@@ -56,7 +56,7 @@ describe("ReceiveOrder", () => {
         el = fixture.nativeElement as HTMLElement;
     }
 
-    const save = () => el.querySelector<HTMLButtonElement>(".actions .btn-primary")!;
+    const save = () => el.querySelector<HTMLButtonElement>(".summary .btn-primary")!;
 
     it("should prefill what is still expected and send it with the price for the admin", async () => {
         await render(true);
@@ -114,6 +114,6 @@ describe("ReceiveOrder", () => {
         await render(true, order(true, { status: "RECEIVED" }));
 
         expect(el.textContent).toContain("n'attend plus de marchandise");
-        expect(el.querySelector(".actions .btn-primary")).toBeNull();
+        expect(el.querySelector(".summary .btn-primary")).toBeNull();
     });
 });

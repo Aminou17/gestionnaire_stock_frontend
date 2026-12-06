@@ -6,15 +6,15 @@
 />
 
 @if (order.isLoading() && !data()) {
-    <section class="card sheet">
+    <section class="card block">
         @for (i of [1, 2, 3]; track i) {
             <div class="skeleton row-skeleton"></div>
         }
     </section>
 } @else if (!data() && order.error() && offline()) {
-    <section class="card sheet"><app-offline-empty /></section>
+    <section class="card block"><app-offline-empty /></section>
 } @else if (!data()) {
-    <section class="card sheet">
+    <section class="card block">
         <div class="empty">
             @if (notFound()) {
                 Cette commande est introuvable.
@@ -30,164 +30,185 @@
         </div>
     </section>
 } @else if (data(); as order) {
-    <section class="card sheet">
-        <dl>
-            <div>
-                <dt>Statut</dt>
-                <dd>
-                    <span class="badge" [class]="'badge ' + badges[order.status]">{{
-                        labels[order.status]
-                    }}</span>
-                </dd>
-            </div>
-            <div>
-                <dt>Fournisseur</dt>
-                <dd>{{ order.supplier_name || "Sans fournisseur" }}</dd>
-            </div>
-            <div>
-                <dt>Créée le</dt>
-                <dd>
-                    {{ order.created_at | date: "d MMMM y" }}
-                    @if (order.user_name) {
-                        <span class="muted"> · {{ order.user_name }}</span>
-                    }
-                </dd>
-            </div>
-            @if (order.closed_at) {
-                <div>
-                    <dt>{{ order.status === "CANCELLED" ? "Annulée le" : "Terminée le" }}</dt>
-                    <dd>{{ order.closed_at | date: "d MMMM y" }}</dd>
+    <div class="layout">
+        <div class="main">
+            <section class="card block">
+                <div class="block-head">
+                    <span class="step"><app-icon name="truck" [size]="16" /></span>
+                    <h2>Produits</h2>
                 </div>
-            }
-            @if (order.note) {
-                <div class="block">
-                    <dt>Note</dt>
-                    <dd>{{ order.note }}</dd>
-                </div>
-            }
-        </dl>
-    </section>
-
-    @if (canReceive()) {
-        <a class="btn btn-primary receive-btn" [routerLink]="['/purchase-orders', order.id, 'receive']" appNeedsNetwork>
-            <app-icon name="stock-entry" [size]="18" />
-            Réceptionner la marchandise
-        </a>
-    }
-
-    <section class="card sheet">
-        <h2>Produits</h2>
-        <ul class="lines">
-            @for (item of order.items; track item.id) {
-                <li>
-                    <div class="line-name">
-                        <strong>{{ item.product_name }}</strong>
-                        <small class="muted">
-                            Reçu {{ item.received_quantity | quantity: $any(item.unit) }} sur
-                            {{ item.quantity | quantity: $any(item.unit) }}
-                        </small>
-                    </div>
-                    @if (isAdmin()) {
-                        <div class="line-price">
-                            <span>{{ item.unit_price | fcfa }}</span>
-                            @if (lineCost(item); as cost) {
-                                <small class="muted">Revient {{ cost | fcfa }}</small>
-                            }
-                        </div>
-                    }
-                </li>
-            }
-        </ul>
-        @if (isAdmin()) {
-            <div class="total">
-                <span>Valeur commandée</span>
-                <strong>{{ orderedValue() | fcfa }}</strong>
-            </div>
-        }
-    </section>
-
-    @if (isAdmin()) {
-        <section class="card sheet">
-            <h2>Frais</h2>
-            @if (order.costs.length === 0) {
-                <p class="muted">Aucun frais noté pour cette commande.</p>
-            } @else {
                 <ul class="lines">
-                    @for (cost of order.costs; track cost.id) {
-                        <li>
-                            <div class="line-name">
-                                <strong>{{ costLabels[cost.kind] }}</strong>
+                    @for (item of order.items; track item.id) {
+                        <li class="line">
+                            <span class="thumb av-{{ tone(item.product_name) }}">
+                                {{ initials(item.product_name) }}
+                            </span>
+                            <span class="line-text">
+                                <strong class="clamp-2">{{ item.product_name }}</strong>
                                 <small class="muted">
-                                    {{ cost.created_at | date: "d MMMM y" }}
-                                    @if (cost.paid_from_cash) {
-                                        · payé avec la caisse
-                                    }
+                                    Reçu {{ item.received_quantity | quantity: $any(item.unit) }} sur
+                                    {{ item.quantity | quantity: $any(item.unit) }}
                                 </small>
-                            </div>
-                            <div class="line-price">{{ cost.amount | fcfa }}</div>
+                            </span>
+                            @if (isAdmin()) {
+                                <span class="line-price">
+                                    <strong>{{ item.unit_price | fcfa }}</strong>
+                                    @if (lineCost(item); as cost) {
+                                        <small class="muted">Revient {{ cost | fcfa }}</small>
+                                    }
+                                </span>
+                            }
                         </li>
                     }
                 </ul>
-                <div class="total">
-                    <span>Total des frais</span>
-                    <strong>{{ feesTotal() | fcfa }}</strong>
-                </div>
-            }
-            @if (canAddCost()) {
-                @if (adding()) {
-                    <form class="cost-form" (ngSubmit)="saveCost()">
-                        <div class="kinds" role="group" aria-label="Type de frais">
-                            @for (kind of costKinds; track kind) {
-                                <button
-                                    type="button"
-                                    class="chip"
-                                    [attr.aria-pressed]="costKind() === kind"
-                                    (click)="costKind.set(kind)"
-                                >
-                                    {{ costLabels[kind] }}
-                                </button>
-                            }
-                        </div>
-                        <label class="amount">
-                            <span class="muted">Montant (F)</span>
-                            <input
-                                class="input"
-                                appAmountInput
-                                name="amount"
-                                placeholder="Ex : 5 000"
-                                aria-label="Montant du frais"
-                                [ngModel]="costAmount()"
-                                (ngModelChange)="costAmount.set($event)"
-                            />
-                        </label>
-                        <label class="check">
-                            <input
-                                type="checkbox"
-                                name="fromCash"
-                                [checked]="costFromCash()"
-                                (change)="costFromCash.set($any($event.target).checked)"
-                            />
-                            <span>Payé avec l'argent de la caisse</span>
-                        </label>
-                        @if (costError()) {
-                            <div class="alert alert-error" role="alert">{{ costError() }}</div>
-                        }
-                        <div class="form-actions">
-                            <button type="submit" class="btn btn-primary" [disabled]="!canSaveCost()" appNeedsNetwork>
-                                {{ savingCost() ? "Enregistrement…" : "Ajouter le frais" }}
-                            </button>
-                            <button type="button" class="btn btn-outline" (click)="adding.set(false)">
-                                Annuler
-                            </button>
-                        </div>
-                    </form>
-                } @else {
-                    <button type="button" class="btn btn-outline add-cost" (click)="openCostForm()">
-                        <app-icon name="plus" [size]="16" />
-                        Ajouter un frais
-                    </button>
+                @if (isAdmin()) {
+                    <div class="total">
+                        <span class="muted">Valeur commandée</span>
+                        <strong>{{ orderedValue() | fcfa }}</strong>
+                    </div>
                 }
+            </section>
+
+            @if (isAdmin()) {
+                <section class="card block">
+                    <div class="block-head">
+                        <span class="step"><app-icon name="banknote" [size]="16" /></span>
+                        <h2>Frais</h2>
+                    </div>
+                    @if (order.costs.length === 0) {
+                        <p class="muted hint">Aucun frais noté pour cette commande.</p>
+                    } @else {
+                        <ul class="lines">
+                            @for (cost of order.costs; track cost.id) {
+                                <li class="line">
+                                    <span class="line-text">
+                                        <strong>{{ costLabels[cost.kind] }}</strong>
+                                        <small class="muted">
+                                            {{ cost.created_at | date: "d MMMM y" }}
+                                            @if (cost.paid_from_cash) {
+                                                · payé avec la caisse
+                                            }
+                                        </small>
+                                    </span>
+                                    <span class="line-price">
+                                        <strong>{{ cost.amount | fcfa }}</strong>
+                                    </span>
+                                </li>
+                            }
+                        </ul>
+                        <div class="total">
+                            <span class="muted">Total des frais</span>
+                            <strong>{{ feesTotal() | fcfa }}</strong>
+                        </div>
+                    }
+                    @if (canAddCost()) {
+                        @if (adding()) {
+                            <form class="cost-form" (ngSubmit)="saveCost()">
+                                <div class="kinds" role="group" aria-label="Type de frais">
+                                    @for (kind of costKinds; track kind) {
+                                        <button
+                                            type="button"
+                                            class="chip"
+                                            [attr.aria-pressed]="costKind() === kind"
+                                            (click)="costKind.set(kind)"
+                                        >
+                                            {{ costLabels[kind] }}
+                                        </button>
+                                    }
+                                </div>
+                                <label class="field">
+                                    <span>Montant (F)</span>
+                                    <input
+                                        class="input amount-input"
+                                        appAmountInput
+                                        name="amount"
+                                        placeholder="Ex : 5 000"
+                                        aria-label="Montant du frais"
+                                        [ngModel]="costAmount()"
+                                        (ngModelChange)="costAmount.set($event)"
+                                    />
+                                </label>
+                                <label class="check">
+                                    <input
+                                        type="checkbox"
+                                        name="fromCash"
+                                        [checked]="costFromCash()"
+                                        (change)="costFromCash.set($any($event.target).checked)"
+                                    />
+                                    <span>Payé avec l'argent de la caisse</span>
+                                </label>
+                                @if (costError()) {
+                                    <div class="alert alert-error" role="alert">{{ costError() }}</div>
+                                }
+                                <div class="form-actions">
+                                    <button type="button" class="btn btn-outline" (click)="adding.set(false)">
+                                        Annuler
+                                    </button>
+                                    <button type="submit" class="btn btn-primary" [disabled]="!canSaveCost()" appNeedsNetwork>
+                                        {{ savingCost() ? "Enregistrement…" : "Ajouter le frais" }}
+                                    </button>
+                                </div>
+                            </form>
+                        } @else {
+                            <button type="button" class="btn btn-outline add-cost" (click)="openCostForm()">
+                                <app-icon name="plus" [size]="16" />
+                                Ajouter un frais
+                            </button>
+                        }
+                    }
+                </section>
             }
-        </section>
-    }
+        </div>
+
+        <aside class="side">
+            <section class="card summary">
+                <dl>
+                    <div>
+                        <dt>Statut</dt>
+                        <dd>
+                            <span class="badge" [class]="'badge ' + badges[order.status]">{{
+                                labels[order.status]
+                            }}</span>
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>Fournisseur</dt>
+                        <dd>{{ order.supplier_name || "Sans fournisseur" }}</dd>
+                    </div>
+                    <div>
+                        <dt>Créée le</dt>
+                        <dd>
+                            {{ order.created_at | date: "d MMMM y" }}
+                            @if (order.user_name) {
+                                <small class="muted">par {{ order.user_name }}</small>
+                            }
+                        </dd>
+                    </div>
+                    @if (order.closed_at) {
+                        <div>
+                            <dt>{{ order.status === "CANCELLED" ? "Annulée le" : "Terminée le" }}</dt>
+                            <dd>{{ order.closed_at | date: "d MMMM y" }}</dd>
+                        </div>
+                    }
+                    @if (order.note) {
+                        <div class="note">
+                            <dt>Note</dt>
+                            <dd>{{ order.note }}</dd>
+                        </div>
+                    }
+                </dl>
+
+                @if (canReceive()) {
+                    <a
+                        class="btn btn-primary btn-block"
+                        [routerLink]="['/purchase-orders', order.id, 'receive']"
+                        appNeedsNetwork
+                    >
+                        <app-icon name="stock-entry" [size]="18" />
+                        Réceptionner la marchandise
+                    </a>
+                }
+            </section>
+        </aside>
+    </div>
 }

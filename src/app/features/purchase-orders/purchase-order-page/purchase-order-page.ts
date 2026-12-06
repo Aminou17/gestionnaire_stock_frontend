@@ -1,3 +1,4 @@
+import { categoryTone, productInitials } from "../../products/product-look";
 import { Component, computed, inject, signal } from "@angular/core";
 import { rxResource, toSignal } from "@angular/core/rxjs-interop";
 import { ActivatedRoute, RouterLink } from "@angular/router";
@@ -30,7 +31,7 @@ import { ToastService } from "../../../shared/toast/toast.service";
     selector: "app-purchase-order-page",
     imports: [RouterLink, FormsModule, AmountInput, NeedsNetwork, Icon, PageHeader, OfflineEmpty, FcfaPipe, ShopDatePipe, QuantityPipe],
     templateUrl: "./purchase-order-page.html",
-    styleUrl: "./purchase-order-page.css",
+    styleUrls: ["../order-common.css", "./purchase-order-page.css"],
 })
 export class PurchaseOrderPage {
     protected back = getBackLink("/purchase-orders", "Retour aux commandes");
@@ -39,6 +40,8 @@ export class PurchaseOrderPage {
     protected offline = computed(() => !this.network.online());
     protected isAdmin = inject(AuthService).isAdmin;
 
+    protected initials = productInitials;
+    protected tone = categoryTone;
     protected labels = STATUS_LABELS;
     protected badges = STATUS_BADGES;
     protected costLabels = COST_LABELS;

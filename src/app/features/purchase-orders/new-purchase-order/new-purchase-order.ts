@@ -22,7 +22,7 @@ import {
     unitShort,
 } from "../../../shared/quantity/quantity";
 import { ToastService } from "../../../shared/toast/toast.service";
-import { productInitials } from "../../products/product-look";
+import { categoryTone, productInitials } from "../../products/product-look";
 import { readPrice, showPrice, tidyPrice } from "../price-text";
 
 interface Line {
@@ -43,7 +43,7 @@ const toId = (value: string | null) => {
     selector: "app-new-purchase-order",
     imports: [PageHeader, Icon, FcfaPipe],
     templateUrl: "./new-purchase-order.html",
-    styleUrl: "./new-purchase-order.css",
+    styleUrls: ["../order-common.css", "./new-purchase-order.css"],
 })
 export class NewPurchaseOrder {
     private orderService = inject(PurchaseOrderService);
@@ -55,6 +55,7 @@ export class NewPurchaseOrder {
 
     protected back = getBackLink("/purchase-orders", "Commandes");
     protected initials = productInitials;
+    protected tone = categoryTone;
     protected plain = plainQuantity;
     protected unitOf = (line: Line) => unitShort(line.product.unit);
     protected measured = (line: Line) => isMeasured(line.product.unit);
@@ -92,6 +93,10 @@ export class NewPurchaseOrder {
             (product) => !taken.has(product.id),
         );
     });
+
+    supplierName = computed(
+        () => this.supplierList().find((supplier) => supplier.id === this.supplierId())?.name ?? null,
+    );
 
     total = computed(() =>
         this.lines().reduce((sum, line) => sum + this.amount(line), 0),
@@ -160,8 +165,11 @@ export class NewPurchaseOrder {
                 price: product.purchase_price ? showPrice(product.purchase_price) : "",
             },
         ]);
+        clearTimeout(this.searchTimer);
         this.search.set("");
         this.searchFocused.set(false);
+        const box = document.getElementById("order-search") as HTMLInputElement | null;
+        if (box) box.value = "";
     }
 
     remove(id: number) {

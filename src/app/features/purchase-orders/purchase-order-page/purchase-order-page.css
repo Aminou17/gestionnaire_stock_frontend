@@ -1,22 +1,6 @@
-:host {
-    display: grid;
-    gap: 12px;
-}
-
-.sheet {
-    width: 100%;
-    max-width: 720px;
-    padding: 4px 20px 20px;
-}
-
-h2 {
-    margin: 16px 0 4px;
-    font-size: var(--fs-lead);
-    font-weight: var(--fw-semibold);
-}
-
 dl {
     display: grid;
+    gap: 0;
     margin: 0;
 }
 
@@ -25,7 +9,7 @@ dl > div {
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    min-height: 52px;
+    min-height: 48px;
     border-bottom: 1px solid var(--border);
 }
 
@@ -33,50 +17,28 @@ dl > div:last-child {
     border-bottom: 0;
 }
 
-dl > div.block {
+dl > .note {
     display: grid;
     gap: 6px;
-    padding: 14px 0;
-}
-
-.block dd {
-    text-align: left;
-    white-space: pre-line;
-    overflow-wrap: anywhere;
+    padding: 12px 0;
 }
 
 dt {
     flex-shrink: 0;
-    white-space: nowrap;
-    font-size: var(--fs-body);
     color: var(--text-muted);
 }
 
 dd {
+    display: grid;
+    justify-items: end;
     margin: 0;
-    font-size: var(--fs-body);
     text-align: right;
 }
 
-.lines {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.lines li {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    min-height: 60px;
-    border-bottom: 1px solid var(--border);
-}
-
-.line-name {
-    display: grid;
-    gap: 2px;
-    min-width: 0;
+.note dd {
+    justify-items: start;
+    text-align: left;
+    white-space: pre-line;
     overflow-wrap: anywhere;
 }
 
@@ -95,7 +57,7 @@ small {
 .total {
     display: flex;
     justify-content: space-between;
-    padding-top: 14px;
+    padding: 4px 4px 0;
 }
 
 .empty {
@@ -107,22 +69,18 @@ small {
 
 .row-skeleton {
     height: 52px;
-    margin-top: 12px;
-}
-
-.receive-btn {
-    justify-self: start;
 }
 
 .add-cost {
     justify-self: start;
-    margin-top: 14px;
 }
 
 .cost-form {
     display: grid;
     gap: 14px;
-    margin-top: 14px;
+    padding: 14px;
+    border-radius: 12px;
+    background: var(--surface-hover);
 }
 
 .kinds {
@@ -131,14 +89,8 @@ small {
     gap: 8px;
 }
 
-.amount {
-    display: grid;
-    gap: 6px;
-    font-size: var(--fs-small);
-}
-
-.amount .input {
-    max-width: 200px;
+.amount-input {
+    max-width: 220px;
 }
 
 .check {
@@ -152,5 +104,6 @@ small {
 .form-actions {
     display: flex;
     flex-wrap: wrap;
+    justify-content: flex-end;
     gap: 8px;
 }
