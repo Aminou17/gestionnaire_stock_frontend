@@ -1,6 +1,7 @@
 :host {
     display: grid;
     gap: 20px;
+    max-width: var(--page-width);
 }
 
 app-page-header {
