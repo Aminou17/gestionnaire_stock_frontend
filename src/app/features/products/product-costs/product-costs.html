@@ -19,8 +19,10 @@
                     <span class="when">
                         <strong>{{ line.received_at | date: "d MMM y" }}</strong>
                         <small class="muted"
-                            >Reçu : {{ line.quantity | quantity: unit() }} · commande n°
-                            {{ line.order_id }}</small
+                            >Reçu : {{ line.quantity | quantity: unit() }} ·
+                            <a [routerLink]="['/purchase-orders', line.order_id]"
+                                >commande n° {{ line.order_id }}</a
+                            ></small
                         >
                     </span>
                     <span class="figure">

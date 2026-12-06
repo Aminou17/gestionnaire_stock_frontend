@@ -1,4 +1,5 @@
 import { Component, ResourceRef, computed, input } from "@angular/core";
+import { RouterLink } from "@angular/router";
 
 import { FormatPricePipe } from "../../../shared/quantity/format-price.pipe";
 import { QuantityPipe } from "../../../shared/quantity/quantity.pipe";
@@ -17,7 +18,7 @@ export interface CostLine {
 // Historique des achats d'un produit, replié par défaut, sur la fiche (administrateur)
 @Component({
     selector: "app-product-costs",
-    imports: [FormatPricePipe, QuantityPipe, ShopDatePipe],
+    imports: [FormatPricePipe, QuantityPipe, RouterLink, ShopDatePipe],
     templateUrl: "./product-costs.html",
     styleUrl: "./product-costs.css",
 })

@@ -68,3 +68,8 @@ li {
     padding: 16px 0;
     text-align: center;
 }
+
+.when a {
+    color: var(--primary);
+    text-decoration: underline;
+}

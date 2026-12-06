@@ -60,6 +60,16 @@
                         <dd>{{ movement.user_name }}</dd>
                     </div>
                 }
+                @if (movement.reference_type === "purchase_cost" && movement.reference_id) {
+                    <div>
+                        <dt>Commande</dt>
+                        <dd>
+                            <a [routerLink]="['/purchase-orders', movement.reference_id]"
+                                >n° {{ movement.reference_id }}</a
+                            >
+                        </dd>
+                    </div>
+                }
                 @if (movement.reason) {
                     <div>
                         <dt>Précision</dt>

@@ -151,3 +151,9 @@
 .row[data-tone="violet"] {
     --tone: var(--violet);
 }
+
+.detail-lines a {
+    color: var(--primary);
+    font-weight: 600;
+    text-decoration: underline;
+}
