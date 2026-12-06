@@ -199,7 +199,18 @@
 </section>
 
 @if (data(); as product) {
-    <app-product-movements [productId]="product.id" />
+    <div class="side">
+        @if (auth.isAdmin()) {
+            <app-product-costs
+                [productId]="product.id"
+                [unit]="product.unit"
+                [purchaseSize]="product.purchase_size"
+                [current]="unitCost() ?? null"
+                [purchase]="product.purchase_price ?? null"
+            />
+        }
+        <app-product-movements [productId]="product.id" />
+    </div>
 }
 
 @if (auth.isAdmin()) {

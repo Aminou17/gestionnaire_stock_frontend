@@ -1,0 +1,52 @@
+<section class="card costs-card">
+    <div class="card-header">
+        <h2>Prix de revient</h2>
+    </div>
+
+    <div class="now">
+        <div>
+            <span class="muted">Revient actuel</span>
+            <strong>{{ current() ?? 0 | formatPrice: unit() : purchaseSize() }}</strong>
+        </div>
+        <div>
+            <span class="muted">Dernier prix d'achat</span>
+            <strong>{{ purchase() ?? 0 | formatPrice: unit() : purchaseSize() }}</strong>
+        </div>
+    </div>
+
+    @if (costs.isLoading() && !costs.hasValue()) {
+        <div class="skeleton row-skeleton"></div>
+    } @else if (costs.error()) {
+        <div class="empty muted">
+            Historique indisponible.
+            <button type="button" class="btn btn-outline btn-sm" (click)="costs.reload()">
+                Réessayer
+            </button>
+        </div>
+    } @else {
+        <ul>
+            @for (line of list(); track line.order_id) {
+                <li>
+                    <span class="when">
+                        <strong>{{ line.received_at | date: "d MMM y" }}</strong>
+                        <small class="muted"
+                            >Commande n° {{ line.order_id }} · {{ line.quantity | quantity: unit() }}</small
+                        >
+                    </span>
+                    <span class="figure">
+                        <small class="muted">Achat</small>
+                        {{ line.purchase_price | formatPrice: unit() : purchaseSize() }}
+                    </span>
+                    <span class="figure">
+                        <small class="muted">Revient</small>
+                        <strong>{{ line.cost_price | formatPrice: unit() : purchaseSize() }}</strong>
+                    </span>
+                </li>
+            } @empty {
+                <li class="empty muted">
+                    Aucune commande reçue pour ce produit : le prix de revient est le prix d'achat.
+                </li>
+            }
+        </ul>
+    }
+</section>

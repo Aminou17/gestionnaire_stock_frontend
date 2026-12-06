@@ -406,7 +406,7 @@ app-page-header {
         grid-column: 1;
     }
 
-    app-product-movements {
+    .side {
         grid-column: 2;
     }
 }
@@ -466,4 +466,9 @@ app-page-header {
     .identity-text h2 {
         display: none;
     }
+}
+
+.side {
+    display: grid;
+    gap: 16px;
 }

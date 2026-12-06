@@ -17,6 +17,7 @@ import { Icon } from "../../../shared/icon/icon";
 import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
 import { ProductForm } from "../product-form/product-form";
 import { AdjustDialog } from "../../stock-movements/adjust-dialog/adjust-dialog";
+import { ProductCosts } from "../product-costs/product-costs";
 import { ProductMovements } from "../product-movements/product-movements";
 import { categoryTone, marginPercent, productInitials } from "../product-look";
 import { ToastService } from "../../../shared/toast/toast.service";
@@ -37,6 +38,7 @@ import { FormatPricePipe } from "../../../shared/quantity/format-price.pipe";
         FcfaPipe,
         ProductForm,
         ProductMovements,
+        ProductCosts,
         AdjustDialog,
         ActionMenu,
         NeedsNetwork,
