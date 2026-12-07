@@ -1,6 +1,6 @@
 @if (day.error() && online()) {
     <section class="card team" aria-labelledby="team-cash-title">
-        <div class="card-header">
+        <div class="team-head">
             <h2 id="team-cash-title">Les caisses du jour</h2>
         </div>
         <div class="inline-error">
@@ -10,64 +10,85 @@
     </section>
 } @else if (visible()) {
     <section class="card team" aria-labelledby="team-cash-title">
-        <div class="card-header">
+        <div class="team-head">
             <h2 id="team-cash-title">Les caisses du jour</h2>
-            <span class="total muted">
-                Aujourd'hui dans les tiroirs <strong appMoney>{{ total() | fcfa }}</strong>
-            </span>
+            <small class="muted">
+                <strong appMoney>{{ total() | fcfa }}</strong> dans les tiroirs
+            </small>
         </div>
 
+        <!-- Une ligne par personne, celles à regarder en haut ; toucher une ligne ouvre son détail -->
         <ul class="rows">
-            @for (session of sessions(); track session.id) {
-                <li class="row">
-                    <span class="row-icon" [class]="state(session).tone">
-                        <app-icon name="wallet" [size]="18" />
+            @for (row of rows(); track row.key) {
+                <li class="row" [class.linked]="row.link !== null">
+                    <span class="row-icon" [class]="row.tone">
+                        <app-icon name="wallet" [size]="16" />
                     </span>
                     <div class="row-main">
-                        <a
-                            [routerLink]="['/cash/sessions', session.id]"
-                            [state]="backState"
-                            class="row-name"
-                            >{{ name(session) }}</a
-                        >
-                        <small class="muted">
-                            Vendu <span appMoney>{{ session.sold | fcfa }}</span>
-                            @if (session.taken > 0) {
-                                · Pris <span appMoney>{{ session.taken | fcfa }}</span>
-                            }
-                        </small>
-                        @if (session.closingNote) {
-                            <small class="reason">Raison : {{ session.closingNote }}</small>
-                        } @else if (session.difference) {
-                            <small class="reason missing">Raison pas encore donnée</small>
+                        @if (row.link !== null) {
+                            <a
+                                [routerLink]="['/cash/sessions', row.link]"
+                                [state]="backState"
+                                class="row-name"
+                                >{{ row.name }}</a
+                            >
+                        } @else {
+                            <span class="row-name">{{ row.name }}</span>
                         }
+                        <small class="row-detail" [class.warn]="row.warn">{{ row.detail }}</small>
                     </div>
                     <div class="row-end">
-                        <small class="muted">{{ session.actualAmount !== null ? "Compté" : "Attendu" }}</small>
-                        <strong class="row-amount" appMoney>{{ inDrawer(session) | fcfa }}</strong>
-                        @if (state(session).label; as label) {
-                            <span class="badge badge-{{ state(session).tone }}">{{ label }}</span>
-                        }
+                        <strong class="row-amount" appMoney>{{ row.amount | fcfa }}</strong>
+                        <span class="badge badge-{{ row.tone }}">{{ row.badge }}</span>
                     </div>
-                    <!-- Sa propre caisse se vide avec « Prendre de l'argent » plus haut -->
-                    @if (online() && session.openedBy !== me() && inDrawer(session) > 0) {
-                        <button
-                            type="button"
-                            class="btn btn-outline btn-sm take"
-                            [attr.aria-label]="'Prendre l\'argent de ' + name(session)"
-                            (click)="
-                                take.emit({
-                                    sessionId: session.id,
-                                    name: session.openedByName,
-                                    available: inDrawer(session),
-                                })
-                            "
-                        >
-                            Prendre l'argent
-                        </button>
-                    }
                 </li>
             }
         </ul>
+
+        <!-- Le soir, l'argent compté se ramasse en une fois -->
+        @if (online() && countedTotal() > 0) {
+            <button type="button" class="btn btn-outline collect" (click)="askCollect()">
+                Ramasser l'argent compté ·&nbsp;<span appMoney>{{ countedTotal() | fcfa }}</span>
+            </button>
+        }
     </section>
+
+    <dialog
+        #confirm
+        aria-labelledby="collect-title"
+        (click)="onBackdropClick($event)"
+        (cancel)="onCancel($event)"
+    >
+        <form (submit)="$event.preventDefault(); collect()">
+            <h2 id="collect-title">Ramasser {{ countedTotal() | fcfa }} ?</h2>
+            <p class="muted">
+                Vous prenez tout l'argent compté de
+                {{
+                    countedSessions().length > 1
+                        ? "ces " + countedSessions().length + " caisses"
+                        : "cette caisse"
+                }}. Demain, elle{{ countedSessions().length > 1 ? "s" : "" }}
+                repartir{{ countedSessions().length > 1 ? "ont" : "a" }} à 0 F.
+            </p>
+            @if (collectError()) {
+                <div class="alert alert-error" role="alert">{{ collectError() }}</div>
+            }
+            <div class="actions">
+                <button
+                    type="button"
+                    class="btn btn-outline"
+                    [disabled]="collecting()"
+                    (click)="closeConfirm()"
+                >
+                    Annuler
+                </button>
+                <button type="submit" class="btn btn-primary" [disabled]="collecting()">
+                    @if (collecting()) {
+                        <span class="spinner"></span>
+                    }
+                    Ramasser
+                </button>
+            </div>
+        </form>
+    </dialog>
 }

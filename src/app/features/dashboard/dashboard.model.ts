@@ -15,6 +15,8 @@ export interface DashboardSummary {
     // Bénéfice du jour et marge en %, admin seulement ; la marge est null sans vente
     todayProfit?: number | null;
     todayMargin?: number | null;
+    // Admin : caisses des autres personnes à regarder ; null pour le gérant
+    teamCashToCheck?: { uncounted: number; noReason: number } | null;
     // Reste à encaisser sur toutes les ventes, admin seulement
     totalCredit?: { amount: number; count: number } | null;
 }

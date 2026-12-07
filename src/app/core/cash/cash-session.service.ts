@@ -9,6 +9,7 @@ import {
     CashSession,
     CashSessionDetail,
     CashSessionPage,
+    CashCollect,
     CashDay,
     CashToday,
 } from "./cash.model";
@@ -44,7 +45,8 @@ export class CashSessionService {
     // Compte la caisse : sans sessionId, celle du jour (le serveur l'ouvre si besoin)
     // sessionId : une caisse passée non comptée, ou une caisse à rectifier (admin)
     // le serveur renvoie la session comptée, avec l'écart (compté moins attendu)
-    count(actualAmount: number, closingNote = "", sessionId?: number) {
+    // keepForTomorrow : ce qu'on garde dans le tiroir, le reste est remis au propriétaire
+    count(actualAmount: number, closingNote = "", sessionId?: number, keepForTomorrow?: number | null) {
         const note = closingNote.trim();
 
         return this.http
@@ -52,6 +54,7 @@ export class CashSessionService {
                 actualAmount,
                 ...(note ? { closingNote: note } : {}),
                 ...(sessionId ? { sessionId } : {}),
+                ...(keepForTomorrow !== undefined && keepForTomorrow !== null ? { keepForTomorrow } : {}),
             })
             .pipe(map(toSession));
     }
@@ -73,6 +76,11 @@ export class CashSessionService {
     // Toutes les caisses du jour, une par personne (admin)
     getDay() {
         return this.http.get<CashDay>(`${API_URL}/cash_sessions/day`);
+    }
+
+    // Le propriétaire ramasse l'argent de toutes les caisses comptées du jour
+    collect() {
+        return this.http.post<CashCollect>(`${API_URL}/cash_sessions/collect`, {});
     }
 
     getSessions(page: number, limit: number, filters: CashSessionFilters = {}) {

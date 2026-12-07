@@ -10,6 +10,7 @@ import {
 
 import { CashSession } from "../../../core/cash/cash.model";
 import { CashSessionService } from "../../../core/cash/cash-session.service";
+import { AuthService } from "../../../core/auth/auth.service";
 import { SaleOutboxService } from "../../../core/offline/sale-outbox.service";
 import { Icon } from "../../../shared/icon/icon";
 import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
@@ -49,7 +50,37 @@ export class CountCashDialog {
             validators: [Validators.required, Validators.min(0), Validators.pattern(/^\d+$/)],
         }),
         closingNote: ["", [Validators.maxLength(300)]],
+        // Facultatif : ce qu'on garde dans le tiroir pour demain, le reste est remis au propriétaire
+        keep: new FormControl<number | null>(null, {
+            validators: [Validators.min(0), Validators.pattern(/^\d+$/)],
+        }),
     });
+
+    protected isOwner = inject(AuthService).isAdmin;
+    // Le champ du fond pour demain reste caché tant qu'on ne le demande pas
+    keepOpen = signal(false);
+    private keepTyped = toSignal(this.form.controls.keep.valueChanges, { initialValue: null });
+
+    // Seulement pour sa caisse du jour, une fois le montant compté tapé
+    canKeep = computed(() => {
+        const typed = this.typed();
+        return (
+            this.target().sessionId === undefined &&
+            this.edited() &&
+            typed !== null &&
+            Number(typed) > 0 &&
+            this.form.controls.actualAmount.valid
+        );
+    });
+
+    // Ce qui part chez le propriétaire ; null si le fond n'est pas demandé ou pas valable
+    handOver = computed(() => {
+        const keep = this.keepTyped();
+        const typed = this.typed();
+        if (!this.keepOpen() || !this.canKeep() || keep === null || typed === null) return null;
+        return Number(typed) - Number(keep);
+    });
+    keepTooHigh = computed(() => (this.handOver() ?? 0) < 0);
 
     target = signal<CountTarget>({ expected: null });
     // La session renvoyée par le serveur : affichée comme résultat
@@ -107,6 +138,7 @@ export class CountCashDialog {
         this.reasonMissing.set(false);
         this.reasonSaved.set(false);
         this.reasonControl.reset();
+        this.keepOpen.set(false);
     }
 
     close() {
@@ -130,12 +162,15 @@ export class CountCashDialog {
     submit() {
         if (this.outbox.count() > 0) return;
 
-        const { actualAmount, closingNote } = this.form.getRawValue();
+        const { actualAmount, closingNote, keep } = this.form.getRawValue();
 
-        if (this.form.invalid || actualAmount === null) {
+        if (this.form.invalid || actualAmount === null || this.keepTooHigh()) {
             this.form.markAllAsTouched();
             return;
         }
+
+        // Fond pour demain : seulement s'il est demandé, et pour sa caisse du jour
+        const keepForTomorrow = this.keepOpen() && this.canKeep() && keep !== null ? keep : null;
 
         // Montant exact : une raison tapée avant de corriger le montant ne doit pas partir
         const note = this.difference() === 0 ? "" : closingNote;
@@ -149,7 +184,7 @@ export class CountCashDialog {
         this.saving.set(true);
         this.error.set(null);
 
-        this.cash.count(actualAmount, note, this.target().sessionId).subscribe({
+        this.cash.count(actualAmount, note, this.target().sessionId, keepForTomorrow).subscribe({
             next: (session) => {
                 this.saving.set(false);
                 this.result.set(session);

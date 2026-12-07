@@ -36,6 +36,16 @@
                     <dt>Vous avez compté</dt>
                     <dd>{{ done.actual_amount | fcfa }}</dd>
                 </div>
+                @if (done.handedOver) {
+                    <div>
+                        <dt>{{ isOwner() ? "Vous prenez" : "À remettre au propriétaire" }}</dt>
+                        <dd>{{ done.handedOver | fcfa }}</dd>
+                    </div>
+                    <div>
+                        <dt>Gardé pour demain</dt>
+                        <dd>{{ done.actual_amount! - done.handedOver | fcfa }}</dd>
+                    </div>
+                }
             </dl>
 
             @if (askReason()) {
@@ -177,6 +187,39 @@
                         <small class="field-error" role="alert">Donnez la raison de l'écart.</small>
                     }
                 </label>
+            }
+
+            <!-- Le soir : garder un peu de monnaie pour demain, le reste part chez le propriétaire -->
+            @if (canKeep()) {
+                @if (!keepOpen()) {
+                    <button type="button" class="link-button" (click)="keepOpen.set(true)">
+                        Garder seulement un fond pour demain
+                    </button>
+                } @else {
+                    <label class="field">
+                        <span>À garder pour demain</span>
+                        <input
+                            class="input amount"
+                            appAmountInput
+                            formControlName="keep"
+                            placeholder="Ex : 5 000 F"
+                            [class.invalid]="keepTooHigh()"
+                        />
+                        @if (keepTooHigh()) {
+                            <small class="field-error" role="alert">
+                                Pas plus que l'argent compté.
+                            </small>
+                        } @else if (handOver(); as rest) {
+                            <small class="keep-hint">
+                                {{
+                                    isOwner()
+                                        ? "Le reste est pour vous : "
+                                        : "Le reste est remis au propriétaire : "
+                                }}<strong>{{ rest | fcfa }}</strong>
+                            </small>
+                        }
+                    </label>
+                }
             }
 
             <div class="actions">

@@ -387,12 +387,9 @@
                 </section>
             }
 
-            <!-- L'admin voit la caisse de chaque personne et y prend l'argent -->
+            <!-- L'admin voit la caisse de chaque personne et ramasse l'argent compté -->
             @if (auth.isAdmin()) {
-                <app-team-cash
-                    [online]="online()"
-                    (take)="movementDialog.open('WITHDRAWAL', $event)"
-                />
+                <app-team-cash [online]="online()" (collected)="reload()" />
             }
         </div>
 

@@ -115,3 +115,31 @@
     margin: 0;
     font-size: var(--fs-body);
 }
+
+/* Lien discret : le fond pour demain ne charge pas la fenêtre tant qu'on ne le demande pas */
+.link-button {
+    justify-self: start;
+    margin-top: -4px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--primary);
+    font: inherit;
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+    cursor: pointer;
+}
+
+.link-button:hover {
+    text-decoration: underline;
+}
+
+.keep-hint {
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+}
+
+.keep-hint strong {
+    color: var(--success);
+    font-variant-numeric: tabular-nums;
+}

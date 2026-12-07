@@ -118,6 +118,21 @@
                             }}
                         </button>
                     }
+                    @if (canTake()) {
+                        <button
+                            type="button"
+                            class="btn btn-primary"
+                            (click)="
+                                movementDialog.open('WITHDRAWAL', {
+                                    sessionId: cash.id,
+                                    name: cash.opened_by_name,
+                                    available: inDrawer(),
+                                })
+                            "
+                        >
+                            Prendre l'argent
+                        </button>
+                    }
                     @if (cash.status === "CLOSED" && !cash.blind) {
                         <button type="button" class="btn btn-outline print" (click)="printTicket()">
                             <app-icon name="receipt" [size]="18" />
@@ -276,3 +291,4 @@
 }
 
 <app-count-cash-dialog #countDialog (counted)="session.reload()" />
+<app-cash-movement-dialog #movementDialog (saved)="session.reload()" />

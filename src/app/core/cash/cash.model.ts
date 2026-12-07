@@ -78,6 +78,8 @@ export interface CashSession {
     blind?: boolean;
     // Réponse du comptage : écart sans raison, elle est demandée juste après (comptage à l'aveugle)
     reasonRequired?: boolean;
+    // Réponse du comptage : argent remis au propriétaire, le reste est gardé pour demain
+    handedOver?: number;
 }
 
 export interface CashSessionDetail extends CashSession {
@@ -158,8 +160,25 @@ export interface DayCashSession {
     closingNote: string | null;
 }
 
+// Caisse des derniers jours jamais comptée : la plus récente de la personne, et leur nombre
+export interface LateCashSession {
+    id: number;
+    sessionDate: string;
+    openedBy: number;
+    openedByName: string | null;
+    expected: number | null;
+    count: number;
+}
+
 export interface CashDay {
     date: string;
     sessions: DayCashSession[];
+    late?: LateCashSession[];
     totals: { sold: number; taken: number; expected: number; difference: number };
+}
+
+// POST /cash_sessions/collect : l'argent ramassé dans les caisses comptées
+export interface CashCollect {
+    count: number;
+    total: number;
 }

@@ -196,6 +196,14 @@ export const getAuditSentence = (log: AuditLog): AuditSentence => {
                 note: gap ? `écart de ${fcfa.transform(gap, true)}` : "sans écart",
             };
         }
+        case "CASH_COLLECTED": {
+            const count = Array.isArray(d["sessions"]) ? d["sessions"].length : 0;
+            return {
+                verb: "a ramassé",
+                object: money(d["total"]) ?? undefined,
+                note: count ? `dans ${count} caisse${count > 1 ? "s" : ""}` : undefined,
+            };
+        }
         case "CASH_SESSION_GAP_EXPLAINED":
             return {
                 verb: "a expliqué un écart de caisse",

@@ -20,6 +20,7 @@ import { FcfaPipe } from "../../shared/pipes/fcfa.pipe";
 import { DashboardService } from "./dashboard.service";
 import { CountCashDialog } from "../cash/count-cash-dialog/count-cash-dialog";
 import { UncountedCashNotice } from "../cash/uncounted-cash-notice/uncounted-cash-notice";
+import { TeamCashNotice } from "../cash/team-cash-notice/team-cash-notice";
 import { RecentActivity } from "./recent-activity/recent-activity";
 import { RecentSales } from "./recent-sales/recent-sales";
 import { SalesChart } from "./sales-chart/sales-chart";
@@ -45,6 +46,7 @@ const REFRESH_EVERY = 30_000;
         RecentActivity,
         CountCashDialog,
         UncountedCashNotice,
+        TeamCashNotice,
         ManagerCashBanner,
         EmptyState,
         OfflineEmpty,
@@ -188,6 +190,11 @@ export class Dashboard {
     // Caisse d'un jour passé jamais comptée : un rappel, rien n'est bloqué
     uncounted = computed(() => this.summaryData()?.uncountedSession ?? null);
     expectedOpening = computed(() => this.summaryData()?.expectedOpening ?? null);
+    // Admin : caisses des autres à regarder (non comptées, écart sans raison)
+    teamToCheck = computed(() => {
+        const team = this.summaryData()?.teamCashToCheck;
+        return team && team.uncounted + team.noReason > 0 ? team : null;
+    });
 
     salesHint = computed(() => {
         const count = this.todaySales()?.salesCount ?? 0;

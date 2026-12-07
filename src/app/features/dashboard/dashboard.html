@@ -72,6 +72,10 @@
             />
         }
 
+        @if (teamToCheck(); as team) {
+            <app-team-cash-notice [uncounted]="team.uncounted" [noReason]="team.noReason" />
+        }
+
         <section class="stats">
             <app-stat-card
                 class="s-hero"

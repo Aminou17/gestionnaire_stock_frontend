@@ -1,38 +1,45 @@
-/* Même carte que « Mouvements du jour » */
+/* Même carte et mêmes lignes que « Mouvements du jour » */
 .team {
     display: grid;
-    gap: 4px;
     padding: 16px 20px;
 }
 
-.card-header {
-    flex-wrap: wrap;
-    gap: 4px 12px;
+/* Le titre, puis le total en petit dessous : rien ne se serre sur téléphone */
+.team-head {
+    display: grid;
+    gap: 2px;
+    margin-bottom: 8px;
 }
 
-.total {
-    font-size: var(--fs-body);
+.team-head h2 {
+    margin: 0;
+    font-size: var(--fs-heading);
+    font-weight: var(--fw-semibold);
+    letter-spacing: -0.01em;
 }
 
-.total strong {
+.team-head small {
+    font-size: var(--fs-small);
+}
+
+.team-head strong {
     color: var(--text);
     font-variant-numeric: tabular-nums;
 }
 
-/* Une ligne par personne, un trait fin entre elles, comme l'historique */
 .rows {
-    display: grid;
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
 .row {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    position: relative;
+    display: flex;
     align-items: center;
-    gap: 4px 12px;
-    padding: 12px 0;
+    gap: 12px;
+    min-height: 56px;
+    padding: 8px 0;
     border-bottom: 1px solid var(--border);
 }
 
@@ -43,14 +50,15 @@
 .row-icon {
     display: grid;
     place-items: center;
-    width: 40px;
-    height: 40px;
+    flex: none;
+    width: 32px;
+    height: 32px;
     border-radius: 50%;
 }
 
 .row-icon.success {
-    background: var(--neutral-soft);
-    color: var(--text-muted);
+    background: var(--success-soft);
+    color: var(--success);
 }
 
 .row-icon.warning {
@@ -70,73 +78,73 @@
 
 .row-main {
     display: grid;
-    gap: 2px;
+    flex: 1;
     min-width: 0;
 }
 
-.row-main small {
-    font-size: var(--fs-small);
-}
-
 .row-name {
+    overflow: hidden;
     color: var(--text);
+    font-size: var(--fs-body);
     font-weight: var(--fw-semibold);
     text-decoration: none;
-    overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-.row-name:hover {
+/* Le lien couvre toute la ligne : on touche n'importe où pour ouvrir la caisse */
+a.row-name::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+a.row-name:hover {
     color: var(--primary);
 }
 
-.reason {
-    color: var(--text-muted);
-    overflow-wrap: anywhere;
+a.row-name:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
 }
 
-.reason.missing {
+.row.linked:active {
+    background: var(--surface-hover);
+}
+
+.row-detail {
+    overflow: hidden;
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.row-detail.warn {
     color: var(--warning);
 }
 
 .row-end {
     display: grid;
+    flex: none;
     justify-items: end;
-    gap: 2px;
-}
-
-.row-end small {
-    font-size: var(--fs-small);
+    gap: 4px;
 }
 
 .row-amount {
     font-size: var(--fs-body);
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }
 
-.row-end .badge {
-    margin-top: 4px;
-}
-
-/* Le bouton passe sous le nom, aligné avec le texte */
-.take {
-    grid-column: 2 / -1;
-    justify-self: start;
-    margin-top: 6px;
+.collect {
+    justify-self: stretch;
+    margin-top: 12px;
 }
 
 @media (max-width: 359px) {
-    .row {
-        grid-template-columns: minmax(0, 1fr) auto;
-    }
-
     .row-icon {
         display: none;
-    }
-
-    .take {
-        grid-column: 1 / -1;
     }
 }
 
