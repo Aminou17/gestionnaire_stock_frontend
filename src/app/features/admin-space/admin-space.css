@@ -115,55 +115,33 @@ app-page-header {
     font-size: var(--fs-small);
 }
 
-/* Bénéfice net : bande teintée en bas de la période, verte ou rouge selon le signe */
+/* Bénéfice net : dernière ligne, en gras, verte ou rouge selon le signe */
 .net {
-    background: linear-gradient(
-        145deg,
-        color-mix(in srgb, var(--tone) 16%, var(--surface)) 0%,
-        var(--surface) 75%
-    );
-    border: 1px solid color-mix(in srgb, var(--tone) 26%, var(--border));
-    border-radius: 14px;
     display: flex;
-    align-items: center;
+    align-items: baseline;
+    justify-content: space-between;
     gap: 12px;
-    margin-top: 8px;
-    padding: 10px 12px;
-}
-
-.net .tone-icon {
-    width: 32px;
-    height: 32px;
-    border-radius: 10px;
-    flex-shrink: 0;
+    padding: 14px 0 4px;
+    border-top: 2px solid var(--text);
 }
 
 .net-title {
-    flex: 1;
     margin: 0;
     font-size: var(--fs-body);
-    font-weight: var(--fw-semibold);
+    font-weight: var(--fw-bold);
 }
 
 .net-value {
     margin: 0;
     white-space: nowrap;
     color: var(--success);
-    font-size: var(--fs-figure);
-    font-weight: var(--fw-semibold);
+    font-size: var(--fs-lead);
+    font-weight: var(--fw-bold);
     font-variant-numeric: tabular-nums;
-    line-height: 1.15;
 }
 
 .net-value.negative {
     color: var(--danger);
-}
-
-/* Carte teintée et icône pleine à la couleur du résultat : verte si bénéfice, rouge si perte */
-.net .tone-icon {
-    background: linear-gradient(145deg, var(--tone), color-mix(in srgb, var(--tone) 70%, #000));
-    box-shadow: 0 4px 10px color-mix(in srgb, var(--tone) 32%, transparent);
-    color: #fff;
 }
 
 .net-skeleton {
@@ -235,8 +213,6 @@ app-page-header {
     }
 }
 
-.figure.credit dt,
-.figure.credit dd,
 .figure.loss dd {
     color: var(--danger);
 }

@@ -6,7 +6,6 @@ import { NetworkService } from "../../core/offline/network.service";
 import { ReportService } from "../../core/reports/report.service";
 import { PageHeader } from "../../layout/page-header/page-header";
 import { EmptyState } from "../../shared/empty-state/empty-state";
-import { Icon } from "../../shared/icon/icon";
 import { MoneyToggle } from "../../shared/money/money-toggle";
 import { OfflineEmpty } from "../../shared/offline-empty/offline-empty";
 import { Period, validateRange } from "../../shared/period-filter/period-filter";
@@ -22,7 +21,7 @@ const PERIOD_PILLS: { value: Period; label: string }[] = [
 
 @Component({
     selector: "app-admin-space",
-    imports: [NgTemplateOutlet, PageHeader, EmptyState, Icon, MoneyToggle, FcfaPipe, OfflineEmpty],
+    imports: [NgTemplateOutlet, PageHeader, EmptyState, MoneyToggle, FcfaPipe, OfflineEmpty],
     templateUrl: "./admin-space.html",
     styleUrl: "./admin-space.css",
 })
@@ -94,7 +93,7 @@ export class AdminSpace {
     // Ce que représente le stock affiché sous le titre du stock
     stockNote = computed(() =>
         this.range().to === this.today
-            ? "Actuellement disponible en boutique"
+            ? null
             : "Quantités en boutique à cette date",
     );
 

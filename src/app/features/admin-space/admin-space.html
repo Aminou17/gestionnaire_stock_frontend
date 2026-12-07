@@ -67,12 +67,13 @@
         <dl class="figures">
             <!-- Ordre d'un compte de résultat : ventes, coût, bénéfice sur les ventes, puis ce qui s'en retire -->
             <div class="figure">
-                <dt>Ventes de la période</dt>
+                <dt>
+                    Ventes
+                    @if (data()?.sales?.credit) {
+                        <small appMoney>dont {{ data()?.sales?.credit | fcfa }} à crédit</small>
+                    }
+                </dt>
                 <dd appMoney>{{ data()?.sales?.revenue ?? 0 | fcfa }}</dd>
-            </div>
-            <div class="figure credit">
-                <dt>Crédit client</dt>
-                <dd appMoney>{{ data()?.sales?.credit ?? 0 | fcfa }}</dd>
             </div>
             <div class="figure">
                 <dt>Prix de revient des ventes</dt>
@@ -104,16 +105,8 @@
             }
         </dl>
 
-        <!-- Bénéfice net : le résultat du calcul, en bas et en évidence -->
-        <div
-            class="tinted net"
-            [attr.data-tone]="netPositive() ? 'success' : 'danger'"
-            role="group"
-            aria-labelledby="net-title"
-        >
-            <span class="tone-icon">
-                <app-icon [name]="netPositive() ? 'trending-up' : 'arrow-down'" [size]="16" />
-            </span>
+        <!-- Bénéfice net : le résultat du calcul, une ligne en gras -->
+        <div class="net" role="group" aria-labelledby="net-title">
             <h3 id="net-title" class="net-title">Bénéfice net</h3>
             @if (loading()) {
                 <div class="skeleton net-skeleton"></div>
@@ -165,8 +158,7 @@
                 </p>
             }
             <p class="owner-hint muted">
-                Cet argent ne compte ni dans les ventes ni dans les dépenses : il ne change pas le
-                bénéfice.
+                Mettre ou prendre de l'argent pour vous ne change pas le bénéfice.
             </p>
         </section>
     }
@@ -174,7 +166,9 @@
     <section class="card block" aria-labelledby="stock-title">
         <h2 id="stock-title">
             {{ stockLabel() }}
-            <span class="note">({{ stockNote() }})</span>
+            @if (stockNote(); as note) {
+                <span class="note">({{ note }})</span>
+            }
         </h2>
         <dl class="figures">
             <div class="figure">

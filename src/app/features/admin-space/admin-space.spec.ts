@@ -80,7 +80,7 @@ describe("AdminSpace", () => {
         expect(query.from).toBe(query.to);
 
         expect(text()).toContain("Stock actuel");
-        expect(text()).toContain("Ventes de la période");
+        expect(text()).toContain("Ventes");
         expect(text()).toContain("Dépenses");
         expect(text()).toContain("Bénéfice net");
     });
@@ -151,7 +151,7 @@ describe("AdminSpace", () => {
                 (n as HTMLElement).textContent?.trim(),
             );
 
-        expect(notes()).toEqual(["(Aujourd'hui)", "(Actuellement disponible en boutique)"]);
+        expect(notes()).toEqual(["(Aujourd'hui)"]);
 
         fixture.componentInstance.selectPeriod("week");
         fixture.detectChanges();
