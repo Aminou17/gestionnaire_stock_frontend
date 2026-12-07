@@ -20,26 +20,8 @@ import { PaySteps } from "./pay-steps/pay-steps";
 import { PayButton } from "./pay-button/pay-button";
 import { CheckoutService } from "../../core/pricing/checkout.service";
 import { Icon } from "../../shared/icon/icon";
-import { IconName } from "../../shared/icon/icons";
 import { FcfaPipe } from "../../shared/pipes/fcfa.pipe";
 import { ShopDatePipe } from "../../shared/pipes/shop-date.pipe";
-
-interface Included {
-    label: string;
-    icon: IconName;
-}
-
-// Tout ce que comprend la formule unique
-const INCLUDED: Included[] = [
-    { label: "Ventes et tickets", icon: "cart" },
-    { label: "Caisse et dépenses", icon: "wallet" },
-    { label: "Stock et alertes", icon: "package" },
-    { label: "Inventaires", icon: "clipboard" },
-    { label: "Clients et dettes", icon: "users" },
-    { label: "Employés et rôles", icon: "key" },
-    { label: "Ventes sans internet", icon: "wifi" },
-    { label: "Application Android", icon: "smartphone" },
-];
 
 const fcfa = new FcfaPipe();
 
@@ -63,7 +45,6 @@ export class Subscription {
     // Ouverte depuis les Paramètres ou le bandeau de fin d'essai
     protected back = getBackLink("/settings", "Paramètres");
     protected productName = PRODUCT_NAME;
-    protected included = INCLUDED;
     protected durations = DURATIONS;
 
     private auth = inject(AuthService);

@@ -2,7 +2,7 @@
 .content {
     display: grid;
     gap: 16px;
-    max-width: 600px;
+    max-width: 560px;
 }
 
 h2 {
@@ -15,152 +15,145 @@ p {
     margin: 0;
 }
 
-/* Formule actuelle : un bandeau teinté avec les jours restants */
-.current {
+/* Bandeau de l'accès : fond foncé, le nombre de jours en grand */
+.hero {
+    position: relative;
     display: grid;
-    gap: 14px;
-    padding: 16px;
-    box-shadow: var(--shadow-card);
+    gap: 20px;
+    overflow: hidden;
+    padding: 20px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: #fff;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.18);
 }
 
-.current-head {
+/* Halo léger dans le coin */
+.hero::after {
+    content: "";
+    position: absolute;
+    top: -80px;
+    right: -60px;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(96, 165, 250, 0.35), transparent 70%);
+    pointer-events: none;
+}
+
+.hero[data-state="trial"] {
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+}
+
+.hero[data-state="grace"] {
+    background: linear-gradient(135deg, #7c2d12 0%, #c2410c 100%);
+}
+
+.hero[data-state="grace"]::after {
+    background: radial-gradient(circle, rgba(253, 186, 116, 0.35), transparent 70%);
+}
+
+.hero-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
 }
 
-.reassure {
-    display: flex;
-    align-items: flex-start;
-    gap: 6px;
-    color: var(--text-muted);
+.hero-brand {
     font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    opacity: 0.75;
 }
 
-.reassure app-icon {
-    flex: none;
-    margin-top: 2px;
+/* Les pastilles d'état, lisibles sur le fond foncé */
+.hero .badge {
+    position: relative;
+    z-index: 1;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+}
+
+.hero .badge::before {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-right: 6px;
+    border-radius: 50%;
+    background: #4ade80;
+    vertical-align: middle;
+}
+
+.hero .badge-primary::before {
+    background: #93c5fd;
+}
+
+.hero .badge-danger::before {
+    background: #fecaca;
 }
 
 .trial {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 16px;
-    border-radius: 12px;
-    background: linear-gradient(135deg, var(--primary-soft), var(--surface) 85%);
-    border: 1px solid var(--primary-soft);
-}
-
-.current[data-state="paid"] .trial {
-    background: linear-gradient(135deg, var(--success-soft), var(--surface) 85%);
-    border-color: var(--success-soft);
-}
-
-.trial-icon {
     display: grid;
-    flex: none;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
-    background: var(--surface);
-    color: var(--primary);
-    box-shadow: var(--shadow-card);
+    gap: 6px;
 }
 
-.current[data-state="paid"] .trial-icon {
-    color: var(--success);
-}
-
-.trial-text {
-    display: grid;
-    gap: 4px;
-}
-
-.trial-line {
+.hero-title {
     display: flex;
     align-items: baseline;
-    gap: 8px;
-    font-weight: var(--fw-medium);
+    gap: 10px;
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: var(--fw-semibold);
 }
 
-.trial .days {
-    font-size: 2rem;
+.hero-title .days {
+    font-size: 3rem;
     font-weight: var(--fw-bold);
     line-height: 1;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.03em;
     font-variant-numeric: tabular-nums;
 }
 
-.trial small {
-    color: var(--text-muted);
+.hero-sub {
+    font-size: var(--fs-small);
+    opacity: 0.8;
 }
 
-.trial.ended {
-    border-color: transparent;
-    background: var(--warning-soft);
-    color: var(--warning);
-}
-
-.trial.ended .trial-icon {
-    color: var(--warning);
-}
-
+/* Prolonger */
 .plan {
     display: grid;
-    gap: 18px;
-    padding: 16px;
+    gap: 16px;
+    padding: 20px;
     box-shadow: var(--shadow-card);
 }
 
-.plan-head {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.plan-head p {
-    margin-top: 2px;
-    font-size: var(--fs-small);
-}
-
-.plan-icon {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
-    background: var(--primary-soft);
-    color: var(--primary);
-}
-
 .plan-skeleton {
-    height: 360px;
+    height: 320px;
 }
 
-/* Durées en cartes : celle choisie a le contour bleu, l'économie en pastille verte */
+/* Durées en lignes : un rond à gauche, le prix total à droite */
 .segments {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
 }
 
 .segment {
-    position: relative;
     display: grid;
-    justify-items: center;
-    align-content: start;
-    gap: 4px;
-    min-height: 84px;
-    padding: 12px 4px 10px;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 12px;
+    min-height: 60px;
+    padding: 12px 14px;
     border: 1px solid var(--border);
     border-radius: 12px;
     background: var(--surface);
     color: var(--text);
     font: inherit;
+    text-align: left;
     cursor: pointer;
     transition:
         border-color 0.15s,
@@ -183,7 +176,31 @@ p {
     outline-offset: 2px;
 }
 
+.radio {
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--border);
+    border-radius: 50%;
+    transition:
+        border-color 0.15s,
+        border-width 0.15s;
+}
+
+.segment[aria-checked="true"] .radio {
+    border: 5px solid var(--primary);
+    background: var(--surface);
+}
+
+.segment-main {
+    display: grid;
+    gap: 2px;
+}
+
 .segment-label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
     font-weight: var(--fw-semibold);
 }
 
@@ -193,12 +210,13 @@ p {
     font-variant-numeric: tabular-nums;
 }
 
-.segment[aria-checked="true"] .segment-month {
-    color: var(--primary-text);
+.segment-price {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }
 
 .saving {
-    padding: 1px 6px;
+    padding: 1px 8px;
     border-radius: 999px;
     background: var(--success-soft);
     color: var(--success);
@@ -207,111 +225,30 @@ p {
     white-space: nowrap;
 }
 
-/* Le prix de la durée choisie */
-.price {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    column-gap: 8px;
-}
-
-.price strong {
-    font-size: 2rem;
-    font-weight: var(--fw-bold);
-    letter-spacing: -0.02em;
-    font-variant-numeric: tabular-nums;
-}
-
-.per-month {
-    flex-basis: 100%;
-    font-size: var(--fs-small);
-}
-
 .pay {
     display: grid;
     gap: 12px;
 }
 
-.saved {
-    color: var(--success);
-}
-
 .until {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 12px;
-    border-radius: 10px;
-    background: var(--surface-hover);
-    font-size: var(--fs-small);
-}
-
-.until app-icon {
-    flex: none;
     color: var(--text-muted);
-}
-
-/* Liste des fonctions, repliée */
-.included-box {
-    padding-top: 14px;
-    border-top: 1px solid var(--border);
-}
-
-.included-box summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
     font-size: var(--fs-small);
-    font-weight: var(--fw-medium);
-    list-style: none;
-    cursor: pointer;
+    text-align: center;
 }
 
-.included-box summary::-webkit-details-marker {
-    display: none;
+.until strong {
+    color: var(--text);
 }
 
-.chevron {
-    color: var(--text-muted);
-    transition: transform 0.2s;
+.paid {
+    width: 100%;
 }
 
-.included-box[open] .chevron {
-    transform: rotate(180deg);
-}
-
-.included {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px 12px;
-    margin: 0;
-    padding: 14px 0 0;
-    list-style: none;
-}
-
-.included li {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: var(--fs-small);
-}
-
-.included-icon {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 30px;
-    height: 30px;
-    border-radius: 8px;
-    background: var(--surface-hover);
-    color: var(--primary);
-}
-
-/* Mes paiements : date, échéance donnée, montant */
+/* Historique : date, ce que le paiement a donné, montant */
 .history {
     display: grid;
-    gap: 8px;
-    padding: 16px;
+    gap: 4px;
+    padding: 20px;
     box-shadow: var(--shadow-card);
 }
 
@@ -322,47 +259,36 @@ p {
 }
 
 .history-list li {
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    gap: 12px;
+    display: flex;
     align-items: center;
-    padding: 10px 0;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
     border-top: 1px solid var(--border);
-    font-size: var(--fs-small);
 }
 
 .history-list li:first-child {
     border-top: none;
 }
 
-.history-icon {
+.history-main {
     display: grid;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    background: var(--success-soft);
-    color: var(--success);
+    gap: 2px;
 }
 
-.history-list li.refunded .history-icon {
-    background: var(--surface-hover);
-    color: var(--text-muted);
+.history-date {
+    font-size: var(--fs-small);
+    font-weight: var(--fw-medium);
 }
 
 .history-main small {
-    display: block;
-    margin-top: 2px;
+    color: var(--text-muted);
     font-size: var(--fs-caption);
 }
 
-.more {
-    justify-self: start;
-}
-
 .history-amount {
+    font-size: var(--fs-small);
     font-variant-numeric: tabular-nums;
-    font-weight: var(--fw-semibold);
 }
 
 .history-list li.refunded .history-amount {
@@ -370,7 +296,14 @@ p {
     text-decoration: line-through;
 }
 
-.paid {
-    width: 100%;
+.more {
+    justify-self: start;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--primary-text);
+    font: inherit;
+    font-size: var(--fs-small);
+    font-weight: var(--fw-medium);
+    cursor: pointer;
 }
-

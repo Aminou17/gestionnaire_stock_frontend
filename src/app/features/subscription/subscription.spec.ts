@@ -102,13 +102,12 @@ describe("Subscription", () => {
         blocked: false,
     });
 
-    it("montre une seule formule avec tout ce qui est inclus", async () => {
+    it("montre une seule formule, sans boutique en plus", async () => {
         const el = await render();
 
         expect(el.querySelectorAll(".plan").length).toBe(1);
-        expect(norm(el.querySelector("#plan-title")?.textContent)).toContain("Caissoro complet");
+        expect(norm(el.querySelector("#plan-title")?.textContent)).toContain("Choisir une durée");
         // Un compte = une boutique : ni « Plusieurs boutiques » ni « Boutique en plus »
-        expect(el.querySelectorAll(".included li").length).toBe(8);
         expect(norm(el.textContent)).not.toContain("Boutique en plus");
         expect(norm(el.textContent)).not.toContain("Plusieurs boutiques");
     });
@@ -124,12 +123,12 @@ describe("Subscription", () => {
         ]);
         expect(norm(segments[1].textContent)).toContain("−10 %");
         expect(norm(segments[2].textContent)).toContain("2 mois offerts");
-        expect(norm(el.querySelector(".price")?.textContent)).toContain("13 500 F");
+        expect(norm(segments[1].textContent)).toContain("13 500 F");
+        expect(norm(segments[2].textContent)).toContain("50 000 F");
+        expect(norm(segments[2].textContent)).toContain("4 167 F par mois");
 
         segments[2].click();
         fixture.detectChanges();
-        expect(norm(el.querySelector(".price")?.textContent)).toContain("50 000 F");
-        expect(norm(el.querySelector(".per-month")?.textContent)).toContain("4 167 F");
         expect(el.querySelector("a.paid, .pay a")?.getAttribute("href")).toContain("1%20an");
     });
 
@@ -179,6 +178,7 @@ describe("Subscription", () => {
     it("affiche un abonnement payé", async () => {
         const el = await render({ access: { ...trial(40), state: "paid" } });
         expect(norm(el.querySelector(".badge-success")?.textContent)).toContain("Abonnement actif");
+        expect(norm(el.querySelector("#plan-title")?.textContent)).toContain("Prolonger");
     });
 
     it("signale les jours de grâce après l'échéance", async () => {
@@ -213,7 +213,6 @@ describe("Subscription", () => {
         yearButton.click();
         fixture.detectChanges();
         expect(norm(el.querySelector("app-pay-button button")?.textContent)).toContain("Payer · 50 000 F");
-        expect(norm(el.querySelector(".saved")?.textContent)).toContain("vous économisez 10 000 F");
     });
 
     it("propose de prolonger un accès payé, à partir du lendemain de la fin", async () => {

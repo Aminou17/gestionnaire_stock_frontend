@@ -8,25 +8,20 @@
 <div class="content">
     @if (!paying()) {
         <!-- Abonnements désactivés par le propriétaire : rien à payer -->
-        <section class="card current" aria-labelledby="free-title">
-            <div class="current-head">
-                <span class="current-icon" aria-hidden="true"
-                    ><app-icon name="check" [size]="20"
-                /></span>
-                <div class="current-text">
-                    <h2 id="free-title">Aucun abonnement à régler</h2>
-                    <p class="muted">Toutes les fonctions sont incluses.</p>
-                </div>
-            </div>
+        <section class="hero" data-state="paid" aria-labelledby="free-title">
+            <span class="hero-brand">{{ productName }}</span>
+            <h2 id="free-title" class="hero-title">Aucun abonnement à régler</h2>
+            <p class="hero-sub">Toutes les fonctions sont incluses.</p>
         </section>
     } @else {
+        <!-- 1. Où en est l'accès : la seule chose à lire en arrivant -->
         <section
-            class="card current"
+            class="hero"
             [attr.data-state]="status()?.state ?? 'paid'"
             aria-labelledby="current-title"
         >
-            <div class="current-head">
-                <h2 id="current-title">Votre accès</h2>
+            <div class="hero-top">
+                <span class="hero-brand" id="current-title">{{ productName }}</span>
                 @if (status(); as status) {
                     <span
                         class="badge"
@@ -41,37 +36,33 @@
             </div>
 
             @if (status(); as status) {
-                <div class="trial" [class.ended]="status.state === 'grace'">
-                    <span class="trial-icon" aria-hidden="true">
-                        <app-icon [name]="status.state === 'grace' ? 'alert' : 'shield'" [size]="22" />
-                    </span>
-                    @if (status.state === "grace") {
-                        <span>
-                            Votre accès est arrivé à échéance le
-                            {{ status.lastDay | date: "d MMMM y" }}. L'accès sera coupé dans
-                            {{ status.graceDays }} jour{{ status.graceDays > 1 ? "s" : "" }}.
-                        </span>
-                    } @else {
-                        <span class="trial-text">
-                            <span class="trial-line">
-                                <strong class="days">{{ status.days }}</strong>
-                                jour{{ status.days > 1 ? "s" : "" }} restant{{
-                                    status.days > 1 ? "s" : ""
-                                }}
-                            </span>
-                            <small>jusqu'au {{ status.lastDay | date: "d MMMM y" }} inclus</small>
-                        </span>
-                    }
-                </div>
-
-                <!-- Sans date de fin, il n'y a rien à annoncer -->
-                <p class="reassure">
-                    <app-icon name="bell" [size]="14" />
-                    Rappel 7 jours avant la fin. Vos données restent à vous dans tous les cas.
-                </p>
+                @if (status.state === "grace") {
+                    <div class="trial ended">
+                        <p class="hero-title">Accès terminé</p>
+                        <p class="hero-sub">
+                            Échéance le {{ status.lastDay | date: "d MMMM y" }}. L'accès sera coupé
+                            dans {{ status.graceDays }} jour{{ status.graceDays > 1 ? "s" : "" }}.
+                        </p>
+                    </div>
+                } @else {
+                    <div class="trial">
+                        <p class="hero-title">
+                            <strong class="days">{{ status.days }}</strong>
+                            jour{{ status.days > 1 ? "s" : "" }} restant{{
+                                status.days > 1 ? "s" : ""
+                            }}
+                        </p>
+                        <p class="hero-sub">
+                            Jusqu'au {{ status.lastDay | date: "d MMMM y" }} inclus
+                        </p>
+                    </div>
+                }
+            } @else {
+                <p class="hero-title">Accès sans date de fin</p>
             }
         </section>
 
+        <!-- 2. Prolonger : choisir une durée, payer -->
         @if (pricing.isLoading() && !pricing.hasValue()) {
             <div class="card skeleton plan-skeleton"></div>
         } @else if (pricing.error() && !pricing.hasValue()) {
@@ -83,15 +74,10 @@
             </section>
         } @else if (offer(); as offer) {
             <section class="card plan" aria-labelledby="plan-title">
-                <div class="plan-head">
-                    <span class="plan-icon" aria-hidden="true"><app-icon name="zap" [size]="18" /></span>
-                    <div>
-                        <h2 id="plan-title">{{ productName }} complet</h2>
-                        <p class="muted">Toutes les fonctions, pour toute l'équipe.</p>
-                    </div>
-                </div>
+                <h2 id="plan-title">
+                    {{ status()?.state === "paid" ? "Prolonger" : "Choisir une durée" }}
+                </h2>
 
-                <!-- Choix de la durée : un segment par durée, l'économie en dessous -->
                 <div class="segments" role="radiogroup" aria-label="Durée">
                     @for (duration of durations; track duration.key) {
                         <button
@@ -101,118 +87,96 @@
                             [attr.aria-checked]="chosen() === duration.key"
                             (click)="chosen.set(duration.key)"
                         >
-                            <span class="segment-label">{{ duration.label }}</span>
-                            <span class="segment-month">{{ monthly(duration.key) | fcfa }}/mois</span>
-                            @if (badge(duration.key); as text) {
-                                <small class="saving">{{ text }}</small>
-                            }
+                            <span class="radio" aria-hidden="true"></span>
+                            <span class="segment-main">
+                                <span class="segment-label">
+                                    {{ duration.label }}
+                                    @if (badge(duration.key); as text) {
+                                        <small class="saving">{{ text }}</small>
+                                    }
+                                </span>
+                                @if (duration.months > 1) {
+                                    <small class="segment-month"
+                                        >{{ monthly(duration.key) | fcfa }} par mois</small
+                                    >
+                                }
+                            </span>
+                            <strong class="segment-price">{{
+                                pricing.value()!.prices[duration.key] | fcfa
+                            }}</strong>
                         </button>
                     }
                 </div>
 
-                <div class="price" aria-live="polite">
-                    <strong>{{ offer.price | fcfa }}</strong>
-                    <span class="muted">pour {{ offer.duration.label }}</span>
-                    @if (offer.duration.months > 1) {
-                        <small class="muted per-month">
-                            soit {{ offer.saving.perMonth | fcfa }} par mois
-                            @if (offer.saved > 0) {
-                                <span class="saved">· vous économisez {{ offer.saved | fcfa }}</span>
-                            }
-                        </small>
+                <div class="pay">
+                    @if (online()) {
+                        <app-pay-button
+                            [duration]="chosen()"
+                            [price]="offer.price"
+                            [label]="status()?.state === 'paid' ? 'Prolonger' : 'Payer'"
+                        />
+                        <p class="until" aria-live="polite">
+                            Votre accès ira jusqu'au
+                            <strong>{{ newEnd() + "T12:00:00Z" | date: "d MMMM y" }}</strong>
+                        </p>
+                    } @else if (hasNumber()) {
+                        <app-pay-steps [payment]="pricing.value()!.payment" [price]="offer.price" />
+
+                        <a
+                            class="btn btn-primary paid"
+                            routerLink="/support/new"
+                            [queryParams]="paidMessage()"
+                        >
+                            <app-icon name="check" [size]="18" />
+                            J'ai payé {{ offer.price | fcfa }}
+                        </a>
+                    } @else {
+                        <p class="muted">
+                            Écrivez au support pour payer : nous vous indiquons comment faire, et
+                            nous prolongeons votre accès dès réception.
+                        </p>
+                        <a
+                            class="btn btn-primary paid"
+                            routerLink="/support/new"
+                            [queryParams]="askMessage()"
+                        >
+                            <app-icon name="message" [size]="18" />
+                            Écrire au support
+                        </a>
                     }
                 </div>
-
-                <div class="pay">
-                @if (online()) {
-                    <p class="until" aria-live="polite">
-                        <app-icon name="clock" [size]="16" />
-                        <span>
-                            Votre accès ira jusqu'au
-                            <strong>{{ newEnd() + "T12:00:00Z" | date: "d MMMM y" }}</strong> inclus.
-                        </span>
-                    </p>
-                    <app-pay-button
-                        [duration]="chosen()"
-                        [price]="offer.price"
-                        [label]="status()?.state === 'paid' ? 'Prolonger' : 'Payer'"
-                    />
-                } @else if (hasNumber()) {
-                    <app-pay-steps [payment]="pricing.value()!.payment" [price]="offer.price" />
-
-                    <a
-                        class="btn btn-primary paid"
-                        routerLink="/support/new"
-                        [queryParams]="paidMessage()"
-                    >
-                        <app-icon name="check" [size]="18" />
-                        J'ai payé {{ offer.price | fcfa }}
-                    </a>
-                } @else {
-                    <p class="muted">
-                        Écrivez au support pour payer : nous vous indiquons comment faire, et nous
-                        prolongeons votre accès dès réception.
-                    </p>
-                    <a
-                        class="btn btn-primary paid"
-                        routerLink="/support/new"
-                        [queryParams]="askMessage()"
-                    >
-                        <app-icon name="message" [size]="18" />
-                        Écrire au support
-                    </a>
-                }
-                </div>
-
-                <!-- La liste reste repliée : le bouton se voit sans défiler -->
-                <details class="included-box">
-                    <summary>
-                        Tout est inclus
-                        <app-icon class="chevron" name="chevron-down" [size]="16" />
-                    </summary>
-                    <ul class="included" aria-label="Inclus">
-                        @for (item of included; track item.label) {
-                            <li>
-                                <span class="included-icon" aria-hidden="true"
-                                    ><app-icon [name]="item.icon" [size]="16"
-                                /></span>
-                                {{ item.label }}
-                            </li>
-                        }
-                    </ul>
-                </details>
             </section>
         }
 
+        <!-- 3. Historique -->
         @if (payments.hasValue() && payments.value().length) {
             <section class="card history" aria-labelledby="history-title">
-                <h2 id="history-title">Mes paiements</h2>
+                <h2 id="history-title">Historique</h2>
                 <ul class="history-list">
                     @for (payment of shownPayments(); track payment.id) {
                         <li [class.refunded]="payment.refunded">
-                            <span class="history-icon" aria-hidden="true">
-                                <app-icon [name]="payment.refunded ? 'undo' : 'check'" [size]="16" />
-                            </span>
                             <span class="history-main">
-                                @if (payment.refunded) {
-                                    Remboursé
-                                } @else if (payment.paidUntil) {
-                                    Accès jusqu'au
-                                    {{ payment.paidUntil + "T12:00:00Z" | date: "d MMM y" }}
-                                } @else {
-                                    Paiement
-                                }
-                                <small class="muted"
-                                    >Payé le {{ payment.createdAt | date: "d MMM y" }} ·
-                                    {{ payment.online ? "en ligne" : "au support" }}</small
-                                >
+                                <span class="history-date">{{
+                                    payment.createdAt | date: "d MMM y"
+                                }}</span>
+                                <small>
+                                    @if (payment.refunded) {
+                                        Remboursé
+                                    } @else if (payment.paidUntil) {
+                                        Accès jusqu'au
+                                        {{ payment.paidUntil + "T12:00:00Z" | date: "d MMM y" }}
+                                    } @else {
+                                        Paiement
+                                    }
+                                    · {{ payment.online ? "en ligne" : "au support" }}
+                                </small>
                             </span>
                             <strong class="history-amount">{{ payment.amount | fcfa }}</strong>
                         </li>
                     }
                 </ul>
                 @if (payments.value().length > historyLimit && !allPayments()) {
-                    <button type="button" class="btn btn-outline btn-sm more" (click)="allPayments.set(true)">
+                    <button type="button" class="more" (click)="allPayments.set(true)">
                         Voir tout ({{ payments.value().length }})
                     </button>
                 }
