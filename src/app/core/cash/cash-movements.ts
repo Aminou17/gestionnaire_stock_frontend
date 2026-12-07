@@ -22,27 +22,21 @@ export const getMovementKind = (movement: CashMovement): MovementKind | null => 
     return null;
 };
 
+// Titre court de la ligne : le motif se lit dans le détail
 export const getMovementLabel = (movement: CashMovement) => {
     if (isExpenseCancellation(movement)) return "Dépense annulée";
     if (movement.type === "SALE") return `Vente #${movement.sale_number}`;
     if (isRefund(movement)) return `Remboursement de la vente #${movement.sale_number}`;
     if (movement.reference_type === "purchase_cost") return "Frais de commande";
-    if (movement.type === "EXPENSE" && isOffDrawer(movement)) {
-        const reason = getReasonLabel(movement.type, movement.reason_category);
-        return reason && movement.reason_category !== "OTHER"
-            ? `Dépense de ma poche · ${reason}`
-            : "Dépense de ma poche";
-    }
-    const base =
-        movement.type === "DEPOSIT"
-            ? "Argent mis"
-            : movement.type === "EXPENSE"
-              ? "Dépense"
-              : "Argent pris";
-    const reason = getReasonLabel(movement.type, movement.reason_category);
-    // Le motif Autre n'apprend rien : la précision écrite suffit
-    return reason && movement.reason_category !== "OTHER" ? `${base} · ${reason}` : base;
+    if (movement.type === "EXPENSE") return isOffDrawer(movement) ? "Dépense de ma poche" : "Dépense";
+    return movement.type === "DEPOSIT" ? "Argent mis" : "Argent pris";
 };
+
+// Motif choisi à la saisie ; le motif Autre n'apprend rien, la précision écrite suffit
+export const getMovementReason = (movement: CashMovement) =>
+    movement.reason_category && movement.reason_category !== "OTHER"
+        ? getReasonLabel(movement.type, movement.reason_category)
+        : null;
 
 // Une dépense payée de ma poche (et son annulation) ne passe pas par le tiroir
 export const isOffDrawer = (movement: CashMovement) => movement.from_drawer === false;

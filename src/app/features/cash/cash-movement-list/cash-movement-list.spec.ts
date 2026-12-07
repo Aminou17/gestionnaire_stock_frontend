@@ -110,6 +110,26 @@ describe("CashMovementList", () => {
         expect(dialog.textContent).toContain("taxi du matin");
     });
 
+    it("should keep the reason out of the row and show it in the details", async () => {
+        await render([
+            movement({
+                type: "WITHDRAWAL",
+                reference_type: null,
+                reference_id: null,
+                reason_category: "BANK_DEPOSIT",
+            }),
+        ]);
+        const dialog = el.querySelector("dialog")!;
+        dialog.showModal = vi.fn();
+
+        expect(el.querySelector("button.label")!.textContent!.trim()).toBe("Argent pris");
+
+        el.querySelector<HTMLButtonElement>("button.label")!.click();
+        await fixture.whenStable();
+
+        expect(dialog.textContent).toContain("Motif");
+    });
+
     it("should show the empty text when there is no movement", async () => {
         await render([]);
 

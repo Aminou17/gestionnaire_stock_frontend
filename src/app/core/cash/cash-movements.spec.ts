@@ -1,5 +1,5 @@
 import { CashMovement } from "./cash.model";
-import { getMovementLabel, isIncome, summarizeMovements } from "./cash-movements";
+import { getMovementLabel, getMovementReason, isIncome, summarizeMovements } from "./cash-movements";
 
 const movement = (overrides: Partial<CashMovement>): CashMovement => ({
     id: 1,
@@ -76,6 +76,7 @@ describe("cash movements", () => {
         ]);
 
         expect(summary.expenses).toBe(500);
-        expect(getMovementLabel(pocket)).toMatch(/^Dépense de ma poche · Salaire/);
+        expect(getMovementLabel(pocket)).toBe("Dépense de ma poche");
+        expect(getMovementReason(pocket)).toMatch(/^Salaire/);
     });
 });

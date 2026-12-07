@@ -5,6 +5,7 @@ import { CashMovement } from "../../../core/cash/cash.model";
 import {
     getMovementKind,
     getMovementLabel,
+    getMovementReason,
     isIncome,
     MovementKind,
 } from "../../../core/cash/cash-movements";
@@ -60,6 +61,7 @@ export class CashMovementList {
     }
 
     label = getMovementLabel;
+    reasonLabel = getMovementReason;
     income = isIncome;
 
     tone(movement: CashMovement) {

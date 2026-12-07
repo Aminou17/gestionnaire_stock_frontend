@@ -70,6 +70,12 @@
                         </dd>
                     </div>
                 }
+                @if (reasonLabel(movement); as reason) {
+                    <div>
+                        <dt>Motif</dt>
+                        <dd>{{ reason }}</dd>
+                    </div>
+                }
                 @if (movement.reason) {
                     <div>
                         <dt>Précision</dt>
