@@ -15,10 +15,10 @@ p {
     margin: 0;
 }
 
-/* Formule actuelle */
+/* Formule actuelle : un bandeau teinté avec les jours restants */
 .current {
     display: grid;
-    gap: 16px;
+    gap: 14px;
     padding: 16px;
     box-shadow: var(--shadow-card);
 }
@@ -31,30 +31,71 @@ p {
 }
 
 .reassure {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
     color: var(--text-muted);
     font-size: var(--fs-small);
 }
 
-/* Jours d'essai restants : le chiffre en grand, la date en dessous */
+.reassure app-icon {
+    flex: none;
+    margin-top: 2px;
+}
+
 .trial {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 12px 16px;
-    border: 1px solid var(--border);
-    border-radius: 10px;
+    gap: 14px;
+    padding: 16px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--primary-soft), var(--surface) 85%);
+    border: 1px solid var(--primary-soft);
+}
+
+.current[data-state="paid"] .trial {
+    background: linear-gradient(135deg, var(--success-soft), var(--surface) 85%);
+    border-color: var(--success-soft);
+}
+
+.trial-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--primary);
+    box-shadow: var(--shadow-card);
+}
+
+.current[data-state="paid"] .trial-icon {
+    color: var(--success);
+}
+
+.trial-text {
+    display: grid;
+    gap: 4px;
+}
+
+.trial-line {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-weight: var(--fw-medium);
 }
 
 .trial .days {
     font-size: 2rem;
     font-weight: var(--fw-bold);
     line-height: 1;
+    letter-spacing: -0.02em;
     font-variant-numeric: tabular-nums;
 }
 
 .trial small {
-    display: block;
-    margin-top: 2px;
+    color: var(--text-muted);
 }
 
 .trial.ended {
@@ -63,51 +104,78 @@ p {
     color: var(--warning);
 }
 
+.trial.ended .trial-icon {
+    color: var(--warning);
+}
+
 .plan {
     display: grid;
-    gap: 16px;
+    gap: 18px;
     padding: 16px;
     box-shadow: var(--shadow-card);
+}
+
+.plan-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.plan-head p {
+    margin-top: 2px;
+    font-size: var(--fs-small);
+}
+
+.plan-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--primary-soft);
+    color: var(--primary);
 }
 
 .plan-skeleton {
     height: 360px;
 }
 
-/* Segments de durée : celui choisi ressort, l'économie en pastille verte */
+/* Durées en cartes : celle choisie a le contour bleu, l'économie en pastille verte */
 .segments {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 4px;
-    padding: 4px;
-    border-radius: 12px;
-    background: var(--surface-hover);
+    gap: 8px;
 }
 
 .segment {
+    position: relative;
     display: grid;
     justify-items: center;
-    align-content: center;
-    gap: 2px;
-    min-height: 52px;
-    padding: 6px 4px;
-    border: 0;
-    border-radius: 9px;
-    background: transparent;
-    color: var(--text-muted);
+    align-content: start;
+    gap: 4px;
+    min-height: 84px;
+    padding: 12px 4px 10px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--text);
     font: inherit;
-    font-size: var(--fs-body);
-    font-weight: var(--fw-medium);
     cursor: pointer;
     transition:
+        border-color 0.15s,
         background 0.15s,
-        color 0.15s;
+        box-shadow 0.15s;
+}
+
+.segment:hover {
+    border-color: var(--text-muted);
 }
 
 .segment[aria-checked="true"] {
-    background: var(--surface);
-    box-shadow: var(--shadow-card);
-    color: var(--text);
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    box-shadow: 0 0 0 1px var(--primary);
 }
 
 .segment:focus-visible {
@@ -115,12 +183,27 @@ p {
     outline-offset: 2px;
 }
 
+.segment-label {
+    font-weight: var(--fw-semibold);
+}
+
+.segment-month {
+    color: var(--text-muted);
+    font-size: var(--fs-caption);
+    font-variant-numeric: tabular-nums;
+}
+
+.segment[aria-checked="true"] .segment-month {
+    color: var(--primary-text);
+}
+
 .saving {
-    padding: 0 6px;
+    padding: 1px 6px;
     border-radius: 999px;
     background: var(--success-soft);
     color: var(--success);
     font-size: var(--fs-caption);
+    font-weight: var(--fw-medium);
     white-space: nowrap;
 }
 
@@ -133,9 +216,9 @@ p {
 }
 
 .price strong {
-    font-size: 1.75rem;
-    font-weight: var(--fw-semibold);
-    letter-spacing: -0.01em;
+    font-size: 2rem;
+    font-weight: var(--fw-bold);
+    letter-spacing: -0.02em;
     font-variant-numeric: tabular-nums;
 }
 
@@ -154,44 +237,74 @@ p {
 }
 
 .until {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--surface-hover);
     font-size: var(--fs-small);
+}
+
+.until app-icon {
+    flex: none;
+    color: var(--text-muted);
 }
 
 /* Liste des fonctions, repliée */
 .included-box {
-    padding-top: 12px;
+    padding-top: 14px;
     border-top: 1px solid var(--border);
 }
 
 .included-box summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     font-size: var(--fs-small);
     font-weight: var(--fw-medium);
+    list-style: none;
     cursor: pointer;
 }
 
-/* Tout ce qui est inclus, une icône par fonction */
+.included-box summary::-webkit-details-marker {
+    display: none;
+}
+
+.chevron {
+    color: var(--text-muted);
+    transition: transform 0.2s;
+}
+
+.included-box[open] .chevron {
+    transform: rotate(180deg);
+}
+
 .included {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px 12px;
     margin: 0;
-    padding: 12px 0 0;
+    padding: 14px 0 0;
     list-style: none;
 }
 
 .included li {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     font-size: var(--fs-small);
 }
 
-/* Une simple coche par fonction : la liste se lit d'un coup d'œil */
 .included-icon {
     display: grid;
     flex: none;
     place-items: center;
-    color: var(--success);
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: var(--surface-hover);
+    color: var(--primary);
 }
 
 /* Mes paiements : date, échéance donnée, montant */
@@ -210,9 +323,9 @@ p {
 
 .history-list li {
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: auto 1fr auto;
     gap: 12px;
-    align-items: baseline;
+    align-items: center;
     padding: 10px 0;
     border-top: 1px solid var(--border);
     font-size: var(--fs-small);
@@ -220,6 +333,21 @@ p {
 
 .history-list li:first-child {
     border-top: none;
+}
+
+.history-icon {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--success-soft);
+    color: var(--success);
+}
+
+.history-list li.refunded .history-icon {
+    background: var(--surface-hover);
+    color: var(--text-muted);
 }
 
 .history-main small {

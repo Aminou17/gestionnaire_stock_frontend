@@ -100,6 +100,14 @@ export class Subscription {
         return savingBadge(savingOf(this.pricing.value().prices, duration));
     }
 
+    // Prix ramené au mois, affiché sous chaque durée
+    monthly(key: DurationKey) {
+        if (!this.pricing.hasValue()) return 0;
+
+        const duration = DURATIONS.find((d) => d.key === key)!;
+        return Math.round(this.pricing.value().prices[key] / duration.months);
+    }
+
     // Paiement en ligne ouvert par le serveur
     protected online = computed(() => this.pricing.hasValue() && !!this.pricing.value().online);
 
