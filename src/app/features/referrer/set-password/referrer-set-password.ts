@@ -28,7 +28,11 @@ const passwordsMatch = (group: AbstractControl): ValidationErrors | null => {
 })
 export class ReferrerSetPassword {
     private auth = inject(ReferrerAuthService);
-    private token = inject(ActivatedRoute).snapshot.queryParamMap.get("token") ?? "";
+    private params = inject(ActivatedRoute).snapshot.queryParamMap;
+    private token = this.params.get("token") ?? "";
+
+    // Le lien d'accueil laisse choisir son code de parrainage, pas celui d'un mot de passe oublié
+    chooseCode = this.params.get("welcome") === "1";
 
     form = inject(NonNullableFormBuilder).group(
         {
@@ -37,6 +41,7 @@ export class ReferrerSetPassword {
                 [Validators.required, Validators.minLength(8), Validators.maxLength(72)],
             ],
             confirmPassword: ["", Validators.required],
+            code: ["", [Validators.pattern(/^[A-Za-z0-9]{4,12}$/)]],
         },
         { validators: passwordsMatch },
     );
@@ -49,7 +54,7 @@ export class ReferrerSetPassword {
     showPassword = signal(false);
     protected submitted = signal(false);
 
-    invalid(name: "newPassword" | "confirmPassword") {
+    invalid(name: "newPassword" | "confirmPassword" | "code") {
         return this.submitted() && this.form.controls[name].invalid;
     }
 
@@ -60,21 +65,25 @@ export class ReferrerSetPassword {
         this.loading.set(true);
         this.error.set(null);
 
-        this.auth.setPassword(this.token, this.form.getRawValue().newPassword).subscribe({
-            next: () => {
-                this.loading.set(false);
-                // Une session ouverte sur cet appareil ne vaut plus rien
-                this.auth.clearSession();
-                this.done.set(true);
-            },
-            error: (err: HttpErrorResponse) => {
-                this.loading.set(false);
-                if (err.status === 400 && /lien/i.test(err.error?.message ?? "")) {
-                    this.expired.set(true);
-                } else {
-                    this.error.set(serverMessage(err));
-                }
-            },
-        });
+        const { newPassword, code } = this.form.getRawValue();
+
+        this.auth
+            .setPassword(this.token, newPassword, this.chooseCode ? code.trim() : "")
+            .subscribe({
+                next: () => {
+                    this.loading.set(false);
+                    // Une session ouverte sur cet appareil ne vaut plus rien
+                    this.auth.clearSession();
+                    this.done.set(true);
+                },
+                error: (err: HttpErrorResponse) => {
+                    this.loading.set(false);
+                    if (err.status === 400 && /lien/i.test(err.error?.message ?? "")) {
+                        this.expired.set(true);
+                    } else {
+                        this.error.set(serverMessage(err));
+                    }
+                },
+            });
     }
 }

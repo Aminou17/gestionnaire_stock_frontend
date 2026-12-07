@@ -50,10 +50,11 @@ export class ReferrerAuthService {
         return this.http.post<{ message: string }>(`${BASE}/auth/forgot-password`, { email });
     }
 
-    setPassword(token: string, password: string) {
+    setPassword(token: string, password: string, code?: string) {
         return this.http.post<{ message: string }>(`${BASE}/auth/set-password`, {
             token,
             password,
+            ...(code ? { code } : {}),
         });
     }
 
