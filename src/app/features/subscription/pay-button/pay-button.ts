@@ -22,11 +22,6 @@ import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
             <app-icon name="lock" [size]="18" />
             {{ starting() ? "Ouverture du paiement…" : label() + " · " + (price() | fcfa) }}
         </button>
-        <div class="methods">
-            <span>Payez avec</span>
-            <img src="/payment/orange.svg" alt="Orange Money" width="28" height="28" />
-            <img src="/payment/moov-africa.webp" alt="Moov Money" width="61" height="28" />
-        </div>
         @if (error(); as error) {
             <p class="error" role="alert">{{ error }}</p>
         }
@@ -38,20 +33,6 @@ import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
         }
         .pay {
             width: 100%;
-        }
-        .methods {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            color: var(--text-muted);
-            font-size: var(--fs-caption);
-        }
-        .methods img {
-            display: block;
-            height: 28px;
-            width: auto;
-            border-radius: 4px;
         }
         .error {
             margin: 0;
