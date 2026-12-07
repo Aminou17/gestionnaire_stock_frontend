@@ -20,7 +20,7 @@ import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
             (click)="pay()"
         >
             <app-icon name="lock" [size]="18" />
-            {{ starting() ? "Ouverture du paiement…" : "Payer " + (price() | fcfa) }}
+            {{ starting() ? "Ouverture du paiement…" : label() + " · " + (price() | fcfa) }}
         </button>
         <p class="hint">Orange Money ou Moov Money, sur la page sécurisée de paiement.</p>
         @if (error(); as error) {
@@ -54,6 +54,8 @@ export class PayButton {
 
     duration = input.required<DurationKey>();
     price = input.required<number>();
+    // « Prolonger » quand l'accès est déjà payé
+    label = input("Payer");
 
     protected starting = signal(false);
     protected error = signal<string | null>(null);

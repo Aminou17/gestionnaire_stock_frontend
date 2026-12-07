@@ -1,7 +1,8 @@
+/* Une seule colonne, pas trop large même sur ordinateur */
 .content {
     display: grid;
-    gap: 24px;
-    max-width: 960px;
+    gap: 16px;
+    max-width: 600px;
 }
 
 h2 {
@@ -25,37 +26,13 @@ p {
 .current-head {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 12px;
 }
 
-.current-icon {
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    background: var(--primary-soft);
-    color: var(--primary-text);
-}
-
-.current-text {
-    flex: 1;
-    min-width: 0;
-}
-
-.current-text p {
-    margin-top: 2px;
-    font-size: var(--fs-small);
-}
-
 .reassure {
-    padding: 12px 16px;
-    border-radius: 10px;
-    background: var(--primary-soft);
-    color: var(--primary-text);
-    font-size: var(--fs-body);
-    line-height: 1.6;
+    color: var(--text-muted);
+    font-size: var(--fs-small);
 }
 
 /* Jours d'essai restants : le chiffre en grand, la date en dessous */
@@ -86,24 +63,11 @@ p {
     color: var(--warning);
 }
 
-/* Formule à gauche, paiement à droite sur ordinateur */
-.columns {
-    display: grid;
-    align-items: start;
-    gap: 16px;
-}
-
-.plan,
-.pay {
+.plan {
     display: grid;
     gap: 16px;
     padding: 16px;
     box-shadow: var(--shadow-card);
-}
-
-.plan-head p {
-    margin-top: 2px;
-    font-size: var(--fs-small);
 }
 
 .plan-skeleton {
@@ -180,14 +144,38 @@ p {
     font-size: var(--fs-small);
 }
 
+.pay {
+    display: grid;
+    gap: 12px;
+}
+
+.saved {
+    color: var(--success);
+}
+
+.until {
+    font-size: var(--fs-small);
+}
+
+/* Liste des fonctions, repliée */
+.included-box {
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+}
+
+.included-box summary {
+    font-size: var(--fs-small);
+    font-weight: var(--fw-medium);
+    cursor: pointer;
+}
+
 /* Tout ce qui est inclus, une icône par fonction */
 .included {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px 12px;
     margin: 0;
-    padding: 16px 0 0;
-    border-top: 1px solid var(--border);
+    padding: 12px 0 0;
     list-style: none;
 }
 
@@ -222,7 +210,7 @@ p {
 
 .history-list li {
     display: grid;
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: 1fr auto;
     gap: 12px;
     align-items: baseline;
     padding: 10px 0;
@@ -232,6 +220,16 @@ p {
 
 .history-list li:first-child {
     border-top: none;
+}
+
+.history-main small {
+    display: block;
+    margin-top: 2px;
+    font-size: var(--fs-caption);
+}
+
+.more {
+    justify-self: start;
 }
 
 .history-amount {
@@ -248,14 +246,3 @@ p {
     width: 100%;
 }
 
-@media (min-width: 640px) {
-    .included {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
-@media (min-width: 1024px) {
-    .columns {
-        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-    }
-}

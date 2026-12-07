@@ -43,6 +43,16 @@ const INCLUDED: Included[] = [
 
 const fcfa = new FcfaPipe();
 
+// Date (AAAA-MM-JJ) + N mois − 1 jour ; le 31 janvier + 1 mois donne fin février, comme PostgreSQL
+export const endAfter = (start: string, months: number) => {
+    const [y, m, d] = start.split("-").map(Number);
+    const target = new Date(Date.UTC(y, m - 1 + months, 1));
+    const lastOfMonth = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
+    target.setUTCDate(Math.min(d, lastOfMonth));
+    target.setUTCDate(target.getUTCDate() - 1);
+    return target.toISOString().slice(0, 10);
+};
+
 @Component({
     selector: "app-subscription",
     imports: [PageHeader, Icon, RouterLink, ShopDatePipe, FcfaPipe, PaySteps, PayButton],
@@ -77,7 +87,8 @@ export class Subscription {
             duration,
             price: prices[duration.key],
             saving: savingOf(prices, duration),
-            extraShop: prices.extraShop,
+            // Économie en francs par rapport aux mois payés un par un
+            saved: prices.month * duration.months - prices[duration.key],
         };
     });
 
@@ -97,6 +108,26 @@ export class Subscription {
     protected payments = rxResource({
         params: () => this.paying(),
         stream: ({ params: paying }) => (paying ? this.checkouts.payments() : of([])),
+    });
+
+    // Les 5 derniers, puis « Voir tout »
+    protected historyLimit = 5;
+    protected allPayments = signal(false);
+    protected shownPayments = computed(() => {
+        const list = this.payments.hasValue() ? this.payments.value() : [];
+        return this.allPayments() ? list : list.slice(0, this.historyLimit);
+    });
+
+    // Fin de l'accès après ce paiement, comme le calcule le serveur :
+    // à partir du lendemain de la fin actuelle (ou d'aujourd'hui), plus la durée, moins un jour
+    protected newEnd = computed(() => {
+        const months = DURATIONS.find((d) => d.key === this.chosen())!.months;
+        const today = new Date().toISOString().slice(0, 10);
+        const status = this.status();
+        const nextDay = status
+            ? new Date(new Date(status.lastDay).getTime() + 86_400_000).toISOString().slice(0, 10)
+            : today;
+        return endAfter(nextDay > today ? nextDay : today, months);
     });
 
     protected hasNumber = computed(
