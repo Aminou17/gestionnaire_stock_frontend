@@ -280,10 +280,17 @@ describe("AuditLogs", () => {
         );
     });
 
-    it("should keep the filters visible, with no panel to open", async () => {
+    it("should hide the filters until the Filtres button is pressed", async () => {
         await render();
 
-        expect(el.querySelector(".filter-btn")).toBeNull();
+        const panel = el.querySelector<HTMLElement>(".panel")!;
+        expect(panel.hidden).toBe(true);
+
+        el.querySelector<HTMLButtonElement>(".filter-toggle")!.click();
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        expect(panel.hidden).toBe(false);
         expect(el.querySelectorAll(".filters select").length).toBe(2);
         expect(el.querySelectorAll(".periods .period").length).toBe(4);
     });

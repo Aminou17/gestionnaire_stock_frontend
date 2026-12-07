@@ -784,3 +784,42 @@ app-page-header {
         grid-template-columns: repeat(3, minmax(0, 220px));
     }
 }
+
+/* Bouton Filtres : les filtres sont dans un panneau qui s'ouvre sous la recherche */
+.filter-toggle {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-weight: var(--fw-semibold);
+    cursor: pointer;
+}
+
+.filter-toggle.on {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary-text);
+}
+
+.filter-toggle .count {
+    display: grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 10px;
+    background: var(--primary);
+    color: #fff;
+    font-size: var(--fs-small);
+}
+
+.panel[hidden] {
+    display: none;
+}

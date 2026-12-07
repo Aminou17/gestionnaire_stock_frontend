@@ -177,6 +177,11 @@ export class AuditLogs {
         return filters;
     });
 
+    // Nombre de filtres posés, affiché sur le bouton Filtres
+    filterCount = computed(
+        () => this.activeFilters().length + (this.range().period !== "all" ? 1 : 0),
+    );
+
     errorMessage = computed(() => {
         const err = this.logs.error();
         if (err instanceof HttpErrorResponse && err.error?.message) return err.error.message;
