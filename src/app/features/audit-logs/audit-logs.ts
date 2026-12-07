@@ -64,6 +64,7 @@ const ENTITY_LINKS: Record<string, string> = {
     supplier: "/suppliers",
     user: "/users",
     category: "/categories",
+    purchase_order: "/purchase-orders",
 };
 
 const capitalize = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);

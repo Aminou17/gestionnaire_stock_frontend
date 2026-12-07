@@ -66,6 +66,23 @@ export const LABELS: Record<string, string> = {
     CASH_SETTINGS_UPDATED: "Paramètres de la caisse modifiés",
     ALERT_EMAIL_SETTINGS_UPDATED: "E-mail des alertes modifié",
     ALERT_EMAIL_TEST_SENT: "E-mail d'essai des alertes envoyé",
+    PURCHASE_ORDER_CREATED: "Commande fournisseur créée",
+    PURCHASE_ORDER_RECEIVED: "Commande fournisseur reçue",
+    PURCHASE_ORDER_CANCELLED: "Commande fournisseur annulée",
+    PURCHASE_COST_ADDED: "Frais ajoutés à une commande",
+    HELP_REQUEST_ANSWERED: "Demande d'aide traitée",
+    ANNOUNCEMENT_CANCELLED: "Message aux boutiques annulé",
+    REFERRER_CREATED: "Démarcheur créé",
+    REFERRER_INVITE_SENT: "Lien envoyé à un démarcheur",
+    REFERRER_SUSPENDED: "Démarcheur suspendu",
+    REFERRER_REACTIVATED: "Démarcheur réactivé",
+    REFERRER_RATE_CHANGED: "Commission d'un démarcheur modifiée",
+    REFERRER_PURGED: "Démarcheur effacé",
+    REFERRAL_PAYOUT_PAID: "Retrait d'un démarcheur payé",
+    REFERRAL_PAYOUT_REJECTED: "Retrait d'un démarcheur refusé",
+    SHOP_REFERRER_CHANGED: "Démarcheur d'une boutique changé",
+    SUBSCRIPTION_PAYMENT_RECORDED: "Paiement d'abonnement enregistré",
+    SUBSCRIPTION_PAYMENT_REFUNDED: "Paiement d'abonnement remboursé",
 };
 
 // Une action ajoutée plus tard au backend reste affichée, sans libellé inventé
@@ -80,6 +97,7 @@ export const getActivityIcon = (action: string): IconName => {
     if (action.startsWith("CASH_SESSION") || action.startsWith("CASH_MOVEMENT")) return "wallet";
     if (action.startsWith("STOCK_") || action.startsWith("INVENTORY")) return "package";
     if (action.startsWith("PRODUCT")) return "box";
+    if (action.startsWith("PURCHASE_")) return "package";
     if (action.startsWith("USER")) return "users";
     if (action.endsWith("SETTINGS_UPDATED") || action.startsWith("SHOP_")) return "settings";
     return "audit";

@@ -390,6 +390,65 @@ export const getAuditSentence = (log: AuditLog): AuditSentence => {
             return { verb: "a retiré l'adresse d'envoi des e-mails" };
         case "MAIL_TEST_SENT":
             return { verb: "a envoyé un e-mail d'essai" };
+        case "PURCHASE_ORDER_CREATED": {
+            const count = Number(d["products"]);
+            return {
+                verb: "a créé la commande fournisseur",
+                object: name,
+                note: count ? `${count} produit${count > 1 ? "s" : ""}` : undefined,
+            };
+        }
+        case "PURCHASE_ORDER_RECEIVED":
+            return {
+                verb: "a reçu la commande fournisseur",
+                object: name,
+                note: d["status"] === "PARTIAL" ? "réception partielle" : undefined,
+            };
+        case "PURCHASE_ORDER_CANCELLED":
+            return { verb: "a annulé la commande fournisseur", object: name };
+        case "PURCHASE_COST_ADDED":
+            return {
+                verb: "a ajouté des frais à la commande",
+                object: name,
+                note: money(d["amount"]) ?? undefined,
+            };
+        case "HELP_REQUEST_ANSWERED":
+            return { verb: "a répondu à une demande d'aide" };
+        case "ANNOUNCEMENT_CANCELLED":
+            return { verb: "a annulé un message aux boutiques" };
+        case "REFERRER_CREATED":
+            return { verb: "a créé le démarcheur", object: text(d["code"]) ?? name };
+        case "REFERRER_INVITE_SENT":
+            return { verb: "a envoyé son lien à un démarcheur", object: name };
+        case "REFERRER_SUSPENDED":
+            return { verb: "a suspendu un démarcheur", object: name };
+        case "REFERRER_REACTIVATED":
+            return { verb: "a réactivé un démarcheur", object: name };
+        case "REFERRER_RATE_CHANGED":
+            return { verb: "a changé la commission d'un démarcheur", object: name };
+        case "REFERRER_PURGED":
+            return { verb: "a effacé un démarcheur" };
+        case "REFERRAL_PAYOUT_PAID":
+            return { verb: "a payé un retrait de démarcheur", note: money(d["amount"]) ?? undefined };
+        case "REFERRAL_PAYOUT_REJECTED":
+            return {
+                verb: "a refusé un retrait de démarcheur",
+                note: text(d["reason"]) ?? undefined,
+            };
+        case "SHOP_REFERRER_CHANGED":
+            return { verb: "a changé le démarcheur de", object: name };
+        case "SUBSCRIPTION_PAYMENT_RECORDED":
+            return {
+                verb: "a enregistré un paiement d'abonnement pour",
+                object: name,
+                note: money(d["amount"]) ?? undefined,
+            };
+        case "SUBSCRIPTION_PAYMENT_REFUNDED":
+            return {
+                verb: "a remboursé un paiement d'abonnement de",
+                object: name,
+                note: money(d["amount"]) ?? undefined,
+            };
     }
 
     // Une action ajoutée plus tard au backend reste affichée, sans phrase inventée
