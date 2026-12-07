@@ -1,9 +1,19 @@
-@if (visible()) {
+@if (day.error() && online()) {
+    <section class="card team" aria-labelledby="team-cash-title">
+        <div class="card-header">
+            <h2 id="team-cash-title">Les caisses du jour</h2>
+        </div>
+        <div class="inline-error">
+            Impossible de charger les caisses de chacun.
+            <button type="button" class="btn btn-outline btn-sm" (click)="reload()">Réessayer</button>
+        </div>
+    </section>
+} @else if (visible()) {
     <section class="card team" aria-labelledby="team-cash-title">
         <div class="card-header">
             <h2 id="team-cash-title">Les caisses du jour</h2>
             <span class="total muted">
-                Dans les tiroirs <strong appMoney>{{ total() | fcfa }}</strong>
+                Aujourd'hui dans les tiroirs <strong appMoney>{{ total() | fcfa }}</strong>
             </span>
         </div>
 
@@ -44,7 +54,14 @@
                         <button
                             type="button"
                             class="btn btn-outline btn-sm take"
-                            (click)="take.emit({ sessionId: session.id, name: session.openedByName })"
+                            [attr.aria-label]="'Prendre l\'argent de ' + name(session)"
+                            (click)="
+                                take.emit({
+                                    sessionId: session.id,
+                                    name: session.openedByName,
+                                    available: inDrawer(session),
+                                })
+                            "
                         >
                             Prendre l'argent
                         </button>

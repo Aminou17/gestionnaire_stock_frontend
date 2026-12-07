@@ -39,6 +39,8 @@ const TEXTS: Record<
 export interface MovementTarget {
     sessionId: number;
     name: string | null;
+    // Argent dans ce tiroir : proposé comme montant
+    available?: number;
 }
 
 @Component({
@@ -72,7 +74,14 @@ export class CashMovementDialog {
     texts = computed(() => {
         const texts = TEXTS[this.type()];
         const target = this.target();
-        if (target) return { ...texts, hint: `Argent pris dans la caisse de ${target.name ?? "cette personne"}.` };
+        if (target) {
+            const who = target.name ?? "cette personne";
+            const hint =
+                target.available === undefined
+                    ? `Argent pris dans la caisse de ${who}.`
+                    : `Il y a ${this.fcfa.transform(target.available)} dans la caisse de ${who}.`;
+            return { ...texts, hint };
+        }
         if (this.type() === "WITHDRAWAL" && this.isOwner()) return { ...texts, hint: "Argent que vous prenez dans le tiroir." };
         return texts;
     });
@@ -94,6 +103,7 @@ export class CashMovementDialog {
         this.form.reset();
         this.error.set(null);
         this.shortfall.set(null);
+        if (target?.available) this.form.controls.amount.setValue(target.available);
         this.dialog().nativeElement.showModal();
         this.dialog().nativeElement.querySelector("input")?.select();
     }

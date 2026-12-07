@@ -29,7 +29,11 @@ export class TeamCash {
     protected backState = { backTo: "/cash", backLabel: "Retour à la caisse" };
     private fcfa = new FcfaPipe();
 
-    day = rxResource({ stream: () => this.cashService.getDay() });
+    // Hors ligne, pas de requête : le panneau attend le retour d'internet
+    day = rxResource({
+        params: () => (this.online() ? true : undefined),
+        stream: () => this.cashService.getDay(),
+    });
 
     sessions = computed(() => (this.day.hasValue() ? this.day.value().sessions : []));
     me = computed(() => this.auth.user()?.id);

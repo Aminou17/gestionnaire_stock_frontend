@@ -79,7 +79,7 @@ describe("TeamCash", () => {
         expect(text()).toContain("Awa");
         expect(text()).toContain("Raison : monnaie");
         expect(text()).toContain("Raison pas encore donnée");
-        expect(text()).toMatch(/Dans les tiroirs 31[\s ]000/);
+        expect(text()).toMatch(/Aujourd'hui dans les tiroirs 31[\s ]000/);
         expect(el.querySelectorAll(".badge-danger").length).toBe(2);
     });
 
@@ -96,6 +96,6 @@ describe("TeamCash", () => {
         expect(buttons.length).toBe(1);
 
         buttons[0].click();
-        expect(taken).toHaveBeenCalledWith({ sessionId: 2, name: "Awa" });
+        expect(taken).toHaveBeenCalledWith({ sessionId: 2, name: "Awa", available: 8000 });
     });
 });

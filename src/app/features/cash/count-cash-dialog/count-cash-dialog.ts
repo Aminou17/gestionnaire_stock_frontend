@@ -157,6 +157,17 @@ export class CountCashDialog {
             },
             error: (err: HttpErrorResponse) => {
                 this.saving.set(false);
+
+                // Attendu périmé à l'écran : le serveur voit un écart, on montre le champ de la raison
+                if (err.error?.code === "REASON_REQUIRED" && Number.isFinite(err.error.difference)) {
+                    this.target.update((target) => ({
+                        ...target,
+                        expected: actualAmount - err.error.difference,
+                    }));
+                    this.reasonMissing.set(true);
+                    return;
+                }
+
                 this.error.set(err.error?.message ?? "Impossible d'enregistrer le comptage.");
             },
         });

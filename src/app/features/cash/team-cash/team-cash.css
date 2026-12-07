@@ -139,3 +139,12 @@
         grid-column: 1 / -1;
     }
 }
+
+.inline-error {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    color: var(--text-muted);
+    font-size: var(--fs-body);
+}

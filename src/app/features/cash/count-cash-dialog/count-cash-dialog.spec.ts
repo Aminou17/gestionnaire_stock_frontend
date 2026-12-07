@@ -108,6 +108,23 @@ describe("CountCashDialog", () => {
         req.flush({ ...countedSession("-500.00"), closing_note: "monnaie rendue" });
     });
 
+    it("should ask for the reason when the server sees a gap the screen did not", async () => {
+        fixture.componentInstance.open({ expected: 61000 });
+        await typeAmount("61000");
+        await clickSubmit();
+
+        httpMock
+            .expectOne("/api/cash_sessions/close")
+            .flush(
+                { message: "Il y a un écart : donnez-en la raison.", code: "REASON_REQUIRED", difference: -500 },
+                { status: 400, statusText: "Bad Request" },
+            );
+        await fixture.whenStable();
+
+        expect(text()).toContain("Ilmanque500F");
+        expect(text()).toContain("Donnezlaraisondel'écart");
+    });
+
     it("should tell how much is missing or in excess before saving", async () => {
         fixture.componentInstance.open({ expected: 61500 });
         await fixture.whenStable();
