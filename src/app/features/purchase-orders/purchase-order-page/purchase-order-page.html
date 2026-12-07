@@ -42,7 +42,11 @@
                 <ul class="lines">
                     @for (item of order.items; track item.id) {
                         <li>
-                            <button type="button" class="line line-btn" (click)="selected.set(item)">
+                            <button
+                                type="button"
+                                class="line line-btn"
+                                (click)="selected.set(item)"
+                            >
                                 <span class="thumb av-{{ tone(item.product_name) }}">
                                     {{ initials(item.product_name) }}
                                 </span>
@@ -93,14 +97,14 @@
                         </div>
                     }
                     @if (canAddCost()) {
-                            <button
-                                type="button"
-                                class="btn btn-outline add-cost"
-                                (click)="openCostForm()"
-                            >
-                                <app-icon name="plus" [size]="16" />
-                                Ajouter un frais
-                            </button>
+                        <button
+                            type="button"
+                            class="btn btn-outline add-cost"
+                            (click)="openCostForm()"
+                        >
+                            <app-icon name="plus" [size]="16" />
+                            Ajouter un frais
+                        </button>
                     }
                 </section>
             }
@@ -181,36 +185,38 @@
 
 <dialog #lineDialog aria-labelledby="line-title" (close)="selected.set(null)">
     @if (selected(); as item) {
-        <h2 id="line-title">{{ item.product_name }}</h2>
-        <dl class="detail">
-            <div>
-                <dt>Commandé</dt>
-                <dd>{{ item.quantity | quantity: $any(item.unit) }}</dd>
-            </div>
-            <div>
-                <dt>Reçu</dt>
-                <dd>{{ item.received_quantity | quantity: $any(item.unit) }}</dd>
-            </div>
-            @if (isAdmin()) {
+        <div class="sheet">
+            <h2 id="line-title">{{ item.product_name }}</h2>
+            <dl class="detail">
                 <div>
-                    <dt>Prix d'achat</dt>
-                    <dd>{{ item.unit_price | fcfa }}</dd>
+                    <dt>Commandé</dt>
+                    <dd>{{ item.quantity | quantity: $any(item.unit) }}</dd>
                 </div>
-                @if (lineCost(item); as cost) {
+                <div>
+                    <dt>Reçu</dt>
+                    <dd>{{ item.received_quantity | quantity: $any(item.unit) }}</dd>
+                </div>
+                @if (isAdmin()) {
                     <div>
-                        <dt>Prix de revient</dt>
-                        <dd>{{ cost | fcfa }}</dd>
+                        <dt>Prix d'achat</dt>
+                        <dd>{{ item.unit_price | fcfa }}</dd>
                     </div>
+                    @if (lineCost(item); as cost) {
+                        <div>
+                            <dt>Prix de revient</dt>
+                            <dd>{{ cost | fcfa }}</dd>
+                        </div>
+                    }
                 }
-            }
-        </dl>
-        <div class="actions">
-            <button type="button" class="btn btn-outline" (click)="selected.set(null)">
-                Fermer
-            </button>
-            <a class="btn btn-primary" [routerLink]="['/products', item.product_id]">
-                Voir le produit
-            </a>
+            </dl>
+            <div class="actions">
+                <button type="button" class="btn btn-outline" (click)="selected.set(null)">
+                    Fermer
+                </button>
+                <a class="btn btn-primary" [routerLink]="['/products', item.product_id]">
+                    Voir le produit
+                </a>
+            </div>
         </div>
     }
 </dialog>
@@ -256,7 +262,12 @@
         }
         <div class="actions">
             <button type="button" class="btn btn-outline" (click)="closeCostForm()">Annuler</button>
-            <button type="submit" class="btn btn-primary" [disabled]="!canSaveCost()" appNeedsNetwork>
+            <button
+                type="submit"
+                class="btn btn-primary"
+                [disabled]="!canSaveCost()"
+                appNeedsNetwork
+            >
                 {{ savingCost() ? "Enregistrement…" : "Ajouter le frais" }}
             </button>
         </div>
