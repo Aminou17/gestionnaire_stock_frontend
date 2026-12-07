@@ -7,6 +7,7 @@ import { of } from "rxjs";
 
 import { Access, AuthService } from "../../core/auth/auth.service";
 import { ModuleStore } from "../../core/modules/module-access";
+import { CheckoutService, ShopPayment } from "../../core/pricing/checkout.service";
 import { PaymentInfo, Pricing } from "../../core/pricing/pricing";
 import { ShopSettingsService } from "../../core/shop/shop-settings.service";
 import { PageHeader } from "../../layout/page-header/page-header";
@@ -35,9 +36,19 @@ const pricing = (payment: Partial<PaymentInfo> = {}): Pricing => ({
 
 describe("Subscription", () => {
     let fixture: ComponentFixture<Subscription>;
+    let start: ReturnType<typeof vi.fn>;
+
+    beforeEach(() => {
+        start = vi.fn(() => of({ reference: "CS-ABCDEFGHJK", checkoutUrl: "about:blank" }));
+    });
 
     async function render(
-        options: { access?: Access | null; paying?: boolean; pricing?: Pricing } = {},
+        options: {
+            access?: Access | null;
+            paying?: boolean;
+            pricing?: Pricing;
+            payments?: ShopPayment[];
+        } = {},
     ) {
         const store = new ModuleStore();
         store.subscriptions.set(options.paying ?? true);
@@ -56,6 +67,10 @@ describe("Subscription", () => {
                         roleLabel: () => "Admin",
                         access: () => options.access ?? null,
                     },
+                },
+                {
+                    provide: CheckoutService,
+                    useValue: { payments: () => of(options.payments ?? []), start },
                 },
                 {
                     provide: ShopSettingsService,
@@ -92,8 +107,10 @@ describe("Subscription", () => {
 
         expect(el.querySelectorAll(".plan").length).toBe(1);
         expect(norm(el.querySelector("#plan-title")?.textContent)).toContain("Caissoro complet");
-        expect(el.querySelectorAll(".included li").length).toBe(9);
-        expect(norm(el.querySelector(".extra")?.textContent)).toContain("3 000 F");
+        // Un compte = une boutique : ni « Plusieurs boutiques » ni « Boutique en plus »
+        expect(el.querySelectorAll(".included li").length).toBe(8);
+        expect(norm(el.textContent)).not.toContain("Boutique en plus");
+        expect(norm(el.textContent)).not.toContain("Plusieurs boutiques");
     });
 
     it("propose 3 mois par défaut et donne le prix et l'économie de chaque durée", async () => {
@@ -181,5 +198,36 @@ describe("Subscription", () => {
         const el = await render();
         expect(el.querySelector(".trial")).toBeNull();
         expect(norm(el.textContent)).toContain("Sans limite");
+    });
+
+    it("paiement en ligne ouvert : un bouton Payer au prix de la durée choisie, sans le support", async () => {
+        const el = await render({ pricing: { ...pricing(), online: true } });
+
+        expect(norm(el.querySelector("#pay-title")?.textContent)).toContain("Payer");
+        expect(norm(el.querySelector("app-pay-button button")?.textContent)).toContain("Payer 13 500 F");
+        expect(el.querySelector('a[href^="/support"]')).toBeNull();
+
+        const yearButton = [...el.querySelectorAll<HTMLButtonElement>(".segment")].find((b) =>
+            b.textContent?.includes("1 an"),
+        )!;
+        yearButton.click();
+        fixture.detectChanges();
+        expect(norm(el.querySelector("app-pay-button button")?.textContent)).toContain("Payer 50 000 F");
+    });
+
+    it("liste les paiements déjà faits, le remboursé barré", async () => {
+        const el = await render({
+            payments: [
+                { id: 2, amount: 13500, paidUntil: "2027-03-06", online: true, createdAt: "2026-12-07T10:00:00Z", refunded: false },
+                { id: 1, amount: 5000, paidUntil: "2026-12-06", online: false, createdAt: "2026-11-06T10:00:00Z", refunded: true },
+            ],
+        });
+
+        const rows = el.querySelectorAll(".history-list li");
+        expect(rows.length).toBe(2);
+        expect(norm(rows[0].textContent)).toContain("13 500 F");
+        expect(norm(rows[0].textContent)).toContain("6 mars 2027");
+        expect(rows[1].classList.contains("refunded")).toBe(true);
+        expect(norm(rows[1].textContent)).toContain("Remboursé");
     });
 });

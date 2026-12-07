@@ -19,6 +19,8 @@ export interface PaymentInfo {
 export interface Pricing {
     prices: Prices;
     payment: PaymentInfo;
+    // Paiement en ligne ouvert : le bouton « Payer » remplace l'écriture au support (boutiques seulement)
+    online?: boolean;
 }
 
 // Vue du propriétaire : la même chose, avec la date du dernier changement

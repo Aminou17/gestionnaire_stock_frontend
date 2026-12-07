@@ -193,6 +193,22 @@ export const routes: Routes = [
         ],
     },
     {
+        // Retour de la page de paiement : à part, car l'accès de la boutique peut être terminé
+        path: "subscription/return",
+        component: AuthLayout,
+        canActivate: [authGuard, shopGuard, adminGuard],
+        children: [
+            {
+                path: "",
+                title: "Paiement",
+                loadComponent: () =>
+                    import("./features/subscription/payment-return/payment-return").then(
+                        (m) => m.PaymentReturn,
+                    ),
+            },
+        ],
+    },
+    {
         // Essai ou abonnement terminé : une page à part, sans le menu dont les pages sont fermées
         path: "access-ended",
         component: AuthLayout,

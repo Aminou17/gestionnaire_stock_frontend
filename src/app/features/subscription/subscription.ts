@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
 import { RouterLink } from "@angular/router";
+import { of } from "rxjs";
 
 import { getBackLink } from "../../core/back-link";
 import { PRODUCT_NAME } from "../../core/brand";
@@ -16,6 +17,8 @@ import {
 import { ShopSettingsService } from "../../core/shop/shop-settings.service";
 import { PageHeader } from "../../layout/page-header/page-header";
 import { PaySteps } from "./pay-steps/pay-steps";
+import { PayButton } from "./pay-button/pay-button";
+import { CheckoutService } from "../../core/pricing/checkout.service";
 import { Icon } from "../../shared/icon/icon";
 import { IconName } from "../../shared/icon/icons";
 import { FcfaPipe } from "../../shared/pipes/fcfa.pipe";
@@ -36,14 +39,13 @@ const INCLUDED: Included[] = [
     { label: "Employés et rôles", icon: "key" },
     { label: "Ventes sans internet", icon: "wifi" },
     { label: "Application Android", icon: "smartphone" },
-    { label: "Plusieurs boutiques", icon: "store" },
 ];
 
 const fcfa = new FcfaPipe();
 
 @Component({
     selector: "app-subscription",
-    imports: [PageHeader, Icon, RouterLink, ShopDatePipe, FcfaPipe, PaySteps],
+    imports: [PageHeader, Icon, RouterLink, ShopDatePipe, FcfaPipe, PaySteps, PayButton],
     templateUrl: "./subscription.html",
     styleUrl: "./subscription.css",
 })
@@ -86,6 +88,16 @@ export class Subscription {
         const duration = DURATIONS.find((d) => d.key === key)!;
         return savingBadge(savingOf(this.pricing.value().prices, duration));
     }
+
+    // Paiement en ligne ouvert par le serveur
+    protected online = computed(() => this.pricing.hasValue() && !!this.pricing.value().online);
+
+    // Paiements déjà faits par cette boutique
+    private checkouts = inject(CheckoutService);
+    protected payments = rxResource({
+        params: () => this.paying(),
+        stream: ({ params: paying }) => (paying ? this.checkouts.payments() : of([])),
+    });
 
     protected hasNumber = computed(
         () => this.pricing.hasValue() && hasPaymentNumber(this.pricing.value().payment),

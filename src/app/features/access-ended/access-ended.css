@@ -36,6 +36,20 @@
     white-space: nowrap;
 }
 
+/* Paiement en ligne : la durée se choisit en touchant son prix */
+.amount.choice {
+    color: var(--text);
+    font: inherit;
+    font-weight: var(--fw-medium);
+    text-align: left;
+    cursor: pointer;
+}
+
+.amount.choice[aria-checked="true"] {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 1px var(--primary);
+}
+
 .amount small {
     font-size: var(--fs-caption);
     font-weight: var(--fw-regular);

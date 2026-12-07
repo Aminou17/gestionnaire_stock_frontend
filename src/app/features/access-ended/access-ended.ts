@@ -5,17 +5,18 @@ import { Observable, of } from "rxjs";
 
 import { AuthService } from "../../core/auth/auth.service";
 import { PRODUCT_NAME } from "../../core/brand";
-import { DURATIONS, hasPaymentNumber } from "../../core/pricing/pricing";
+import { DURATIONS, DurationKey, hasPaymentNumber } from "../../core/pricing/pricing";
 import { ShopSettingsService } from "../../core/shop/shop-settings.service";
 import { Icon } from "../../shared/icon/icon";
 import { FcfaPipe } from "../../shared/pipes/fcfa.pipe";
 import { ExportService } from "../settings/settings-export/export.service";
 import { PaySteps } from "../subscription/pay-steps/pay-steps";
+import { PayButton } from "../subscription/pay-button/pay-button";
 import { ShopDatePipe } from "../../shared/pipes/shop-date.pipe";
 
 @Component({
     selector: "app-access-ended",
-    imports: [ShopDatePipe, RouterLink, Icon, PaySteps, FcfaPipe],
+    imports: [ShopDatePipe, RouterLink, Icon, PaySteps, PayButton, FcfaPipe],
     templateUrl: "./access-ended.html",
     styleUrls: ["../auth/auth-form.css", "./access-ended.css"],
 })
@@ -44,6 +45,10 @@ export class AccessEnded {
         const offer = this.pricing.hasValue() ? this.pricing.value() : null;
         return !!offer && hasPaymentNumber(offer.payment);
     });
+
+    // Paiement en ligne ouvert par le serveur ; 3 mois par défaut, comme la page Abonnement
+    protected online = computed(() => this.pricing.hasValue() && !!this.pricing.value()?.online);
+    protected chosen = signal<DurationKey>("quarter");
 
     checking = signal(false);
     notice = signal<string | null>(null);

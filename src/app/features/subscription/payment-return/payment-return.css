@@ -1,0 +1,29 @@
+:host {
+    display: grid;
+    gap: 16px;
+}
+
+.spinner.big {
+    width: 22px;
+    height: 22px;
+}
+
+/* Visible seulement avec le faux paiement des essais en local */
+.fake {
+    display: grid;
+    gap: 8px;
+    padding: 12px;
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+}
+
+.fake p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: var(--fs-caption);
+}
+
+.fake-actions {
+    display: flex;
+    gap: 8px;
+}

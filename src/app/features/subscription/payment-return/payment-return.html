@@ -1,0 +1,90 @@
+@if (notFound()) {
+    <div class="heading">
+        <span class="status warn"><app-icon name="alert" [size]="26" /></span>
+        <h1>Paiement introuvable</h1>
+        <p>Ce lien de paiement n'existe pas ou ne concerne pas cette boutique.</p>
+    </div>
+    <button type="button" class="btn btn-primary btn-block" (click)="retry()">Retour</button>
+} @else if (checkout(); as checkout) {
+    @switch (checkout.status) {
+        @case ("PAID") {
+            <div class="heading">
+                <span class="status ok"><app-icon name="check" [size]="26" /></span>
+                <h1>Paiement reçu</h1>
+                <p>
+                    Merci ! {{ checkout.amount | fcfa }} pour {{ durationLabel() }}.
+                    @if (checkout.paidUntil) {
+                        Votre accès est prolongé jusqu'au
+                        <strong>{{ checkout.paidUntil + "T12:00:00Z" | date: "d MMMM y" }}</strong> inclus.
+                    }
+                </p>
+            </div>
+            <button type="button" class="btn btn-primary btn-block" (click)="goToShop()">
+                Retour à la boutique
+            </button>
+        }
+        @case ("FAILED") {
+            <div class="heading">
+                <span class="status warn"><app-icon name="alert" [size]="26" /></span>
+                <h1>Le paiement n'a pas abouti</h1>
+                <p>Votre accès n'a pas changé. Vous pouvez réessayer.</p>
+            </div>
+            <button type="button" class="btn btn-primary btn-block" (click)="retry()">
+                Réessayer
+            </button>
+        }
+        @default {
+            <div class="heading">
+                <span class="status"><span class="spinner big"></span></span>
+                <h1>Paiement en cours</h1>
+                @if (slow()) {
+                    <p>
+                        La confirmation tarde. Si l'argent a été pris, votre accès sera prolongé
+                        dès qu'elle arrivera : vous pouvez fermer cette page.
+                    </p>
+                } @else {
+                    <p>
+                        Nous attendons la confirmation de votre paiement de
+                        {{ checkout.amount | fcfa }}. Ne fermez pas cette page.
+                    </p>
+                }
+            </div>
+
+            @if (slow()) {
+                <button type="button" class="btn btn-primary btn-block" (click)="checkAgain()">
+                    Vérifier encore
+                </button>
+            }
+
+            @if (checkout.fake) {
+                <div class="fake" role="group" aria-label="Essai en local">
+                    <p>Essai en local : simuler la réponse du service de paiement.</p>
+                    <div class="fake-actions">
+                        <button
+                            type="button"
+                            class="btn btn-outline btn-sm"
+                            [disabled]="busy()"
+                            (click)="simulate('PAID')"
+                        >
+                            Payé
+                        </button>
+                        <button
+                            type="button"
+                            class="btn btn-outline btn-sm"
+                            [disabled]="busy()"
+                            (click)="simulate('FAILED')"
+                        >
+                            Échec
+                        </button>
+                    </div>
+                </div>
+            }
+        }
+    }
+} @else {
+    <div class="heading">
+        <span class="status"><span class="spinner big"></span></span>
+        <h1>Paiement en cours</h1>
+        <p>Un instant…</p>
+    </div>
+}

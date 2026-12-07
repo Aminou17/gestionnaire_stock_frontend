@@ -129,19 +129,14 @@
                         }
                     </ul>
 
-                    <p class="extra">
-                        <app-icon name="store" [size]="16" />
-                        <span
-                            >Boutique en plus : <strong>{{ offer.extraShop | fcfa }}</strong> par
-                            mois</span
-                        >
-                    </p>
                 </section>
 
                 <section class="card pay" aria-labelledby="pay-title">
-                    <h2 id="pay-title">Comment payer</h2>
+                    <h2 id="pay-title">{{ online() ? "Payer" : "Comment payer" }}</h2>
 
-                    @if (hasNumber()) {
+                    @if (online()) {
+                        <app-pay-button [duration]="chosen()" [price]="offer.price" />
+                    } @else if (hasNumber()) {
                         <app-pay-steps [payment]="pricing.value()!.payment" [price]="offer.price" />
 
                         <a
@@ -168,6 +163,29 @@
                     }
                 </section>
             </div>
+        }
+
+        @if (payments.hasValue() && payments.value().length) {
+            <section class="card history" aria-labelledby="history-title">
+                <h2 id="history-title">Mes paiements</h2>
+                <ul class="history-list">
+                    @for (payment of payments.value(); track payment.id) {
+                        <li [class.refunded]="payment.refunded">
+                            <span class="history-date">{{
+                                payment.createdAt | date: "d MMM y"
+                            }}</span>
+                            <span class="history-until muted">
+                                @if (payment.refunded) {
+                                    Remboursé
+                                } @else if (payment.paidUntil) {
+                                    jusqu'au {{ payment.paidUntil + "T12:00:00Z" | date: "d MMM y" }}
+                                }
+                            </span>
+                            <strong class="history-amount">{{ payment.amount | fcfa }}</strong>
+                        </li>
+                    }
+                </ul>
+            </section>
         }
     }
 </div>

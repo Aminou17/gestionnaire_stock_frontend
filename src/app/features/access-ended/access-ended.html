@@ -36,36 +36,57 @@
         </section>
     } @else {
         <section class="card next" aria-labelledby="pay-title">
-            <h2 id="pay-title">Comment payer</h2>
+            <h2 id="pay-title">{{ online() ? "Payer pour rouvrir" : "Comment payer" }}</h2>
 
             @if (pricing.value(); as offer) {
-                <div class="amounts">
-                    @for (duration of durations; track duration.key) {
-                        <span class="amount">
-                            <small class="muted">{{ duration.label }}</small>
-                            {{ offer.prices[duration.key] | fcfa }}
-                        </span>
-                    }
-                </div>
+                @if (online()) {
+                    <!-- Paiement en ligne : on choisit la durée, puis un seul bouton -->
+                    <div class="amounts" role="radiogroup" aria-label="Durée">
+                        @for (duration of durations; track duration.key) {
+                            <button
+                                type="button"
+                                class="amount choice"
+                                role="radio"
+                                [attr.aria-checked]="chosen() === duration.key"
+                                (click)="chosen.set(duration.key)"
+                            >
+                                <small class="muted">{{ duration.label }}</small>
+                                {{ offer.prices[duration.key] | fcfa }}
+                            </button>
+                        }
+                    </div>
+                    <app-pay-button [duration]="chosen()" [price]="offer.prices[chosen()]" />
+                } @else {
+                    <div class="amounts">
+                        @for (duration of durations; track duration.key) {
+                            <span class="amount">
+                                <small class="muted">{{ duration.label }}</small>
+                                {{ offer.prices[duration.key] | fcfa }}
+                            </span>
+                        }
+                    </div>
+                }
 
-                @if (canPay()) {
+                @if (!online() && canPay()) {
                     <app-pay-steps [payment]="offer.payment" />
                 }
             }
 
-            @if (pricingReady() && !canPay()) {
+            @if (pricingReady() && !online() && !canPay()) {
                 <p class="muted">
                     Écrivez au support : nous vous indiquons comment payer et rouvrons votre
                     boutique dès le règlement.
                 </p>
             }
 
-            <div class="actions">
-                <a class="btn btn-primary" routerLink="/help" [queryParams]="{ from: 'payment' }">
-                    <app-icon name="mail" [size]="18" />
-                    {{ canPay() ? "Prévenir le support" : "Écrire au support" }}
-                </a>
-            </div>
+            @if (!online()) {
+                <div class="actions">
+                    <a class="btn btn-primary" routerLink="/help" [queryParams]="{ from: 'payment' }">
+                        <app-icon name="mail" [size]="18" />
+                        {{ canPay() ? "Prévenir le support" : "Écrire au support" }}
+                    </a>
+                </div>
+            }
         </section>
     }
 
