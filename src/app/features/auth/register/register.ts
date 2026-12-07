@@ -123,7 +123,7 @@ export class Register {
                     return;
                 }
                 this.referralStatus.set(result.valid ? "valid" : "invalid");
-                // « bk8bbr » s'affiche comme le démarcheur l'a reçu : BK-8BBR
+                // le code s'affiche comme le démarcheur l'a reçu : « 482 913 » devient 482913
                 if (result.code && result.code !== this.referralCode.value) {
                     this.referralCode.setValue(result.code, { emitEvent: false });
                 }
