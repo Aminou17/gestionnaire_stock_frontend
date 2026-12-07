@@ -292,3 +292,49 @@ small {
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+.line-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    border: 0;
+    border-top: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.line-btn app-icon {
+    color: var(--text-muted);
+}
+
+.detail {
+    display: grid;
+    gap: 0;
+    margin: 12px 0 0;
+}
+
+.detail div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+    border-top: 1px solid var(--border);
+}
+
+.detail dt {
+    color: var(--text-muted);
+}
+
+.detail dd {
+    margin: 0;
+    font-weight: 600;
+}
+
+.cost-form {
+    padding: 0;
+    background: transparent;
+}

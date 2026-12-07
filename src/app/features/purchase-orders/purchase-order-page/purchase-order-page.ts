@@ -4,6 +4,7 @@ import {
     DestroyRef,
     ElementRef,
     computed,
+    effect,
     inject,
     signal,
     viewChild,
@@ -73,12 +74,21 @@ export class PurchaseOrderPage {
     private destroyRef = inject(DestroyRef);
 
     // Formulaire d'ajout d'un frais, la caisse est cochée par défaut
-    adding = signal(false);
+    selected = signal<PurchaseOrderItem | null>(null);
     costKind = signal<PurchaseCostKind>("TRANSPORT");
     costAmount = signal<number | null>(null);
     costFromCash = signal(true);
     savingCost = signal(false);
     costError = signal<string | null>(null);
+
+    constructor() {
+        effect(() => {
+            const dialog = this.lineDialog()?.nativeElement;
+            if (!dialog) return;
+            if (this.selected() && !dialog.open) dialog.showModal();
+            else if (!this.selected() && dialog.open) dialog.close();
+        });
+    }
 
     private id = toSignal(
         inject(ActivatedRoute).paramMap.pipe(map((params) => Number(params.get("id")))),
@@ -116,7 +126,11 @@ export class PurchaseOrderPage {
         this.costAmount.set(null);
         this.costFromCash.set(true);
         this.costError.set(null);
-        this.adding.set(true);
+        this.costDialog()?.nativeElement.showModal();
+    }
+
+    closeCostForm() {
+        if (!this.savingCost()) this.costDialog()?.nativeElement.close();
     }
 
     saveCost() {
@@ -131,7 +145,7 @@ export class PurchaseOrderPage {
             .subscribe({
                 next: () => {
                     this.savingCost.set(false);
-                    this.adding.set(false);
+                    this.costDialog()?.nativeElement.close();
                     this.toast.show("Frais ajouté.");
                     this.order.reload();
                 },
@@ -154,6 +168,8 @@ export class PurchaseOrderPage {
     cancelling = signal(false);
     cancelError = signal<string | null>(null);
 
+    private costDialog = viewChild<ElementRef<HTMLDialogElement>>("costDialog");
+    private lineDialog = viewChild<ElementRef<HTMLDialogElement>>("lineDialog");
     private cancelDialog = viewChild<ElementRef<HTMLDialogElement>>("cancelDialog");
 
     askCancel() {

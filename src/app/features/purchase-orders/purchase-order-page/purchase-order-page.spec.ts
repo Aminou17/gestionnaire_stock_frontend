@@ -19,6 +19,17 @@ const order = (over: Partial<PurchaseOrder> = {}): PurchaseOrder =>
     }) as PurchaseOrder;
 
 describe("PurchaseOrderPage costs", () => {
+    // Jsdom ne connaît pas showModal : on imite l'ouverture et la fermeture
+    beforeEach(() => {
+        HTMLDialogElement.prototype.showModal = function () {
+            this.setAttribute("open", "");
+        };
+        HTMLDialogElement.prototype.close = function () {
+            this.removeAttribute("open");
+            this.dispatchEvent(new Event("close"));
+        };
+    });
+
     let fixture: ComponentFixture<PurchaseOrderPage>;
     let el: HTMLElement;
     let addCost: ReturnType<typeof vi.fn>;
