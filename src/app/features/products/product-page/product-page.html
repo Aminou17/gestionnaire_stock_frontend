@@ -137,19 +137,20 @@
                         >
                     }
                 </div>
+
+                @if (margin(); as margin) {
+                    <div class="tile profit" [class.loss]="margin.amount < 0">
+                        <span class="kpi-label">Bénéfice</span>
+                        <strong class="kpi-value"
+                            >{{ margin.amount > 0 ? "+" : "" }}{{ margin.amount | fcfa }}</strong
+                        >
+                        <span class="kpi-note"
+                            >{{ margin.per }}{{ margin.percent }} % de marge</span
+                        >
+                    </div>
+                }
             }
         </div>
-
-        @if (auth.isAdmin() && margin(); as margin) {
-            <p class="profit-line" [class.loss]="margin.amount < 0">
-                Bénéfice
-                <strong
-                    >{{ margin.amount > 0 ? "+" : "" }}{{ margin.amount | fcfa }}
-                    {{ margin.per }}</strong
-                >
-                · {{ margin.percent }} % de marge
-            </p>
-        }
 
         @if (auth.isAdmin() && lossCost(); as cost) {
             <div class="alert alert-warning loss-alert" role="alert">

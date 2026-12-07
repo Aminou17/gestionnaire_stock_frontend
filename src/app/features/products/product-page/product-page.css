@@ -116,20 +116,6 @@ button.photo:focus-visible {
     border-top: 1px solid var(--border);
 }
 
-.profit-line {
-    margin: 12px 0 0;
-    font-size: var(--fs-small);
-    color: var(--text-muted);
-}
-
-.profit-line strong {
-    color: var(--success);
-}
-
-.profit-line.loss strong {
-    color: var(--danger);
-}
-
 /* Le stock prend la couleur de son état : orange en stock faible, rouge en rupture */
 
 .stock-LOW .kpi-value {
