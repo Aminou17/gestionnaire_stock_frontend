@@ -1,4 +1,4 @@
-import { Component, LOCALE_ID, computed, inject, linkedSignal, signal } from "@angular/core";
+import { Component, computed, inject, linkedSignal, signal } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
 import { Router, RouterLink } from "@angular/router";
 
@@ -6,7 +6,6 @@ import { CashSession, CashSessionPage } from "../../../core/cash/cash.model";
 import { CashSessionFilters, CashSessionService } from "../../../core/cash/cash-session.service";
 import { PageHeader } from "../../../layout/page-header/page-header";
 import { ExportFormat } from "../../../core/export-format";
-import { getDayLabel } from "../../../shared/day-label";
 import { ExportMenu } from "../../../shared/export-menu/export-menu";
 import { PeriodFilter, PeriodRange } from "../../../shared/period-filter/period-filter";
 import { Icon } from "../../../shared/icon/icon";
@@ -14,7 +13,6 @@ import { EmptyState } from "../../../shared/empty-state/empty-state";
 import { Pagination, storedPageSize } from "../../../shared/pagination/pagination";
 import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
 import { ShopDatePipe } from "../../../shared/pipes/shop-date.pipe";
-import { shopFormatDate } from "../../../shared/shop-time";
 
 @Component({
     selector: "app-cash-sessions",
@@ -33,7 +31,6 @@ import { shopFormatDate } from "../../../shared/shop-time";
     styleUrl: "./cash-sessions.css",
 })
 export class CashSessions {
-    private locale = inject(LOCALE_ID);
     private fcfa = new FcfaPipe();
     private cashService = inject(CashSessionService);
     private router = inject(Router);
@@ -117,26 +114,6 @@ export class CashSessions {
 
         const label = `Écart de ${this.fcfa.transform(gap, true)}`;
         return { tone: gap < 0 ? "danger" : "warning", label };
-    }
-
-    // Horaires : "08:00 - 18:30", ou "Ouverte à 08:00" tant qu'elle n'est pas comptée.
-    // Comptée un autre jour : "15:25 - Hier 15:04", sinon la fin semblerait avant le début
-    hours(session: CashSession) {
-        const start = shopFormatDate(session.opened_at, "HH:mm", this.locale);
-        const end = session.closed_at ? shopFormatDate(session.closed_at, "HH:mm", this.locale) : "";
-        if (!session.closed_at) return `Ouverte à ${start}`;
-
-        const opened = new Date(session.opened_at);
-        const closed = new Date(session.closed_at);
-        if (opened.toDateString() === closed.toDateString()) return `${start} - ${end}`;
-
-        return `${start} - ${getDayLabel(closed, this.locale)} ${end}`;
-    }
-
-    // Une ligne : les horaires, puis le prénom de la personne qui a compté
-    subtitle(session: CashSession) {
-        const firstName = session.closed_by_name?.trim().split(/\s+/)[0];
-        return firstName ? `${this.hours(session)} · ${firstName}` : this.hours(session);
     }
 
     openSession(session: CashSession) {

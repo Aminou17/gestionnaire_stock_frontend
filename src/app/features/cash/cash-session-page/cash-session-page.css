@@ -182,9 +182,14 @@ app-page-header {
     font-weight: var(--fw-semibold);
 }
 
-.steps-line {
-    margin: 0;
+.steps {
+    display: grid;
+    gap: 2px;
     font-size: var(--fs-small);
+}
+
+.steps span {
+    white-space: nowrap;
 }
 
 @media (max-width: 767px) {

@@ -89,24 +89,6 @@ describe("CashSessions", () => {
         expect(el.querySelectorAll(".session-card")[0].querySelector(".session-amount")).toBeNull();
     });
 
-    it("should show the day when the count happened on another day", async () => {
-        const late = session(7, {
-            opened_at: "2026-11-10T15:25:00",
-            closed_at: "2026-11-11T15:04:00",
-        });
-        await render(() =>
-            of({
-                data: [late, session(4)],
-                pagination: { page: 1, limit: 20, total: 2, totalPages: 1 },
-            }),
-        );
-
-        const lines = el.querySelectorAll(".session-sub");
-        // Les tests tournent sans la langue française : le mois sort en anglais
-        expect(lines[0].textContent).toContain("15:25 - 11 November 2026 15:04");
-        expect(lines[1].textContent).toContain("08:00 - 19:00");
-    });
-
     it("should flag a session that was never counted", async () => {
         const uncounted = session(6, {
             status: "UNCOUNTED",

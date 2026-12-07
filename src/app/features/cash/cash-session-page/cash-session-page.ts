@@ -101,4 +101,8 @@ export class CashSessionPage {
     errorMessage = computed(() =>
         this.notFound() ? "Cette caisse est introuvable." : "Impossible de charger cette caisse.",
     );
+
+    firstName(name: string) {
+        return name.trim().split(/\s+/)[0];
+    }
 }

@@ -72,19 +72,23 @@
                     } @else {
                         <small class="muted">En cours : l'écart sera connu au comptage.</small>
                     }
-                    <!-- Déroulement en une ligne : qui a ouvert, qui a compté -->
-                    <p class="steps-line muted">
-                        Ouverte à {{ cash.opened_at | date: "HH:mm" }}
-                        @if (cash.opened_by_name) {
-                            par {{ cash.opened_by_name }}
-                        }
-                        @if (cash.closed_at) {
-                            · comptée à {{ cash.closed_at | date: "HH:mm" }}
-                            @if (cash.closed_by_name) {
-                                par {{ cash.closed_by_name }}
+                    <!-- Qui a ouvert, qui a compté : une courte ligne chacun -->
+                    <div class="steps muted">
+                        <span
+                            >Ouverte à {{ cash.opened_at | date: "HH:mm" }}
+                            @if (cash.opened_by_name) {
+                                · {{ firstName(cash.opened_by_name) }}
                             }
+                        </span>
+                        @if (cash.closed_at) {
+                            <span
+                                >Comptée à {{ cash.closed_at | date: "HH:mm" }}
+                                @if (cash.closed_by_name) {
+                                    · {{ firstName(cash.closed_by_name) }}
+                                }
+                            </span>
                         }
-                    </p>
+                    </div>
                 </div>
 
                 <div class="summary-actions">

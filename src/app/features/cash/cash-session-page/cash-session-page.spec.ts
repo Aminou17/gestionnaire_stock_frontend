@@ -90,7 +90,7 @@ describe("CashSessionPage", () => {
         expect(text()).toContain("−500F");
         expect(text()).toContain("Montantattendu12000F");
         expect(text()).toContain("Montantcompté11500F");
-        expect(text()).toContain("comptéeà19:00parAdamK.");
+        expect(text()).toContain("Comptéeà19:00·Adam");
         expect(text()).toContain("Vente#108");
     });
 

@@ -63,7 +63,6 @@
                             (click)="$event.stopPropagation()"
                             >{{ session.session_date | date: "EEEE d MMMM" }}</a
                         >
-                        <p class="session-sub">{{ subtitle(session) }}</p>
                     </div>
                     <div class="session-end">
                         @if (session.actual_amount !== null) {

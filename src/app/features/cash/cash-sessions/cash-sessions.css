@@ -125,13 +125,6 @@ app-page-header {
     font-size: var(--fs-body);
 }
 
-.session-sub {
-    margin: 0;
-    color: var(--text-muted);
-    font-size: var(--fs-small);
-    overflow-wrap: anywhere;
-}
-
 .session-end {
     display: grid;
     flex: none;
