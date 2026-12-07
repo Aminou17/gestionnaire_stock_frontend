@@ -74,6 +74,21 @@ export class NewExpense {
         return balance - amount!;
     });
 
+    // Un tiroir ne contient jamais moins que rien
+    drawerNow = computed(() => Math.max(0, this.cash()?.balance ?? 0));
+    drawerAfter = computed(() => Math.max(0, this.balanceAfter() ?? this.drawerNow()));
+
+    // Le tiroir ne suffit pas : le reste vient de la poche du propriétaire (le serveur peut le dire aussi)
+    private serverMissing = signal<number | null>(null);
+    missing = computed(() => {
+        const balance = this.cash()?.balance;
+        if (balance !== null && balance !== undefined && this.amountValid()) {
+            const gap = this.amount()! - Math.max(0, balance);
+            if (gap > 0) return gap;
+        }
+        return this.serverMissing();
+    });
+
     async onReceipt(event: Event) {
         const input = event.target as HTMLInputElement;
         const file = input.files?.[0];
@@ -97,11 +112,13 @@ export class NewExpense {
     });
 
     onAmount(value: string) {
+        this.serverMissing.set(null);
         const digits = value.replace(/\D/g, "");
         this.amount.set(digits ? Number(digits) : null);
     }
 
     addAmount(value: number) {
+        this.serverMissing.set(null);
         this.amount.set((this.amount() ?? 0) + value);
     }
 
@@ -120,6 +137,7 @@ export class NewExpense {
                 this.category()!,
                 this.reason().trim(),
                 this.receipt(),
+                this.missing() !== null,
             )
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe({
@@ -131,8 +149,15 @@ export class NewExpense {
                 },
                 error: (err: HttpErrorResponse) => {
                     this.saving.set(false);
+                    // Le tiroir a bougé entre-temps : on montre ce qui manque avant de redemander
+                    if (err.status === 409 && err.error?.code === "CASH_SHORT") {
+                        this.serverMissing.set(
+                            Number.isInteger(err.error.missing) ? err.error.missing : null,
+                        );
+                        this.today.reload();
+                        return;
+                    }
                     this.error.set(err.error?.message ?? "Impossible d'enregistrer la dépense.");
-                    // La caisse a pu être clôturée entre-temps
                     if (err.status === 409) this.today.reload();
                 },
             });

@@ -19,22 +19,21 @@
 
             <p class="verdict" role="status">
                 @if (done.difference === 0) {
-                    Montant exact : le tiroir correspond au solde attendu.
+                    Tout est juste.
                 } @else if (done.difference! > 0) {
-                    Surplus de {{ done.difference | fcfa }} : il y a plus d'argent que prévu dans le
-                    tiroir.
+                    Il y a {{ done.difference | fcfa }} en trop.
                 } @else {
-                    Perte de {{ -done.difference! | fcfa }} : il manque de l'argent dans le tiroir.
+                    Il manque {{ -done.difference! | fcfa }}.
                 }
             </p>
 
             <dl class="figures">
                 <div>
-                    <dt>Attendu</dt>
+                    <dt>Il devait y avoir</dt>
                     <dd>{{ done.theoretical_amount | fcfa }}</dd>
                 </div>
                 <div>
-                    <dt>Compté</dt>
+                    <dt>Vous avez compté</dt>
                     <dd>{{ done.actual_amount | fcfa }}</dd>
                 </div>
             </dl>
@@ -51,16 +50,18 @@
                 @if (target().sessionDate; as day) {
                     Caisse du {{ day + "T12:00:00" | date: "EEEE d MMMM" }}.
                 }
-                Comptez l'argent présent dans le tiroir et indiquez le total.
+                Comptez l'argent du tiroir et écrivez le total.
                 @if (blind()) {
-                    L'écart vous sera montré après l'enregistrement.
+                    Vous saurez tout de suite si tout est juste.
                 }
             </p>
 
             @if (!blind()) {
                 <div class="expected">
-                    <span>Attendu dans le tiroir</span>
-                    <strong>{{ target().expected | fcfa }}</strong>
+                    <span>Il devrait y avoir</span>
+                    <strong>{{
+                        (target().expected ?? 0) < 0 ? 0 : (target().expected | fcfa)
+                    }}</strong>
                 </div>
             }
 
@@ -106,14 +107,13 @@
                     aria-live="polite"
                 >
                     @if (difference() === 0) {
-                        <strong>Montant exact.</strong>
-                        <span>Le tiroir correspond au solde attendu.</span>
+                        <strong>Tout est juste.</strong>
                     } @else if (difference()! > 0) {
-                        <strong>Surplus de {{ difference() | fcfa }}</strong>
-                        <span>Il y a plus d'argent que prévu. Indiquez la raison ci-dessous.</span>
+                        <strong>Il y a {{ difference() | fcfa }} en trop.</strong>
+                        <span>Si vous savez pourquoi, écrivez-le ci-dessous.</span>
                     } @else {
-                        <strong>Perte de {{ -difference()! | fcfa }}</strong>
-                        <span>Il manque de l'argent. Indiquez la raison ci-dessous.</span>
+                        <strong>Il manque {{ -difference()! | fcfa }}.</strong>
+                        <span>Si vous savez pourquoi, écrivez-le ci-dessous.</span>
                     }
                 </div>
             }
@@ -121,7 +121,7 @@
             <!-- Montant exact : pas de raison à donner ; en aveugle, l'écart est inconnu, la raison reste proposée -->
             @if (difference() !== 0 && (difference() !== null || blind())) {
                 <label class="field">
-                    <span>Raison de l'écart</span>
+                    <span>Pourquoi ? (facultatif)</span>
                     <input
                         class="input"
                         type="text"
@@ -150,7 +150,7 @@
                     @if (saving()) {
                         <span class="spinner"></span>
                     }
-                    Enregistrer le comptage
+                    Valider
                 </button>
             </div>
         </form>

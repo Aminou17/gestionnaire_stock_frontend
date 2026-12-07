@@ -245,18 +245,36 @@
                 placeholder="Ex : 5 000"
                 aria-label="Montant du frais"
                 [ngModel]="costAmount()"
-                (ngModelChange)="costAmount.set($event)"
+                (ngModelChange)="costAmount.set($event); costMissing.set(null)"
             />
         </label>
-        <label class="check">
-            <input
-                type="checkbox"
-                name="fromCash"
-                [checked]="costFromCash()"
-                (change)="costFromCash.set($any($event.target).checked)"
-            />
-            <span>Payé avec l'argent de la caisse</span>
-        </label>
+        <div class="kinds" role="group" aria-label="Payé avec">
+            <button
+                type="button"
+                class="chip"
+                [attr.aria-pressed]="costFromCash()"
+                (click)="costFromCash.set(true); costMissing.set(null)"
+            >
+                Avec l'argent de la caisse
+            </button>
+            <button
+                type="button"
+                class="chip"
+                [attr.aria-pressed]="!costFromCash()"
+                (click)="costFromCash.set(false); costMissing.set(null)"
+            >
+                De ma poche
+            </button>
+        </div>
+        @if (!costFromCash()) {
+            <p class="muted">Compté comme votre argent mis dans le commerce, hors tiroir.</p>
+        }
+        @if (costMissing(); as gap) {
+            <div class="alert alert-warning" role="status">
+                Il manque {{ gap | fcfa }} dans le tiroir. Le reste sera compté comme votre argent
+                mis dans le commerce.
+            </div>
+        }
         @if (costError()) {
             <div class="alert alert-error" role="alert">{{ costError() }}</div>
         }
@@ -268,7 +286,13 @@
                 [disabled]="!canSaveCost()"
                 appNeedsNetwork
             >
-                {{ savingCost() ? "Enregistrement…" : "Ajouter le frais" }}
+                {{
+                    savingCost()
+                        ? "Enregistrement…"
+                        : costMissing()
+                          ? "Payer, le reste de ma poche"
+                          : "Ajouter le frais"
+                }}
             </button>
         </div>
     </form>

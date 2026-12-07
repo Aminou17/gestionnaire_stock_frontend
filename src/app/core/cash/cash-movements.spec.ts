@@ -32,9 +32,9 @@ describe("cash movements", () => {
                 }),
             ),
         ).toBe("Remboursement de la vente #112");
-        expect(getMovementLabel(movement({ type: "DEPOSIT" }))).toBe("Ajout d'argent");
+        expect(getMovementLabel(movement({ type: "DEPOSIT" }))).toBe("Argent mis");
         expect(getMovementLabel(movement({ type: "EXPENSE" }))).toBe("Dépense");
-        expect(getMovementLabel(movement({ type: "WITHDRAWAL" }))).toBe("Retrait");
+        expect(getMovementLabel(movement({ type: "WITHDRAWAL" }))).toBe("Argent pris");
     });
 
     it("should count sales and deposits as money coming in", () => {

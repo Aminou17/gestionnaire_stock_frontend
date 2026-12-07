@@ -79,6 +79,8 @@ describe("Cash", () => {
         today = {} as Partial<CashToday>,
         session = detail(),
         failToday = false,
+        // Le calcul est replié à l'ouverture ; la plupart des tests lisent son détail
+        calc = true,
     } = {}) {
         const fullToday: CashToday = {
             cash: openCash,
@@ -121,6 +123,10 @@ describe("Cash", () => {
         fixture = TestBed.createComponent(Cash);
         el = fixture.nativeElement;
         await fixture.whenStable();
+        if (calc) {
+            fixture.componentInstance.showCalc.set(true);
+            await fixture.whenStable();
+        }
     }
 
     const text = () => el.textContent!.replace(/\s+/g, "");
@@ -244,7 +250,7 @@ describe("Cash", () => {
         await render();
 
         const tiles = [...el.querySelectorAll(".quick-tile strong")].map((t) => t.textContent);
-        expect(tiles).toEqual(["Ajouter", "Dépenser", "Retirer"]);
+        expect(tiles).toEqual(["Mettre de l'argent", "Payer une dépense", "Prendre de l'argent"]);
         // La dépense se saisit sur sa propre page
         expect(el.querySelector(".quick-tile[href='/expenses/new']")).not.toBeNull();
     });
@@ -253,7 +259,7 @@ describe("Cash", () => {
         await render({ isAdmin: false });
 
         const tiles = [...el.querySelectorAll(".quick-tile strong")].map((t) => t.textContent);
-        expect(tiles).toEqual(["Ajouter", "Dépenser", "Retirer"]);
+        expect(tiles).toEqual(["Mettre de l'argent", "Payer une dépense", "Prendre de l'argent"]);
         expect(el.querySelector(".quick-tile[href='/expenses/new']")).toBeNull();
     });
 
@@ -278,7 +284,7 @@ describe("Cash", () => {
         await fixture.whenStable();
 
         expect(dialogs.querySelector("dialog")!.open).toBe(true);
-        expect(dialogs.textContent!.replace(/\s/g, "")).toContain("Attendudansletiroir9500F");
+        expect(dialogs.textContent!.replace(/\s/g, "")).toContain("Ildevraityavoir9500F");
     });
 
     it("should hide the balance and the summary from the manager in blind mode", async () => {
@@ -291,9 +297,9 @@ describe("Cash", () => {
         });
         stubDialogs();
 
-        expect(text()).toContain("Soldemasqué");
+        expect(text()).toContain("Comptezletiroircesoir");
         expect(text()).not.toContain("9500F");
-        expect(text()).not.toContain("Fonds de départ");
+        expect(text()).not.toContain("Audébutdelajournée");
 
         [...el.querySelectorAll("button")]
             .find((b) => b.textContent!.trim() === "Compter la caisse")!
@@ -301,8 +307,29 @@ describe("Cash", () => {
         await fixture.whenStable();
 
         const dialog = el.querySelector("app-count-cash-dialog")!;
-        expect(dialog.textContent).not.toContain("Attendu dans le tiroir");
-        expect(dialog.textContent).toContain("L'écart vous sera montré après l'enregistrement");
+        expect(dialog.textContent).not.toContain("Il devrait y avoir");
+        expect(dialog.textContent).toContain("Vous saurez tout de suite si tout est juste");
+    });
+
+    it("should say how much should be in the drawer, with the calculation folded", async () => {
+        await render({ calc: false });
+
+        expect(text()).toContain("Ildevraityavoirdansletiroir9500F");
+        expect(text()).not.toContain("Ventes4500F");
+        expect(buttons()).toContain("Voir le calcul");
+    });
+
+    it("should never show a negative drawer", async () => {
+        await render({ today: { cash: { ...openCash, balance: -44500 } }, calc: false });
+
+        expect(text()).toContain("Ildevraityavoirdansletiroir0F");
+        expect(text()).not.toContain("44500");
+    });
+
+    it("should not offer to count before the cash register of the day exists", async () => {
+        await render({ today: { cash: null } });
+
+        expect(buttons()).not.toContain("Compter la caisse");
     });
 
     it("should announce the opening amount while no cash register exists", async () => {
@@ -323,10 +350,11 @@ describe("Cash", () => {
         await render({ today: { uncountedSession: uncounted } });
 
         expect(text()).toContain("Caissed'hiernoncomptée");
-        expect(text()).toContain("Attendu12000F");
+        expect(text()).toContain("Ildevraityavoir12000F");
+        // Un seul bouton Compter : celui du rappel, la caisse d'hier d'abord
         expect(buttons()).toContain("Compter");
+        expect(buttons()).not.toContain("Compter la caisse");
         // La caisse du jour reste utilisable
-        expect(buttons()).toContain("Compter la caisse");
         expect(el.querySelector(".quick-tile")).not.toBeNull();
     });
 
@@ -339,7 +367,7 @@ describe("Cash", () => {
 
         const dialog = el.querySelector("app-count-cash-dialog")!;
         expect(dialog.querySelector("dialog")!.open).toBe(true);
-        expect(dialog.textContent!.replace(/\s/g, "")).toContain("Attendudansletiroir12000F");
+        expect(dialog.textContent!.replace(/\s/g, "")).toContain("Ildevraityavoir12000F");
     });
 
     it("should show no reminder once everything is counted", async () => {
@@ -372,8 +400,9 @@ describe("Cash", () => {
         });
 
         expect(text()).toContain("Comptéeà19:00");
-        expect(text()).toContain("Montantcompté9000F");
-        expect(text()).toContain("Écart−500F");
+        expect(text()).toContain("Vousavezcompté9000F");
+        expect(text()).toContain("Ilmanque500F");
+        expect(text()).toContain("Ildevaityavoir9500F");
         expect(text()).toContain("Raison:Erreurdemonnaie");
         expect(buttons()).not.toContain("Compter la caisse");
         expect(buttons()).toContain("Rectifier le comptage");

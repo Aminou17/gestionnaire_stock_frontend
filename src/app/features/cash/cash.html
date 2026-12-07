@@ -1,13 +1,6 @@
 <app-page-header title="Caisse">
     @if (auth.isAdmin()) {
-        <a
-            routerLink="/cash/sessions"
-            class="btn btn-outline btn-sm history"
-            aria-label="Historique des caisses"
-        >
-            <app-icon name="clock" [size]="16" />
-            <span>Historique</span>
-        </a>
+        <a routerLink="/cash/sessions" class="history">Historique</a>
     }
 </app-page-header>
 
@@ -84,28 +77,61 @@
                         </span>
                     </div>
 
-                    @if (cash.balance === null) {
+                    <!-- Une phrase au lieu d'un calcul ; le détail reste derrière « Voir le calcul » -->
+                    @if (isCounted() && session.hasValue()) {
                         <div class="balance">
-                            <small>Solde masqué</small>
-                            <p class="muted note">
-                                Comptage à l'aveugle : comptez le tiroir à la fin de la journée,
-                                l'écart vous sera montré tout de suite.
+                            <small>Vous avez compté</small>
+                            <strong appMoney>{{ session.value().actual_amount | fcfa }}</strong>
+                            <p
+                                class="verdict"
+                                [class.ok]="session.value().difference === 0"
+                                [class.short]="session.value().difference! < 0"
+                                [class.extra]="session.value().difference! > 0"
+                            >
+                                @if (session.value().difference === 0) {
+                                    Tout est juste
+                                } @else if (session.value().difference! < 0) {
+                                    Il manque {{ -session.value().difference! | fcfa }}
+                                } @else {
+                                    Il y a {{ session.value().difference | fcfa }} en trop
+                                }
                             </p>
+                        </div>
+                    } @else if (cash.balance === null) {
+                        <div class="balance">
+                            <strong class="sentence">Comptez le tiroir ce soir</strong>
+                            <p class="note">Vous saurez tout de suite si tout est juste.</p>
                         </div>
                     } @else {
                         <div class="balance">
-                            <small>{{
-                                isOpen() ? "Attendu en caisse" : "Attendu au comptage"
-                            }}</small>
-                            <strong appMoney>{{ cash.balance | fcfa }}</strong>
+                            <small>Il devrait y avoir dans le tiroir</small>
+                            <strong appMoney>{{ drawer() | fcfa }}</strong>
                         </div>
                     }
 
                     @if (session.hasValue()) {
+                        <button
+                            type="button"
+                            class="calc-toggle"
+                            [attr.aria-expanded]="showCalc()"
+                            (click)="showCalc.set(!showCalc())"
+                        >
+                            {{
+                                showCalc()
+                                    ? "Cacher le calcul"
+                                    : cash.balance === null
+                                      ? "Voir le détail"
+                                      : "Voir le calcul"
+                            }}
+                            <app-icon name="chevron-down" [size]="14" [class.up]="showCalc()" />
+                        </button>
+                    }
+
+                    @if (session.hasValue() && showCalc()) {
                         <ul class="lines">
                             @if (cash.openingAmount) {
                                 <li>
-                                    <span class="label">Fonds de départ (reporté d'hier)</span>
+                                    <span class="label">Au début de la journée</span>
                                     <span class="amount"
                                         ><span appMoney>{{ cash.openingAmount | fcfa }}</span></span
                                     >
@@ -138,7 +164,7 @@
                                             [class.active]="picked() === 'deposit'"
                                             (click)="pick('deposit')"
                                         >
-                                            Argent ajouté
+                                            Argent mis
                                             <app-icon name="chevron-down" [size]="14" />
                                         </button>
                                     </span>
@@ -178,7 +204,7 @@
                                             [class.active]="picked() === 'withdrawal'"
                                             (click)="pick('withdrawal')"
                                         >
-                                            Retraits
+                                            Argent pris ou rendu
                                             <app-icon name="chevron-down" [size]="14" />
                                         </button>
                                     </span>
@@ -211,26 +237,12 @@
                             }
                             @if (isCounted()) {
                                 <li>
-                                    <span class="label">Montant compté</span>
+                                    <span class="label">Il devait y avoir</span>
                                     <span class="amount"
                                         ><span appMoney>{{
-                                            session.value().actual_amount | fcfa
+                                            session.value().theoretical_amount | fcfa
                                         }}</span></span
                                     >
-                                </li>
-                                <li>
-                                    <span class="label">Écart</span>
-                                    @if (session.value().difference === 0) {
-                                        <span class="amount">Aucun</span>
-                                    } @else {
-                                        <span
-                                            class="amount"
-                                            [class.in]="session.value().difference! > 0"
-                                            [class.out]="session.value().difference! < 0"
-                                        >
-                                            {{ session.value().difference | fcfa: true }}
-                                        </span>
-                                    }
                                 </li>
                             }
                         </ul>
@@ -243,7 +255,8 @@
                     }
 
                     <div class="actions">
-                        @if (isOpen() && online()) {
+                        <!-- Un seul bouton Compter : s'il reste une caisse passée à compter, c'est le rappel du haut -->
+                        @if (isOpen() && online() && !uncounted()) {
                             <!-- Le soir, le bouton se met en avant au lieu d'ajouter un message -->
                             <button
                                 type="button"
@@ -310,61 +323,42 @@
                             <app-icon name="plus" [size]="18" />
                             Nouvelle vente
                         </a>
-                        @if (online()) {
-                            <button
-                                type="button"
-                                class="btn btn-outline"
-                                (click)="countDialog.open({ expected: expectedOpening() })"
-                            >
-                                Compter la caisse
-                            </button>
-                        }
                     </div>
                 }
             </section>
 
             @if (online()) {
                 <!-- Un mouvement ouvre ou rouvre la caisse du jour tout seul -->
-                <!-- Carreaux colorés : vert l'argent qui entre, rouge et violet celui qui sort -->
+                <!-- Trois verbes, trois carreaux sobres -->
                 <section class="quick" aria-label="Mouvements de caisse">
                     <button
                         type="button"
                         class="quick-tile"
-                        data-tone="success"
                         (click)="movementDialog.open('DEPOSIT')"
                     >
                         <span class="quick-icon"><app-icon name="arrow-down" [size]="18" /></span>
                         <span class="quick-text">
-                            <strong>Ajouter</strong>
-                            <small>Monnaie, apport</small>
+                            <strong>Mettre de l'argent</strong>
                         </span>
                     </button>
 
                     <!-- L'admin garde la page complète (reçu en photo), le gérant passe par la fenêtre -->
                     @if (auth.isAdmin()) {
-                        <a
-                            routerLink="/expenses/new"
-                            [state]="backState"
-                            class="quick-tile"
-                            data-tone="danger"
-                        >
+                        <a routerLink="/expenses/new" [state]="backState" class="quick-tile">
                             <span class="quick-icon"><app-icon name="receipt" [size]="18" /></span>
                             <span class="quick-text">
-                                <strong>Dépenser</strong>
-                                <small>Payer un achat</small>
+                                <strong>Payer une dépense</strong>
                             </span>
                         </a>
                     } @else {
                         <button
                             type="button"
                             class="quick-tile"
-                            data-tone="danger"
                             (click)="movementDialog.open('EXPENSE')"
                         >
                             <span class="quick-icon"><app-icon name="receipt" [size]="18" /></span>
                             <span class="quick-text">
-                                <strong>Dépenser</strong>
-                                <small>Payer un achat</small>
+                                <strong>Payer une dépense</strong>
                             </span>
                         </button>
                     }
@@ -372,15 +366,13 @@
                     <button
                         type="button"
                         class="quick-tile"
-                        data-tone="violet"
                         (click)="movementDialog.open('WITHDRAWAL')"
                     >
                         <span class="quick-icon"
                             ><app-icon name="arrow-up-right" [size]="18"
                         /></span>
                         <span class="quick-text">
-                            <strong>Retirer</strong>
-                            <small>Banque, coffre</small>
+                            <strong>Prendre de l'argent</strong>
                         </span>
                     </button>
                 </section>

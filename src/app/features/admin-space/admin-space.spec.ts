@@ -93,6 +93,37 @@ describe("AdminSpace", () => {
         expect(el.querySelectorAll("input[type=date]").length).toBe(0);
     });
 
+    it("should tell in words the money the owner put in and took out", async () => {
+        await render(
+            of(
+                balance({
+                    owner: {
+                        period: { put: 75000, taken: 30000 },
+                        allTime: { put: 90000, taken: 30000 },
+                    },
+                }),
+            ),
+        );
+        const words = text().replace(/\s/g, "");
+
+        expect(words).toContain("Vousavezmis75000Fdevotrepocheetvousavezpris30000Fpourvous.");
+        expect(words).toContain("Depuisledébut:mis90000F,pris30000F.");
+    });
+
+    it("should not say 0 F was taken when nothing was taken", async () => {
+        await render(
+            of(
+                balance({
+                    owner: { period: { put: 3000, taken: 0 }, allTime: { put: 3000, taken: 0 } },
+                }),
+            ),
+        );
+        const words = text().replace(/\s/g, "");
+
+        expect(words).toContain("Vousavezmis3000Fdevotrepoche.");
+        expect(words).not.toContain("pris0F");
+    });
+
     it("should flag stock losses when there are some", async () => {
         await render(of(balance({ losses: { count: 1, units: 2, value: 1200 } })));
 

@@ -26,12 +26,13 @@ export const getMovementLabel = (movement: CashMovement) => {
     if (isExpenseCancellation(movement)) return "Dépense annulée";
     if (movement.type === "SALE") return `Vente #${movement.sale_number}`;
     if (isRefund(movement)) return `Remboursement de la vente #${movement.sale_number}`;
+    if (movement.reference_type === "purchase_cost") return "Frais de commande";
     const base =
         movement.type === "DEPOSIT"
-            ? "Ajout d'argent"
+            ? "Argent mis"
             : movement.type === "EXPENSE"
               ? "Dépense"
-              : "Retrait";
+              : "Argent pris";
     const reason = getReasonLabel(movement.type, movement.reason_category);
     // Le motif Autre n'apprend rien : la précision écrite suffit
     return reason && movement.reason_category !== "OTHER" ? `${base} · ${reason}` : base;

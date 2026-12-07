@@ -65,14 +65,14 @@ describe("CashMovementDialog", () => {
     it("should show the title and the reasons of the chosen movement", async () => {
         fixture.componentInstance.open("EXPENSE");
         await fixture.whenStable();
-        expect(el.querySelector("h2")?.textContent).toBe("Enregistrer une dépense");
+        expect(el.querySelector("h2")?.textContent).toBe("Payer une dépense");
         expect(options()).toContain("Transport");
-        expect(options()).not.toContain("Dépôt à la banque");
+        expect(options()).not.toContain("Déposé à la banque");
 
         fixture.componentInstance.open("WITHDRAWAL");
         await fixture.whenStable();
-        expect(el.querySelector("h2")?.textContent).toBe("Retirer de l'argent");
-        expect(options()).toContain("Dépôt à la banque");
+        expect(el.querySelector("h2")?.textContent).toBe("Prendre de l'argent");
+        expect(options()).toContain("Déposé à la banque");
     });
 
     it("should save the movement with its reason, then close and notify", async () => {
@@ -98,14 +98,70 @@ describe("CashMovementDialog", () => {
         expect(saved).toHaveBeenCalled();
     });
 
-    it("should always require the detail, even with a reason from the list", async () => {
+    it("should not require the detail when a reason is chosen, except Autre", async () => {
         fixture.componentInstance.open("DEPOSIT");
         await typeAmount("1000");
-        await chooseReason("CHANGE");
+        await chooseReason("OTHER");
         await clickSubmit();
 
         httpMock.expectNone("/api/cash_movements");
         expect(el.textContent).toContain("Précisez la raison du mouvement.");
+
+        await chooseReason("CHANGE");
+        await clickSubmit();
+
+        const req = httpMock.expectOne("/api/cash_movements");
+        expect(req.request.body).toEqual({
+            type: "DEPOSIT",
+            amount: 1000,
+            category: "CHANGE",
+            reason: "",
+        });
+        req.flush({ id: 1 });
+    });
+
+    it("should offer to pay the rest of an expense from the owner's pocket", async () => {
+        fixture.componentInstance.open("EXPENSE");
+        await typeAmount("15000");
+        await chooseReason("FOOD");
+        await clickSubmit();
+
+        httpMock
+            .expectOne("/api/cash_movements")
+            .flush(
+                { message: "x", code: "CASH_SHORT", missing: 5000 },
+                { status: 409, statusText: "Conflict" },
+            );
+        await fixture.whenStable();
+
+        expect(el.textContent!.replace(/\s/g, "")).toContain("Ilmanque5000F");
+        const accept = [...el.querySelectorAll("button")].find((b) =>
+            b.textContent!.includes("le reste"),
+        )!;
+        accept.click();
+        await fixture.whenStable();
+
+        const req = httpMock.expectOne("/api/cash_movements");
+        expect(req.request.body.coverShortfall).toBe(true);
+        req.flush({ id: 1 });
+    });
+
+    it("should refuse a withdrawal larger than the drawer", async () => {
+        fixture.componentInstance.open("WITHDRAWAL");
+        await typeAmount("15000");
+        await clickSubmit();
+
+        httpMock
+            .expectOne("/api/cash_movements")
+            .flush(
+                { message: "x", code: "CASH_SHORT", missing: 5000 },
+                { status: 409, statusText: "Conflict" },
+            );
+        await fixture.whenStable();
+
+        expect(el.querySelector('[role="alert"]')!.textContent!.replace(/\s/g, "")).toContain(
+            "Iln'yaque10000Fdansletiroir",
+        );
     });
 
     it("should let the reason from the list be left out", async () => {

@@ -255,3 +255,18 @@ app-page-header {
 .figure.total dt {
     font-weight: var(--fw-semibold);
 }
+
+.owner-text {
+    margin: 0;
+    line-height: 1.6;
+}
+
+.owner-text strong {
+    font-weight: var(--fw-semibold);
+    font-variant-numeric: tabular-nums;
+}
+
+.owner-hint {
+    margin: 0;
+    font-size: var(--fs-small);
+}

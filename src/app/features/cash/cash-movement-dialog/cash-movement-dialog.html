@@ -19,6 +19,7 @@
                 appAmountInput
                 placeholder="0 F"
                 formControlName="amount"
+                (input)="clearShortfall()"
                 (focus)="$any($event.target).select()"
                 [attr.aria-invalid]="form.controls.amount.touched && form.controls.amount.invalid"
                 [class.invalid]="form.controls.amount.touched && form.controls.amount.invalid"
@@ -31,9 +32,9 @@
         </label>
 
         <label class="field">
-            <span>Motif (facultatif)</span>
+            <span>Pour quoi ?</span>
             <select class="input" formControlName="category">
-                <option value="">Aucun motif</option>
+                <option value="">Choisir (facultatif)</option>
                 @for (reason of reasons(); track reason.value) {
                     <option [value]="reason.value">{{ reason.label }}</option>
                 }
@@ -56,14 +57,50 @@
             }
         </label>
 
-        <div class="actions">
-            <button type="button" class="btn btn-outline" (click)="close()">Annuler</button>
-            <button type="submit" class="btn btn-primary" [disabled]="saving()">
-                @if (saving()) {
-                    <span class="spinner"></span>
+        @if (shortfall(); as short) {
+            <!-- Le tiroir ne suffit pas : le reste est-il sorti de la poche du propriétaire ? -->
+            <div class="alert alert-warning" role="alert">
+                @if (short.missing !== null) {
+                    Il manque {{ short.missing | fcfa }} dans le tiroir pour payer cette dépense.
+                } @else {
+                    Il n'y a pas assez d'argent dans le tiroir pour payer cette dépense.
                 }
-                {{ texts().button }}
-            </button>
-        </div>
+                @if (isOwner()) {
+                    Si vous avez payé le reste avec votre propre argent, il sera compté comme votre
+                    argent mis dans le commerce.
+                } @else {
+                    Si le propriétaire a payé le reste, il sera compté comme son argent mis dans le
+                    commerce.
+                }
+            </div>
+            <div class="actions">
+                <button type="button" class="btn btn-outline" (click)="close()">Annuler</button>
+                <button
+                    type="button"
+                    class="btn btn-primary"
+                    [disabled]="saving()"
+                    (click)="submit(true)"
+                >
+                    @if (saving()) {
+                        <span class="spinner"></span>
+                    }
+                    {{
+                        isOwner()
+                            ? "Oui, le reste vient de ma poche"
+                            : "Oui, le propriétaire a payé le reste"
+                    }}
+                </button>
+            </div>
+        } @else {
+            <div class="actions">
+                <button type="button" class="btn btn-outline" (click)="close()">Annuler</button>
+                <button type="submit" class="btn btn-primary" [disabled]="saving()">
+                    @if (saving()) {
+                        <span class="spinner"></span>
+                    }
+                    {{ texts().button }}
+                </button>
+            </div>
+        }
     </form>
 </dialog>

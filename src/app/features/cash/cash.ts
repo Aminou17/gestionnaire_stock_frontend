@@ -67,6 +67,10 @@ export class Cash {
         this.today.hasValue() ? this.today.value().expectedOpening : null,
     );
     isOpen = computed(() => this.cash()?.status === "OPEN");
+    // Un tiroir ne contient jamais moins que rien
+    drawer = computed(() => Math.max(0, this.cash()?.balance ?? 0));
+    // Le détail du calcul reste caché : la phrase du haut suffit
+    showCalc = signal(false);
     isCounted = computed(() => this.cash()?.status === "CLOSED");
 
     // Le soir, on rappelle de compter le tiroir pour ne pas oublier

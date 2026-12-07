@@ -125,6 +125,52 @@
         </div>
     </section>
 
+    <!-- Votre argent : ce que le propriétaire a mis de sa poche et pris pour lui, dit en phrases -->
+    @if (data()?.owner; as owner) {
+        <section class="card block" aria-labelledby="owner-title">
+            <h2 id="owner-title">
+                Votre argent
+                <span class="note">({{ periodName() }})</span>
+            </h2>
+            @if (owner.period.put === 0 && owner.period.taken === 0) {
+                <p class="owner-text">
+                    Vous n'avez rien mis de votre poche ni rien pris pour vous.
+                </p>
+            } @else if (owner.period.taken === 0) {
+                <p class="owner-text">
+                    Vous avez mis <strong appMoney>{{ owner.period.put | fcfa }}</strong> de votre
+                    poche.
+                </p>
+            } @else if (owner.period.put === 0) {
+                <p class="owner-text">
+                    Vous avez pris <strong appMoney>{{ owner.period.taken | fcfa }}</strong> pour
+                    vous.
+                </p>
+            } @else {
+                <p class="owner-text">
+                    Vous avez mis <strong appMoney>{{ owner.period.put | fcfa }}</strong> de votre
+                    poche et vous avez pris
+                    <strong appMoney>{{ owner.period.taken | fcfa }}</strong> pour vous.
+                </p>
+            }
+            @if (period() !== "all" && (owner.allTime.put > 0 || owner.allTime.taken > 0)) {
+                <p class="owner-text muted">
+                    Depuis le début :
+                    @if (owner.allTime.put > 0) {
+                        mis {{ owner.allTime.put | fcfa }}{{ owner.allTime.taken > 0 ? "," : "." }}
+                    }
+                    @if (owner.allTime.taken > 0) {
+                        pris {{ owner.allTime.taken | fcfa }}.
+                    }
+                </p>
+            }
+            <p class="owner-hint muted">
+                Cet argent ne compte ni dans les ventes ni dans les dépenses : il ne change pas le
+                bénéfice.
+            </p>
+        </section>
+    }
+
     <section class="card block" aria-labelledby="stock-title">
         <h2 id="stock-title">
             {{ stockLabel() }}

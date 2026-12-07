@@ -69,7 +69,7 @@ describe("PurchaseOrderPage costs", () => {
         await render(true);
         button("Ajouter un frais")!.click();
         await fixture.whenStable();
-        expect(el.querySelector<HTMLInputElement>("input[type=checkbox]")!.checked).toBe(true);
+        expect(button("Avec l'argent de la caisse")!.getAttribute("aria-pressed")).toBe("true");
 
         button("Douane")!.click();
         const amount = el.querySelector<HTMLInputElement>("input[appAmountInput]")!;
@@ -82,6 +82,24 @@ describe("PurchaseOrderPage costs", () => {
             kind: "CUSTOMS",
             amount: 12500,
             paidFromCash: true,
+        });
+    });
+
+    it("should record a cost paid from the owner's pocket, outside the drawer", async () => {
+        await render(true);
+        button("Ajouter un frais")!.click();
+        await fixture.whenStable();
+        button("De ma poche")!.click();
+        const amount = el.querySelector<HTMLInputElement>("input[appAmountInput]")!;
+        amount.value = "5000";
+        amount.dispatchEvent(new Event("input"));
+        await fixture.whenStable();
+        el.querySelector<HTMLFormElement>("form")!.dispatchEvent(new Event("submit"));
+
+        expect(addCost).toHaveBeenCalledWith(3, {
+            kind: "TRANSPORT",
+            amount: 5000,
+            paidFromCash: false,
         });
     });
 

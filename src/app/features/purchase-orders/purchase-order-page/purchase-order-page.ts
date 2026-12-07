@@ -78,6 +78,8 @@ export class PurchaseOrderPage {
     costKind = signal<PurchaseCostKind>("TRANSPORT");
     costAmount = signal<number | null>(null);
     costFromCash = signal(true);
+    // Le tiroir ne suffit pas : ce qui manque, en attente d'accord pour le payer de sa poche
+    costMissing = signal<number | null>(null);
     savingCost = signal(false);
     costError = signal<string | null>(null);
 
@@ -125,6 +127,7 @@ export class PurchaseOrderPage {
         this.costKind.set("TRANSPORT");
         this.costAmount.set(null);
         this.costFromCash.set(true);
+        this.costMissing.set(null);
         this.costError.set(null);
         this.costDialog()?.nativeElement.showModal();
     }
@@ -140,7 +143,14 @@ export class PurchaseOrderPage {
         this.savingCost.set(true);
         this.costError.set(null);
         this.orderService
-            .addCost(id, { kind: this.costKind(), amount, paidFromCash: this.costFromCash() })
+            .addCost(id, {
+                kind: this.costKind(),
+                amount,
+                paidFromCash: this.costFromCash(),
+                ...(this.costFromCash() && this.costMissing() !== null
+                    ? { coverShortfall: true }
+                    : {}),
+            })
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe({
                 next: () => {
@@ -151,6 +161,10 @@ export class PurchaseOrderPage {
                 },
                 error: (err: HttpErrorResponse) => {
                     this.savingCost.set(false);
+                    if (err.status === 409 && err.error?.code === "CASH_SHORT") {
+                        this.costMissing.set(Number(err.error.missing) || amount);
+                        return;
+                    }
                     this.costError.set(
                         err.error?.message ?? "Impossible d'ajouter le frais. Réessayez.",
                     );

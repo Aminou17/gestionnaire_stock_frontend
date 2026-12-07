@@ -1,10 +1,18 @@
 import { ManualMovementType } from "./cash.model";
 
 // Même liste que REASON_CATEGORIES côté backend (cashMovement.service.js)
-export const CASH_REASONS: Record<ManualMovementType, { value: string; label: string }[]> = {
+// label : dans les listes et pour l'employé ; mine : la même chose dite par le propriétaire lui-même
+export const CASH_REASONS: Record<
+    ManualMovementType,
+    { value: string; label: string; mine?: string }[]
+> = {
     DEPOSIT: [
-        { value: "CHANGE", label: "Monnaie pour la caisse" },
-        { value: "OWNER_CONTRIBUTION", label: "Apport de l'administrateur" },
+        { value: "CHANGE", label: "Monnaie pour rendre" },
+        {
+            value: "OWNER_CONTRIBUTION",
+            label: "Argent du propriétaire",
+            mine: "Mon argent, je l'ajoute au commerce",
+        },
         { value: "OTHER", label: "Autre" },
     ],
     EXPENSE: [
@@ -17,9 +25,13 @@ export const CASH_REASONS: Record<ManualMovementType, { value: string; label: st
         { value: "OTHER", label: "Autre" },
     ],
     WITHDRAWAL: [
-        { value: "BANK_DEPOSIT", label: "Dépôt à la banque" },
-        { value: "SAFE", label: "Mise au coffre" },
-        { value: "OWNER_WITHDRAWAL", label: "Retrait de l'administrateur" },
+        { value: "BANK_DEPOSIT", label: "Déposé à la banque", mine: "Je le dépose à la banque" },
+        { value: "SAFE", label: "Mis au coffre", mine: "Je le mets au coffre" },
+        {
+            value: "OWNER_WITHDRAWAL",
+            label: "Pris par le propriétaire",
+            mine: "Je le prends pour moi",
+        },
         { value: "OTHER", label: "Autre" },
     ],
 };

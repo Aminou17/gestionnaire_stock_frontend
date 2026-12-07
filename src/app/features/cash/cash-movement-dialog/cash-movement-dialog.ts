@@ -1,11 +1,14 @@
 import { HttpErrorResponse } from "@angular/common/http";
 import { Component, ElementRef, computed, inject, output, signal, viewChild } from "@angular/core";
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from "@angular/forms";
+import { toSignal } from "@angular/core/rxjs-interop";
 
 import { ManualMovementType } from "../../../core/cash/cash.model";
 import { CASH_REASONS } from "../../../core/cash/cash-reasons";
 import { CashMovementService } from "../../../core/cash/cash-movement.service";
 import { ToastService } from "../../../shared/toast/toast.service";
+import { AuthService } from "../../../core/auth/auth.service";
+import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
 import { AmountInput } from "../../../shared/amount-input/amount-input";
 
 const TEXTS: Record<
@@ -13,28 +16,28 @@ const TEXTS: Record<
     { title: string; hint: string; button: string; example: string }
 > = {
     DEPOSIT: {
-        title: "Ajouter de l'argent",
-        hint: "Argent mis dans le tiroir en plus des ventes, par exemple de la monnaie.",
-        button: "Ajouter",
+        title: "Mettre de l'argent",
+        hint: "Argent mis dans le tiroir en plus des ventes.",
+        button: "Mettre l'argent",
         example: "Ex : monnaie pour la journée",
     },
     EXPENSE: {
-        title: "Enregistrer une dépense",
-        hint: "Argent pris dans le tiroir pour payer quelque chose pour la boutique.",
-        button: "Enregistrer la dépense",
+        title: "Payer une dépense",
+        hint: "Argent pris dans le tiroir pour payer quelque chose pour le commerce.",
+        button: "Payer",
         example: "Ex : taxi pour la livraison",
     },
     WITHDRAWAL: {
-        title: "Retirer de l'argent",
-        hint: "Argent sorti du tiroir sans dépense, par exemple pour le mettre en sécurité.",
-        button: "Retirer",
-        example: "Ex : dépôt à la banque",
+        title: "Prendre de l'argent",
+        hint: "Argent sorti du tiroir sans rien payer.",
+        button: "Prendre l'argent",
+        example: "Ex : versement du soir",
     },
 };
 
 @Component({
     selector: "app-cash-movement-dialog",
-    imports: [ReactiveFormsModule, AmountInput],
+    imports: [ReactiveFormsModule, AmountInput, FcfaPipe],
     templateUrl: "./cash-movement-dialog.html",
     styleUrl: "../../../shared/dialog/dialog.css",
 })
@@ -42,6 +45,8 @@ export class CashMovementDialog {
     private toast = inject(ToastService);
     private movements = inject(CashMovementService);
     private fb = inject(NonNullableFormBuilder);
+    private auth = inject(AuthService);
+    protected isOwner = this.auth.isAdmin;
 
     private dialog = viewChild.required<ElementRef<HTMLDialogElement>>("dialog");
 
@@ -58,13 +63,23 @@ export class CashMovementDialog {
     error = signal<string | null>(null);
 
     texts = computed(() => TEXTS[this.type()]);
-    reasons = computed(() => CASH_REASONS[this.type()]);
+    // Le propriétaire lit les motifs à la première personne (« Je le prends pour moi »)
+    reasons = computed(() =>
+        CASH_REASONS[this.type()].map((reason) => ({
+            value: reason.value,
+            label: this.auth.isAdmin() && reason.mine ? reason.mine : reason.label,
+        })),
+    );
+
+    // Dépense plus grande que le tiroir : ce qui manque (null en comptage à l'aveugle), en attente d'accord
+    shortfall = signal<{ missing: number | null } | null>(null);
 
     open(type: ManualMovementType) {
         this.type.set(type);
         this.saving.set(false);
         this.form.reset();
         this.error.set(null);
+        this.shortfall.set(null);
         this.dialog().nativeElement.showModal();
         this.dialog().nativeElement.querySelector("input")?.select();
     }
@@ -87,14 +102,19 @@ export class CashMovementDialog {
     }
 
     // Seul l'ajout d'argent exige une précision
-    reasonRequired = computed(() => this.type() === "DEPOSIT");
+    // Un ajout d'argent sans motif (ou « Autre ») demande une précision
+    private category = toSignal(this.form.controls.category.valueChanges, { initialValue: "" });
+    reasonRequired = computed(
+        () => this.type() === "DEPOSIT" && (!this.category() || this.category() === "OTHER"),
+    );
 
     reasonMissing() {
         const control = this.form.controls.reason;
         return this.reasonRequired() && control.touched && !control.value.trim();
     }
 
-    submit() {
+    // coverShortfall : le propriétaire a accepté que le reste vienne de sa poche
+    submit(coverShortfall = false) {
         const { amount, category, reason } = this.form.getRawValue();
 
         if (this.form.invalid || amount === null || (this.reasonRequired() && !reason.trim())) {
@@ -105,17 +125,45 @@ export class CashMovementDialog {
         this.saving.set(true);
         this.error.set(null);
 
-        this.movements.create(this.type(), amount, category, reason.trim()).subscribe({
-            next: () => {
-                this.saving.set(false);
-                this.close();
-                this.saved.emit();
-                this.toast.show("Mouvement enregistré");
-            },
-            error: (err: HttpErrorResponse) => {
-                this.saving.set(false);
-                this.error.set(err.error?.message ?? "Impossible d'enregistrer le mouvement.");
-            },
-        });
+        this.movements
+            .create(this.type(), amount, category, reason.trim(), null, coverShortfall)
+            .subscribe({
+                next: () => {
+                    this.saving.set(false);
+                    this.shortfall.set(null);
+                    this.close();
+                    this.saved.emit();
+                    this.toast.show("C'est enregistré");
+                },
+                error: (err: HttpErrorResponse) => {
+                    this.saving.set(false);
+
+                    // Pas assez dans le tiroir : une dépense peut se payer en partie de sa poche
+                    if (err.status === 409 && err.error?.code === "CASH_SHORT") {
+                        const missing = Number.isInteger(err.error.missing)
+                            ? err.error.missing
+                            : null;
+                        if (this.type() === "EXPENSE") {
+                            this.shortfall.set({ missing });
+                            return;
+                        }
+                        this.error.set(
+                            missing === null
+                                ? "Il n'y a pas assez d'argent dans le tiroir."
+                                : `Il n'y a que ${this.fcfa.transform(amount - missing)} dans le tiroir.`,
+                        );
+                        return;
+                    }
+
+                    this.error.set(err.error?.message ?? "Impossible d'enregistrer.");
+                },
+            });
     }
+
+    // Montant changé après le refus : la question ne vaut plus
+    clearShortfall() {
+        this.shortfall.set(null);
+    }
+
+    private fcfa = new FcfaPipe();
 }

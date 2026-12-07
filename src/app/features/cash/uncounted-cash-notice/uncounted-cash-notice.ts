@@ -35,7 +35,8 @@ export class UncountedCashNotice {
         const session = this.session();
         const parts: string[] = [];
 
-        if (session.balance !== null) parts.push(`Attendu ${this.fcfa.transform(session.balance)}`);
+        if (session.balance !== null)
+            parts.push(`Il devrait y avoir ${this.fcfa.transform(Math.max(0, session.balance))}`);
         if (session.count > 1)
             parts.push(`${session.count - 1} autre${session.count > 2 ? "s" : ""}`);
 

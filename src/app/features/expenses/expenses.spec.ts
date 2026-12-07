@@ -243,7 +243,7 @@ describe("NewExpense", () => {
         component().submit();
         await fixture.whenStable();
 
-        expect(create).toHaveBeenCalledWith("EXPENSE", 2500, "TRANSPORT", "Taxi", null);
+        expect(create).toHaveBeenCalledWith("EXPENSE", 2500, "TRANSPORT", "Taxi", null, false);
         expect(navigate).toHaveBeenCalled();
     });
 
@@ -255,7 +255,7 @@ describe("NewExpense", () => {
         component().submit();
         await fixture.whenStable();
 
-        expect(create).toHaveBeenCalledWith("EXPENSE", 1000, "FOOD", "", null);
+        expect(create).toHaveBeenCalledWith("EXPENSE", 1000, "FOOD", "", null, false);
     });
 
     it("should show the form even when no cash register exists yet", async () => {
@@ -293,7 +293,23 @@ describe("NewExpense", () => {
             "FOOD",
             "",
             "data:image/jpeg;base64,AAAA",
+            false,
         );
+    });
+
+    it("should never show a negative drawer and say the rest comes from the owner's pocket", async () => {
+        await render();
+        vi.spyOn(TestBed.inject(Router), "navigateByUrl").mockResolvedValue(true);
+        component().onAmount("15000");
+        component().category.set("FOOD");
+        await fixture.whenStable();
+        const text = (fixture.nativeElement as HTMLElement).textContent!.replace(/\s/g, "");
+
+        expect(text).not.toContain("−5000");
+        expect(text).toContain("Ilmanque5000F");
+
+        component().submit();
+        expect(create).toHaveBeenCalledWith("EXPENSE", 15000, "FOOD", "", null, true);
     });
 
     it("should show the message of the server", async () => {

@@ -23,6 +23,8 @@ export class CashMovementService {
         category: string,
         reason: string,
         receipt: string | null = null,
+        // Dépense plus grande que le tiroir : le reste vient de la poche du propriétaire
+        coverShortfall = false,
     ) {
         return this.http.post(`${API_URL}/cash_movements`, {
             type,
@@ -30,6 +32,7 @@ export class CashMovementService {
             reason,
             ...(category ? { category } : {}),
             ...(receipt ? { receipt } : {}),
+            ...(coverShortfall ? { coverShortfall: true } : {}),
         });
     }
 

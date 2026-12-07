@@ -110,15 +110,20 @@
                 <dl class="summary-lines">
                     <div>
                         <dt>Dans le tiroir</dt>
-                        <dd>{{ cash()!.balance | fcfa }}</dd>
+                        <dd>{{ drawerNow() | fcfa }}</dd>
                     </div>
                     <div>
                         <dt>Après la dépense</dt>
-                        <dd [class.out]="(balanceAfter() ?? 0) < 0">
-                            {{ balanceAfter() ?? cash()!.balance | fcfa }}
-                        </dd>
+                        <dd>{{ drawerAfter() | fcfa }}</dd>
                     </div>
                 </dl>
+            }
+
+            @if (missing(); as gap) {
+                <div class="alert alert-warning" role="status">
+                    Il manque {{ gap | fcfa }} dans le tiroir. Le reste sera compté comme votre
+                    argent mis dans le commerce.
+                </div>
             }
 
             @if (error()) {
@@ -134,7 +139,7 @@
                     @if (saving()) {
                         <span class="spinner"></span>
                     }
-                    Enregistrer la dépense
+                    {{ missing() ? "Payer, le reste de ma poche" : "Enregistrer la dépense" }}
                 </button>
                 <a [appBackLink]="back.link" class="btn btn-outline btn-block cancel">Annuler</a>
             </div>

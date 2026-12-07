@@ -36,7 +36,7 @@ describe("UncountedCashNotice", () => {
         await fixture.whenStable();
 
         expect(text()).toContain("Caisse d'hier non comptée");
-        expect(text().replace(/\s/g, "")).toContain("Attendu12000F");
+        expect(text().replace(/\s/g, "")).toContain("Ildevraityavoir12000F");
     });
 
     it("should give the date of an older cash register", async () => {

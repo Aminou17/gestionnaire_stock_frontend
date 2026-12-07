@@ -60,6 +60,8 @@ export interface NewPurchaseCost {
     kind: PurchaseCostKind;
     amount: number;
     paidFromCash: boolean;
+    // Payé par la caisse mais le tiroir ne suffit pas : le reste vient de la poche du propriétaire
+    coverShortfall?: boolean;
 }
 
 export interface PurchaseReception {
