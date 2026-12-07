@@ -2,7 +2,7 @@ import { HttpErrorResponse } from "@angular/common/http";
 import { Component, ElementRef, computed, inject, signal, viewChild } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
 import { FormsModule } from "@angular/forms";
-import { ActivatedRoute, RouterLink } from "@angular/router";
+import { ActivatedRoute, Router, RouterLink } from "@angular/router";
 
 import { getBackLink } from "../../../../core/back-link";
 import { PageHeader } from "../../../../layout/page-header/page-header";
@@ -70,10 +70,12 @@ export class ReferrerPage {
     protected back = getBackLink("/owner/referrers", "Retour aux démarcheurs");
     private referral = inject(ReferralAdminService);
     private toast = inject(ToastService);
+    private router = inject(Router);
     private id = Number(inject(ActivatedRoute).snapshot.paramMap.get("id"));
 
     private payoutDialog = viewChild.required(PayoutDialog);
     private rateDialog = viewChild.required<ElementRef<HTMLDialogElement>>("rateDialog");
+    private purgeDialog = viewChild.required<ElementRef<HTMLDialogElement>>("purgeDialog");
     private suspendDialog = viewChild.required<ElementRef<HTMLDialogElement>>("suspendDialog");
 
     detail = rxResource({ stream: () => this.referral.getReferrer(this.id) });
@@ -134,6 +136,7 @@ export class ReferrerPage {
             r.status === "SUSPENDED"
                 ? { id: "reactivate", label: "Réactiver", icon: "undo", separated: true }
                 : { id: "suspend", label: "Suspendre", icon: "ban", danger: true, separated: true },
+            { id: "purge", label: "Effacer définitivement", icon: "trash", danger: true },
         ];
     });
 
@@ -142,6 +145,7 @@ export class ReferrerPage {
         else if (action === "rate") this.openRate();
         else if (action === "suspend") this.openSuspend();
         else if (action === "reactivate") this.reactivate();
+        else if (action === "purge") this.askPurge();
     }
 
     async copy(what: "code" | "link") {
@@ -245,6 +249,43 @@ export class ReferrerPage {
             error: (err: HttpErrorResponse) => {
                 this.busy.set(false);
                 this.suspendError.set(err.error?.message ?? "Impossible de suspendre.");
+            },
+        });
+    }
+
+    // --- effacement définitif : trois confirmations, chacune avec un bouton différent
+
+    purgeStep = signal(1);
+
+    askPurge() {
+        this.error.set(null);
+        this.purgeStep.set(1);
+        this.purgeDialog().nativeElement.showModal();
+    }
+
+    closePurge() {
+        if (this.busy()) return;
+        this.purgeDialog().nativeElement.close();
+    }
+
+    confirmPurge() {
+        if (this.purgeStep() < 3) {
+            this.purgeStep.update((step) => step + 1);
+            return;
+        }
+
+        this.busy.set(true);
+
+        this.referral.purgeReferrer(this.id).subscribe({
+            next: () => {
+                this.busy.set(false);
+                this.purgeDialog().nativeElement.close();
+                this.toast.show("Démarcheur effacé définitivement");
+                this.router.navigate(["/owner/referrers"]);
+            },
+            error: (err: HttpErrorResponse) => {
+                this.fail(err, "Impossible d'effacer le démarcheur.");
+                this.purgeDialog().nativeElement.close();
             },
         });
     }

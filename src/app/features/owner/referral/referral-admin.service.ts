@@ -29,6 +29,10 @@ export class ReferralAdminService {
         return this.http.get<ReferrerRow[]>(`${API_URL}/platform/referrers`);
     }
 
+    purgeReferrer(id: number) {
+        return this.http.delete<void>(`${API_URL}/platform/referrers/${id}`);
+    }
+
     getReferrer(id: number) {
         return this.http.get<ReferrerDetail>(`${API_URL}/platform/referrers/${id}`);
     }

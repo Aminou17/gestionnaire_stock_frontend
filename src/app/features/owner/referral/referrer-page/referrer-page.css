@@ -360,3 +360,26 @@ h2 {
 .nowrap {
     white-space: nowrap;
 }
+
+/* Effacement définitif : l'étape en cours et les données libérées */
+.purge-step {
+    font-size: var(--fs-small);
+}
+
+.purge-list {
+    display: grid;
+    gap: 4px;
+    margin: -8px 0 0;
+    padding-left: 18px;
+    overflow-wrap: anywhere;
+}
+
+.danger-text {
+    color: var(--danger);
+}
+
+@media (max-width: 767px) {
+    .purge-form .actions .btn {
+        flex: 1 1 100%;
+    }
+}

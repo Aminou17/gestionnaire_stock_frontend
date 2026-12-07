@@ -494,4 +494,71 @@
     </form>
 </dialog>
 
+<dialog #purgeDialog aria-labelledby="purge-title" (cancel)="$event.preventDefault(); closePurge()">
+    @if (detail.hasValue()) {
+        @let r = detail.value().referrer;
+        <form class="purge-form" (submit)="$event.preventDefault(); confirmPurge()">
+            <span class="purge-step muted">Confirmation {{ purgeStep() }} sur 3</span>
+
+            @switch (purgeStep()) {
+                @case (1) {
+                    <h2 id="purge-title">Effacer {{ fullName(r) }} définitivement ?</h2>
+                    <p class="muted">
+                        Le démarcheur, ses gains et ses retraits sont effacés tout de suite. Les
+                        boutiques qu'il a amenées restent, sans démarcheur. Son e-mail et son code
+                        redeviennent libres.
+                    </p>
+                    <div class="actions">
+                        <button type="button" class="btn btn-outline" (click)="closePurge()">
+                            Annuler
+                        </button>
+                        <button type="submit" class="btn btn-outline danger-text">Continuer</button>
+                    </div>
+                }
+                @case (2) {
+                    <h2 id="purge-title">Ces données seront libérées</h2>
+                    <ul class="purge-list">
+                        <li>{{ r.email }}</li>
+                        @if (r.phone) {
+                            <li>{{ r.phone }}</li>
+                        }
+                        <li>Code {{ r.code }}</li>
+                    </ul>
+                    <div class="actions">
+                        <button type="submit" class="btn btn-outline danger-text">
+                            Oui, c'est lui
+                        </button>
+                        <button type="button" class="btn btn-primary" (click)="closePurge()">
+                            Non, le garder
+                        </button>
+                    </div>
+                }
+                @default {
+                    <h2 id="purge-title">Dernière confirmation</h2>
+                    <p class="muted">
+                        Rien ne pourra être récupéré, ni restauré. Effacer {{ fullName(r) }}
+                        maintenant ?
+                    </p>
+                    <div class="actions">
+                        <button
+                            type="button"
+                            class="btn btn-outline"
+                            [disabled]="busy()"
+                            (click)="closePurge()"
+                        >
+                            Annuler
+                        </button>
+                        <button type="submit" class="btn btn-danger" [disabled]="busy()">
+                            @if (busy()) {
+                                <span class="spinner"></span>
+                            }
+                            Effacer pour toujours
+                        </button>
+                    </div>
+                }
+            }
+        </form>
+    }
+</dialog>
+
 <app-payout-dialog (done)="onPayoutDone($event)" />
