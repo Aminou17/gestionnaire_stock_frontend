@@ -5,7 +5,8 @@
     "ng": "ng",
     "start": "ng serve",
     "start:reseau": "ng serve --host 0.0.0.0",
-    "build": "ng build",
+    "build": "ng build && node scripts/build-landing.mjs",
+    "prerender": "node scripts/prerender-landing.mjs",
     "watch": "ng build --watch --configuration development",
     "test": "ng test"
   },
@@ -30,6 +31,7 @@
     "@angular/compiler-cli": "^22.2.0",
     "jsdom": "^30.0.0",
     "prettier": "^3.8.1",
+    "puppeteer-core": "^26.0.0",
     "typescript": "~6.0.2",
     "vitest": "^5.0.0"
   },
