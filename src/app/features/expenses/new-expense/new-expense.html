@@ -106,7 +106,31 @@
     <aside class="side">
         <!-- Le montant et le motif se lisent déjà plus haut : ici seulement l'effet sur le tiroir -->
         <section class="card summary">
-            @if (cash()?.balance !== null && cash()?.balance !== undefined) {
+            <div class="paid-with" role="group" aria-label="Payé avec">
+                <button
+                    type="button"
+                    class="chip"
+                    [attr.aria-pressed]="fromCash()"
+                    (click)="setFromCash(true)"
+                >
+                    Avec l'argent de la caisse
+                </button>
+                <button
+                    type="button"
+                    class="chip"
+                    [attr.aria-pressed]="!fromCash()"
+                    (click)="setFromCash(false)"
+                >
+                    De ma poche
+                </button>
+            </div>
+
+            @if (!fromCash()) {
+                <p class="muted pocket-note">
+                    Le tiroir ne bouge pas. La dépense est comptée comme votre argent mis dans le
+                    commerce.
+                </p>
+            } @else if (cash()?.balance !== null && cash()?.balance !== undefined) {
                 <dl class="summary-lines">
                     <div>
                         <dt>Dans le tiroir</dt>

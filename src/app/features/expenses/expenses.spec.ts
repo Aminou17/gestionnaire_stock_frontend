@@ -243,7 +243,7 @@ describe("NewExpense", () => {
         component().submit();
         await fixture.whenStable();
 
-        expect(create).toHaveBeenCalledWith("EXPENSE", 2500, "TRANSPORT", "Taxi", null, false);
+        expect(create).toHaveBeenCalledWith("EXPENSE", 2500, "TRANSPORT", "Taxi", null, false, true);
         expect(navigate).toHaveBeenCalled();
     });
 
@@ -255,7 +255,7 @@ describe("NewExpense", () => {
         component().submit();
         await fixture.whenStable();
 
-        expect(create).toHaveBeenCalledWith("EXPENSE", 1000, "FOOD", "", null, false);
+        expect(create).toHaveBeenCalledWith("EXPENSE", 1000, "FOOD", "", null, false, true);
     });
 
     it("should show the form even when no cash register exists yet", async () => {
@@ -294,6 +294,7 @@ describe("NewExpense", () => {
             "",
             "data:image/jpeg;base64,AAAA",
             false,
+            true,
         );
     });
 
@@ -309,7 +310,23 @@ describe("NewExpense", () => {
         expect(text).toContain("Ilmanque5000F");
 
         component().submit();
-        expect(create).toHaveBeenCalledWith("EXPENSE", 15000, "FOOD", "", null, true);
+        expect(create).toHaveBeenCalledWith("EXPENSE", 15000, "FOOD", "", null, true, true);
+    });
+
+    it("should pay from the owner's pocket without touching the drawer", async () => {
+        await render();
+        vi.spyOn(TestBed.inject(Router), "navigateByUrl").mockResolvedValue(true);
+        component().onAmount("110000");
+        component().category.set("SALARY");
+        component().setFromCash(false);
+        await fixture.whenStable();
+        const text = (fixture.nativeElement as HTMLElement).textContent!.replace(/\s/g, "");
+
+        expect(text).not.toContain("Ilmanque");
+        expect(text).toContain("Letiroirnebougepas");
+
+        component().submit();
+        expect(create).toHaveBeenCalledWith("EXPENSE", 110000, "SALARY", "", null, false, false);
     });
 
     it("should show the message of the server", async () => {

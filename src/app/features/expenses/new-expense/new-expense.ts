@@ -49,6 +49,8 @@ export class NewExpense {
     receipt = signal<string | null>(null);
     receiptError = signal<string | null>(null);
     reason = signal("");
+    // Payé avec l'argent du tiroir (par défaut) ou de la poche du propriétaire
+    fromCash = signal(true);
     saving = signal(false);
     error = signal<string | null>(null);
     // Les messages de champ ne s'affichent qu'après un premier essai
@@ -81,6 +83,7 @@ export class NewExpense {
     // Le tiroir ne suffit pas : le reste vient de la poche du propriétaire (le serveur peut le dire aussi)
     private serverMissing = signal<number | null>(null);
     missing = computed(() => {
+        if (!this.fromCash()) return null;
         const balance = this.cash()?.balance;
         if (balance !== null && balance !== undefined && this.amountValid()) {
             const gap = this.amount()! - Math.max(0, balance);
@@ -117,6 +120,11 @@ export class NewExpense {
         this.amount.set(digits ? Number(digits) : null);
     }
 
+    setFromCash(value: boolean) {
+        this.serverMissing.set(null);
+        this.fromCash.set(value);
+    }
+
     addAmount(value: number) {
         this.serverMissing.set(null);
         this.amount.set((this.amount() ?? 0) + value);
@@ -138,6 +146,7 @@ export class NewExpense {
                 this.reason().trim(),
                 this.receipt(),
                 this.missing() !== null,
+                this.fromCash(),
             )
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe({

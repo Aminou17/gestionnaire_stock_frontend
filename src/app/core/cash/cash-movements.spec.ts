@@ -66,4 +66,16 @@ describe("cash movements", () => {
             refunds: 3000,
         });
     });
+
+    it("should leave an expense paid from the owner's pocket out of the drawer", () => {
+        const pocket = movement({ id: 4, type: "EXPENSE", amount: 110000, from_drawer: false, reason_category: "SALARY" });
+        const summary = summarizeMovements([
+            movement({ id: 1, type: "EXPENSE", amount: 500 }),
+            pocket,
+            movement({ id: 5, type: "DEPOSIT", amount: 110000, reference_type: "EXPENSE_CANCELLATION", from_drawer: false }),
+        ]);
+
+        expect(summary.expenses).toBe(500);
+        expect(getMovementLabel(pocket)).toMatch(/^Dépense de ma poche · Salaire/);
+    });
 });

@@ -27,6 +27,12 @@ export const getMovementLabel = (movement: CashMovement) => {
     if (movement.type === "SALE") return `Vente #${movement.sale_number}`;
     if (isRefund(movement)) return `Remboursement de la vente #${movement.sale_number}`;
     if (movement.reference_type === "purchase_cost") return "Frais de commande";
+    if (movement.type === "EXPENSE" && isOffDrawer(movement)) {
+        const reason = getReasonLabel(movement.type, movement.reason_category);
+        return reason && movement.reason_category !== "OTHER"
+            ? `Dépense de ma poche · ${reason}`
+            : "Dépense de ma poche";
+    }
     const base =
         movement.type === "DEPOSIT"
             ? "Argent mis"
@@ -38,10 +44,13 @@ export const getMovementLabel = (movement: CashMovement) => {
     return reason && movement.reason_category !== "OTHER" ? `${base} · ${reason}` : base;
 };
 
+// Une dépense payée de ma poche (et son annulation) ne passe pas par le tiroir
+export const isOffDrawer = (movement: CashMovement) => movement.from_drawer === false;
+
 // Détail de ce qui a fait bouger la caisse depuis le fond de caisse
 export const summarizeMovements = (movements: CashMovement[]) => {
     const total = (keep: (movement: CashMovement) => boolean) =>
-        movements.filter(keep).reduce((sum, movement) => sum + movement.amount, 0);
+        movements.filter((m) => !isOffDrawer(m) && keep(m)).reduce((sum, movement) => sum + movement.amount, 0);
 
     return {
         sales: total((m) => m.type === "SALE"),

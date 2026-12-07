@@ -306,3 +306,15 @@ app-page-header {
 .receipt-add {
     cursor: pointer;
 }
+
+/* Payé avec : caisse ou poche du propriétaire */
+.paid-with {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.pocket-note {
+    margin: 0;
+    font-size: 0.875rem;
+}

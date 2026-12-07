@@ -20,6 +20,8 @@ export interface CashMovement {
     reason_category: string | null;
     // Précision écrite, obligatoire seulement pour le motif Autre
     reason: string | null;
+    // Faux pour une dépense payée de la poche du propriétaire : elle ne touche pas le tiroir
+    from_drawer?: boolean;
     created_at: string;
 }
 
