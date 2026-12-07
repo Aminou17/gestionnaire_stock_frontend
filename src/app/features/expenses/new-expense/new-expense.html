@@ -30,62 +30,58 @@
             }
         </section>
 
-        <!-- 2. Motif, en carreaux colorés -->
+        <!-- 2. Motif en pastilles, puis note et reçu repliés : seuls le montant et le motif comptent -->
         <section class="card block">
             <span class="block-title" id="expense-category">Motif</span>
-            <div class="tiles" role="radiogroup" aria-labelledby="expense-category">
+            <div class="pills" role="radiogroup" aria-labelledby="expense-category">
                 @for (item of categories; track item.value) {
                     <button
                         type="button"
-                        class="tile"
+                        class="pill"
                         role="radio"
                         [style.--cat]="item.color"
                         [attr.aria-checked]="category() === item.value"
                         (click)="category.set(item.value)"
                     >
-                        <span class="tile-icon"><app-icon [name]="item.icon" [size]="20" /></span>
-                        <span class="tile-label">{{ item.short }}</span>
-                        @if (category() === item.value) {
-                            <span class="tile-check" aria-hidden="true">
-                                <app-icon name="check" [size]="14" />
-                            </span>
-                        }
+                        <app-icon [name]="item.icon" [size]="16" />
+                        {{ item.short }}
                     </button>
                 }
             </div>
-            @if (!category()) {
-                <small class="muted">Choisissez un motif pour enregistrer.</small>
+
+            @if (showNote() || reason()) {
+                <input
+                    id="expense-reason"
+                    class="input"
+                    type="text"
+                    maxlength="200"
+                    aria-label="Note"
+                    [placeholder]="placeholder() || 'Note'"
+                    [value]="reason()"
+                    (input)="reason.set($any($event.target).value)"
+                />
             }
-        </section>
 
-        <!-- 3. Précision -->
-        <section class="card block">
-            <label class="block-title" for="expense-reason">Description (facultatif)</label>
-            <input
-                id="expense-reason"
-                class="input"
-                type="text"
-                maxlength="200"
-                [placeholder]="placeholder()"
-                [value]="reason()"
-                (input)="reason.set($any($event.target).value)"
-            />
-
-            <!-- Photo du reçu : la justification de la dépense, facultative -->
-            <div class="receipt">
-                @if (receipt(); as photo) {
+            @if (receipt(); as photo) {
+                <div class="receipt">
                     <img class="receipt-thumb" [src]="photo" alt="Reçu joint" />
-                    <button
-                        type="button"
-                        class="btn btn-outline btn-sm"
-                        (click)="receipt.set(null)"
-                    >
+                    <button type="button" class="link-btn" (click)="receipt.set(null)">
                         Retirer le reçu
                     </button>
-                } @else {
-                    <label class="btn btn-outline receipt-add">
-                        <app-icon name="camera" [size]="18" />
-                        Joindre le reçu (facultatif)
+                </div>
+            }
+
+            <div class="extras">
+                @if (!showNote() && !reason()) {
+                    <button type="button" class="link-btn" (click)="openNote()">
+                        <app-icon name="plus" [size]="16" />
+                        Ajouter une note
+                    </button>
+                }
+                @if (!receipt()) {
+                    <label class="link-btn">
+                        <app-icon name="camera" [size]="16" />
+                        Joindre le reçu
                         <input
                             type="file"
                             accept="image/*"
@@ -95,10 +91,10 @@
                         />
                     </label>
                 }
-                @if (receiptError()) {
-                    <small class="field-error">{{ receiptError() }}</small>
-                }
             </div>
+            @if (receiptError()) {
+                <small class="field-error">{{ receiptError() }}</small>
+            }
         </section>
     </div>
 
@@ -109,15 +105,15 @@
             <div class="paid-with" role="group" aria-label="Payé avec">
                 <button
                     type="button"
-                    class="chip"
+                    class="seg"
                     [attr.aria-pressed]="fromCash()"
                     (click)="setFromCash(true)"
                 >
-                    Avec l'argent de la caisse
+                    Argent de la caisse
                 </button>
                 <button
                     type="button"
-                    class="chip"
+                    class="seg"
                     [attr.aria-pressed]="!fromCash()"
                     (click)="setFromCash(false)"
                 >

@@ -37,7 +37,7 @@ app-page-header {
     align-items: baseline;
     justify-content: center;
     gap: 8px;
-    padding: 16px;
+    padding: 12px;
     border: 1px solid var(--border);
     border-radius: 14px;
     background: var(--surface-hover);
@@ -84,93 +84,93 @@ app-page-header {
 }
 
 .quick {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, auto));
     justify-content: center;
-    gap: 8px;
+    gap: 6px;
 }
 
 .quick .chip {
-    height: 36px;
-    padding: 0 14px;
+    height: 32px;
+    padding: 0 8px;
+    font-size: var(--fs-small);
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }
 
-/* Motifs : carreaux à la couleur de chacun */
-.tiles {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 10px;
-}
-
-.tile {
-    position: relative;
-    display: grid;
-    justify-items: center;
+/* Motifs : pastilles sobres, la couleur du motif seulement sur l'icône et la sélection */
+.pills {
+    display: flex;
+    flex-wrap: wrap;
     gap: 8px;
-    padding: 14px 8px 12px;
+}
+
+.pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 12px;
     border: 1px solid var(--border);
-    border-radius: 14px;
+    border-radius: 999px;
     background: var(--surface);
     color: var(--text);
     font: inherit;
+    font-size: var(--fs-small);
+    font-weight: var(--fw-medium, 500);
     cursor: pointer;
     transition:
         border-color 0.15s,
-        background 0.15s,
-        transform 0.1s;
+        background 0.15s;
 }
 
-.tile:hover {
-    border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
-}
-
-.tile:active {
-    transform: scale(0.97);
-}
-
-.tile[aria-checked="true"] {
-    border-color: var(--cat);
-    background: color-mix(in srgb, var(--cat) 8%, var(--surface));
-    box-shadow: 0 0 0 1px var(--cat);
-}
-
-.tile-icon {
-    display: grid;
-    place-items: center;
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    background: color-mix(in srgb, var(--cat) 14%, var(--surface));
+.pill app-icon {
     color: var(--cat);
 }
 
-.tile[aria-checked="true"] .tile-icon {
-    background: linear-gradient(145deg, var(--cat), color-mix(in srgb, var(--cat) 70%, #000));
-    color: #fff;
+.pill:hover {
+    border-color: color-mix(in srgb, var(--cat) 40%, var(--border));
 }
 
-.tile-label {
-    font-size: var(--fs-small);
+.pill[aria-checked="true"] {
+    border-color: var(--cat);
+    background: color-mix(in srgb, var(--cat) 10%, var(--surface));
+    box-shadow: 0 0 0 1px var(--cat);
     font-weight: var(--fw-semibold);
 }
 
-.tile-check {
-    position: absolute;
-    top: 8px;
-    right: 8px;
-    display: grid;
-    place-items: center;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    background: var(--cat);
-    color: #fff;
-}
-
-.tile:focus-visible {
+.pill:focus-visible {
     outline: 2px solid var(--primary);
     outline-offset: 2px;
+}
+
+/* Note et reçu : de simples liens tant qu'on n'en a pas besoin */
+.extras {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+}
+
+.link-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 0;
+    border: 0;
+    background: none;
+    color: var(--primary);
+    font: inherit;
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+    cursor: pointer;
+}
+
+.link-btn:hover {
+    text-decoration: underline;
+}
+
+.extras:empty {
+    display: none;
 }
 
 /* Résumé : la carte prend la couleur du motif choisi */
@@ -273,15 +273,6 @@ app-page-header {
         font-size: var(--fs-hero);
     }
 
-    .tiles {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 8px;
-    }
-
-    .tile {
-        padding: 12px 4px 10px;
-    }
-
     .cancel {
         display: none;
     }
@@ -303,15 +294,31 @@ app-page-header {
     border-radius: 10px;
 }
 
-.receipt-add {
+/* Payé avec : interrupteur à deux parts, caisse ou poche du propriétaire */
+.paid-with {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 3px;
+    border-radius: 10px;
+    background: var(--surface-hover);
+}
+
+.seg {
+    height: 34px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
     cursor: pointer;
 }
 
-/* Payé avec : caisse ou poche du propriétaire */
-.paid-with {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
+.seg[aria-pressed="true"] {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
 }
 
 .pocket-note {

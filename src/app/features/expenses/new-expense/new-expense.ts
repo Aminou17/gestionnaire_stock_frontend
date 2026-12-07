@@ -49,6 +49,8 @@ export class NewExpense {
     receipt = signal<string | null>(null);
     receiptError = signal<string | null>(null);
     reason = signal("");
+    // La note est facultative : repliée derrière un lien
+    showNote = signal(false);
     // Payé avec l'argent du tiroir (par défaut) ou de la poche du propriétaire
     fromCash = signal(true);
     saving = signal(false);
@@ -62,6 +64,11 @@ export class NewExpense {
 
     chosen = computed(() => expenseCategory(this.category()));
     placeholder = computed(() => PLACEHOLDERS[this.category() ?? ""] ?? "");
+
+    openNote() {
+        this.showNote.set(true);
+        setTimeout(() => document.getElementById("expense-reason")?.focus());
+    }
 
     amountValid = computed(() => {
         const amount = this.amount();
