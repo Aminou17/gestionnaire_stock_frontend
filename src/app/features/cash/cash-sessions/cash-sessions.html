@@ -63,6 +63,10 @@
                             (click)="$event.stopPropagation()"
                             >{{ session.session_date | date: "EEEE d MMMM" }}</a
                         >
+                        <!-- Chacun sa caisse : plusieurs caisses par jour, une par personne -->
+                        @if (session.opened_by_name) {
+                            <small class="session-who muted">{{ session.opened_by_name }}</small>
+                        }
                     </div>
                     <div class="session-end">
                         @if (session.actual_amount !== null) {

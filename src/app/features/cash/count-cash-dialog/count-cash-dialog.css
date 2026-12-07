@@ -102,3 +102,16 @@
     flex: none;
     width: 100%;
 }
+
+/* Raison de l'écart demandée juste après le comptage */
+.reason {
+    display: grid;
+    gap: 12px;
+    width: 100%;
+    text-align: left;
+}
+
+.note-line {
+    margin: 0;
+    font-size: var(--fs-body);
+}

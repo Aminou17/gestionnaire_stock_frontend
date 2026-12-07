@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from "@angular/core";
+import { Component, computed, inject, signal, viewChild } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
 import { RouterLink } from "@angular/router";
 
@@ -15,6 +15,7 @@ import { CashMovementDialog } from "./cash-movement-dialog/cash-movement-dialog"
 import { CashMovementList } from "./cash-movement-list/cash-movement-list";
 import { CountCashDialog } from "./count-cash-dialog/count-cash-dialog";
 import { UncountedCashNotice } from "./uncounted-cash-notice/uncounted-cash-notice";
+import { TeamCash } from "./team-cash/team-cash";
 import { MoneyToggle } from "../../shared/money/money-toggle";
 import { ShopDatePipe } from "../../shared/pipes/shop-date.pipe";
 
@@ -35,6 +36,7 @@ const COUNTING_REMINDER_HOUR = 19;
         CountCashDialog,
         UncountedCashNotice,
         OfflineEmpty,
+        TeamCash,
     ],
     templateUrl: "./cash.html",
     styleUrl: "./cash.css",
@@ -104,8 +106,19 @@ export class Cash {
             ?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
+    // Les caisses des autres personnes (admin)
+    private team = viewChild(TeamCash);
+
+    // Caisse comptée avec un écart dont la raison n'est pas encore donnée
+    reasonMissing = computed(() => {
+        if (!this.isCounted() || !this.session.hasValue()) return false;
+        const { difference, closing_note } = this.session.value();
+        return difference !== null && difference !== 0 && !closing_note;
+    });
+
     reload() {
         this.today.reload();
         this.session.reload();
+        this.team()?.reload();
     }
 }

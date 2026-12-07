@@ -24,16 +24,8 @@ export const CASH_REASONS: Record<
         { value: "REPAIR", label: "Réparation et entretien" },
         { value: "OTHER", label: "Autre" },
     ],
-    WITHDRAWAL: [
-        { value: "BANK_DEPOSIT", label: "Déposé à la banque", mine: "Je le dépose à la banque" },
-        { value: "SAFE", label: "Mis au coffre", mine: "Je le mets au coffre" },
-        {
-            value: "OWNER_WITHDRAWAL",
-            label: "Pris par le propriétaire",
-            mine: "Je le prends pour moi",
-        },
-        { value: "OTHER", label: "Autre" },
-    ],
+    // Prendre l'argent, c'est toujours le propriétaire qui le prend : pas de motif à choisir
+    WITHDRAWAL: [],
 };
 
 export const getReasonLabel = (type: string, category: string | null) =>

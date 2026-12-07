@@ -76,6 +76,8 @@ export interface CashSession {
     closed_by: number | null;
     // Présent quand le serveur a masqué les montants (clôture à l'aveugle)
     blind?: boolean;
+    // Réponse du comptage : écart sans raison, elle est demandée juste après (comptage à l'aveugle)
+    reasonRequired?: boolean;
 }
 
 export interface CashSessionDetail extends CashSession {
@@ -134,4 +136,30 @@ export interface CashMovementDetail extends CashMovementRow {
     user_name: string | null;
     // Photo du reçu (image en base64), seulement sur la fiche
     receipt: string | null;
+}
+
+// Une caisse de GET /cash_sessions/day : une ligne par personne
+export interface DayCashSession {
+    id: number;
+    sessionDate: string;
+    status: CashStatus;
+    openedBy: number;
+    openedByName: string | null;
+    closedByName: string | null;
+    closedAt: string | null;
+    openingAmount: number;
+    // Ventes en espèces, argent pris par le propriétaire
+    sold: number;
+    taken: number;
+    // Attendu dans le tiroir ; compté et écart une fois la caisse comptée
+    expected: number;
+    actualAmount: number | null;
+    difference: number | null;
+    closingNote: string | null;
+}
+
+export interface CashDay {
+    date: string;
+    sessions: DayCashSession[];
+    totals: { sold: number; taken: number; expected: number; difference: number };
 }

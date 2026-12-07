@@ -113,6 +113,26 @@ describe("CashMovementList", () => {
     it("should keep the reason out of the row and show it in the details", async () => {
         await render([
             movement({
+                type: "EXPENSE",
+                reference_type: null,
+                reference_id: null,
+                reason_category: "TRANSPORT",
+            }),
+        ]);
+        const dialog = el.querySelector("dialog")!;
+        dialog.showModal = vi.fn();
+
+        expect(el.querySelector("button.label")!.textContent!.trim()).toBe("Dépense");
+
+        el.querySelector<HTMLButtonElement>("button.label")!.click();
+        await fixture.whenStable();
+
+        expect(dialog.textContent).toContain("Motif");
+    });
+
+    it("should show no reason for money taken, even with an old one", async () => {
+        await render([
+            movement({
                 type: "WITHDRAWAL",
                 reference_type: null,
                 reference_id: null,
@@ -127,7 +147,7 @@ describe("CashMovementList", () => {
         el.querySelector<HTMLButtonElement>("button.label")!.click();
         await fixture.whenStable();
 
-        expect(dialog.textContent).toContain("Motif");
+        expect(dialog.textContent).not.toContain("Motif");
     });
 
     it("should show the empty text when there is no movement", async () => {

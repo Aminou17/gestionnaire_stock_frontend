@@ -1,0 +1,141 @@
+/* Même carte que « Mouvements du jour » */
+.team {
+    display: grid;
+    gap: 4px;
+    padding: 16px 20px;
+}
+
+.card-header {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+}
+
+.total {
+    font-size: var(--fs-body);
+}
+
+.total strong {
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Une ligne par personne, un trait fin entre elles, comme l'historique */
+.rows {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 4px 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.row:last-child {
+    border-bottom: 0;
+}
+
+.row-icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+}
+
+.row-icon.success {
+    background: var(--neutral-soft);
+    color: var(--text-muted);
+}
+
+.row-icon.warning {
+    background: var(--warning-soft);
+    color: var(--warning);
+}
+
+.row-icon.danger {
+    background: var(--danger-soft);
+    color: var(--danger);
+}
+
+.row-icon.primary {
+    background: var(--primary-soft);
+    color: var(--primary-text);
+}
+
+.row-main {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+}
+
+.row-main small {
+    font-size: var(--fs-small);
+}
+
+.row-name {
+    color: var(--text);
+    font-weight: var(--fw-semibold);
+    text-decoration: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.row-name:hover {
+    color: var(--primary);
+}
+
+.reason {
+    color: var(--text-muted);
+    overflow-wrap: anywhere;
+}
+
+.reason.missing {
+    color: var(--warning);
+}
+
+.row-end {
+    display: grid;
+    justify-items: end;
+    gap: 2px;
+}
+
+.row-end small {
+    font-size: var(--fs-small);
+}
+
+.row-amount {
+    font-size: var(--fs-body);
+    font-variant-numeric: tabular-nums;
+}
+
+.row-end .badge {
+    margin-top: 4px;
+}
+
+/* Le bouton passe sous le nom, aligné avec le texte */
+.take {
+    grid-column: 2 / -1;
+    justify-self: start;
+    margin-top: 6px;
+}
+
+@media (max-width: 359px) {
+    .row {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .row-icon {
+        display: none;
+    }
+
+    .take {
+        grid-column: 1 / -1;
+    }
+}

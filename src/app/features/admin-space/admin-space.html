@@ -157,6 +157,15 @@
                     }
                 </p>
             }
+            <!-- Chacun sa caisse : l'argent de toutes les caisses additionné -->
+            @if (data()?.drawers; as drawers) {
+                @if (drawers.count > 0) {
+                    <p class="owner-text">
+                        Aujourd'hui, il y a <strong appMoney>{{ drawers.total | fcfa }}</strong>
+                        {{ drawers.count > 1 ? "dans les " + drawers.count + " caisses" : "dans la caisse" }}.
+                    </p>
+                }
+            }
             <p class="owner-hint muted">
                 Mettre ou prendre de l'argent pour vous ne change pas le bénéfice.
             </p>

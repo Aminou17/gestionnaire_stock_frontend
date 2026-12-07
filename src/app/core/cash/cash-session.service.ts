@@ -9,6 +9,7 @@ import {
     CashSession,
     CashSessionDetail,
     CashSessionPage,
+    CashDay,
     CashToday,
 } from "./cash.model";
 
@@ -55,9 +56,23 @@ export class CashSessionService {
             .pipe(map(toSession));
     }
 
+    // Raison d'un écart donnée après le comptage (comptage à l'aveugle)
+    addReason(sessionId: number, closingNote: string) {
+        return this.http
+            .post<CashSession>(`${API_URL}/cash_sessions/${sessionId}/reason`, {
+                closingNote: closingNote.trim(),
+            })
+            .pipe(map(toSession));
+    }
+
     // État de la caisse du jour, caisse non comptée d'un jour passé et fond de départ
     getToday() {
         return this.http.get<CashToday>(`${API_URL}/dashboard/summary`);
+    }
+
+    // Toutes les caisses du jour, une par personne (admin)
+    getDay() {
+        return this.http.get<CashDay>(`${API_URL}/cash_sessions/day`);
     }
 
     getSessions(page: number, limit: number, filters: CashSessionFilters = {}) {

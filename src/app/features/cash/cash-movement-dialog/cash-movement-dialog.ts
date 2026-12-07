@@ -29,11 +29,17 @@ const TEXTS: Record<
     },
     WITHDRAWAL: {
         title: "Prendre de l'argent",
-        hint: "Argent sorti du tiroir sans rien payer.",
+        hint: "Argent sorti du tiroir pour le propriétaire.",
         button: "Prendre l'argent",
-        example: "Ex : versement du soir",
+        example: "Ex : recette du soir",
     },
 };
+
+// Caisse d'une autre personne dans laquelle l'admin prend l'argent
+export interface MovementTarget {
+    sessionId: number;
+    name: string | null;
+}
 
 @Component({
     selector: "app-cash-movement-dialog",
@@ -59,10 +65,17 @@ export class CashMovementDialog {
     });
 
     type = signal<ManualMovementType>("DEPOSIT");
+    target = signal<MovementTarget | null>(null);
     saving = signal(false);
     error = signal<string | null>(null);
 
-    texts = computed(() => TEXTS[this.type()]);
+    texts = computed(() => {
+        const texts = TEXTS[this.type()];
+        const target = this.target();
+        if (target) return { ...texts, hint: `Argent pris dans la caisse de ${target.name ?? "cette personne"}.` };
+        if (this.type() === "WITHDRAWAL" && this.isOwner()) return { ...texts, hint: "Argent que vous prenez dans le tiroir." };
+        return texts;
+    });
     // Le propriétaire lit les motifs à la première personne (« Je le prends pour moi »)
     reasons = computed(() =>
         CASH_REASONS[this.type()].map((reason) => ({
@@ -74,8 +87,9 @@ export class CashMovementDialog {
     // Dépense plus grande que le tiroir : ce qui manque (null en comptage à l'aveugle), en attente d'accord
     shortfall = signal<{ missing: number | null } | null>(null);
 
-    open(type: ManualMovementType) {
+    open(type: ManualMovementType, target: MovementTarget | null = null) {
         this.type.set(type);
+        this.target.set(target);
         this.saving.set(false);
         this.form.reset();
         this.error.set(null);
@@ -126,7 +140,16 @@ export class CashMovementDialog {
         this.error.set(null);
 
         this.movements
-            .create(this.type(), amount, category, reason.trim(), null, coverShortfall)
+            .create(
+                this.type(),
+                amount,
+                category,
+                reason.trim(),
+                null,
+                coverShortfall,
+                true,
+                this.target()?.sessionId,
+            )
             .subscribe({
                 next: () => {
                     this.saving.set(false);

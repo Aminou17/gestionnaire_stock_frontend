@@ -269,6 +269,15 @@
                                 Compter la caisse
                             </button>
                         } @else if (!isOpen()) {
+                            @if (reasonMissing() && online()) {
+                                <button
+                                    type="button"
+                                    class="btn btn-primary"
+                                    (click)="countDialog.openReason(session.value()!)"
+                                >
+                                    Donner la raison de l'écart
+                                </button>
+                            }
                             <a
                                 [routerLink]="['/cash/sessions', cash.id]"
                                 [state]="backState"
@@ -376,6 +385,14 @@
                         </span>
                     </button>
                 </section>
+            }
+
+            <!-- L'admin voit la caisse de chaque personne et y prend l'argent -->
+            @if (auth.isAdmin()) {
+                <app-team-cash
+                    [online]="online()"
+                    (take)="movementDialog.open('WITHDRAWAL', $event)"
+                />
             }
         </div>
 

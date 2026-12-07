@@ -1,0 +1,56 @@
+@if (visible()) {
+    <section class="card team" aria-labelledby="team-cash-title">
+        <div class="card-header">
+            <h2 id="team-cash-title">Les caisses du jour</h2>
+            <span class="total muted">
+                Dans les tiroirs <strong appMoney>{{ total() | fcfa }}</strong>
+            </span>
+        </div>
+
+        <ul class="rows">
+            @for (session of sessions(); track session.id) {
+                <li class="row">
+                    <span class="row-icon" [class]="state(session).tone">
+                        <app-icon name="wallet" [size]="18" />
+                    </span>
+                    <div class="row-main">
+                        <a
+                            [routerLink]="['/cash/sessions', session.id]"
+                            [state]="backState"
+                            class="row-name"
+                            >{{ name(session) }}</a
+                        >
+                        <small class="muted">
+                            Vendu <span appMoney>{{ session.sold | fcfa }}</span>
+                            @if (session.taken > 0) {
+                                · Pris <span appMoney>{{ session.taken | fcfa }}</span>
+                            }
+                        </small>
+                        @if (session.closingNote) {
+                            <small class="reason">Raison : {{ session.closingNote }}</small>
+                        } @else if (session.difference) {
+                            <small class="reason missing">Raison pas encore donnée</small>
+                        }
+                    </div>
+                    <div class="row-end">
+                        <small class="muted">{{ session.actualAmount !== null ? "Compté" : "Attendu" }}</small>
+                        <strong class="row-amount" appMoney>{{ inDrawer(session) | fcfa }}</strong>
+                        @if (state(session).label; as label) {
+                            <span class="badge badge-{{ state(session).tone }}">{{ label }}</span>
+                        }
+                    </div>
+                    <!-- Sa propre caisse se vide avec « Prendre de l'argent » plus haut -->
+                    @if (online() && session.openedBy !== me() && inDrawer(session) > 0) {
+                        <button
+                            type="button"
+                            class="btn btn-outline btn-sm take"
+                            (click)="take.emit({ sessionId: session.id, name: session.openedByName })"
+                        >
+                            Prendre l'argent
+                        </button>
+                    }
+                </li>
+            }
+        </ul>
+    </section>
+}

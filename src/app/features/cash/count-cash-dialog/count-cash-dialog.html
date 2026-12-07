@@ -38,9 +38,50 @@
                 </div>
             </dl>
 
-            <div class="actions">
-                <button type="button" class="btn btn-primary" (click)="close()">Terminé</button>
-            </div>
+            @if (askReason()) {
+                <!-- Écart sans raison : le propriétaire la lira sans avoir à demander -->
+                <form class="reason" (submit)="$event.preventDefault(); saveReason()" novalidate>
+                    @if (error()) {
+                        <div class="alert alert-error" role="alert">{{ error() }}</div>
+                    }
+                    <label class="field">
+                        <span>Pourquoi cet écart ?</span>
+                        <input
+                            class="input"
+                            type="text"
+                            maxlength="300"
+                            autocomplete="off"
+                            [formControl]="reasonControl"
+                            (input)="reasonMissing.set(false)"
+                            [class.invalid]="reasonMissing()"
+                            placeholder="Ex: erreur de monnaie rendue"
+                        />
+                        @if (reasonMissing()) {
+                            <small class="field-error" role="alert">Donnez la raison de l'écart.</small>
+                        }
+                    </label>
+                    <div class="actions">
+                        <button type="button" class="btn btn-outline" [disabled]="saving()" (click)="close()">
+                            Plus tard
+                        </button>
+                        <button type="submit" class="btn btn-primary" [disabled]="saving()">
+                            @if (saving()) {
+                                <span class="spinner"></span>
+                            }
+                            Enregistrer la raison
+                        </button>
+                    </div>
+                </form>
+            } @else {
+                @if (done.closing_note) {
+                    <p class="note-line muted">
+                        {{ reasonSaved() ? "Raison enregistrée" : "Raison" }} : {{ done.closing_note }}
+                    </p>
+                }
+                <div class="actions">
+                    <button type="button" class="btn btn-primary" (click)="close()">Terminé</button>
+                </div>
+            }
         </div>
     } @else {
         <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
@@ -110,26 +151,31 @@
                         <strong>Tout est juste.</strong>
                     } @else if (difference()! > 0) {
                         <strong>Il y a {{ difference() | fcfa }} en trop.</strong>
-                        <span>Si vous savez pourquoi, écrivez-le ci-dessous.</span>
+                        <span>Écrivez pourquoi ci-dessous.</span>
                     } @else {
                         <strong>Il manque {{ -difference()! | fcfa }}.</strong>
-                        <span>Si vous savez pourquoi, écrivez-le ci-dessous.</span>
+                        <span>Écrivez pourquoi ci-dessous.</span>
                     }
                 </div>
             }
 
-            <!-- Montant exact : pas de raison à donner ; en aveugle, l'écart est inconnu, la raison reste proposée -->
-            @if (difference() !== 0 && (difference() !== null || blind())) {
+            <!-- Écart connu : la raison est obligatoire ; à l'aveugle, elle est demandée après le comptage -->
+            @if (difference() !== null && difference() !== 0) {
                 <label class="field">
-                    <span>Pourquoi ? (facultatif)</span>
+                    <span>Pourquoi cet écart ?</span>
                     <input
                         class="input"
                         type="text"
                         maxlength="300"
                         autocomplete="off"
                         formControlName="closingNote"
+                        (input)="reasonMissing.set(false)"
+                        [class.invalid]="reasonMissing()"
                         placeholder="Ex: erreur de monnaie rendue"
                     />
+                    @if (reasonMissing()) {
+                        <small class="field-error" role="alert">Donnez la raison de l'écart.</small>
+                    }
                 </label>
             }
 

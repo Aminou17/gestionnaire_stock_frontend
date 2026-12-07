@@ -100,6 +100,8 @@ describe("Cash", () => {
                         getToday: () =>
                             failToday ? throwError(() => new Error("fail")) : of(fullToday),
                         getSession: () => of(session),
+                        getDay: () =>
+                            of({ date: "2026-11-10", sessions: [], totals: { sold: 0, taken: 0, expected: 0, difference: 0 } }),
                     },
                 },
                 {

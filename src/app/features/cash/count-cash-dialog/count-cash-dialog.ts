@@ -56,6 +56,16 @@ export class CountCashDialog {
     result = signal<CashSession | null>(null);
     saving = signal(false);
     error = signal<string | null>(null);
+    // Écart connu avant d'enregistrer : la raison est obligatoire
+    reasonMissing = signal(false);
+
+    // Après le comptage : écart sans raison, on la demande tout de suite
+    reasonControl = new FormControl("", { nonNullable: true, validators: [Validators.maxLength(300)] });
+    askReason = computed(() => {
+        const done = this.result();
+        return !!done && done.difference !== null && done.difference !== 0 && !done.closing_note;
+    });
+    reasonSaved = signal(false);
 
     // L'écart ne s'affiche qu'une fois le montant saisi, pas sur le champ vide
     protected edited = signal(false);
@@ -77,11 +87,26 @@ export class CountCashDialog {
     open(target: CountTarget) {
         this.target.set(target);
         this.result.set(null);
+        this.reset();
+        this.form.reset();
+        this.dialog().nativeElement.showModal();
+    }
+
+    // Caisse déjà comptée avec un écart sans raison : la fenêtre s'ouvre sur la question
+    openReason(session: CashSession) {
+        this.target.set({ expected: session.theoretical_amount, sessionId: session.id });
+        this.result.set(session);
+        this.reset();
+        this.dialog().nativeElement.showModal();
+    }
+
+    private reset() {
         this.saving.set(false);
         this.error.set(null);
         this.edited.set(false);
-        this.form.reset();
-        this.dialog().nativeElement.showModal();
+        this.reasonMissing.set(false);
+        this.reasonSaved.set(false);
+        this.reasonControl.reset();
     }
 
     close() {
@@ -112,11 +137,17 @@ export class CountCashDialog {
             return;
         }
 
-        this.saving.set(true);
-        this.error.set(null);
-
         // Montant exact : une raison tapée avant de corriger le montant ne doit pas partir
         const note = this.difference() === 0 ? "" : closingNote;
+
+        // Écart connu : pas de comptage sans sa raison (à l'aveugle, elle est demandée juste après)
+        if (this.difference() !== null && this.difference() !== 0 && !note.trim()) {
+            this.reasonMissing.set(true);
+            return;
+        }
+
+        this.saving.set(true);
+        this.error.set(null);
 
         this.cash.count(actualAmount, note, this.target().sessionId).subscribe({
             next: (session) => {
@@ -127,6 +158,33 @@ export class CountCashDialog {
             error: (err: HttpErrorResponse) => {
                 this.saving.set(false);
                 this.error.set(err.error?.message ?? "Impossible d'enregistrer le comptage.");
+            },
+        });
+    }
+
+    saveReason() {
+        const session = this.result();
+        const note = this.reasonControl.value.trim();
+
+        if (!session || this.saving()) return;
+        if (!note) {
+            this.reasonMissing.set(true);
+            return;
+        }
+
+        this.saving.set(true);
+        this.error.set(null);
+
+        this.cash.addReason(session.id, note).subscribe({
+            next: (updated) => {
+                this.saving.set(false);
+                this.result.set({ ...session, closing_note: updated.closing_note });
+                this.reasonSaved.set(true);
+                this.counted.emit();
+            },
+            error: (err: HttpErrorResponse) => {
+                this.saving.set(false);
+                this.error.set(err.error?.message ?? "Impossible d'enregistrer la raison.");
             },
         });
     }

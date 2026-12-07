@@ -92,12 +92,20 @@ describe("CountCashDialog", () => {
         req.flush(countedSession("-500.00"));
     });
 
-    it("should never ask for a reason: a gap does not block the counting", async () => {
+    it("should not count a known gap without its reason", async () => {
         fixture.componentInstance.open({ expected: 61500 });
         await typeAmount("61000");
         await clickSubmit();
 
-        httpMock.expectOne("/api/cash_sessions/close").flush(countedSession("-500.00"));
+        httpMock.expectNone("/api/cash_sessions/close");
+        expect(text()).toContain("Donnezlaraisondel'écart");
+
+        await typeReason("monnaie rendue");
+        await clickSubmit();
+
+        const req = httpMock.expectOne("/api/cash_sessions/close");
+        expect(req.request.body).toEqual({ actualAmount: 61000, closingNote: "monnaie rendue" });
+        req.flush({ ...countedSession("-500.00"), closing_note: "monnaie rendue" });
     });
 
     it("should tell how much is missing or in excess before saving", async () => {
@@ -115,12 +123,14 @@ describe("CountCashDialog", () => {
         expect(text()).toContain("Toutestjuste");
     });
 
-    it("should show the gap in the same dialog right after the counting", async () => {
+    it("should show the gap right after a blind counting, then ask for its reason", async () => {
         fixture.componentInstance.open({ expected: null });
         await typeAmount("61000");
         await clickSubmit();
 
-        httpMock.expectOne("/api/cash_sessions/close").flush(countedSession("-500.00"));
+        httpMock
+            .expectOne("/api/cash_sessions/close")
+            .flush({ ...countedSession("-500.00"), closing_note: null, reasonRequired: true });
         await fixture.whenStable();
 
         expect(dialog.open).toBe(true);
@@ -128,7 +138,21 @@ describe("CountCashDialog", () => {
         expect(text()).toContain("Ilmanque500F");
         expect(text()).toContain("Ildevaityavoir61500F");
         expect(text()).toContain("Vousavezcompté61000F");
-        expect(el.querySelector("input")).toBeNull();
+        expect(text()).toContain("Pourquoicetécart?");
+
+        const input = el.querySelector<HTMLInputElement>(".reason input")!;
+        input.value = "erreur de monnaie";
+        input.dispatchEvent(new Event("input"));
+        el.querySelector<HTMLButtonElement>('.reason button[type="submit"]')!.click();
+        await fixture.whenStable();
+
+        const req = httpMock.expectOne("/api/cash_sessions/1/reason");
+        expect(req.request.body).toEqual({ closingNote: "erreur de monnaie" });
+        req.flush({ ...countedSession("-500.00"), closing_note: "erreur de monnaie" });
+        await fixture.whenStable();
+
+        expect(text()).toContain("Raisonenregistrée");
+        expect(el.querySelector(".reason")).toBeNull();
     });
 
     it("should say there is no gap when the drawer matches", async () => {
@@ -145,13 +169,13 @@ describe("CountCashDialog", () => {
     it("should show the reason field only when there is a gap", async () => {
         fixture.componentInstance.open({ expected: 61500 });
         await typeAmount("61500");
-        expect(text()).not.toContain("Pourquoi?");
+        expect(text()).not.toContain("Pourquoicetécart?");
 
         await typeAmount("61000");
-        expect(text()).toContain("Pourquoi?");
+        expect(text()).toContain("Pourquoicetécart?");
 
         await typeAmount("61500");
-        expect(text()).not.toContain("Pourquoi?");
+        expect(text()).not.toContain("Pourquoicetécart?");
     });
 
     it("should hide the expected amount and the gap when counting blind", async () => {

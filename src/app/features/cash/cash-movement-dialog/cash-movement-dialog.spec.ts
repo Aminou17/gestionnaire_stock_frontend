@@ -67,12 +67,25 @@ describe("CashMovementDialog", () => {
         await fixture.whenStable();
         expect(el.querySelector("h2")?.textContent).toBe("Payer une dépense");
         expect(options()).toContain("Transport");
-        expect(options()).not.toContain("Déposé à la banque");
 
+        // Prendre l'argent n'a pas de motif : c'est le propriétaire qui le prend
         fixture.componentInstance.open("WITHDRAWAL");
         await fixture.whenStable();
         expect(el.querySelector("h2")?.textContent).toBe("Prendre de l'argent");
-        expect(options()).toContain("Déposé à la banque");
+        expect(el.querySelector("select")).toBeNull();
+    });
+
+    it("should take the money from the register of another person", async () => {
+        fixture.componentInstance.open("WITHDRAWAL", { sessionId: 271, name: "Awa" });
+        await fixture.whenStable();
+        expect(el.textContent).toContain("caisse de Awa");
+
+        await typeAmount("5000");
+        await clickSubmit();
+
+        const req = httpMock.expectOne("/api/cash_movements");
+        expect(req.request.body).toEqual({ type: "WITHDRAWAL", amount: 5000, reason: "", sessionId: 271 });
+        req.flush({ id: 2 });
     });
 
     it("should save the movement with its reason, then close and notify", async () => {

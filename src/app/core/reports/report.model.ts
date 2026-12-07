@@ -34,6 +34,8 @@ export interface Balance {
         period: { put: number; taken: number };
         allTime: { put: number; taken: number };
     };
+    // Argent dans toutes les caisses aujourd'hui, une par personne (absent d'un bilan gardé hors ligne avant)
+    drawers?: { count: number; total: number };
     netProfit: number;
 }
 

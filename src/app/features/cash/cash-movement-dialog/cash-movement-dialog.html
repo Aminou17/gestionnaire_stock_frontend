@@ -31,15 +31,18 @@
             }
         </label>
 
-        <label class="field">
-            <span>Pour quoi ?</span>
-            <select class="input" formControlName="category">
-                <option value="">Choisir (facultatif)</option>
-                @for (reason of reasons(); track reason.value) {
-                    <option [value]="reason.value">{{ reason.label }}</option>
-                }
-            </select>
-        </label>
+        <!-- Prendre l'argent n'a pas de motif : c'est le propriétaire qui le prend -->
+        @if (reasons().length > 0) {
+            <label class="field">
+                <span>Pour quoi ?</span>
+                <select class="input" formControlName="category">
+                    <option value="">Choisir (facultatif)</option>
+                    @for (reason of reasons(); track reason.value) {
+                        <option [value]="reason.value">{{ reason.label }}</option>
+                    }
+                </select>
+            </label>
+        }
 
         <label class="field">
             <span>Précision{{ reasonRequired() ? "" : " (facultatif)" }}</span>

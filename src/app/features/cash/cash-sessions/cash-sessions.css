@@ -125,6 +125,13 @@ app-page-header {
     font-size: var(--fs-body);
 }
 
+.session-who {
+    overflow: hidden;
+    font-size: var(--fs-small);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 .session-end {
     display: grid;
     flex: none;

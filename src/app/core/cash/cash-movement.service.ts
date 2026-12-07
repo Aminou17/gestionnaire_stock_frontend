@@ -27,6 +27,8 @@ export class CashMovementService {
         coverShortfall = false,
         // Dépense payée de la poche du propriétaire : le tiroir ne bouge pas
         paidFromCash = true,
+        // Retrait de l'admin dans la caisse du jour d'une autre personne
+        sessionId?: number,
     ) {
         return this.http.post(`${API_URL}/cash_movements`, {
             type,
@@ -36,6 +38,7 @@ export class CashMovementService {
             ...(receipt ? { receipt } : {}),
             ...(coverShortfall ? { coverShortfall: true } : {}),
             ...(paidFromCash ? {} : { paidFromCash: false }),
+            ...(sessionId ? { sessionId } : {}),
         });
     }
 
