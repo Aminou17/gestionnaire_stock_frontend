@@ -122,7 +122,7 @@ app-page-header {
     justify-content: space-between;
     gap: 12px;
     padding: 14px 0 4px;
-    border-top: 2px solid var(--text);
+    border-top: 1px solid var(--text-muted);
 }
 
 .net-title {
@@ -142,6 +142,10 @@ app-page-header {
 
 .net-value.negative {
     color: var(--danger);
+}
+
+.net-value.zero {
+    color: var(--text-muted);
 }
 
 .net-skeleton {
@@ -232,17 +236,14 @@ app-page-header {
     font-weight: var(--fw-semibold);
 }
 
-.owner-text {
+.empty-line {
     margin: 0;
-    line-height: 1.6;
+    padding: 12px 0;
+    color: var(--text-muted);
 }
 
-.owner-text strong {
-    font-weight: var(--fw-semibold);
-    font-variant-numeric: tabular-nums;
-}
-
-.owner-hint {
-    margin: 0;
+.card-hint {
+    margin: 4px 0 0;
+    color: var(--text-muted);
     font-size: var(--fs-small);
 }

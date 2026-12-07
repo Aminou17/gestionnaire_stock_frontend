@@ -80,7 +80,7 @@ describe("AdminSpace", () => {
         expect(query.from).toBe(query.to);
 
         expect(text()).toContain("Stock actuel");
-        expect(text()).toContain("Ventes");
+        expect(text()).toContain("Chiffre d'affaires");
         expect(text()).toContain("Dépenses");
         expect(text()).toContain("Bénéfice net");
     });
@@ -93,7 +93,7 @@ describe("AdminSpace", () => {
         expect(el.querySelectorAll("input[type=date]").length).toBe(0);
     });
 
-    it("should tell in words the money the owner put in and took out", async () => {
+    it("should list the owner's contributions and withdrawals with their totals since opening", async () => {
         await render(
             of(
                 balance({
@@ -106,11 +106,14 @@ describe("AdminSpace", () => {
         );
         const words = text().replace(/\s/g, "");
 
-        expect(words).toContain("Vousavezmis75000Fdevotrepocheetvousavezpris30000Fpourvous.");
-        expect(words).toContain("Depuisledébut:mis90000F,pris30000F.");
+        expect(words).toContain("Apports");
+        expect(words).toContain("Depuisl'ouverture:90000F75000F");
+        expect(words).toContain("Retraits");
+        expect(words).toContain("Depuisl'ouverture:30000F30000F");
+        expect(text()).toContain("Ces mouvements ne modifient pas le bénéfice.");
     });
 
-    it("should not say 0 F was taken when nothing was taken", async () => {
+    it("should not repeat the totals since opening when Tous is chosen", async () => {
         await render(
             of(
                 balance({
@@ -118,10 +121,28 @@ describe("AdminSpace", () => {
                 }),
             ),
         );
-        const words = text().replace(/\s/g, "");
+        fixture.componentInstance.selectPeriod("all");
+        fixture.detectChanges();
+        await fixture.whenStable();
 
-        expect(words).toContain("Vousavezmis3000Fdevotrepoche.");
-        expect(words).not.toContain("pris0F");
+        expect(text()).not.toContain("Depuis l'ouverture");
+    });
+
+    it("should say so in one line when nothing was sold or spent", async () => {
+        await render(
+            of(
+                balance({
+                    sales: { count: 0, revenue: 0, credit: 0, cost: 0, grossProfit: 0 },
+                    expenses: { total: 0, count: 0, categories: [] },
+                    netProfit: 0,
+                }),
+            ),
+        );
+
+        expect(text()).toContain("Aucune vente ni dépense sur cette période.");
+        expect(text()).not.toContain("Chiffre d'affaires");
+        const net = fixture.nativeElement.querySelector(".net-value") as HTMLElement;
+        expect(net.classList.contains("zero")).toBe(true);
     });
 
     it("should flag stock losses when there are some", async () => {
@@ -144,28 +165,6 @@ describe("AdminSpace", () => {
         expect(text()).not.toContain("Pertes de stock");
     });
 
-    it("should name the period and say what the stock measures, next to their titles", async () => {
-        await render(of(balance()));
-        const notes = () =>
-            [...fixture.nativeElement.querySelectorAll("h2 .note")].map((n) =>
-                (n as HTMLElement).textContent?.trim(),
-            );
-
-        expect(notes()).toEqual(["(Aujourd'hui)"]);
-
-        fixture.componentInstance.selectPeriod("week");
-        fixture.detectChanges();
-        await fixture.whenStable();
-
-        expect(notes()[0]).toBe("(7 derniers jours)");
-
-        fixture.componentInstance.selectPeriod("month");
-        fixture.detectChanges();
-        await fixture.whenStable();
-
-        expect(notes()[0]).toBe("(Ce mois)");
-    });
-
     it("should ask for everything when Tous is chosen", async () => {
         await render(of(balance()));
 
@@ -174,7 +173,6 @@ describe("AdminSpace", () => {
         await fixture.whenStable();
 
         expect(getBalance.mock.calls.at(-1)![0].from).toBe("2000-01-01");
-        expect(text()).toContain("Depuis le début");
     });
 
     it("should show a positive net profit in white on the main card", async () => {

@@ -62,26 +62,6 @@ export class AdminSpace {
     loading = computed(() => this.balance.isLoading() && !this.data());
     failed = computed(() => this.balance.error() !== undefined && !this.data());
 
-    periodLabel = computed(() => {
-        const { from, to } = this.range();
-        if (this.period() === "all") return "depuis le début";
-        const short = (date: string) => formatDate(date, "d MMM", this.locale);
-        return from === to ? short(from) : `${short(from)} au ${short(to)}`;
-    });
-
-    // Nom de la période, écrit à côté du titre « Sur la période »
-    periodName = computed(() => {
-        const names = {
-            today: "Aujourd'hui",
-            week: "7 derniers jours",
-            month: "Ce mois",
-            all: "Depuis le début",
-        };
-        const period = this.period();
-
-        return period === "custom" ? this.periodLabel() : names[period];
-    });
-
     // Le stock est compté à la fin de la période : actuel tant que la période va jusqu'à aujourd'hui
     stockLabel = computed(() => {
         const { to } = this.range();
@@ -97,7 +77,26 @@ export class AdminSpace {
             : "Quantités en boutique à cette date",
     );
 
-    netPositive = computed(() => (this.data()?.netProfit ?? 0) >= 0);
+    netSign = computed(() => Math.sign(this.data()?.netProfit ?? 0));
+
+    // Rien de vendu, dépensé ni perdu : une phrase au lieu de lignes à 0 F
+    nothingHappened = computed(() => {
+        const data = this.data();
+        return (
+            !!data &&
+            !data.sales?.revenue &&
+            !data.expenses?.total &&
+            !data.losses?.count
+        );
+    });
+
+    // Le total depuis l'ouverture n'apporte rien quand la période est déjà « Tous »
+    showAllTime = computed(() => {
+        const owner = this.data()?.owner;
+        return (
+            this.period() !== "all" && !!owner && (owner.allTime.put > 0 || owner.allTime.taken > 0)
+        );
+    });
 
     selectPeriod(period: Period) {
         this.customError.set(null);

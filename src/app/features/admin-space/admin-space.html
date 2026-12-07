@@ -60,115 +60,111 @@
     <ng-container *ngTemplateOutlet="errorTpl" />
 } @else {
     <section class="card block" aria-labelledby="period-title">
-        <h2 id="period-title">
-            Sur la période
-            <span class="note">({{ periodName() }})</span>
-        </h2>
-        <dl class="figures">
-            <!-- Ordre d'un compte de résultat : ventes, coût, bénéfice sur les ventes, puis ce qui s'en retire -->
-            <div class="figure">
-                <dt>
-                    Ventes
-                    @if (data()?.sales?.credit) {
-                        <small appMoney>dont {{ data()?.sales?.credit | fcfa }} à crédit</small>
-                    }
-                </dt>
-                <dd appMoney>{{ data()?.sales?.revenue ?? 0 | fcfa }}</dd>
-            </div>
-            <div class="figure">
-                <dt>Prix de revient des ventes</dt>
-                <dd appMoney>{{ -(data()?.sales?.cost ?? 0) | fcfa }}</dd>
-            </div>
-            <div class="figure total">
-                <dt>Bénéfice sur les ventes</dt>
-                <dd appMoney>{{ data()?.sales?.grossProfit ?? 0 | fcfa }}</dd>
-            </div>
-            <div class="figure">
-                <dt>Dépenses</dt>
-                <dd appMoney>{{ -(data()?.expenses?.total ?? 0) | fcfa }}</dd>
-            </div>
-            @if (data()?.losses?.count) {
-                <div class="figure loss">
+        <h2 id="period-title">Résultat</h2>
+        @if (nothingHappened()) {
+            <p class="empty-line">Aucune vente ni dépense sur cette période.</p>
+        } @else {
+            <dl class="figures">
+                <!-- Ordre d'un compte de résultat : ventes, coût, marge, puis ce qui s'en retire -->
+                <div class="figure">
                     <dt>
-                        Pertes de stock
-                        <small
-                            >{{ data()?.losses?.units }}
-                            {{
-                                (data()?.losses?.units ?? 0) > 1
-                                    ? "articles perdus"
-                                    : "article perdu"
-                            }}</small
-                        >
+                        Chiffre d'affaires
+                        @if (data()?.sales?.credit) {
+                            <small appMoney>dont {{ data()?.sales?.credit | fcfa }} à crédit</small>
+                        }
                     </dt>
-                    <dd appMoney>{{ -(data()?.losses?.value ?? 0) | fcfa }}</dd>
+                    <dd appMoney>{{ data()?.sales?.revenue ?? 0 | fcfa }}</dd>
                 </div>
-            }
-        </dl>
+                <div class="figure">
+                    <dt>Coût des produits vendus</dt>
+                    <dd appMoney>{{ -(data()?.sales?.cost ?? 0) | fcfa }}</dd>
+                </div>
+                <div class="figure total">
+                    <dt>Marge brute</dt>
+                    <dd appMoney>{{ data()?.sales?.grossProfit ?? 0 | fcfa }}</dd>
+                </div>
+                <div class="figure">
+                    <dt>Dépenses</dt>
+                    <dd appMoney>{{ -(data()?.expenses?.total ?? 0) | fcfa }}</dd>
+                </div>
+                @if (data()?.losses?.count) {
+                    <div class="figure loss">
+                        <dt>
+                            Pertes de stock
+                            <small
+                                >{{ data()?.losses?.units }}
+                                {{
+                                    (data()?.losses?.units ?? 0) > 1
+                                        ? "articles perdus"
+                                        : "article perdu"
+                                }}</small
+                            >
+                        </dt>
+                        <dd appMoney>{{ -(data()?.losses?.value ?? 0) | fcfa }}</dd>
+                    </div>
+                }
+            </dl>
+        }
 
-        <!-- Bénéfice net : le résultat du calcul, une ligne en gras -->
+        <!-- Bénéfice net : vert s'il est positif, rouge s'il est négatif, gris à zéro -->
         <div class="net" role="group" aria-labelledby="net-title">
             <h3 id="net-title" class="net-title">Bénéfice net</h3>
             @if (loading()) {
                 <div class="skeleton net-skeleton"></div>
             } @else {
-                <p class="net-value" [class.negative]="!netPositive()" appMoney>
+                <p
+                    class="net-value"
+                    [class.negative]="netSign() < 0"
+                    [class.zero]="netSign() === 0"
+                    appMoney
+                >
                     {{ data()?.netProfit ?? 0 | fcfa: true }}
                 </p>
             }
         </div>
     </section>
 
-    <!-- Votre argent : ce que le propriétaire a mis de sa poche et pris pour lui, dit en phrases -->
+    <!-- Argent personnel du propriétaire : hors du bénéfice -->
     @if (data()?.owner; as owner) {
         <section class="card block" aria-labelledby="owner-title">
-            <h2 id="owner-title">
-                Votre argent
-                <span class="note">({{ periodName() }})</span>
-            </h2>
-            @if (owner.period.put === 0 && owner.period.taken === 0) {
-                <p class="owner-text">
-                    Vous n'avez rien mis de votre poche ni rien pris pour vous.
-                </p>
-            } @else if (owner.period.taken === 0) {
-                <p class="owner-text">
-                    Vous avez mis <strong appMoney>{{ owner.period.put | fcfa }}</strong> de votre
-                    poche.
-                </p>
-            } @else if (owner.period.put === 0) {
-                <p class="owner-text">
-                    Vous avez pris <strong appMoney>{{ owner.period.taken | fcfa }}</strong> pour
-                    vous.
-                </p>
-            } @else {
-                <p class="owner-text">
-                    Vous avez mis <strong appMoney>{{ owner.period.put | fcfa }}</strong> de votre
-                    poche et vous avez pris
-                    <strong appMoney>{{ owner.period.taken | fcfa }}</strong> pour vous.
-                </p>
-            }
-            @if (period() !== "all" && (owner.allTime.put > 0 || owner.allTime.taken > 0)) {
-                <p class="owner-text muted">
-                    Depuis le début :
-                    @if (owner.allTime.put > 0) {
-                        mis {{ owner.allTime.put | fcfa }}{{ owner.allTime.taken > 0 ? "," : "." }}
+            <h2 id="owner-title">Apports et retraits personnels</h2>
+            <dl class="figures">
+                <div class="figure">
+                    <dt>
+                        Apports
+                        @if (showAllTime()) {
+                            <small appMoney>Depuis l'ouverture : {{ owner.allTime.put | fcfa }}</small>
+                        }
+                    </dt>
+                    <dd appMoney>{{ owner.period.put | fcfa }}</dd>
+                </div>
+                <div class="figure">
+                    <dt>
+                        Retraits
+                        @if (showAllTime()) {
+                            <small appMoney>Depuis l'ouverture : {{ owner.allTime.taken | fcfa }}</small>
+                        }
+                    </dt>
+                    <dd appMoney>{{ owner.period.taken | fcfa }}</dd>
+                </div>
+                <!-- Chacun sa caisse : l'argent de toutes les caisses additionné, à cet instant -->
+                @if (data()?.drawers; as drawers) {
+                    @if (drawers.count > 0) {
+                        <div class="figure">
+                            <dt>
+                                Espèces en caisse
+                                <small>{{
+                                    drawers.count > 1
+                                        ? drawers.count + " caisses, à cet instant"
+                                        : "À cet instant"
+                                }}</small>
+                            </dt>
+                            <dd appMoney>{{ drawers.total | fcfa }}</dd>
+                        </div>
                     }
-                    @if (owner.allTime.taken > 0) {
-                        pris {{ owner.allTime.taken | fcfa }}.
-                    }
-                </p>
-            }
-            <!-- Chacun sa caisse : l'argent de toutes les caisses additionné -->
-            @if (data()?.drawers; as drawers) {
-                @if (drawers.count > 0) {
-                    <p class="owner-text">
-                        Aujourd'hui, il y a <strong appMoney>{{ drawers.total | fcfa }}</strong>
-                        {{ drawers.count > 1 ? "dans les " + drawers.count + " caisses" : "dans la caisse" }}.
-                    </p>
                 }
-            }
-            <p class="owner-hint muted">
-                Mettre ou prendre de l'argent pour vous ne change pas le bénéfice.
-            </p>
+            </dl>
+            <p class="card-hint">Ces mouvements ne modifient pas le bénéfice.</p>
         </section>
     }
 
@@ -189,7 +185,10 @@
                 <dd appMoney>{{ data()?.stock?.saleValue ?? 0 | fcfa }}</dd>
             </div>
             <div class="figure">
-                <dt>Bénéfice possible</dt>
+                <dt>
+                    Bénéfice possible
+                    <small>Si tout le stock est vendu au prix prévu</small>
+                </dt>
                 <dd appMoney>{{ data()?.stock?.potentialProfit ?? 0 | fcfa }}</dd>
             </div>
         </dl>
