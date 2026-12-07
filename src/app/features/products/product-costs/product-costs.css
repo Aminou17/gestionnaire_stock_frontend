@@ -25,6 +25,9 @@ details[open] summary::after {
 
 summary h2 {
     margin: 0;
+    font-size: var(--fs-heading);
+    font-weight: var(--fw-semibold);
+    letter-spacing: -0.01em;
 }
 
 details[open] summary {

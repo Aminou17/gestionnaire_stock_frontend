@@ -103,34 +103,37 @@ button.photo:focus-visible {
 .tiles {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 12px;
+    gap: 14px 24px;
 }
 
 .tile {
     display: grid;
-    align-content: center;
+    align-content: start;
     justify-items: start;
     gap: 4px;
     min-width: 0;
-    padding: 14px;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    background: var(--surface);
+    padding: 14px 0 0;
+    border-top: 1px solid var(--border);
+}
+
+.profit-line {
+    margin: 12px 0 0;
+    font-size: var(--fs-small);
+    color: var(--text-muted);
+}
+
+.profit-line strong {
+    color: var(--success);
+}
+
+.profit-line.loss strong {
+    color: var(--danger);
 }
 
 /* Le stock prend la couleur de son état : orange en stock faible, rouge en rupture */
-.stock-LOW {
-    border-color: transparent;
-    background: var(--warning-soft);
-}
 
 .stock-LOW .kpi-value {
     color: var(--warning);
-}
-
-.stock-OUT_OF_STOCK {
-    border-color: transparent;
-    background: var(--danger-soft);
 }
 
 .stock-OUT_OF_STOCK .kpi-value {
@@ -327,6 +330,11 @@ dd {
 .sell:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+}
+
+/* Un seul lien sous le gros bouton ; le reste est dans le menu des trois points */
+.secondary {
+    justify-items: start;
 }
 
 /* Deux boutons de même largeur : jamais de texte coupé, une seule colonne si la place manque */
