@@ -187,41 +187,6 @@ app-page-header {
     background: var(--surface);
 }
 
-.summary-head {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.summary-icon {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 40px;
-    height: 40px;
-    border-radius: 12px;
-    background: linear-gradient(145deg, var(--cat), color-mix(in srgb, var(--cat) 70%, #000));
-    color: #fff;
-}
-
-.summary-title {
-    display: grid;
-    min-width: 0;
-}
-
-.summary-title small {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.summary-amount {
-    color: var(--danger);
-    font-size: var(--fs-kpi);
-    font-weight: var(--fw-bold);
-    font-variant-numeric: tabular-nums;
-}
-
 .summary-lines {
     display: grid;
     gap: 8px;

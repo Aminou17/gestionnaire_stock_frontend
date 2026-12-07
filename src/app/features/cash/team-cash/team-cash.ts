@@ -83,10 +83,14 @@ export class TeamCash {
         this.sessions().reduce((sum, session) => sum + this.inDrawer(session), 0),
     );
 
-    // Ce que le propriétaire peut ramasser d'un coup : l'argent des caisses déjà comptées
+    // Ce que le propriétaire peut ramasser d'un coup : l'argent des caisses déjà comptées,
+    // sauf celles qui gardent un fond pour demain
     countedSessions = computed(() =>
         this.sessions().filter(
-            (session) => session.status === "CLOSED" && this.inDrawer(session) > 0,
+            (session) =>
+                session.status === "CLOSED" &&
+                !session.keptForTomorrow &&
+                this.inDrawer(session) > 0,
         ),
     );
     countedTotal = computed(() =>

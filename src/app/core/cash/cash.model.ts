@@ -158,6 +158,8 @@ export interface DayCashSession {
     actualAmount: number | null;
     difference: number | null;
     closingNote: string | null;
+    // La personne a gardé un fond pour demain : le ramassage n'y touche pas
+    keptForTomorrow: boolean;
 }
 
 // Caisse des derniers jours jamais comptée : la plus récente de la personne, et leur nombre

@@ -54,6 +54,7 @@ export class CashMovementDialog {
     private movements = inject(CashMovementService);
     private fb = inject(NonNullableFormBuilder);
     private auth = inject(AuthService);
+    private fcfa = new FcfaPipe();
     protected isOwner = this.auth.isAdmin;
 
     private dialog = viewChild.required<ElementRef<HTMLDialogElement>>("dialog");
@@ -197,6 +198,4 @@ export class CashMovementDialog {
     clearShortfall() {
         this.shortfall.set(null);
     }
-
-    private fcfa = new FcfaPipe();
 }

@@ -23,6 +23,7 @@ const row = (overrides: Partial<DayCashSession>): DayCashSession => ({
     actualAmount: null,
     difference: null,
     closingNote: null,
+    keptForTomorrow: false,
     ...overrides,
 });
 

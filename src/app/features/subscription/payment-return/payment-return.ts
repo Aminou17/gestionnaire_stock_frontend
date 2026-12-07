@@ -9,7 +9,6 @@ import { Icon } from "../../../shared/icon/icon";
 import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
 import { ShopDatePipe } from "../../../shared/pipes/shop-date.pipe";
 
-
 // Tant que le paiement attend, on redemande toutes les 3 secondes, pendant 3 minutes au plus
 const POLL_MS = 3000;
 const POLL_MAX = 60;
@@ -100,7 +99,11 @@ export class PaymentReturn implements OnDestroy {
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe({
                 next: (checkout) => this.show(checkout),
-                error: () => this.busy.set(false),
+                // Le faux paiement a échoué : on reprend l'attente normale
+                error: () => {
+                    this.busy.set(false);
+                    this.load();
+                },
             });
     }
 

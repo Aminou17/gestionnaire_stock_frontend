@@ -20,6 +20,15 @@ describe("PayDialog", () => {
     let render: () => void;
 
     beforeEach(() => {
+        // Jsdom ne connaît pas showModal : on imite l'ouverture et la fermeture
+        HTMLDialogElement.prototype.showModal = function () {
+            this.setAttribute("open", "");
+        };
+        HTMLDialogElement.prototype.close = function () {
+            this.removeAttribute("open");
+            this.dispatchEvent(new Event("close"));
+        };
+
         const fixture = TestBed.createComponent(Host);
         fixture.detectChanges();
         render = () => fixture.detectChanges();
