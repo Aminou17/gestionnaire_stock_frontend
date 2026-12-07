@@ -1,6 +1,6 @@
 import { formatDate } from "@angular/common";
 import { Injectable, LOCALE_ID, inject } from "@angular/core";
-import { EMPTY, Observable, switchMap } from "rxjs";
+import { EMPTY, Observable, catchError, forkJoin, switchMap } from "rxjs";
 
 import { savedPageSize } from "../../shared/pagination/pagination";
 import { AuthService } from "../auth/auth.service";
@@ -10,11 +10,17 @@ import { CustomerService } from "../customers/customer.service";
 import { ReportService } from "../reports/report.service";
 import { SaleService } from "../sales/sale.service";
 import { CategoryService } from "../stock/category.service";
+import { InventoryService } from "../stock/inventory.service";
 import { ProductService } from "../stock/product.service";
+import { StockEntryService } from "../stock/stock-entry.service";
+import { SupplierService } from "../stock/supplier.service";
 import { NetworkService } from "./network.service";
 
 // Pas plus d'une préparation toutes les 10 minutes : les forfaits internet sont petits
 const EVERY = 10 * 60_000;
+
+// Fiches clients gardées par liste (récents, plus endettés) : la limite des copies est de 150
+const CUSTOMER_PAGES = 5;
 
 // Produits, clients, ventes et caisse (plus dépenses et bilan pour l'admin) sont lisibles hors ligne sans avoir été ouverts : on demande en avance
 // la première vue de chaque page, et l'intercepteur des copies garde les réponses sur l'appareil.
@@ -29,6 +35,9 @@ export class OfflinePrefetchService {
     private cash = inject(CashSessionService);
     private cashMovements = inject(CashMovementService);
     private reports = inject(ReportService);
+    private suppliers = inject(SupplierService);
+    private entries = inject(StockEntryService);
+    private inventories = inject(InventoryService);
     private locale = inject(LOCALE_ID);
 
     private doneFor: number | null = null;
@@ -102,6 +111,27 @@ export class OfflinePrefetchService {
                 limit: savedPageSize("expenses"),
             }),
             this.reports.getBalance({ date: to, from: to, to }),
+            this.suppliers.getSuppliers("all"),
+            this.suppliers.getSuppliers(),
+            this.entries.getEntries({
+                from: null,
+                to: null,
+                supplierId: null,
+                page: 1,
+                limit: savedPageSize("entries"),
+            }),
+            this.inventories.getInventories({
+                statuses: ["in_progress", "counted"],
+                search: "",
+                page: 1,
+                limit: 20,
+            }),
+            this.inventories.getInventories({
+                statuses: ["applied"],
+                search: "",
+                page: 1,
+                limit: 20,
+            }),
         ];
     }
 
@@ -111,10 +141,32 @@ export class OfflinePrefetchService {
         const view = { ...base, page: 1, limit: savedPageSize("customers") };
 
         return [
-            this.customers.getCustomers({ ...view, unpaid: false, sort: "recent" }),
+            this.customers
+                .getCustomers({ ...view, unpaid: false, sort: "recent" })
+                .pipe(switchMap((page) => this.customerPages(page.rows))),
             this.customers.getCustomers({ ...base, limit: 1 }),
             this.customers.getCustomers({ ...base, unpaid: true, limit: 1 }),
-            this.customers.getCustomers({ ...view, unpaid: true, sort: "due" }),
+            this.customers
+                .getCustomers({ ...view, unpaid: true, sort: "due" })
+                .pipe(switchMap((page) => this.customerPages(page.rows))),
         ];
+    }
+
+    // La fiche, les ventes et les paiements des premiers clients de la liste, pour les ouvrir sans réseau
+    private customerPages(rows: { id: number }[]) {
+        const pages: Observable<unknown>[] = rows
+            .slice(0, CUSTOMER_PAGES)
+            .flatMap((customer) => [
+                this.customers.getCustomer(customer.id),
+                this.customers.getCustomerSales(
+                    customer.id,
+                    1,
+                    savedPageSize("customer-sales", 10),
+                ),
+                this.customers.getCustomerPayments(customer.id, 5),
+            ]);
+        return pages.length > 0
+            ? forkJoin(pages.map((page) => page.pipe(catchError(() => EMPTY))))
+            : EMPTY;
     }
 }
