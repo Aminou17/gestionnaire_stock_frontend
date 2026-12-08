@@ -8,43 +8,6 @@ h2 {
     font-size: var(--fs-heading);
 }
 
-.periods {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-}
-
-.period {
-    min-height: 40px;
-    padding: 0 16px;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    background: var(--surface);
-    color: var(--text);
-    font: inherit;
-    font-size: var(--fs-body);
-    font-weight: var(--fw-medium);
-    cursor: pointer;
-}
-
-@media (max-width: 640px) {
-    /* Quatre parts égales sur une seule ligne */
-    .periods {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-
-    .period {
-        padding: 0 4px;
-    }
-}
-
-.period[aria-pressed="true"] {
-    border-color: var(--primary);
-    background: var(--primary-soft);
-    color: var(--primary-text);
-}
-
 .kpi {
     display: grid;
     align-content: start;

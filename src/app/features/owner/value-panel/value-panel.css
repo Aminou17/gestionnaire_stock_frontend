@@ -1,0 +1,231 @@
+:host {
+    display: grid;
+    gap: 16px;
+}
+
+.panel {
+    display: grid;
+    align-content: start;
+    gap: 12px;
+    padding: 18px;
+}
+
+h2 {
+    margin: 0;
+    font-size: var(--fs-heading);
+}
+
+.note,
+.footnote {
+    margin: 0;
+    font-size: var(--fs-small);
+}
+
+/* Coût de l'hébergement : un champ et un bouton sur une ligne */
+.hosting {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 8px 12px;
+}
+
+.hosting .field {
+    margin: 0;
+}
+
+.cost-input {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.cost-input .input {
+    width: 160px;
+    font-variant-numeric: tabular-nums;
+}
+
+.cost-error {
+    flex-basis: 100%;
+    margin: 0;
+}
+
+/* Une carte par taille de boutique */
+.offers {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.offer {
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+}
+
+.offer-head {
+    display: grid;
+    gap: 2px;
+}
+
+.price {
+    margin: 0;
+    color: var(--primary-text);
+    font-size: var(--fs-heading);
+    font-weight: var(--fw-semibold);
+    font-variant-numeric: tabular-nums;
+}
+
+.price small {
+    font-size: var(--fs-small);
+    font-weight: var(--fw-regular, 400);
+}
+
+dl {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+}
+
+dl > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: var(--fs-small);
+}
+
+dt {
+    color: var(--text-muted);
+}
+
+dd {
+    margin: 0;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Liste des boutiques */
+.head,
+.row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(
+            0,
+            0.8fr
+        );
+    align-items: center;
+    gap: 12px;
+}
+
+.head {
+    padding: 0 8px;
+    color: var(--text-muted);
+    font-size: var(--fs-caption);
+    font-weight: var(--fw-semibold);
+}
+
+.rows {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.row {
+    min-height: 52px;
+    padding: 6px 8px;
+    border-radius: 10px;
+    cursor: pointer;
+    list-style: none;
+}
+
+.row::-webkit-details-marker {
+    display: none;
+}
+
+.row:hover,
+details[open] > .row {
+    background: var(--surface-hover);
+}
+
+.row:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+.who {
+    display: grid;
+    min-width: 0;
+}
+
+.name {
+    overflow: hidden;
+    font-weight: var(--fw-semibold);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.who small {
+    overflow: hidden;
+    font-size: var(--fs-caption);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.hint {
+    color: var(--text);
+}
+
+.num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.margin {
+    color: var(--success);
+}
+
+.detail {
+    display: grid;
+    gap: 8px;
+    padding: 8px 0 16px;
+}
+
+.more {
+    justify-self: start;
+    font-size: var(--fs-small);
+}
+
+.empty {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+}
+
+.row-skeleton {
+    height: 52px;
+}
+
+.offer-skeleton {
+    height: 160px;
+}
+
+@media (max-width: 700px) {
+    .head,
+    .row {
+        grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, auto);
+        gap: 8px;
+    }
+
+    .wide-only {
+        display: none;
+    }
+}

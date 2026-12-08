@@ -1,0 +1,62 @@
+<div class="periods" role="group" aria-label="Période">
+    @for (preset of presets; track preset.key) {
+        <button
+            type="button"
+            class="period"
+            [attr.aria-pressed]="selected() === preset.key"
+            (click)="choose(preset)"
+        >
+            {{ preset.label }}
+        </button>
+    }
+    <button
+        type="button"
+        class="period"
+        [attr.aria-pressed]="selected() === 'custom'"
+        (click)="openCustom()"
+    >
+        Dates précises
+    </button>
+</div>
+
+@if (custom()) {
+    <div class="range" role="group" aria-label="Dates précises">
+        <label class="date-field">
+            <span>Du</span>
+            <input
+                #fromInput
+                class="input"
+                type="date"
+                [max]="today"
+                [value]="from()"
+                [class.invalid]="!!problem()"
+                [attr.aria-invalid]="!!problem()"
+                [attr.aria-describedby]="problem() ? 'period-problem' : null"
+                (change)="apply(fromInput.value, toInput.value)"
+            />
+        </label>
+        <label class="date-field">
+            <span>Au</span>
+            <input
+                #toInput
+                class="input"
+                type="date"
+                [max]="today"
+                [value]="to()"
+                [class.invalid]="!!problem()"
+                [attr.aria-invalid]="!!problem()"
+                [attr.aria-describedby]="problem() ? 'period-problem' : null"
+                (change)="apply(fromInput.value, toInput.value)"
+            />
+        </label>
+        @if (problem()) {
+            <p id="period-problem" class="field-error problem" role="alert">{{ problem() }}</p>
+        }
+    </div>
+}
+
+<!-- Rappel des dates exactes, pour savoir ce que disent les chiffres -->
+<p class="muted summary">
+    Du {{ period().from | date: "d MMMM y" }} au {{ period().to | date: "d MMMM y" }} ·
+    {{ days() }} jour{{ days() > 1 ? "s" : "" }}
+</p>

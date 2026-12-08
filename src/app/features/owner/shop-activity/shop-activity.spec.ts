@@ -5,7 +5,9 @@ import { TestBed } from "@angular/core/testing";
 import { ActivatedRoute, convertToParamMap, provideRouter } from "@angular/router";
 import { of } from "rxjs";
 
+import { ShopValue } from "../owned-shop.model";
 import { OwnerShopService } from "../owner-shop.service";
+import { lastPeriod } from "../period";
 import { ShopActivity } from "./shop-activity";
 
 registerLocaleData(localeFr);
@@ -14,6 +16,31 @@ const isoToday = () => {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
+
+const value = (shopId: number, patch: Partial<ShopValue> = {}): ShopValue => ({
+    shop_id: shopId,
+    name: `Boutique ${shopId}`,
+    created_at: "2026-11-01T00:00:00Z",
+    sales_count: 300,
+    revenue: 600000,
+    margin: 150000,
+    days_used: 20,
+    page_views: 100,
+    credit_collected: 45000,
+    cash_gaps_count: 2,
+    cash_gaps_amount: 3500,
+    expenses_count: 4,
+    expenses_amount: 12000,
+    products_count: 80,
+    stock_value: 900000,
+    low_stock_count: 3,
+    employees_count: 2,
+    customers_count: 15,
+    credit_outstanding: 20000,
+    data_bytes: 1024 * 1024,
+    photo_bytes: 512 * 1024,
+    ...patch,
+});
 
 describe("ShopActivity", () => {
     let getShopUsage: ReturnType<typeof vi.fn>;
@@ -34,6 +61,14 @@ describe("ShopActivity", () => {
                     useValue: {
                         getShop: () => of({ id: 5, name: "Chez Fatou" }),
                         getShopUsage,
+                        getValues: () =>
+                            of({
+                                from: null,
+                                to: null,
+                                days: 30,
+                                hosting_cost: 10000,
+                                rows: [value(5), value(6)],
+                            }),
                         getMargins: () =>
                             of({
                                 days: 14,
@@ -72,22 +107,35 @@ describe("ShopActivity", () => {
 
     const text = (el: HTMLElement) => el.textContent!.replace(/\s/g, " ");
 
-    it("should ask for the activity over 14 days first, and change the period on demand", async () => {
+    it("should ask for the last 30 days first, and change the period on demand", async () => {
         const { fixture, el } = await render(usage());
 
-        expect(getShopUsage).toHaveBeenCalledWith(5, 14);
+        expect(getShopUsage).toHaveBeenCalledWith(5, lastPeriod(30));
 
-        el.querySelectorAll<HTMLButtonElement>(".period")[2].click();
+        // Premier bouton : 7 jours
+        el.querySelectorAll<HTMLButtonElement>(".period")[0].click();
         await fixture.whenStable();
 
-        expect(getShopUsage).toHaveBeenLastCalledWith(5, 30);
+        expect(getShopUsage).toHaveBeenLastCalledWith(5, lastPeriod(7));
+    });
+
+    it("should show the size, what the app brings and the shop's share of the hosting", async () => {
+        const { el } = await render(usage());
+        const block = text(el.querySelector("app-shop-value") as HTMLElement);
+
+        // 300 ventes sur 30 jours : 10 par jour, taille moyenne
+        expect(block).toContain("Moyenne");
+        expect(block).toContain("Crédits récupérés");
+        expect(block).toContain("45 000 F");
+        // Deux boutiques identiques : chacune paie la moitié de 10 000 F
+        expect(block).toContain("5 000 F");
     });
 
     it("should sum the pages, the days of use, the employees' share and the margin", async () => {
         const { el } = await render(usage());
 
         expect(text(el)).toContain("Pages ouvertes40");
-        expect(text(el)).toContain("1 sur 14");
+        expect(text(el)).toContain("1 sur 30");
         expect(text(el)).toContain("25 %");
         expect(text(el)).toContain("50 000 F");
     });

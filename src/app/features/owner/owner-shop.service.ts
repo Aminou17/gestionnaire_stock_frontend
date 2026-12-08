@@ -16,7 +16,13 @@ import {
     SubscriptionsState,
     TemporaryPassword,
     UsageReport,
+    ValueReport,
 } from "./owned-shop.model";
+import { Period } from "./period";
+
+// Paramètres d'adresse d'une période : deux dates, ou un nombre de jours
+const periodQuery = (period: Period | number): Record<string, string | number> =>
+    typeof period === "number" ? { days: period } : { from: period.from, to: period.to };
 
 @Injectable({ providedIn: "root" })
 export class OwnerShopService {
@@ -54,19 +60,35 @@ export class OwnerShopService {
         return this.http.put<ShopModules>(`${API_URL}/shops/${id}/modules`, { disabled });
     }
 
-    // Marge de chaque boutique sur les derniers jours
-    getMargins(days = 30) {
-        return this.http.get<MarginReport>(`${API_URL}/shops/stats/margins`, { params: { days } });
+    // Marge de chaque boutique : sur deux dates, ou sur les N derniers jours
+    getMargins(period: Period | number = 30) {
+        const params = periodQuery(period);
+        return this.http.get<MarginReport>(`${API_URL}/shops/stats/margins`, { params });
     }
 
     // Pages ouvertes chaque jour dans chaque boutique
-    getUsage(days = 7) {
-        return this.http.get<UsageReport>(`${API_URL}/shops/stats/usage`, { params: { days } });
+    getUsage(period: Period) {
+        return this.http.get<UsageReport>(`${API_URL}/shops/stats/usage`, {
+            params: { ...period },
+        });
+    }
+
+    // Taille, apport et coût de chaque boutique : sur deux dates, ou sur les N derniers jours
+    getValues(period: Period | number) {
+        const params = periodQuery(period);
+        return this.http.get<ValueReport>(`${API_URL}/shops/stats/value`, { params });
+    }
+
+    // Ce que l'hébergement coûte par mois, en francs
+    setHostingCost(amount: number) {
+        return this.http.put<{ hosting_cost: number }>(`${API_URL}/shops/stats/hosting-cost`, {
+            amount,
+        });
     }
 
     // Activité d'une boutique : pages ouvertes par jour et pages les plus utilisées
-    getShopUsage(id: number, days = 14) {
-        return this.http.get<ShopUsage>(`${API_URL}/shops/${id}/usage`, { params: { days } });
+    getShopUsage(id: number, period: Period) {
+        return this.http.get<ShopUsage>(`${API_URL}/shops/${id}/usage`, { params: { ...period } });
     }
 
     // Démonstrations sans compte : ouvertes en ce moment

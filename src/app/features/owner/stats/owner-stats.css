@@ -3,40 +3,6 @@
     gap: 16px;
 }
 
-/* Sélecteur de période en segments */
-.periods {
-    justify-self: start;
-    display: flex;
-    gap: 4px;
-    padding: 4px;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    background: var(--surface);
-}
-
-.period {
-    min-height: 36px;
-    padding: 0 16px;
-    border: 0;
-    border-radius: 8px;
-    background: transparent;
-    color: var(--text-muted);
-    font: inherit;
-    font-size: var(--fs-small);
-    font-weight: var(--fw-medium);
-    cursor: pointer;
-}
-
-.period[aria-pressed="true"] {
-    background: var(--primary-soft);
-    color: var(--primary-text);
-}
-
-.period:focus-visible {
-    outline: 2px solid var(--primary);
-    outline-offset: 2px;
-}
-
 /* Petit compteur des démonstrations, en bas : une information secondaire */
 .demos {
     display: flex;

@@ -1,0 +1,110 @@
+<div class="groups">
+    <section class="group" aria-label="Taille">
+        <h3>
+            Taille <span class="badge badge-neutral">{{ size() }}</span>
+        </h3>
+        <dl>
+            <div>
+                <dt>Ventes</dt>
+                <dd>
+                    {{ row().sales_count }}
+                    <small class="muted">· {{ salesPerDay() }} par jour</small>
+                </dd>
+            </div>
+            <div>
+                <dt>Chiffre d'affaires par mois</dt>
+                <dd>{{ month(row().revenue) | fcfa }}</dd>
+            </div>
+            <div>
+                <dt>Marge par mois</dt>
+                <dd class="good">{{ month(row().margin) | fcfa }}</dd>
+            </div>
+            <div>
+                <dt>Jours d'utilisation</dt>
+                <dd>{{ row().days_used }} sur {{ days() }}</dd>
+            </div>
+            <div>
+                <dt>Produits</dt>
+                <dd>{{ row().products_count }}</dd>
+            </div>
+            <div>
+                <dt>Valeur du stock <small class="muted">(au prix de revient)</small></dt>
+                <dd>{{ row().stock_value | fcfa }}</dd>
+            </div>
+            <div>
+                <dt>Employés</dt>
+                <dd>{{ row().employees_count }}</dd>
+            </div>
+            <div>
+                <dt>Clients enregistrés</dt>
+                <dd>{{ row().customers_count }}</dd>
+            </div>
+        </dl>
+    </section>
+
+    <section class="group" aria-label="Ce que Caissoro lui apporte">
+        <h3>Ce que Caissoro lui apporte</h3>
+        <dl>
+            <div>
+                <dt>Crédits récupérés <small class="muted">(sur la période)</small></dt>
+                <dd class="good">{{ row().credit_collected | fcfa }}</dd>
+            </div>
+            <div>
+                <dt>Crédits encore suivis <small class="muted">(aujourd'hui)</small></dt>
+                <dd>{{ row().credit_outstanding | fcfa }}</dd>
+            </div>
+            <div>
+                <dt>Écarts de caisse repérés</dt>
+                <dd>
+                    @if (row().cash_gaps_count > 0) {
+                        {{ row().cash_gaps_count }} · {{ row().cash_gaps_amount | fcfa }}
+                    } @else {
+                        Aucun
+                    }
+                </dd>
+            </div>
+            <div>
+                <dt>Dépenses notées</dt>
+                <dd>
+                    @if (row().expenses_count > 0) {
+                        {{ row().expenses_count }} · {{ row().expenses_amount | fcfa }}
+                    } @else {
+                        Aucune
+                    }
+                </dd>
+            </div>
+            <div>
+                <dt>Produits à racheter signalés <small class="muted">(aujourd'hui)</small></dt>
+                <dd>{{ row().low_stock_count }}</dd>
+            </div>
+        </dl>
+    </section>
+
+    <section class="group" aria-label="Ce qu'elle coûte">
+        <h3>Ce qu'elle coûte</h3>
+        <dl>
+            <div>
+                <dt>Place prise</dt>
+                <dd>{{ bytes(row().data_bytes) }}</dd>
+            </div>
+            <div>
+                <dt>Dont photos</dt>
+                <dd>{{ bytes(row().photo_bytes) }}</dd>
+            </div>
+            <div>
+                <dt>Pages ouvertes</dt>
+                <dd>{{ row().page_views }}</dd>
+            </div>
+            <div>
+                <dt>Part de l'hébergement par mois</dt>
+                <dd>
+                    @if (cost(); as cost) {
+                        {{ cost | fcfa }}
+                    } @else {
+                        <span class="muted">pas indiqué</span>
+                    }
+                </dd>
+            </div>
+        </dl>
+    </section>
+</div>

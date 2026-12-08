@@ -98,6 +98,47 @@ export interface MarginReport {
     rows: ShopMargin[];
 }
 
+// Taille d'une boutique, ce que l'application lui apporte et la place qu'elle prend, sur une période.
+// Seulement des totaux : jamais le détail d'une vente, d'un produit ou d'un client.
+export interface ShopValue {
+    shop_id: number;
+    name: string;
+    created_at: string;
+    // Sur la période
+    sales_count: number;
+    revenue: number;
+    margin: number;
+    days_used: number;
+    page_views: number;
+    // Paiements de crédits reçus après la vente
+    credit_collected: number;
+    // Caisses comptées avec un écart, dans un sens ou dans l'autre
+    cash_gaps_count: number;
+    cash_gaps_amount: number;
+    expenses_count: number;
+    expenses_amount: number;
+    // Aujourd'hui
+    products_count: number;
+    stock_value: number;
+    low_stock_count: number;
+    employees_count: number;
+    customers_count: number;
+    credit_outstanding: number;
+    // Place prise dans la base, photos comprises
+    data_bytes: number;
+    photo_bytes: number;
+}
+
+export interface ValueReport {
+    // Dates nulles : les N derniers jours
+    from: string | null;
+    to: string | null;
+    days: number;
+    // Ce que l'hébergement coûte par mois, saisi par le propriétaire (0 : pas encore indiqué)
+    hosting_cost: number;
+    rows: ShopValue[];
+}
+
 // Pages ouvertes dans une boutique un jour donné (AAAA-MM-JJ)
 export interface UsageDay {
     shop_id: number;

@@ -7,12 +7,13 @@ import { of, throwError } from "rxjs";
 
 import { AuthService } from "../../../core/auth/auth.service";
 import { OwnerShopService } from "../owner-shop.service";
+import { lastPeriod } from "../period";
 import { OwnerStats } from "./owner-stats";
 
 registerLocaleData(localeFr);
 
 describe("OwnerStats", () => {
-    async function setup(getDemoStats: () => unknown, getMargins = vi.fn(), getUsage = vi.fn()) {
+    async function setup(getDemoStats: () => unknown, getValues = vi.fn(), getUsage = vi.fn()) {
         await TestBed.configureTestingModule({
             imports: [OwnerStats],
             providers: [
@@ -26,8 +27,9 @@ describe("OwnerStats", () => {
                     provide: OwnerShopService,
                     useValue: {
                         getShops: () => of([]),
-                        getMargins,
+                        getValues,
                         getUsage,
+                        getPricing: () => of({ prices: { month: 5000 } }),
                         getHealth: () => of([]),
                         getDemoStats,
                     },
@@ -41,16 +43,18 @@ describe("OwnerStats", () => {
         return fixture;
     }
 
-    it("should load the margins and the activity for the chosen period", async () => {
-        const getMargins = vi.fn((days: number) => of({ days, rows: [] }));
-        const getUsage = vi.fn((days: number) => of({ days, rows: [] }));
+    it("should load the value and the activity for the same chosen period", async () => {
+        const report = { from: null, to: null, days: 30, hosting_cost: 0, rows: [] };
+        const getValues = vi.fn(() => of(report));
+        const getUsage = vi.fn(() => of({ days: 30, rows: [] }));
 
-        const fixture = await setup(() => of({ active: 3 }), getMargins, getUsage);
+        const fixture = await setup(() => of({ active: 3 }), getValues, getUsage);
         const el = fixture.nativeElement as HTMLElement;
 
-        expect(el.textContent).toContain("Marge par boutique");
+        expect(el.textContent).toContain("Formules proposées");
+        expect(el.textContent).toContain("Taille et valeur par boutique");
         expect(el.textContent).toContain("Activité des boutiques");
-        expect(getMargins).toHaveBeenLastCalledWith(30);
+        expect(getValues).toHaveBeenLastCalledWith(lastPeriod(30));
         // Les démos ne sont qu'un petit compteur en bas
         expect(el.querySelector(".demos")!.textContent).toContain("3 démos en cours");
 
@@ -58,8 +62,8 @@ describe("OwnerStats", () => {
         (el.querySelectorAll(".period")[0] as HTMLButtonElement).click();
         await fixture.whenStable();
 
-        expect(getMargins).toHaveBeenLastCalledWith(7);
-        expect(getUsage).toHaveBeenLastCalledWith(7);
+        expect(getValues).toHaveBeenLastCalledWith(lastPeriod(7));
+        expect(getUsage).toHaveBeenLastCalledWith(lastPeriod(7));
     });
 
     it("should offer to retry when the demo counter fails to load", async () => {
@@ -69,7 +73,7 @@ describe("OwnerStats", () => {
                 calls += 1;
                 return calls === 1 ? throwError(() => new Error("hors ligne")) : of({ active: 2 });
             },
-            vi.fn(() => of({ days: 30, rows: [] })),
+            vi.fn(() => of({ from: null, to: null, days: 30, hosting_cost: 0, rows: [] })),
             vi.fn(() => of({ days: 30, rows: [] })),
         );
         const el = fixture.nativeElement as HTMLElement;

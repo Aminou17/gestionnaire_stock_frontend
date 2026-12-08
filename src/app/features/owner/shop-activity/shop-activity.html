@@ -6,18 +6,15 @@
     backLabel="Retour à la boutique"
 />
 
-<div class="periods" role="group" aria-label="Période">
-    @for (period of periods; track period.days) {
-        <button
-            type="button"
-            class="period"
-            [attr.aria-pressed]="days() === period.days"
-            (click)="select(period.days)"
-        >
-            {{ period.label }}
-        </button>
-    }
-</div>
+<app-period-picker [(period)]="period" />
+
+<!-- Taille, apport et coût : visibles même sans page ouverte sur la période -->
+@if (value(); as value) {
+    <section class="card block" aria-labelledby="value-title">
+        <h2 id="value-title">Taille et valeur</h2>
+        <app-shop-value [row]="value" [days]="days()" [cost]="cost()" />
+    </section>
+}
 
 @if (usage.isLoading() && !usage.hasValue()) {
     <div class="skeleton kpis-skeleton"></div>

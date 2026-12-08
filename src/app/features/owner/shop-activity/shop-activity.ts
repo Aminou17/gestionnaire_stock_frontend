@@ -8,20 +8,17 @@ import { Icon } from "../../../shared/icon/icon";
 import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
 import { OwnerShopService } from "../owner-shop.service";
 import { OPENABLE_PAGES, pageLabel, pageSection } from "../page-labels";
+import { lastPeriod, parseDay, periodDays } from "../period";
+import { PeriodPicker } from "../period-picker/period-picker";
+import { ShopValueDetail } from "../shop-value/shop-value";
 import { UsageBars } from "../usage-bars/usage-bars";
 import { lastDays } from "../usage-days";
-
-const PERIODS = [
-    { days: 7, label: "7 jours" },
-    { days: 14, label: "14 jours" },
-    { days: 30, label: "30 jours" },
-    { days: 90, label: "90 jours" },
-];
+import { monthlyCosts } from "../value";
 
 // Page de collecte d'infos d'une boutique : ce que son équipe ouvre, jour après jour, et ce qu'elle n'utilise jamais
 @Component({
     selector: "app-shop-activity",
-    imports: [DecimalPipe, FcfaPipe, Icon, PageHeader, UsageBars],
+    imports: [DecimalPipe, FcfaPipe, Icon, PageHeader, PeriodPicker, ShopValueDetail, UsageBars],
     templateUrl: "./shop-activity.html",
     styleUrls: ["../owner-kpis.css", "./shop-activity.css"],
 })
@@ -30,26 +27,35 @@ export class ShopActivity {
 
     protected id = Number(inject(ActivatedRoute).snapshot.paramMap.get("id"));
     protected backLink = `/owner/shops/${this.id}`;
-    protected periods = PERIODS;
     protected label = pageLabel;
 
-    days = signal(14);
+    period = signal(lastPeriod(30));
+    days = computed(() => periodDays(this.period()));
 
     shop = rxResource({
         params: () => (this.id > 0 ? this.id : undefined),
         stream: ({ params }) => this.owner.getShop(params),
     });
     usage = rxResource({
-        params: () => (this.id > 0 ? this.days() : undefined),
+        params: () => (this.id > 0 ? this.period() : undefined),
         stream: ({ params }) => this.owner.getShopUsage(this.id, params),
     });
     margins = rxResource({
-        params: () => this.days(),
+        params: () => this.period(),
         stream: ({ params }) => this.owner.getMargins(params),
+    });
+    // Taille, apport et coût : la liste de toutes les boutiques sert à calculer sa part de l'hébergement
+    values = rxResource({
+        params: () => (this.id > 0 ? this.period() : undefined),
+        stream: ({ params }) => this.owner.getValues(params),
     });
 
     bars = computed(() =>
-        lastDays(this.usage.hasValue() ? this.usage.value().daily : [], this.days()),
+        lastDays(
+            this.usage.hasValue() ? this.usage.value().daily : [],
+            this.days(),
+            parseDay(this.period().to),
+        ),
     );
     total = computed(() => this.bars().reduce((sum, bar) => sum + bar.views, 0));
     activeDays = computed(() => this.bars().filter((bar) => bar.views > 0).length);
@@ -91,7 +97,16 @@ export class ShopActivity {
             : null,
     );
 
-    select(days: number) {
-        this.days.set(days);
-    }
+    value = computed(() =>
+        this.values.hasValue()
+            ? (this.values.value().rows.find((row) => row.shop_id === this.id) ?? null)
+            : null,
+    );
+
+    // Sa part de l'hébergement par mois ; null tant que le coût de l'hébergement n'est pas indiqué
+    cost = computed(() => {
+        if (!this.values.hasValue() || this.values.value().hosting_cost <= 0) return null;
+        const report = this.values.value();
+        return monthlyCosts(report.rows, report.hosting_cost).get(this.id) ?? null;
+    });
 }

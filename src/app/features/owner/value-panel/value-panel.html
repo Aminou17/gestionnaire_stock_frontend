@@ -1,0 +1,153 @@
+<section class="card panel" aria-labelledby="offers-title">
+    <h2 id="offers-title">Formules proposées</h2>
+    <p class="muted note">
+        Les boutiques rangées en trois tailles selon leurs ventes par jour. Le prix conseillé vaut
+        {{ rule.rate }} % de la marge mensuelle de la boutique du milieu, jamais moins de
+        {{ rule.multiple }} fois ce qu'elle coûte, ni moins de {{ rule.min | fcfa }}.
+    </p>
+
+    <form class="hosting" (submit)="$event.preventDefault(); saveCost()">
+        <label class="field">
+            <span>Ce que vous payez pour l'hébergement, par mois</span>
+            <span class="cost-input">
+                <input
+                    class="input"
+                    inputmode="numeric"
+                    placeholder="Exemple : 15000"
+                    [value]="costDraft()"
+                    [class.invalid]="!!costError()"
+                    [attr.aria-invalid]="!!costError()"
+                    [attr.aria-describedby]="costError() ? 'cost-error' : null"
+                    (input)="costDraft.set($any($event.target).value)"
+                />
+                <span class="muted">F</span>
+            </span>
+        </label>
+        <button type="submit" class="btn btn-outline" [disabled]="saving()">Enregistrer</button>
+        @if (costError()) {
+            <p id="cost-error" class="field-error cost-error" role="alert">{{ costError() }}</p>
+        }
+    </form>
+
+    @if (report.isLoading() && !report.hasValue()) {
+        <div class="skeleton offer-skeleton"></div>
+    } @else if (report.error() && !report.hasValue()) {
+        <p class="muted empty" role="alert">
+            Impossible de charger les chiffres des boutiques.
+            <button type="button" class="btn btn-outline btn-sm" (click)="report.reload()">
+                Réessayer
+            </button>
+        </p>
+    } @else if (offers().length === 0) {
+        <p class="muted empty">
+            Les formules apparaîtront quand des boutiques auront vendu sur cette période.
+        </p>
+    } @else {
+        <ul class="offers">
+            @for (offer of offers(); track offer.size) {
+                <li class="offer">
+                    <div class="offer-head">
+                        <strong>{{ offer.label }}</strong>
+                        <small class="muted">{{ offer.rule }}</small>
+                    </div>
+                    <p class="price">
+                        {{ offer.price | fcfa }} <small class="muted">par mois</small>
+                    </p>
+                    <dl>
+                        <div>
+                            <dt>Boutiques</dt>
+                            <dd>{{ offer.shops }}</dd>
+                        </div>
+                        <div>
+                            <dt>Marge par mois</dt>
+                            <dd>{{ offer.margin | fcfa }}</dd>
+                        </div>
+                        <div>
+                            <dt>Crédits récupérés par mois</dt>
+                            <dd>{{ offer.credits | fcfa }}</dd>
+                        </div>
+                        <div>
+                            <dt>Coût par mois</dt>
+                            <dd>
+                                {{ hostingCost() > 0 ? (offer.cost | fcfa) : "—" }}
+                            </dd>
+                        </div>
+                        <div>
+                            <dt>De 2 % à 5 % de la marge</dt>
+                            <dd>{{ offer.low | fcfa }} à {{ offer.high | fcfa }}</dd>
+                        </div>
+                    </dl>
+                </li>
+            }
+        </ul>
+
+        @if (currentPrice(); as price) {
+            <p class="muted footnote">
+                Prix actuel : {{ price | fcfa }} par mois, le même pour toutes les boutiques.
+            </p>
+        }
+    }
+</section>
+
+<section class="card panel" aria-labelledby="value-title">
+    <h2 id="value-title">Taille et valeur par boutique</h2>
+    <p class="muted note">
+        Montants ramenés à un mois de 30 jours pour comparer. Seulement des totaux, jamais le détail
+        des ventes ou des clients. Touchez une boutique pour tout voir.
+    </p>
+
+    @if (report.isLoading() && !report.hasValue()) {
+        <div class="skeleton row-skeleton"></div>
+        <div class="skeleton row-skeleton"></div>
+    } @else if (report.hasValue() && rows().length === 0) {
+        <p class="muted empty">Aucune vente ni activité sur cette période.</p>
+    } @else if (report.hasValue()) {
+        <div class="head" aria-hidden="true">
+            <span>Boutique</span>
+            <span class="num wide-only">Chiffre d'affaires</span>
+            <span class="num">Marge</span>
+            <span class="num">Crédits récupérés</span>
+            <span class="num wide-only">Coût</span>
+        </div>
+
+        <ul class="rows">
+            @for (item of rows(); track item.row.shop_id) {
+                <li>
+                    <details>
+                        <summary class="row">
+                            <span class="who">
+                                <strong class="name">{{ item.row.name }}</strong>
+                                @if (hints().get(item.row.shop_id); as hint) {
+                                    <small class="hint">{{ hint }}</small>
+                                }
+                                <small class="muted">{{ item.size }}</small>
+                            </span>
+                            <span class="num wide-only">{{ item.revenue | fcfa }}</span>
+                            <strong class="num margin">{{ item.margin | fcfa }}</strong>
+                            <span class="num">{{ item.credits | fcfa }}</span>
+                            <span class="num wide-only">
+                                {{ item.cost === null ? "—" : (item.cost | fcfa) }}
+                            </span>
+                        </summary>
+                        <div class="detail">
+                            <app-shop-value [row]="item.row" [days]="days()" [cost]="item.cost" />
+                            <a
+                                class="more"
+                                [routerLink]="['/owner/shops', item.row.shop_id, 'activity']"
+                            >
+                                Voir l'activité de la boutique
+                            </a>
+                        </div>
+                    </details>
+                </li>
+            }
+        </ul>
+
+        @if (silent() > 0) {
+            <p class="muted footnote">
+                {{ silent() }} boutique{{ silent() > 1 ? "s" : "" }} sans vente ni activité sur
+                cette période.
+            </p>
+        }
+    }
+</section>

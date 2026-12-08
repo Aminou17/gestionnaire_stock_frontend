@@ -3,23 +3,12 @@
 <!-- La santé se lit toujours sur 14 jours : elle passe avant le choix de la période -->
 <app-health-panel [shops]="all()" />
 
-<!-- Une seule période pour toute la page : marge et activité se lisent ensemble -->
-<div class="periods" role="group" aria-label="Période">
-    @for (period of periods; track period.days) {
-        <button
-            type="button"
-            class="period"
-            [attr.aria-pressed]="days() === period.days"
-            (click)="days.set(period.days)"
-        >
-            {{ period.label }}
-        </button>
-    }
-</div>
+<!-- Une seule période pour toute la suite : taille, valeur et activité se lisent ensemble -->
+<app-period-picker [(period)]="period" />
 
-<app-margins-panel [days]="days()" />
+<app-value-panel [period]="period()" [shops]="all()" />
 
-<app-usage-panel [shops]="all()" [days]="days()" />
+<app-usage-panel [shops]="all()" [period]="period()" />
 
 @if (demos.error() && !demos.hasValue()) {
     <p class="demos card" role="alert">

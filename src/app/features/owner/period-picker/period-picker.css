@@ -1,0 +1,94 @@
+:host {
+    display: grid;
+    justify-items: start;
+    gap: 8px;
+}
+
+/* Boutons en segments : la période choisie en couleur pleine, les autres en gris */
+.periods {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+}
+
+.period {
+    min-height: 36px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: var(--fs-small);
+    font-weight: var(--fw-medium);
+    cursor: pointer;
+}
+
+.period:hover:not([aria-pressed="true"]) {
+    background: var(--bg);
+    color: var(--text);
+}
+
+.period[aria-pressed="true"] {
+    background: var(--primary);
+    color: var(--on-primary);
+}
+
+.period:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+.range {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+}
+
+.date-field {
+    display: grid;
+    gap: 6px;
+    font-size: var(--fs-small);
+    font-weight: var(--fw-medium);
+}
+
+.date-field .input {
+    width: 180px;
+    cursor: pointer;
+}
+
+.problem {
+    flex-basis: 100%;
+    margin: 0;
+}
+
+.summary {
+    margin: 0;
+    font-size: var(--fs-small);
+}
+
+@media (max-width: 600px) {
+    :host,
+    .periods {
+        justify-items: stretch;
+    }
+
+    .period {
+        flex: 1 1 auto;
+        padding: 0 10px;
+    }
+
+    .range {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .date-field .input {
+        width: 100%;
+    }
+}
