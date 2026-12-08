@@ -87,10 +87,16 @@ describe("CashSessionPage", () => {
 
         expect(text()).toMatch(/10(novembre|November)2026/);
         expect(text()).toContain("Comptée");
-        expect(text()).toContain("−500F");
-        expect(text()).toContain("Montantattendu12000F");
-        expect(text()).toContain("Montantcompté11500F");
-        expect(text()).toContain("Comptéeà19:00·Adam");
+        expect(text()).toContain("Ilmanquait500F");
+        expect(text()).toContain("Ildevaityavoir12000F");
+        expect(text()).toContain("Compté11500F");
+        expect(text()).toContain("Comptéeà19:00parAdam");
+        expect(text()).toContain("CaissedeYabre");
+        // La caisse s'ouvre toute seule : pas d'heure d'ouverture
+        expect(text()).not.toContain("Ouverte");
+        // Écart sans raison : on le dit et on propose de la donner
+        expect(text()).toContain("Raisonpasencoredonnée");
+        expect(text()).toContain("Donnerlaraison");
         expect(text()).toContain("Vente#108");
     });
 
@@ -126,8 +132,8 @@ describe("CashSessionPage", () => {
             }),
         );
 
-        expect(text()).toContain("Encours");
-        expect(text()).not.toContain("Montantattendu");
+        expect(text()).toContain("Pasencorecomptée");
+        expect(text()).not.toContain("Ildevaityavoir");
         expect(text()).not.toContain("ComptageHeure");
     });
 
@@ -144,9 +150,9 @@ describe("CashSessionPage", () => {
             }),
         );
 
-        expect(text()).toContain("Noncomptée");
-        expect(text()).toContain("Montantattendu12000F");
-        expect(text()).not.toContain("Montantcompté");
+        expect(text()).toContain("Pascomptée");
+        expect(text()).toContain("Ildevaityavoir12000F");
+        expect(text()).not.toContain("Compté1");
         expect(text()).toContain("Compterlacaisse");
         expect(el.querySelector(".ticket")).toBeNull();
     });

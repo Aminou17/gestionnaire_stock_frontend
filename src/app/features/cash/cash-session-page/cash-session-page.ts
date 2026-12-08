@@ -20,6 +20,7 @@ import { AuthService } from "../../../core/auth/auth.service";
 import { ShopSettingsService } from "../../../core/shop/shop-settings.service";
 import { MoneyToggle } from "../../../shared/money/money-toggle";
 import { ShopDatePipe } from "../../../shared/pipes/shop-date.pipe";
+import { shopFormatDate } from "../../../shared/shop-time";
 
 @Component({
     selector: "app-cash-session-page",
@@ -73,6 +74,32 @@ export class CashSessionPage {
     // Les plus récents en premier, comme sur la page Caisse
     latest = computed(() => [...(this.data()?.movements ?? [])].reverse());
 
+    // « à 21:30 » le jour même, « le 7 décembre à 09:15 » si le comptage s'est fait plus tard
+    countedWhen = computed(() => {
+        const cash = this.data();
+        if (!cash?.closed_at) return "";
+        const sameDay = shopFormatDate(cash.closed_at, "yyyy-MM-dd", this.locale) === cash.session_date;
+        return shopFormatDate(
+            cash.closed_at,
+            sameDay ? "'à' HH:mm" : "'le' d MMMM 'à' HH:mm",
+            this.locale,
+        );
+    });
+
+    // Écart sans raison : la personne de la caisse ou le propriétaire la donne
+    canGiveReason = computed(() => {
+        const cash = this.data();
+        return (
+            !!cash &&
+            this.online() &&
+            cash.status === "CLOSED" &&
+            !cash.counted_with_date &&
+            !!cash.difference &&
+            !cash.closing_note &&
+            (this.auth.isAdmin() || cash.opened_by === this.auth.user()?.id)
+        );
+    });
+
     protected countItems: ActionItem[] = [
         { id: "recount", label: "Rectifier le comptage", icon: "edit" },
     ];
@@ -110,5 +137,11 @@ export class CashSessionPage {
 
     firstName(name: string) {
         return name.trim().split(/\s+/)[0];
+    }
+
+    // « d'Adam », « de Moussa »
+    ofName(name: string) {
+        const first = this.firstName(name);
+        return /^[aeiouyàâéèêëîïôûh]/i.test(first) ? `d'${first}` : `de ${first}`;
     }
 }

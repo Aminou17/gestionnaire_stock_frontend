@@ -373,6 +373,22 @@ app-page-header {
     }
 }
 
+/* Lien discret, pas un gros bouton */
+.history {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-medium);
+    text-decoration: none;
+}
+
+.history:hover {
+    color: var(--text);
+    text-decoration: underline;
+}
+
 .calc-toggle {
     display: inline-flex;
     align-items: center;

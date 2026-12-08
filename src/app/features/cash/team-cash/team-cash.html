@@ -12,9 +12,12 @@
     <section class="card team" aria-labelledby="team-cash-title">
         <div class="team-head">
             <h2 id="team-cash-title">Les caisses du jour</h2>
-            <small class="muted">
-                <strong appMoney>{{ total() | fcfa }}</strong> dans les tiroirs
-            </small>
+            <!-- Total des caisses qui ont servi aujourd'hui ; rien à dire s'il est nul -->
+            @if (total() > 0) {
+                <small class="muted">
+                    <strong appMoney>{{ total() | fcfa }}</strong> dans les tiroirs
+                </small>
+            }
         </div>
 
         <!-- Une ligne par personne, celles à regarder en haut ; toucher une ligne ouvre son détail -->

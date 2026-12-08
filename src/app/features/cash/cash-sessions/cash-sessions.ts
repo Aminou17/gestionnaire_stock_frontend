@@ -43,8 +43,8 @@ export class CashSessions {
     statusChips = [
         { label: "Toutes", value: null },
         { label: "Avec écart", value: "gap" },
-        { label: "Non comptées", value: "uncounted" },
-        { label: "En cours", value: "open" },
+        { label: "Pas comptées", value: "uncounted" },
+        { label: "Du jour", value: "open" },
     ] as const;
 
     private filters = computed<CashSessionFilters>(() => ({
@@ -106,8 +106,8 @@ export class CashSessions {
 
     // Pastille d'état : écart du comptage, caisse en cours ou jamais comptée
     state(session: CashSession) {
-        if (session.status === "OPEN") return { tone: "primary", label: "En cours" };
-        if (session.status === "UNCOUNTED") return { tone: "warning", label: "Non comptée" };
+        if (session.status === "OPEN") return { tone: "neutral", label: "Pas encore comptée" };
+        if (session.status === "UNCOUNTED") return { tone: "warning", label: "Pas comptée" };
         // Jour oublié, réglé par le comptage d'un jour suivant : son écart éventuel est sur ce jour-là
         if (session.counted_with_date) {
             const day = new Date(session.counted_with_date + "T12:00:00").toLocaleDateString("fr-FR", {
@@ -120,8 +120,10 @@ export class CashSessions {
         const gap = session.difference ?? 0;
         if (gap === 0) return { tone: "success", label: "Comptée" };
 
-        const label = `Écart de ${this.fcfa.transform(gap, true)}`;
-        return { tone: gap < 0 ? "danger" : "warning", label };
+        // Mêmes mots que la liste des caisses du jour
+        const label =
+            gap < 0 ? `Manque ${this.fcfa.transform(-gap)}` : `En trop ${this.fcfa.transform(gap)}`;
+        return { tone: "warning", label };
     }
 
     openSession(session: CashSession) {

@@ -37,18 +37,16 @@
                     <span
                         class="badge"
                         [class]="
-                            cash.status === 'OPEN'
-                                ? 'badge-success'
-                                : cash.status === 'UNCOUNTED'
-                                  ? 'badge-warning'
-                                  : 'badge-neutral'
+                            cash.status === 'UNCOUNTED'
+                                ? 'badge-warning'
+                                : 'badge-neutral'
                         "
                     >
                         {{
                             cash.status === "OPEN"
-                                ? "En cours"
+                                ? "Pas encore comptée"
                                 : cash.status === "UNCOUNTED"
-                                  ? "Non comptée"
+                                  ? "Pas comptée"
                                   : "Comptée"
                         }}
                     </span>
@@ -60,37 +58,38 @@
                         </small>
                     } @else if (cash.status === "CLOSED" && cash.difference === 0) {
                         <!-- Pas d'écart : une petite phrase suffit, le gros chiffre est pour un vrai écart -->
-                        <small class="no-gap">Aucun écart au comptage</small>
+                        <small class="no-gap">Tout était juste</small>
                     } @else if (cash.status === "CLOSED") {
-                        <small class="muted">Écart constaté au comptage</small>
+                        <small class="muted">
+                            {{ cash.difference! < 0 ? "Il manquait" : "Il y avait en trop" }}
+                        </small>
                         <strong
                             class="gap"
                             [class.in]="cash.difference! > 0"
                             [class.out]="cash.difference! < 0"
                         >
-                            {{ cash.difference | fcfa: true }}
+                            {{ (cash.difference! < 0 ? -cash.difference! : cash.difference) | fcfa }}
                         </strong>
                         @if (cash.closing_note) {
                             <p class="note">Raison : {{ cash.closing_note }}</p>
+                        } @else {
+                            <p class="note missing">Raison pas encore donnée</p>
                         }
                     } @else if (cash.status === "UNCOUNTED") {
                         <small class="muted">Cette journée n'a pas été comptée.</small>
                     } @else {
-                        <small class="muted">En cours : l'écart sera connu au comptage.</small>
+                        <small class="muted">L'écart sera connu au comptage.</small>
                     }
-                    <!-- Qui a ouvert, qui a compté : une courte ligne chacun -->
+                    <!-- À qui est la caisse, qui l'a comptée et quand -->
                     <div class="steps muted">
-                        <span
-                            >Ouverte à {{ cash.opened_at | date: "HH:mm" }}
-                            @if (cash.opened_by_name) {
-                                · {{ firstName(cash.opened_by_name) }}
-                            }
-                        </span>
+                        @if (cash.opened_by_name) {
+                            <span>Caisse {{ ofName(cash.opened_by_name) }}</span>
+                        }
                         @if (cash.closed_at) {
                             <span
-                                >Comptée à {{ cash.closed_at | date: "HH:mm" }}
+                                >Comptée {{ countedWhen() }}
                                 @if (cash.closed_by_name) {
-                                    · {{ firstName(cash.closed_by_name) }}
+                                    par {{ firstName(cash.closed_by_name) }}
                                 }
                             </span>
                         }
@@ -98,6 +97,16 @@
                 </div>
 
                 <div class="summary-actions">
+                    <!-- Un écart sans raison : celui qui a la caisse ou le propriétaire la donne -->
+                    @if (canGiveReason()) {
+                        <button
+                            type="button"
+                            class="btn btn-primary"
+                            (click)="countDialog.openReason(cash)"
+                        >
+                            Donner la raison
+                        </button>
+                    }
                     <!-- Chacun peut compter sa propre caisse passée -->
                     @if (online() && cash.status === "UNCOUNTED") {
                         <button
@@ -168,7 +177,7 @@
                 } @else {
                     <dl class="lines">
                         <div>
-                            <dt>Fonds de départ</dt>
+                            <dt>Au début de la journée</dt>
                             <dd appMoney>{{ cash.opening_amount | fcfa }}</dd>
                         </div>
                         <div>
@@ -177,7 +186,7 @@
                         </div>
                         @if (summary().deposits > 0) {
                             <div>
-                                <dt>Argent ajouté</dt>
+                                <dt>Argent mis</dt>
                                 <dd appMoney class="in">{{ summary().deposits | fcfa }}</dd>
                             </div>
                         }
@@ -193,21 +202,27 @@
                                 <dd appMoney class="out">−{{ summary().expenses | fcfa }}</dd>
                             </div>
                         }
+                        @if (summary().orderCosts > 0) {
+                            <div>
+                                <dt>Frais de commande</dt>
+                                <dd appMoney class="out">−{{ summary().orderCosts | fcfa }}</dd>
+                            </div>
+                        }
                         @if (summary().withdrawals > 0) {
                             <div>
-                                <dt>Retraits</dt>
+                                <dt>Argent pris</dt>
                                 <dd appMoney class="out">−{{ summary().withdrawals | fcfa }}</dd>
                             </div>
                         }
                         @if (cash.status !== "OPEN") {
                             <div class="total">
-                                <dt>Montant attendu</dt>
+                                <dt>Il devait y avoir</dt>
                                 <dd appMoney>{{ cash.theoretical_amount | fcfa }}</dd>
                             </div>
                         }
                         @if (cash.status === "CLOSED") {
                             <div class="total">
-                                <dt>Montant compté</dt>
+                                <dt>Compté</dt>
                                 <dd appMoney>{{ cash.actual_amount | fcfa }}</dd>
                             </div>
                         }
@@ -235,21 +250,18 @@
                 <span>Caisse de</span><span>{{ cash.opened_by_name ?? "—" }}</span>
             </p>
             <p class="row">
-                <span>Ouverte à</span><span>{{ cash.opened_at | date: "HH:mm" }}</span>
-            </p>
-            <p class="row">
                 <span>Comptée à</span><span>{{ cash.closed_at | date: "HH:mm" }}</span>
             </p>
             <hr />
             <p class="row">
-                <span>Fonds de départ</span><span>{{ cash.opening_amount | fcfa }}</span>
+                <span>Début de journée</span><span>{{ cash.opening_amount | fcfa }}</span>
             </p>
             <p class="row">
                 <span>Ventes</span><span>{{ summary().sales | fcfa }}</span>
             </p>
             @if (summary().deposits > 0) {
                 <p class="row">
-                    <span>Argent ajouté</span><span>{{ summary().deposits | fcfa }}</span>
+                    <span>Argent mis</span><span>{{ summary().deposits | fcfa }}</span>
                 </p>
             }
             @if (summary().refunds > 0) {
@@ -262,9 +274,14 @@
                     <span>Dépenses</span><span>-{{ summary().expenses | fcfa }}</span>
                 </p>
             }
+            @if (summary().orderCosts > 0) {
+                <p class="row">
+                    <span>Frais de commande</span><span>-{{ summary().orderCosts | fcfa }}</span>
+                </p>
+            }
             @if (summary().withdrawals > 0) {
                 <p class="row">
-                    <span>Retraits</span><span>-{{ summary().withdrawals | fcfa }}</span>
+                    <span>Argent pris</span><span>-{{ summary().withdrawals | fcfa }}</span>
                 </p>
             }
             <hr />

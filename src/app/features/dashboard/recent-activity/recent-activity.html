@@ -38,9 +38,6 @@
                             @case ("INVENTORY_ADJUSTMENT") {
                                 <strong>{{ item.productName }}</strong>
                             }
-                            @case ("CASH_OPENING") {
-                                <strong>Ouverture de caisse</strong>
-                            }
                         }
                         <small>{{ kind(item) }}{{ when(item) }}</small>
                     </div>

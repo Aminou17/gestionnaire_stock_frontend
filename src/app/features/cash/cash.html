@@ -1,5 +1,12 @@
-<!-- L'historique des caisses est dans le Bilan -->
-<app-page-header title="Caisse" />
+<app-page-header title="Caisse">
+    <!-- Petit lien discret : l'historique des caisses, pour le propriétaire -->
+    @if (auth.isAdmin()) {
+        <a routerLink="/cash/sessions" class="history">
+            <app-icon name="clock" [size]="16" />
+            Historique
+        </a>
+    }
+</app-page-header>
 
 @if (today.isLoading() && !today.hasValue()) {
     <div class="layout" aria-busy="true">
@@ -193,6 +200,26 @@
                                     >
                                 </li>
                             }
+                            @if (summary().orderCosts > 0) {
+                                <li>
+                                    <span class="label">
+                                        <button
+                                            type="button"
+                                            class="line-link"
+                                            [class.active]="picked() === 'order'"
+                                            (click)="pick('order')"
+                                        >
+                                            Frais de commande
+                                            <app-icon name="chevron-down" [size]="14" />
+                                        </button>
+                                    </span>
+                                    <span class="amount"
+                                        ><span appMoney class="out"
+                                            >−{{ summary().orderCosts | fcfa }}</span
+                                        ></span
+                                    >
+                                </li>
+                            }
                             @if (withdrawn() > 0) {
                                 <li>
                                     <span class="label">
@@ -347,10 +374,10 @@
                             <strong>Caisse du jour</strong>
                             <small class="muted">
                                 @if (expectedOpening()) {
-                                    Rien à compter aujourd'hui · elle s'ouvrira avec
-                                    {{ expectedOpening() | fcfa }} à la première vente
+                                    Rien à compter aujourd'hui ·
+                                    {{ expectedOpening() | fcfa }} dans le tiroir
                                 } @else {
-                                    Rien à compter aujourd'hui · elle s'ouvrira à la première vente
+                                    Rien à compter aujourd'hui
                                 }
                             </small>
                         </div>

@@ -56,12 +56,15 @@ describe("cash movements", () => {
                 amount: 3000,
                 reference_type: "SALE_CANCELLATION",
             }),
+            movement({ id: 6, type: "WITHDRAWAL", amount: 50000, reference_type: "purchase_cost" }),
         ]);
 
+        // Les frais de commande ont leur ligne : ce n'est pas de l'argent pris
         expect(summary).toEqual({
             sales: 5000,
             deposits: 2000,
             expenses: 500,
+            orderCosts: 50000,
             withdrawals: 1000,
             refunds: 3000,
         });

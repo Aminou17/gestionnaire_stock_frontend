@@ -248,18 +248,3 @@ app-page-header {
     font-size: var(--fs-small);
 }
 
-/* L'historique des caisses se consulte d'ici (plus depuis la page Caisse) */
-.history-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    margin-top: 12px;
-    color: var(--primary-text);
-    font-size: var(--fs-small);
-    font-weight: var(--fw-medium);
-    text-decoration: none;
-}
-
-.history-link:hover {
-    text-decoration: underline;
-}

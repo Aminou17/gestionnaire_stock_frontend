@@ -271,8 +271,13 @@ describe("Cash", () => {
         expect(el.querySelector(".quick-tile[href='/expenses/new']")).toBeNull();
     });
 
-    it("should not link to the history: it is in the Bilan", async () => {
+    it("should show the history link to the owner only", async () => {
         await render();
+        expect(el.querySelector("a[href='/cash/sessions']")).not.toBeNull();
+    });
+
+    it("should hide the history link from the manager", async () => {
+        await render({ isAdmin: false });
         expect(el.querySelector("a[href='/cash/sessions']")).toBeNull();
     });
 
@@ -339,7 +344,7 @@ describe("Cash", () => {
         await render({ today: { cash: null } });
 
         expect(text()).toContain("Rienàcompteraujourd'hui");
-        expect(text()).toContain("elles'ouvriraavec9000Fàlapremièrevente");
+        expect(text()).toContain("9000Fdansletiroir");
         expect(buttons()).toContain("Nouvelle vente");
         expect(buttons()).not.toContain("Ouvrir la caisse");
     });
@@ -347,7 +352,8 @@ describe("Cash", () => {
     it("should say the cash register opens with the first sale when the amount is hidden", async () => {
         await render({ isAdmin: false, today: { cash: null, expectedOpening: null } });
 
-        expect(text()).toContain("elles'ouvriraàlapremièrevente");
+        expect(text()).toContain("Rienàcompteraujourd'hui");
+        expect(text()).not.toContain("ouvrira");
     });
 
     it("should say in the card since when the cash register is not counted, with one Count button", async () => {

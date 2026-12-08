@@ -55,6 +55,11 @@ app-page-header {
     overflow-wrap: anywhere;
 }
 
+.note.missing {
+    color: var(--warning);
+    font-weight: var(--fw-semibold);
+}
+
 .panel {
     padding: 16px 20px;
 }

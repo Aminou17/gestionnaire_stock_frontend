@@ -55,7 +55,7 @@ describe("ManagerCashBanner", () => {
         fixture.componentRef.setInput("expectedOpening", 12000);
         await fixture.whenStable();
 
-        expect(text()).toContain("La caisse s'ouvrira avec 12 000 F");
+        expect(text()).toContain("12 000 F dans le tiroir");
         expect(newSale().textContent).toContain("Nouvelle vente");
         expect(newSale().getAttribute("href")).toBe("/sales/new");
     });
@@ -63,7 +63,7 @@ describe("ManagerCashBanner", () => {
     it("should say the cash opens with the first sale when the amount is unknown", async () => {
         await fixture.whenStable();
 
-        expect(text()).toContain("Elle s'ouvrira à la première vente");
+        expect(text()).toContain("Rien à compter pour l'instant");
     });
 
     it("should show a counted cash register with its gap and still allow a sale", async () => {
@@ -85,7 +85,7 @@ describe("ManagerCashBanner", () => {
         await fixture.whenStable();
 
         expect(el.querySelector(".skeleton")).not.toBeNull();
-        expect(text()).not.toContain("La caisse s'ouvrira");
+        expect(text()).not.toContain("dans le tiroir");
         expect(el.querySelector(".new-sale")).toBeNull();
     });
 

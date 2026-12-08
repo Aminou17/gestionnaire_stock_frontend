@@ -368,7 +368,7 @@ describe("Dashboard", () => {
     it("should announce the opening amount when no cash register exists yet", async () => {
         await render({ cash: null, isAdmin: false });
 
-        expect(text()).toContain("La caisse s'ouvrira avec 12 000 F");
+        expect(text()).toContain("12 000 F dans le tiroir");
         expect(text()).not.toContain("Caisse fermée");
         expect(el.querySelector(".alert")).toBeNull();
     });
@@ -459,7 +459,7 @@ describe("Dashboard", () => {
     it("should let the manager sell right away when no cash register exists yet", async () => {
         await render({ isAdmin: false, cash: null });
 
-        expect(text()).toContain("La caisse s'ouvrira avec 12 000 F");
+        expect(text()).toContain("12 000 F dans le tiroir");
         expect(el.querySelector(".new-sale")?.getAttribute("href")).toBe("/sales/new");
         expect(text()).not.toContain("Ouvrir la caisse");
         expect(el.querySelector(".close-cash")).toBeNull();
@@ -468,7 +468,7 @@ describe("Dashboard", () => {
     it("should say the cash opens with the first sale when the opening amount is hidden", async () => {
         await render({ isAdmin: false, cash: null, expectedOpening: null });
 
-        expect(text()).toContain("Elle s'ouvrira à la première vente");
+        expect(text()).toContain("Rien à compter pour l'instant");
     });
 
     it("should show a counted cash register to the manager and still let him sell", async () => {

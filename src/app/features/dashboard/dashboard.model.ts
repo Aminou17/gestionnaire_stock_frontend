@@ -39,7 +39,7 @@ export interface SalesComparison {
 }
 
 export type ActivityType =
-    "SALE" | "REFUND" | "STOCK_ENTRY" | "INVENTORY_ADJUSTMENT" | "CASH_OPENING";
+    "SALE" | "REFUND" | "STOCK_ENTRY" | "INVENTORY_ADJUSTMENT";
 
 export interface Activity {
     type: ActivityType;

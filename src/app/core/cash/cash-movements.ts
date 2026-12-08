@@ -13,11 +13,15 @@ export const isExpenseCancellation = (movement: CashMovement) =>
     movement.reference_type === "EXPENSE_CANCELLATION";
 
 // Le groupe d'une ligne de la caisse : le même découpage que le résumé
-export type MovementKind = "deposit" | "expense" | "withdrawal";
+export type MovementKind = "deposit" | "expense" | "order" | "withdrawal";
+
+// Frais d'une commande fournisseur payés avec l'argent du tiroir
+export const isOrderCost = (movement: CashMovement) => movement.reference_type === "purchase_cost";
 
 export const getMovementKind = (movement: CashMovement): MovementKind | null => {
     if (movement.type === "DEPOSIT" && !isExpenseCancellation(movement)) return "deposit";
     if (movement.type === "EXPENSE") return "expense";
+    if (isOrderCost(movement)) return "order";
     if (movement.type === "WITHDRAWAL") return "withdrawal";
     return null;
 };
@@ -52,6 +56,7 @@ export const summarizeMovements = (movements: CashMovement[]) => {
         refunds: total(isRefund),
         // Une dépense annulée ne compte plus
         expenses: total((m) => m.type === "EXPENSE") - total(isExpenseCancellation),
-        withdrawals: total((m) => m.type === "WITHDRAWAL" && !isRefund(m)),
+        orderCosts: total(isOrderCost),
+        withdrawals: total((m) => m.type === "WITHDRAWAL" && !isRefund(m) && !isOrderCost(m)),
     };
 };

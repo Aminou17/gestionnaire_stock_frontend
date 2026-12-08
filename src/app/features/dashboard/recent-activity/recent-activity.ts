@@ -13,7 +13,6 @@ const DISPLAY: Record<ActivityType, { icon: IconName; tone: string }> = {
     REFUND: { icon: "undo", tone: "danger" },
     STOCK_ENTRY: { icon: "arrow-down", tone: "primary" },
     INVENTORY_ADJUSTMENT: { icon: "refresh", tone: "warning" },
-    CASH_OPENING: { icon: "wallet", tone: "primary" },
 };
 
 @Component({

@@ -48,9 +48,9 @@
                 <strong>Caisse</strong>
                 <small>
                     @if (expectedOpening() !== null) {
-                        La caisse s'ouvrira avec {{ expectedOpening() | fcfa }}
+                        {{ expectedOpening() | fcfa }} dans le tiroir
                     } @else {
-                        Elle s'ouvrira à la première vente
+                        Rien à compter pour l'instant
                     }
                 </small>
             </div>

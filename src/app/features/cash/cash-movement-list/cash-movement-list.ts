@@ -67,6 +67,6 @@ export class CashMovementList {
     tone(movement: CashMovement) {
         const kind = getMovementKind(movement);
         if (!kind || kind !== this.highlight()) return null;
-        return { deposit: "success", expense: "danger", withdrawal: "violet" }[kind];
+        return { deposit: "success", expense: "danger", order: "danger", withdrawal: "violet" }[kind];
     }
 }
