@@ -82,4 +82,17 @@ describe("cash movements", () => {
         expect(getMovementLabel(pocket)).toBe("Dépense de ma poche");
         expect(getMovementReason(pocket)).toMatch(/^Salaire/);
     });
+
+    it("should count the money of an expense cancelled from another day as money put in", () => {
+        const summary = summarizeMovements([
+            movement({ id: 1, type: "SALE", amount: 5000 }),
+            movement({ id: 2, type: "EXPENSE", amount: 500 }),
+            movement({ id: 3, type: "DEPOSIT", amount: 500, reference_type: "EXPENSE_CANCELLATION", reference_id: 2 }),
+            // dépense d'un jour passé, annulée aujourd'hui : l'argent revient dans cette caisse
+            movement({ id: 4, type: "DEPOSIT", amount: 2000, reference_type: "EXPENSE_CANCELLATION", reference_id: 99 }),
+        ]);
+
+        expect(summary.expenses).toBe(0);
+        expect(summary.deposits).toBe(2000);
+    });
 });

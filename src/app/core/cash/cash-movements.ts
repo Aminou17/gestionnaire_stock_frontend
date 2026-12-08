@@ -53,12 +53,16 @@ export const summarizeMovements = (movements: CashMovement[]) => {
     const total = (keep: (movement: CashMovement) => boolean) =>
         movements.filter((m) => !isOffDrawer(m) && keep(m)).reduce((sum, movement) => sum + movement.amount, 0);
 
+    // Une dépense annulée dans la même caisse ne compte plus ; annulée plus tard dans une autre caisse,
+    // son argent revient dans celle-ci et compte comme de l'argent mis
+    const expenseIds = new Set(movements.filter((m) => m.type === "EXPENSE").map((m) => m.id));
+    const cancelsHere = (m: CashMovement) => isExpenseCancellation(m) && expenseIds.has(m.reference_id ?? 0);
+
     return {
         sales: total((m) => m.type === "SALE"),
-        deposits: total((m) => m.type === "DEPOSIT" && !isExpenseCancellation(m)),
+        deposits: total((m) => m.type === "DEPOSIT" && !cancelsHere(m)),
         refunds: total(isRefund),
-        // Une dépense annulée ne compte plus
-        expenses: total((m) => m.type === "EXPENSE") - total(isExpenseCancellation),
+        expenses: total((m) => m.type === "EXPENSE") - total(cancelsHere),
         orderCosts: total(isOrderCost),
         withdrawals: total((m) => m.type === "WITHDRAWAL" && !isRefund(m) && !isOrderCost(m)),
     };
