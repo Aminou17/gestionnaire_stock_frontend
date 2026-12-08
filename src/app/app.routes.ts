@@ -263,7 +263,7 @@ export const routes: Routes = [
             },
             {
                 path: "admin",
-                title: "Bilan",
+                title: "Gains",
                 canActivate: [adminGuard],
                 loadComponent: () =>
                     import("./features/admin-space/admin-space").then((m) => m.AdminSpace),

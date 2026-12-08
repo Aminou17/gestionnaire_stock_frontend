@@ -157,7 +157,7 @@ export class Landing {
             text: "Suivez le solde et chaque mouvement de la journée.",
         },
         {
-            label: "Bilan",
+            label: "Gains",
             icon: "trending-up",
             screen: "bilan",
             text: "Analysez vos ventes, vos dépenses et votre bénéfice.",
@@ -206,7 +206,7 @@ export class Landing {
         },
         {
             question: "Mes employés voient-ils mes bénéfices ?",
-            answer: "Non. Les bénéfices de la boutique, les prix d'achat et le bilan sont réservés à l'administrateur.",
+            answer: "Non. Les bénéfices de la boutique, les prix d'achat et les gains sont réservés à l'administrateur.",
         },
     ];
 

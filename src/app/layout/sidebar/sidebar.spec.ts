@@ -103,7 +103,7 @@ describe("Sidebar", () => {
             "Clients et crédits",
             "Caisse",
             "Dépenses",
-            "Bilan",
+            "Gains",
             "Entrées de stock",
             "Alertes de stock",
             "Inventaires",

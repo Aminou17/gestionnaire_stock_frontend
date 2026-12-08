@@ -1,4 +1,4 @@
-<app-page-header title="Bilan" />
+<app-page-header title="Gains" />
 
 <!-- Une seule période pour toute la page -->
 <div class="period-bar">
@@ -60,7 +60,7 @@
     <ng-container *ngTemplateOutlet="errorTpl" />
 } @else {
     <section class="card block" aria-labelledby="period-title">
-        <h2 id="period-title">Résultat</h2>
+        <h2 id="period-title">Ce que la boutique a gagné</h2>
         @if (nothingHappened()) {
             <p class="empty-line">Aucune vente ni dépense sur cette période.</p>
         } @else {
@@ -68,7 +68,7 @@
                 <!-- Ordre d'un compte de résultat : ventes, coût, marge, puis ce qui s'en retire -->
                 <div class="figure">
                     <dt>
-                        Chiffre d'affaires
+                        Ventes
                         @if (data()?.sales?.credit) {
                             <small appMoney>dont {{ data()?.sales?.credit | fcfa }} à crédit</small>
                         }
@@ -76,11 +76,11 @@
                     <dd appMoney>{{ data()?.sales?.revenue ?? 0 | fcfa }}</dd>
                 </div>
                 <div class="figure">
-                    <dt>Coût des produits vendus</dt>
+                    <dt>Prix d'achat des produits vendus</dt>
                     <dd appMoney>{{ -(data()?.sales?.cost ?? 0) | fcfa }}</dd>
                 </div>
                 <div class="figure total">
-                    <dt>Marge brute</dt>
+                    <dt>Gain sur les ventes</dt>
                     <dd appMoney>{{ data()?.sales?.grossProfit ?? 0 | fcfa }}</dd>
                 </div>
                 <div class="figure">
@@ -108,7 +108,7 @@
 
         <!-- Bénéfice net : vert s'il est positif, rouge s'il est négatif, gris à zéro -->
         <div class="net" role="group" aria-labelledby="net-title">
-            <h3 id="net-title" class="net-title">Bénéfice net</h3>
+            <h3 id="net-title" class="net-title">Bénéfice</h3>
             @if (loading()) {
                 <div class="skeleton net-skeleton"></div>
             } @else {
@@ -127,22 +127,22 @@
     <!-- Argent personnel du propriétaire : hors du bénéfice -->
     @if (data()?.owner; as owner) {
         <section class="card block" aria-labelledby="owner-title">
-            <h2 id="owner-title">Apports et retraits personnels</h2>
+            <h2 id="owner-title">Argent personnel mis ou retiré</h2>
             <dl class="figures">
                 <div class="figure">
                     <dt>
-                        Apports
+                        Argent ajouté
                         @if (showAllTime()) {
-                            <small appMoney>Depuis l'ouverture : {{ owner.allTime.put | fcfa }}</small>
+                            <small appMoney>Depuis le début : {{ owner.allTime.put | fcfa }}</small>
                         }
                     </dt>
                     <dd appMoney>{{ owner.period.put | fcfa }}</dd>
                 </div>
                 <div class="figure">
                     <dt>
-                        Retraits
+                        Argent retiré
                         @if (showAllTime()) {
-                            <small appMoney>Depuis l'ouverture : {{ owner.allTime.taken | fcfa }}</small>
+                            <small appMoney>Depuis le début : {{ owner.allTime.taken | fcfa }}</small>
                         }
                     </dt>
                     <dd appMoney>{{ owner.period.taken | fcfa }}</dd>
@@ -152,11 +152,11 @@
                     @if (drawers.count > 0) {
                         <div class="figure">
                             <dt>
-                                Espèces en caisse
+                                Argent dans les caisses
                                 <small>{{
                                     drawers.count > 1
-                                        ? drawers.count + " caisses, à cet instant"
-                                        : "À cet instant"
+                                        ? drawers.count + " caisses, en ce moment"
+                                        : "En ce moment"
                                 }}</small>
                             </dt>
                             <dd appMoney>{{ drawers.total | fcfa }}</dd>
@@ -200,7 +200,7 @@
         <app-empty-state
             icon="alert"
             tone="danger"
-            title="Impossible de charger le bilan"
+            title="Impossible de charger les gains"
             text="Vérifiez votre connexion, puis réessayez."
         >
             <button type="button" class="btn btn-primary" (click)="balance.reload()">

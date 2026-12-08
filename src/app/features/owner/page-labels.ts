@@ -13,7 +13,7 @@ const LABELS: Record<string, string> = {
     "/expenses": "Dépenses",
     "/expenses/new": "Nouvelle dépense",
     "/expenses/:id": "Fiche d'une dépense",
-    "/admin": "Bilan",
+    "/admin": "Gains",
     "/products": "Produits",
     "/products/:id": "Fiche d'un produit",
     "/categories": "Catégories",

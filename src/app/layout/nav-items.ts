@@ -28,7 +28,7 @@ export const SECTIONS: NavSection[] = [
             { label: "Clients et crédits", path: "/customers", icon: "user" },
             { label: "Caisse", path: "/cash", icon: "banknote" },
             { label: "Dépenses", path: "/expenses", icon: "receipt", adminOnly: true },
-            { label: "Bilan", path: "/admin", icon: "shield", adminOnly: true },
+            { label: "Gains", path: "/admin", icon: "shield", adminOnly: true },
             {
                 label: "Plus d'outils",
                 icon: "more",

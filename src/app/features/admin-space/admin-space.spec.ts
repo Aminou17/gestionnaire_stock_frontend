@@ -80,9 +80,9 @@ describe("AdminSpace", () => {
         expect(query.from).toBe(query.to);
 
         expect(text()).toContain("Stock actuel");
-        expect(text()).toContain("Chiffre d'affaires");
+        expect(text()).toContain("Ventes");
         expect(text()).toContain("Dépenses");
-        expect(text()).toContain("Bénéfice net");
+        expect(text()).toContain("Bénéfice");
     });
 
     it("should have no hidden details and a single date choice", async () => {
@@ -106,10 +106,10 @@ describe("AdminSpace", () => {
         );
         const words = text().replace(/\s/g, "");
 
-        expect(words).toContain("Apports");
-        expect(words).toContain("Depuisl'ouverture:90000F75000F");
-        expect(words).toContain("Retraits");
-        expect(words).toContain("Depuisl'ouverture:30000F30000F");
+        expect(words).toContain("Argentajouté");
+        expect(words).toContain("Depuisledébut:90000F75000F");
+        expect(words).toContain("Argentretiré");
+        expect(words).toContain("Depuisledébut:30000F30000F");
         expect(text()).toContain("Cet argent ne modifie pas le bénéfice.");
     });
 
@@ -125,7 +125,7 @@ describe("AdminSpace", () => {
         fixture.detectChanges();
         await fixture.whenStable();
 
-        expect(text()).not.toContain("Depuis l'ouverture");
+        expect(text()).not.toContain("Depuis le début");
     });
 
     it("should say so in one line when nothing was sold or spent", async () => {
@@ -140,7 +140,7 @@ describe("AdminSpace", () => {
         );
 
         expect(text()).toContain("Aucune vente ni dépense sur cette période.");
-        expect(text()).not.toContain("Chiffre d'affaires");
+        expect(text()).not.toContain("Ventes");
         const net = fixture.nativeElement.querySelector(".net-value") as HTMLElement;
         expect(net.classList.contains("zero")).toBe(true);
     });
@@ -217,7 +217,7 @@ describe("AdminSpace", () => {
     it("should offer a retry on error", async () => {
         await render(throwError(() => new Error("boom")));
 
-        expect(text()).toContain("Impossible de charger le bilan");
+        expect(text()).toContain("Impossible de charger les gains");
         expect(text()).toContain("Réessayer");
     });
 });
