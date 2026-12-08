@@ -93,41 +93,6 @@ describe("AdminSpace", () => {
         expect(el.querySelectorAll("input[type=date]").length).toBe(0);
     });
 
-    it("should list the owner's contributions and withdrawals with their totals since opening", async () => {
-        await render(
-            of(
-                balance({
-                    owner: {
-                        period: { put: 75000, taken: 30000 },
-                        allTime: { put: 90000, taken: 30000 },
-                    },
-                }),
-            ),
-        );
-        const words = text().replace(/\s/g, "");
-
-        expect(words).toContain("Misdanslaboutique75000F");
-        expect(words).toContain("Retirépourvous30000F");
-        expect(words).toContain("Depuisledébut:90000Fmis,30000Fretirés");
-        expect(text()).toContain("(hors bénéfice)");
-        expect(text()).not.toContain("Argent dans les caisses");
-    });
-
-    it("should not repeat the totals since opening when Tous is chosen", async () => {
-        await render(
-            of(
-                balance({
-                    owner: { period: { put: 3000, taken: 0 }, allTime: { put: 3000, taken: 0 } },
-                }),
-            ),
-        );
-        fixture.componentInstance.selectPeriod("all");
-        fixture.detectChanges();
-        await fixture.whenStable();
-
-        expect(text()).not.toContain("Depuis le début");
-    });
-
     it("should say so in one line when nothing was sold or spent", async () => {
         await render(
             of(

@@ -97,14 +97,6 @@ export class AdminSpace {
         );
     });
 
-    // Le total depuis l'ouverture n'apporte rien quand la période est déjà « Tous »
-    showAllTime = computed(() => {
-        const owner = this.data()?.owner;
-        return (
-            this.period() !== "all" && !!owner && (owner.allTime.put > 0 || owner.allTime.taken > 0)
-        );
-    });
-
     selectPeriod(period: Period) {
         this.customError.set(null);
         this.period.set(period);

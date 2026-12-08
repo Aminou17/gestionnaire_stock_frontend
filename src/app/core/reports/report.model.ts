@@ -29,11 +29,6 @@ export interface Balance {
     sales: { count: number; revenue: number; credit: number; cost: number; grossProfit: number };
     expenses: { total: number; count: number; categories: ExpenseByCategory[] };
     losses: { count: number; units: number; value: number };
-    // Argent mis de sa poche et pris pour soi : ni gain ni dépense (absent d'un bilan gardé hors ligne avant)
-    owner?: {
-        period: { put: number; taken: number };
-        allTime: { put: number; taken: number };
-    };
     // Argent dans toutes les caisses aujourd'hui, une par personne (absent d'un bilan gardé hors ligne avant)
     drawers?: { count: number; total: number };
     netProfit: number;

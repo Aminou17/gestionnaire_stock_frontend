@@ -124,32 +124,6 @@
         </div>
     </section>
 
-    <!-- Argent personnel du propriétaire : hors du bénéfice -->
-    @if (data()?.owner; as owner) {
-        <section class="card block" aria-labelledby="owner-title">
-            <h2 id="owner-title">
-                Votre argent personnel
-                <span class="note">(hors bénéfice)</span>
-            </h2>
-            <dl class="figures">
-                <div class="figure">
-                    <dt>Mis dans la boutique</dt>
-                    <dd appMoney>{{ owner.period.put | fcfa }}</dd>
-                </div>
-                <div class="figure">
-                    <dt>Retiré pour vous</dt>
-                    <dd appMoney>{{ owner.period.taken | fcfa }}</dd>
-                </div>
-            </dl>
-            <!-- Le cumul en une ligne discrète, seulement quand la période n'est pas déjà « Tous » -->
-            @if (showAllTime()) {
-                <p class="card-hint" appMoney>
-                    Depuis le début : {{ owner.allTime.put | fcfa }} mis, {{ owner.allTime.taken | fcfa }} retirés
-                </p>
-            }
-        </section>
-    }
-
     <section class="card block" aria-labelledby="stock-title">
         <h2 id="stock-title">
             {{ stockLabel() }}
