@@ -155,7 +155,9 @@ describe("Cash", () => {
         await render();
 
         expect(text()).toContain("Caissedujour");
-        expect(text()).toContain("Depuis08:00Encours");
+        expect(text()).toContain("Depuis08:00");
+        // Plus de pastille « En cours / À jour » : la phrase de la carte suffit
+        expect(text()).not.toContain("Encours");
         expect(text()).toContain("9500F");
         expect(text()).toContain("Vente#112");
         expect(text()).toContain("Ventes4500F");
@@ -269,13 +271,8 @@ describe("Cash", () => {
         expect(el.querySelector(".quick-tile[href='/expenses/new']")).toBeNull();
     });
 
-    it("should show the history link to the owner only", async () => {
+    it("should not link to the history: it is in the Bilan", async () => {
         await render();
-        expect(el.querySelector("a[href='/cash/sessions']")).not.toBeNull();
-    });
-
-    it("should hide the history link from the manager", async () => {
-        await render({ isAdmin: false });
         expect(el.querySelector("a[href='/cash/sessions']")).toBeNull();
     });
 
@@ -393,7 +390,7 @@ describe("Cash", () => {
         });
 
         expect(text()).toContain("Comptéà18:00:toutétaitjuste.");
-        expect(text()).toContain("1mouvementdepuis,recomptezcesoir.");
+        expect(text()).toContain("1entréeousortied'argentdepuis,recomptezcesoir.");
     });
 
     it("should hide the expected amount of an uncounted session from a blind manager", async () => {

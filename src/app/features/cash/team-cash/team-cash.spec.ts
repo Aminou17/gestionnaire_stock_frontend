@@ -33,7 +33,11 @@ describe("TeamCash", () => {
     const text = () => el.textContent!.replace(/\s+/g, " ");
     const collect = vi.fn(() => of({ count: 2, total: 13000 }));
 
-    async function render(sessions: DayCashSession[], late: LateCashSession[] = []) {
+    async function render(
+        sessions: DayCashSession[],
+        late: LateCashSession[] = [],
+        drawerFloat: number | null = null,
+    ) {
         await TestBed.configureTestingModule({
             imports: [TeamCash],
             providers: [
@@ -56,6 +60,7 @@ describe("TeamCash", () => {
         }).compileComponents();
 
         fixture = TestBed.createComponent(TeamCash);
+        fixture.componentRef.setInput("drawerFloat", drawerFloat);
         el = fixture.nativeElement;
         await fixture.whenStable();
     }
@@ -90,7 +95,9 @@ describe("TeamCash", () => {
         expect(text()).toContain("Raison pas encore donnée");
         expect(text()).toMatch(/31\D000 F dans les tiroirs/);
         expect(text()).toMatch(/Manque 1\D000/);
-        expect(el.querySelectorAll(".badge-danger").length).toBe(2);
+        expect(el.querySelectorAll(".badge-warning").length).toBe(2);
+        // Vendu, pris et attendu restent dans la fiche
+        expect(text()).not.toContain("Vendu");
     });
 
     it("should put first what needs a look, and color each state", async () => {
@@ -101,14 +108,15 @@ describe("TeamCash", () => {
                 row({ id: 3, openedBy: 5, openedByName: "Issa", status: "CLOSED", expected: 3000, actualAmount: 3500, difference: 500, closingNote: "pourboire" }),
                 row({ id: 4, openedBy: 6, openedByName: "Moussa", status: "CLOSED", expected: 3000, actualAmount: 2000, difference: -1000 }),
             ],
-            [{ id: 9, sessionDate: "2026-12-05", openedBy: 7, openedByName: "Fati", expected: 7000, count: 2 }],
+            [{ id: 9, sessionDate: "2026-12-05", openedBy: 7, openedByName: "Fati Ouédraogo", expected: 7000, count: 2, days: 3 }],
         );
 
-        expect(names()).toEqual(["Fati", "Moussa", "Issa", "Awa", "Ma caisse"]);
+        expect(names()).toEqual(["Fati Ouédraogo", "Moussa", "Issa", "Awa", "Ma caisse"]);
         const badges = [...el.querySelectorAll(".badge")].map((node) => node.className.replace("badge ", ""));
-        expect(badges).toEqual(["badge-danger", "badge-danger", "badge-warning", "badge-primary", "badge-success"]);
-        expect(text()).toContain("Pas comptée");
-        expect(text()).toContain("2 jours");
+        expect(badges).toEqual(["badge-danger", "badge-warning", "badge-warning", "badge-neutral", "badge-success"]);
+        // Le retard se lit par personne, pas par jour
+        expect(text()).toContain("Fati n'a pas compté depuis 3 jours");
+        expect(text()).toContain("Pas encore comptée");
         expect(text()).toMatch(/En trop 500/);
         expect(text()).toContain("Juste");
     });
@@ -154,5 +162,21 @@ describe("TeamCash", () => {
         await render([row({ expected: 5000 }), row({ id: 2, openedBy: 4, openedByName: "Awa", expected: 8000 })]);
 
         expect(el.querySelector("button.collect")).toBeNull();
+    });
+
+    it("should leave the float of the settings in each register when collecting", async () => {
+        await render(
+            [
+                row({ expected: 5000 }),
+                row({ id: 2, openedBy: 4, openedByName: "Awa", status: "CLOSED", expected: 8000, actualAmount: 8000, difference: 0 }),
+                row({ id: 3, openedBy: 5, openedByName: "Issa", status: "CLOSED", expected: 2000, actualAmount: 2000, difference: 0 }),
+            ],
+            [],
+            5000,
+        );
+
+        // Awa : 8 000 − 5 000 ; Issa garde tout
+        expect(el.querySelector("button.collect")!.textContent).toMatch(/Ramasser\s*3\D000/);
+        expect(text()).toMatch(/Elle garde 5\D000 F pour demain/);
     });
 });

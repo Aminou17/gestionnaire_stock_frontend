@@ -1,11 +1,13 @@
 import { NgTemplateOutlet, formatDate } from "@angular/common";
 import { Component, LOCALE_ID, computed, inject, signal } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
+import { RouterLink } from "@angular/router";
 
 import { NetworkService } from "../../core/offline/network.service";
 import { ReportService } from "../../core/reports/report.service";
 import { PageHeader } from "../../layout/page-header/page-header";
 import { EmptyState } from "../../shared/empty-state/empty-state";
+import { Icon } from "../../shared/icon/icon";
 import { MoneyToggle } from "../../shared/money/money-toggle";
 import { OfflineEmpty } from "../../shared/offline-empty/offline-empty";
 import { Period, validateRange } from "../../shared/period-filter/period-filter";
@@ -21,7 +23,16 @@ const PERIOD_PILLS: { value: Period; label: string }[] = [
 
 @Component({
     selector: "app-admin-space",
-    imports: [NgTemplateOutlet, PageHeader, EmptyState, MoneyToggle, FcfaPipe, OfflineEmpty],
+    imports: [
+        NgTemplateOutlet,
+        RouterLink,
+        PageHeader,
+        EmptyState,
+        MoneyToggle,
+        FcfaPipe,
+        OfflineEmpty,
+        Icon,
+    ],
     templateUrl: "./admin-space.html",
     styleUrl: "./admin-space.css",
 })

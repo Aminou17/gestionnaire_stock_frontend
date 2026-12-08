@@ -1,8 +1,5 @@
-<app-page-header title="Caisse">
-    @if (auth.isAdmin()) {
-        <a routerLink="/cash/sessions" class="history">Historique</a>
-    }
-</app-page-header>
+<!-- L'historique des caisses est dans le Bilan -->
+<app-page-header title="Caisse" />
 
 @if (today.isLoading() && !today.hasValue()) {
     <div class="layout" aria-busy="true">
@@ -31,7 +28,8 @@
 } @else {
     @if (!online()) {
         <p class="muted offline-note">
-            Consultation seulement : compter la caisse et ajouter un mouvement demandent internet.
+            Consultation seulement : compter la caisse et noter de l'argent entré ou sorti demandent
+            internet.
             @if (outbox.count() > 0) {
                 Les ventes gardées sur cet appareil ne sont pas encore dans ces chiffres.
             }
@@ -58,10 +56,6 @@
                                 <small class="late-line">{{ late }}</small>
                             }
                         </div>
-                        <span class="state" [class.open]="isOpen()">
-                            <span class="state-dot" aria-hidden="true"></span>
-                            {{ isOpen() ? "En cours" : "À jour" }}
-                        </span>
                     </div>
 
                     <!-- Une phrase au lieu d'un calcul ; le détail reste derrière « Voir le calcul » -->
@@ -107,8 +101,8 @@
                                 {{ last.difference | fcfa }} en trop.
                             }
                             @if (last.since > 0) {
-                                {{ last.since }} {{ last.since > 1 ? "mouvements" : "mouvement" }} depuis,
-                                recomptez ce soir.
+                                {{ last.since > 1 ? last.since + " entrées ou sorties" : "1 entrée ou sortie" }}
+                                d'argent depuis, recomptez ce soir.
                             }
                         </p>
                     }
@@ -289,12 +283,14 @@
                             >
                                 Voir le détail de la journée
                             </a>
-                            <!-- Seul l'admin rectifie un comptage ; une nouvelle vente rouvre la caisse -->
+                            <!-- Seul l'admin rectifie un comptage : c'est rare, il est rangé dans « … » -->
                             @if (auth.isAdmin() && online()) {
-                                <button
-                                    type="button"
-                                    class="btn btn-outline"
-                                    (click)="
+                                <app-action-menu
+                                    class="on-dark"
+                                    [items]="countItems"
+                                    label="Autres actions du comptage"
+                                    title="Comptage"
+                                    (picked)="
                                         countDialog.open({
                                             expected: session.hasValue()
                                                 ? session.value().theoretical_amount
@@ -302,9 +298,7 @@
                                             sessionId: cash.id,
                                         })
                                     "
-                                >
-                                    Rectifier le comptage
-                                </button>
+                                />
                             }
                         }
                     </div>
@@ -372,9 +366,8 @@
             </section>
 
             @if (online()) {
-                <!-- Un mouvement ouvre ou rouvre la caisse du jour tout seul -->
                 <!-- Deux carreaux pour les gestes courants ; mettre de l'argent, plus rare, est dans « … » -->
-                <section class="quick" aria-label="Mouvements de caisse">
+                <section class="quick" aria-label="Argent entré ou sorti">
                     <!-- L'admin garde la page complète (reçu en photo), le gérant passe par la fenêtre -->
                     @if (auth.isAdmin()) {
                         <a routerLink="/expenses/new" [state]="backState" class="quick-tile">
@@ -412,7 +405,7 @@
                     <div class="quick-more">
                         <app-action-menu
                             [items]="moreItems"
-                            label="Autres mouvements"
+                            label="Autres entrées ou sorties"
                             title="Caisse"
                             (picked)="movementDialog.open('DEPOSIT')"
                         />
@@ -422,7 +415,11 @@
 
             <!-- L'admin voit la caisse de chaque personne et ramasse l'argent compté -->
             @if (auth.isAdmin()) {
-                <app-team-cash [online]="online()" (collected)="reload()" />
+                <app-team-cash
+                    [online]="online()"
+                    [drawerFloat]="rules()?.drawerFloat"
+                    (collected)="reload()"
+                />
             }
         </div>
 
@@ -439,19 +436,19 @@
                                 aria-controls="movements-body"
                                 (click)="showMoves.set(!showMoves())"
                             >
-                                Mouvements du jour
+                                Entrées et sorties du jour
                                 @if (movements().length > 0) {
                                     <span class="count">{{ movements().length }}</span>
                                 }
                                 <app-icon name="chevron-down" [size]="16" [class.up]="showMoves()" />
                             </button>
-                            <span class="moves-title">Mouvements du jour</span>
+                            <span class="moves-title">Entrées et sorties du jour</span>
                         </h2>
                     </div>
                     <div class="moves-body" id="movements-body">
                     @if (session.error() && !session.hasValue()) {
                         <div class="inline-error">
-                            Impossible de charger les mouvements.
+                            Impossible de charger les entrées et sorties.
                             <button
                                 type="button"
                                 class="btn btn-outline btn-sm"
@@ -464,7 +461,7 @@
                         <app-cash-movement-list
                             [movements]="latest()"
                             [highlight]="picked()"
-                            emptyText="Aucun mouvement pour le moment. Les ventes apparaîtront ici."
+                            emptyText="Rien pour le moment. Les ventes apparaîtront ici."
                         />
                     } @else {
                         @for (i of [1, 2, 3]; track i) {

@@ -25,7 +25,7 @@ export class ManagerCashBanner {
     retry = output();
 
     isOpen = computed(() => this.cash()?.status === "OPEN");
-    // Comptée aujourd'hui : une nouvelle vente la rouvre toute seule
+    // Comptée aujourd'hui
     isCounted = computed(() => this.cash()?.status === "CLOSED");
     canSell = computed(() => !this.loading() && !this.error());
 

@@ -37,6 +37,20 @@
     background: var(--surface-hover);
 }
 
+/* Sur une carte sombre (carte de la caisse) : verre dépoli comme les boutons voisins */
+:host(.on-dark) .more-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+}
+
+:host(.on-dark) .more-btn:hover,
+:host(.on-dark) .more-btn[aria-expanded="true"] {
+    background: rgba(255, 255, 255, 0.2);
+}
+
 /* Petit bouton encadré de l'en-tête sur téléphone, à la taille de la cloche */
 @media (max-width: 767px) {
     :host(.framed.compact) .more-btn {

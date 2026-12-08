@@ -71,9 +71,9 @@
     color: var(--danger);
 }
 
-.row-icon.primary {
-    background: var(--primary-soft);
-    color: var(--primary-text);
+.row-icon.neutral {
+    background: var(--neutral-soft);
+    color: var(--text-muted);
 }
 
 .row-main {

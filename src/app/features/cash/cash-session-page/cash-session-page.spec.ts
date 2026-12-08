@@ -155,6 +155,9 @@ describe("CashSessionPage", () => {
         await render(() => of(closed));
 
         expect(text()).toContain("Rectifierlecomptage");
+        // Rangé dans « … », et l'argent se ramasse depuis la liste des caisses
+        expect(el.querySelector("app-action-menu")).not.toBeNull();
+        expect(text()).not.toContain("Prendrel'argent");
     });
 
     it("should send you back to the cash page for your own open session", async () => {

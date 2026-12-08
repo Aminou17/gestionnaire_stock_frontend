@@ -1,9 +1,7 @@
-import { formatDate } from "@angular/common";
 import { HttpErrorResponse } from "@angular/common/http";
 import {
     Component,
     ElementRef,
-    LOCALE_ID,
     computed,
     inject,
     input,
@@ -28,13 +26,17 @@ export interface TeamRow {
     // Fiche de la caisse ; null pour sa propre caisse encore ouverte (elle se suit sur cette page)
     link: number | null;
     amount: number;
-    tone: "danger" | "warning" | "primary" | "success";
+    tone: "danger" | "warning" | "neutral" | "success";
     badge: string;
-    // Deuxième ligne : ventes, raison de l'écart ou jour non compté
+    // Deuxième ligne, seulement s'il y a quelque chose à lire : raison de l'écart ou retard
     detail: string;
     warn: boolean;
     // Plus petit = plus haut dans la liste
     rank: number;
+}
+
+function firstName(name: string) {
+    return name.trim().split(/\s+/)[0];
 }
 
 // Pour l'admin : la caisse de chaque personne aujourd'hui, celles à regarder en premier.
@@ -48,10 +50,11 @@ export interface TeamRow {
 export class TeamCash {
     private cashService = inject(CashSessionService);
     private auth = inject(AuthService);
-    private locale = inject(LOCALE_ID);
 
     // Hors ligne, on ne ramasse pas d'argent
     online = input(true);
+    // Fond des réglages laissé dans chaque caisse au ramassage (vide : tout est pris)
+    drawerFloat = input<number | null | undefined>(null);
     // L'argent a été ramassé : la page recharge sa propre caisse
     collected = output();
 
@@ -83,21 +86,21 @@ export class TeamCash {
         this.sessions().reduce((sum, session) => sum + this.inDrawer(session), 0),
     );
 
-    // Ce que le propriétaire peut ramasser d'un coup : l'argent des caisses déjà comptées,
-    // sauf celles qui gardent un fond pour demain
+    // Ce que le propriétaire peut ramasser d'un coup : l'argent des caisses déjà comptées moins le fond
+    // pour demain ; une caisse qui a déjà gardé son fond au comptage n'est pas ramassée
     countedSessions = computed(() =>
         this.sessions().filter(
             (session) =>
                 session.status === "CLOSED" &&
                 !session.keptForTomorrow &&
-                this.inDrawer(session) > 0,
+                this.toCollect(session) > 0,
         ),
     );
     countedTotal = computed(() =>
-        this.countedSessions().reduce((sum, session) => sum + this.inDrawer(session), 0),
+        this.countedSessions().reduce((sum, session) => sum + this.toCollect(session), 0),
     );
 
-    // À regarder d'abord : jamais comptée, écart sans raison, écart expliqué, en cours, juste
+    // À regarder d'abord : pas comptée depuis des jours, écart sans raison, écart expliqué, pas encore comptée, juste
     rows = computed(() =>
         [
             ...this.late().map((late) => this.lateRow(late)),
@@ -110,21 +113,25 @@ export class TeamCash {
         return Math.max(0, session.actualAmount ?? session.expected);
     }
 
+    toCollect(session: DayCashSession) {
+        const counted = this.inDrawer(session);
+        return counted - Math.min(this.drawerFloat() ?? 0, counted);
+    }
+
+    // Le nom, le montant et un badge ; le détail (vendu, pris, attendu) reste dans la fiche
     private row(session: DayCashSession): TeamRow {
         const mine = session.openedBy === this.me();
-        const sold = `Vendu ${this.fcfa.transform(session.sold)}`;
         const base = {
             key: `day-${session.id}`,
             name: mine ? "Ma caisse" : (session.openedByName ?? "Caisse"),
             link: mine && session.status === "OPEN" ? null : session.id,
             amount: this.inDrawer(session),
-            detail:
-                session.taken > 0 ? `${sold} · Pris ${this.fcfa.transform(session.taken)}` : sold,
+            detail: "",
             warn: false,
         };
 
         if (session.status === "OPEN") {
-            return { ...base, tone: "primary", badge: "En cours", rank: 3 };
+            return { ...base, tone: "neutral", badge: "Pas encore comptée", rank: 3 };
         }
 
         const gap = session.difference ?? 0;
@@ -137,7 +144,7 @@ export class TeamCash {
 
         return {
             ...base,
-            tone: gap < 0 ? "danger" : "warning",
+            tone: "warning",
             badge:
                 gap < 0
                     ? `Manque ${this.fcfa.transform(-gap)}`
@@ -148,18 +155,22 @@ export class TeamCash {
         };
     }
 
+    // Une ligne par personne en retard, quel que soit le nombre de jours oubliés
     private lateRow(late: LateCashSession): TeamRow {
-        const day = formatDate(`${late.sessionDate}T12:00:00`, "EEEE d", this.locale);
-        const more = late.count > 1 ? ` · ${late.count} jours` : "";
+        const name = late.openedByName ?? "Caisse";
+        const days = late.days ?? late.count;
 
         return {
             key: `late-${late.id}`,
-            name: late.openedByName ?? "Caisse",
+            name,
             link: late.id,
             amount: Math.max(0, late.expected ?? 0),
             tone: "danger",
             badge: "Pas comptée",
-            detail: `Pas comptée ${day}${more}`,
+            detail:
+                days <= 1
+                    ? `${firstName(name)} n'a pas compté depuis hier`
+                    : `${firstName(name)} n'a pas compté depuis ${days} jours`,
             warn: true,
             rank: 0,
         };

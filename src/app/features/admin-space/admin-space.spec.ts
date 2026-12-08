@@ -110,7 +110,11 @@ describe("AdminSpace", () => {
         expect(words).toContain("Depuisl'ouverture:90000F75000F");
         expect(words).toContain("Retraits");
         expect(words).toContain("Depuisl'ouverture:30000F30000F");
-        expect(text()).toContain("Ces mouvements ne modifient pas le bénéfice.");
+        expect(text()).toContain("Cet argent ne modifie pas le bénéfice.");
+        // L'historique des caisses se consulte depuis le Bilan
+        expect(
+            (fixture.nativeElement as HTMLElement).querySelector("a[href='/cash/sessions']"),
+        ).not.toBeNull();
     });
 
     it("should not repeat the totals since opening when Tous is chosen", async () => {

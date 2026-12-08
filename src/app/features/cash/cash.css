@@ -373,19 +373,6 @@ app-page-header {
     }
 }
 
-/* Lien discret, pas un gros bouton */
-.history {
-    color: var(--text-muted);
-    font-size: var(--fs-small);
-    font-weight: var(--fw-medium);
-    text-decoration: none;
-}
-
-.history:hover {
-    color: var(--text);
-    text-decoration: underline;
-}
-
 .calc-toggle {
     display: inline-flex;
     align-items: center;
@@ -505,37 +492,6 @@ app-page-header {
 
 .status .line-link:hover {
     color: var(--on);
-}
-
-/* État de la caisse : un point et un mot, sans badge coloré */
-.state {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    height: 24px;
-    padding: 0 10px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.1);
-    color: var(--on-muted);
-    font-size: var(--fs-caption);
-    font-weight: var(--fw-medium);
-    white-space: nowrap;
-}
-
-.state-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--on-muted);
-}
-
-.state.open {
-    color: var(--on);
-}
-
-.state.open .state-dot {
-    background: #4ade80;
-    box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.25);
 }
 
 /* Boutons sur fond bleu nuit : blanc plein pour l'action, verre dépoli pour le reste */

@@ -98,17 +98,11 @@
                 </div>
 
                 <div class="summary-actions">
-                    <!-- L'admin rectifie un comptage ; chacun peut compter sa propre caisse passée -->
-                    @if (
-                        online() &&
-                        (cash.status === "UNCOUNTED" ||
-                            (cash.status === "CLOSED" && auth.isAdmin() && !cash.counted_with_date))
-                    ) {
+                    <!-- Chacun peut compter sa propre caisse passée -->
+                    @if (online() && cash.status === "UNCOUNTED") {
                         <button
                             type="button"
-                            class="btn recount"
-                            [class.btn-primary]="cash.status === 'UNCOUNTED'"
-                            [class.btn-outline]="cash.status !== 'UNCOUNTED'"
+                            class="btn btn-primary recount"
                             (click)="
                                 countDialog.open({
                                     expected: cash.theoretical_amount,
@@ -117,26 +111,7 @@
                                 })
                             "
                         >
-                            {{
-                                cash.status === "UNCOUNTED"
-                                    ? "Compter la caisse"
-                                    : "Rectifier le comptage"
-                            }}
-                        </button>
-                    }
-                    @if (canTake()) {
-                        <button
-                            type="button"
-                            class="btn btn-primary"
-                            (click)="
-                                movementDialog.open('WITHDRAWAL', {
-                                    sessionId: cash.id,
-                                    name: cash.opened_by_name,
-                                    available: inDrawer(),
-                                })
-                            "
-                        >
-                            Prendre l'argent
+                            Compter la caisse
                         </button>
                     }
                     @if (cash.status === "CLOSED" && !cash.blind) {
@@ -145,17 +120,38 @@
                             Ticket
                         </button>
                     }
+                    <!-- Rectifier un comptage est rare : rangé dans « … » (admin) -->
+                    @if (
+                        online() &&
+                        cash.status === "CLOSED" &&
+                        auth.isAdmin() &&
+                        !cash.counted_with_date
+                    ) {
+                        <app-action-menu
+                            class="framed"
+                            [items]="countItems"
+                            label="Autres actions"
+                            title="Comptage"
+                            (picked)="
+                                countDialog.open({
+                                    expected: cash.theoretical_amount,
+                                    sessionId: cash.id,
+                                    sessionDate: cash.session_date,
+                                })
+                            "
+                        />
+                    }
                 </div>
             </section>
 
             <section class="card panel movements">
                 <div class="card-header">
-                    <h2>Mouvements ({{ cash.movements.length }})</h2>
+                    <h2>Entrées et sorties ({{ cash.movements.length }})</h2>
                 </div>
                 <app-cash-movement-list
                     backLabel="Journée de caisse"
                     [movements]="latest()"
-                    emptyText="Aucun mouvement sur cette caisse."
+                    emptyText="Rien n'est entré ni sorti de cette caisse."
                 />
             </section>
         </div>
@@ -297,4 +293,3 @@
 }
 
 <app-count-cash-dialog #countDialog (counted)="session.reload()" />
-<app-cash-movement-dialog #movementDialog (saved)="session.reload()" />

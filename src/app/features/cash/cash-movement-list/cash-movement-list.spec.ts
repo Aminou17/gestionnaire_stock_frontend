@@ -153,6 +153,6 @@ describe("CashMovementList", () => {
     it("should show the empty text when there is no movement", async () => {
         await render([]);
 
-        expect(text()).toContain("Aucun mouvement pour le moment.");
+        expect(text()).toContain("Rien pour le moment.");
     });
 });

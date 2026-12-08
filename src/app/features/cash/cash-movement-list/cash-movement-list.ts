@@ -21,7 +21,7 @@ import { ShopDatePipe } from "../../../shared/pipes/shop-date.pipe";
 })
 export class CashMovementList {
     movements = input.required<CashMovement[]>();
-    emptyText = input("Aucun mouvement pour le moment.");
+    emptyText = input("Rien pour le moment.");
     // La page des mouvements mélange plusieurs jours
     showDate = input(false);
     // Les lignes de ce groupe sont mises en couleur

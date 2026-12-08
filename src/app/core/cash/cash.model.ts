@@ -190,6 +190,8 @@ export interface LateCashSession {
     openedByName: string | null;
     expected: number | null;
     count: number;
+    // Jours depuis le plus ancien jour non compté de cette personne
+    days?: number;
 }
 
 export interface CashDay {

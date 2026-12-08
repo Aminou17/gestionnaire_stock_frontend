@@ -15,7 +15,7 @@ import { OfflineEmpty } from "../../../shared/offline-empty/offline-empty";
 import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
 import { CashMovementList } from "../cash-movement-list/cash-movement-list";
 import { CountCashDialog } from "../count-cash-dialog/count-cash-dialog";
-import { CashMovementDialog } from "../cash-movement-dialog/cash-movement-dialog";
+import { ActionItem, ActionMenu } from "../../../shared/action-menu/action-menu";
 import { AuthService } from "../../../core/auth/auth.service";
 import { ShopSettingsService } from "../../../core/shop/shop-settings.service";
 import { MoneyToggle } from "../../../shared/money/money-toggle";
@@ -32,7 +32,7 @@ import { ShopDatePipe } from "../../../shared/pipes/shop-date.pipe";
         FcfaPipe,
         CashMovementList,
         CountCashDialog,
-        CashMovementDialog,
+        ActionMenu,
         OfflineEmpty,
     ],
     templateUrl: "./cash-session-page.html",
@@ -73,35 +73,9 @@ export class CashSessionPage {
     // Les plus récents en premier, comme sur la page Caisse
     latest = computed(() => [...(this.data()?.movements ?? [])].reverse());
 
-    // Argent dans le tiroir : le compté s'il existe, sinon le fond et les mouvements, jamais moins que rien
-    inDrawer = computed(() => {
-        const cash = this.data();
-        if (!cash) return 0;
-        if (cash.status === "CLOSED") return Math.max(0, cash.actual_amount ?? 0);
-        const s = this.summary();
-        const total =
-            (cash.opening_amount ?? 0) +
-            s.sales +
-            s.deposits -
-            s.expenses -
-            s.refunds -
-            s.withdrawals;
-        return Math.max(0, total);
-    });
-
-    // L'admin prend l'argent dans la caisse du jour d'une autre personne (sa propre caisse : page Caisse)
-    canTake = computed(() => {
-        const cash = this.data();
-        return (
-            !!cash &&
-            this.auth.isAdmin() &&
-            this.online() &&
-            cash.status !== "UNCOUNTED" &&
-            cash.opened_by !== this.auth.user()?.id &&
-            cash.session_date === formatDate(new Date(), "yyyy-MM-dd", this.locale) &&
-            this.inDrawer() > 0
-        );
-    });
+    protected countItems: ActionItem[] = [
+        { id: "recount", label: "Rectifier le comptage", icon: "edit" },
+    ];
 
     constructor() {
         // Sa propre caisse encore ouverte se suit sur la page Caisse : cette fiche n'apporterait rien

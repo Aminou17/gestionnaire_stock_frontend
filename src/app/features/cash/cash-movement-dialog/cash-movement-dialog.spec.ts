@@ -122,7 +122,7 @@ describe("CashMovementDialog", () => {
         await clickSubmit();
 
         httpMock.expectNone("/api/cash_movements");
-        expect(el.textContent).toContain("Précisez la raison du mouvement.");
+        expect(el.textContent).toContain("Précisez la raison.");
 
         await chooseReason("CHANGE");
         await clickSubmit();

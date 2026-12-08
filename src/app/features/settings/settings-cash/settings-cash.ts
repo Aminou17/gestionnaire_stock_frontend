@@ -29,7 +29,7 @@ export class SettingsCash implements HasUnsavedChanges {
     settings = rxResource({ stream: () => this.cashService.getSettings() });
 
     form = this.fb.group({
-        blindClose: true,
+        blindClose: false,
         // Vide : tout l'argent compté reste dans le tiroir
         drawerFloat: new FormControl<number | null>(null, { validators: [Validators.min(0)] }),
     });

@@ -86,6 +86,10 @@ export class Cash {
     protected moreItems: ActionItem[] = [
         { id: "deposit", label: "Mettre de l'argent", icon: "arrow-down" },
     ];
+    // Rectifier un comptage est rare : rangé dans « … » (admin)
+    protected countItems: ActionItem[] = [
+        { id: "recount", label: "Rectifier le comptage", icon: "edit" },
+    ];
     isCounted = computed(() => this.cash()?.status === "CLOSED");
 
     // Le soir, ou s'il reste des jours oubliés, le bouton Compter se met en avant

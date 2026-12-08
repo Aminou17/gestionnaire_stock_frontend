@@ -35,7 +35,9 @@
                         } @else {
                             <span class="row-name">{{ row.name }}</span>
                         }
-                        <small class="row-detail" [class.warn]="row.warn">{{ row.detail }}</small>
+                        @if (row.detail) {
+                            <small class="row-detail" [class.warn]="row.warn">{{ row.detail }}</small>
+                        }
                     </div>
                     <div class="row-end">
                         <strong class="row-amount" appMoney>{{ row.amount | fcfa }}</strong>
@@ -45,10 +47,10 @@
             }
         </ul>
 
-        <!-- Le soir, l'argent compté se ramasse en une fois -->
+        <!-- Le soir, l'argent compté se ramasse en une fois ; le fond pour demain reste -->
         @if (online() && countedTotal() > 0) {
             <button type="button" class="btn btn-outline collect" (click)="askCollect()">
-                Ramasser l'argent compté ·&nbsp;<span appMoney>{{ countedTotal() | fcfa }}</span>
+                Ramasser&nbsp;<span appMoney>{{ countedTotal() | fcfa }}</span>
             </button>
         }
     </section>
@@ -62,13 +64,19 @@
         <form (submit)="$event.preventDefault(); collect()">
             <h2 id="collect-title">Ramasser {{ countedTotal() | fcfa }} ?</h2>
             <p class="muted">
-                Vous prenez tout l'argent compté de
+                Vous prenez l'argent compté de
                 {{
                     countedSessions().length > 1
                         ? "ces " + countedSessions().length + " caisses"
                         : "cette caisse"
-                }}. Demain, elle{{ countedSessions().length > 1 ? "s" : "" }}
-                repartir{{ countedSessions().length > 1 ? "ont" : "a" }} à 0 F.
+                }}.
+                @if (drawerFloat()) {
+                    {{ countedSessions().length > 1 ? "Chacune garde" : "Elle garde" }}
+                    {{ drawerFloat() | fcfa }} pour demain.
+                } @else {
+                    Demain, {{ countedSessions().length > 1 ? "elles repartiront" : "elle repartira" }}
+                    à 0 F.
+                }
             </p>
             @if (collectError()) {
                 <div class="alert alert-error" role="alert">{{ collectError() }}</div>
