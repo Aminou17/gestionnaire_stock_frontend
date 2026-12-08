@@ -104,6 +104,7 @@ export class CashMovementDialog {
         this.form.reset();
         this.error.set(null);
         this.shortfall.set(null);
+        this.categoryTouched.set(false);
         if (target?.available) this.form.controls.amount.setValue(target.available);
         this.dialog().nativeElement.showModal();
         this.dialog().nativeElement.querySelector("input")?.select();
@@ -126,12 +127,21 @@ export class CashMovementDialog {
         }
     }
 
-    // Seul l'ajout d'argent exige une précision
-    // Un ajout d'argent sans motif (ou « Autre ») demande une précision
+    // Dépense et argent mis : un choix d'un tap ; la précision n'est demandée que pour « Autre »
     private category = toSignal(this.form.controls.category.valueChanges, { initialValue: "" });
-    reasonRequired = computed(
-        () => this.type() === "DEPOSIT" && (!this.category() || this.category() === "OTHER"),
-    );
+    categoryRequired = computed(() => this.reasons().length > 0);
+    reasonRequired = computed(() => this.category() === "OTHER");
+    categoryTouched = signal(false);
+
+    pickCategory(value: string) {
+        this.form.controls.category.setValue(value);
+        this.categoryTouched.set(false);
+        if (value !== "OTHER") this.form.controls.reason.setValue("");
+    }
+
+    categoryMissing() {
+        return this.categoryRequired() && this.categoryTouched() && !this.category();
+    }
 
     reasonMissing() {
         const control = this.form.controls.reason;
@@ -142,8 +152,14 @@ export class CashMovementDialog {
     submit(coverShortfall = false) {
         const { amount, category, reason } = this.form.getRawValue();
 
-        if (this.form.invalid || amount === null || (this.reasonRequired() && !reason.trim())) {
+        if (
+            this.form.invalid ||
+            amount === null ||
+            (this.categoryRequired() && !category) ||
+            (this.reasonRequired() && !reason.trim())
+        ) {
             this.form.markAllAsTouched();
+            this.categoryTouched.set(true);
             return;
         }
 
@@ -172,11 +188,17 @@ export class CashMovementDialog {
                 error: (err: HttpErrorResponse) => {
                     this.saving.set(false);
 
-                    // Pas assez dans le tiroir : une dépense peut se payer en partie de sa poche
+                    // Pas assez dans le tiroir : le propriétaire peut payer le reste d'une dépense de sa poche
                     if (err.status === 409 && err.error?.code === "CASH_SHORT") {
                         const missing = Number.isInteger(err.error.missing)
                             ? err.error.missing
                             : null;
+                        if (!this.isOwner()) {
+                            this.error.set(
+                                "Il n'y a pas assez dans le tiroir, demandez au propriétaire.",
+                            );
+                            return;
+                        }
                         if (this.type() === "EXPENSE") {
                             this.shortfall.set({ missing });
                             return;

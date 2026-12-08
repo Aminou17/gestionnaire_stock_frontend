@@ -373,19 +373,8 @@
 
             @if (online()) {
                 <!-- Un mouvement ouvre ou rouvre la caisse du jour tout seul -->
-                <!-- Trois verbes, trois carreaux sobres -->
+                <!-- Deux carreaux pour les gestes courants ; mettre de l'argent, plus rare, est dans « … » -->
                 <section class="quick" aria-label="Mouvements de caisse">
-                    <button
-                        type="button"
-                        class="quick-tile"
-                        (click)="movementDialog.open('DEPOSIT')"
-                    >
-                        <span class="quick-icon"><app-icon name="arrow-down" [size]="18" /></span>
-                        <span class="quick-text">
-                            <strong>Mettre de l'argent</strong>
-                        </span>
-                    </button>
-
                     <!-- L'admin garde la page complète (reçu en photo), le gérant passe par la fenêtre -->
                     @if (auth.isAdmin()) {
                         <a routerLink="/expenses/new" [state]="backState" class="quick-tile">
@@ -419,6 +408,15 @@
                             <strong>Prendre de l'argent</strong>
                         </span>
                     </button>
+
+                    <div class="quick-more">
+                        <app-action-menu
+                            [items]="moreItems"
+                            label="Autres mouvements"
+                            title="Caisse"
+                            (picked)="movementDialog.open('DEPOSIT')"
+                        />
+                    </div>
                 </section>
             }
 
@@ -430,10 +428,27 @@
 
         <aside class="side">
             @if (cash()) {
-                <section class="card panel movements" id="movements">
+                <!-- Sur téléphone la liste est pliée sous la carte ; sur ordinateur elle reste ouverte -->
+                <section class="card panel movements" id="movements" [class.folded]="!showMoves()">
                     <div class="card-header">
-                        <h2>Mouvements du jour</h2>
+                        <h2>
+                            <button
+                                type="button"
+                                class="moves-toggle"
+                                [attr.aria-expanded]="showMoves()"
+                                aria-controls="movements-body"
+                                (click)="showMoves.set(!showMoves())"
+                            >
+                                Mouvements du jour
+                                @if (movements().length > 0) {
+                                    <span class="count">{{ movements().length }}</span>
+                                }
+                                <app-icon name="chevron-down" [size]="16" [class.up]="showMoves()" />
+                            </button>
+                            <span class="moves-title">Mouvements du jour</span>
+                        </h2>
                     </div>
+                    <div class="moves-body" id="movements-body">
                     @if (session.error() && !session.hasValue()) {
                         <div class="inline-error">
                             Impossible de charger les mouvements.
@@ -456,6 +471,7 @@
                             <div class="skeleton row-skeleton"></div>
                         }
                     }
+                    </div>
                 </section>
             }
         </aside>

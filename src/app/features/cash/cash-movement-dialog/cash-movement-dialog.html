@@ -31,50 +31,57 @@
             }
         </label>
 
-        <!-- Prendre l'argent n'a pas de motif : c'est le propriétaire qui le prend -->
+        <!-- Prendre l'argent n'a pas de motif : le montant suffit -->
         @if (reasons().length > 0) {
-            <label class="field">
-                <span>Pour quoi ?</span>
-                <select class="input" formControlName="category">
-                    <option value="">Choisir (facultatif)</option>
+            <div class="field">
+                <span id="movement-reason-label">Pour quoi ?</span>
+                <div class="chips" role="group" aria-labelledby="movement-reason-label">
                     @for (reason of reasons(); track reason.value) {
-                        <option [value]="reason.value">{{ reason.label }}</option>
+                        <button
+                            type="button"
+                            class="chip"
+                            [class.active]="form.controls.category.value === reason.value"
+                            [attr.aria-pressed]="form.controls.category.value === reason.value"
+                            (click)="pickCategory(reason.value)"
+                        >
+                            {{ reason.label }}
+                        </button>
                     }
-                </select>
+                </div>
+                @if (categoryMissing()) {
+                    <small class="field-error">Choisissez pour quoi.</small>
+                }
+            </div>
+        }
+
+        @if (reasonRequired()) {
+            <label class="field">
+                <span>Précision</span>
+                <input
+                    class="input"
+                    type="text"
+                    maxlength="200"
+                    autocomplete="off"
+                    formControlName="reason"
+                    [placeholder]="texts().example"
+                    [class.invalid]="reasonMissing()"
+                />
+                @if (reasonMissing()) {
+                    <small class="field-error">Précisez la raison du mouvement.</small>
+                }
             </label>
         }
 
-        <label class="field">
-            <span>Précision{{ reasonRequired() ? "" : " (facultatif)" }}</span>
-            <input
-                class="input"
-                type="text"
-                maxlength="200"
-                autocomplete="off"
-                formControlName="reason"
-                [placeholder]="texts().example"
-                [class.invalid]="reasonMissing()"
-            />
-            @if (reasonMissing()) {
-                <small class="field-error">Précisez la raison du mouvement.</small>
-            }
-        </label>
-
         @if (shortfall(); as short) {
-            <!-- Le tiroir ne suffit pas : le reste est-il sorti de la poche du propriétaire ? -->
+            <!-- Propriétaire seulement : le tiroir ne suffit pas, le reste vient-il de sa poche ? -->
             <div class="alert alert-warning" role="alert">
                 @if (short.missing !== null) {
                     Il manque {{ short.missing | fcfa }} dans le tiroir pour payer cette dépense.
                 } @else {
                     Il n'y a pas assez d'argent dans le tiroir pour payer cette dépense.
                 }
-                @if (isOwner()) {
-                    Si vous avez payé le reste avec votre propre argent, il sera compté comme votre
-                    argent mis dans le commerce.
-                } @else {
-                    Si le propriétaire a payé le reste, il sera compté comme son argent mis dans le
-                    commerce.
-                }
+                Si vous avez payé le reste avec votre propre argent, il sera compté comme votre
+                argent mis dans le commerce.
             </div>
             <div class="actions">
                 <button type="button" class="btn btn-outline" (click)="close()">Annuler</button>
@@ -87,11 +94,7 @@
                     @if (saving()) {
                         <span class="spinner"></span>
                     }
-                    {{
-                        isOwner()
-                            ? "Oui, le reste vient de ma poche"
-                            : "Oui, le propriétaire a payé le reste"
-                    }}
+                    Oui, le reste vient de ma poche
                 </button>
             </div>
         } @else {

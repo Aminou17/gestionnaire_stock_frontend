@@ -254,7 +254,9 @@ describe("Cash", () => {
         await render();
 
         const tiles = [...el.querySelectorAll(".quick-tile strong")].map((t) => t.textContent);
-        expect(tiles).toEqual(["Mettre de l'argent", "Payer une dépense", "Prendre de l'argent"]);
+        expect(tiles).toEqual(["Payer une dépense", "Prendre de l'argent"]);
+        // Mettre de l'argent, plus rare, est rangé dans « … »
+        expect(el.querySelector(".quick-more app-action-menu")).not.toBeNull();
         // La dépense se saisit sur sa propre page
         expect(el.querySelector(".quick-tile[href='/expenses/new']")).not.toBeNull();
     });
@@ -263,7 +265,7 @@ describe("Cash", () => {
         await render({ isAdmin: false });
 
         const tiles = [...el.querySelectorAll(".quick-tile strong")].map((t) => t.textContent);
-        expect(tiles).toEqual(["Mettre de l'argent", "Payer une dépense", "Prendre de l'argent"]);
+        expect(tiles).toEqual(["Payer une dépense", "Prendre de l'argent"]);
         expect(el.querySelector(".quick-tile[href='/expenses/new']")).toBeNull();
     });
 

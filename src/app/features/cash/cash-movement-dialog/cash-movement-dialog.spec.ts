@@ -1,5 +1,6 @@
 import { provideHttpClient } from "@angular/common/http";
 import { HttpTestingController, provideHttpClientTesting } from "@angular/common/http/testing";
+import { signal } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 
 import { CashMovementDialog } from "./cash-movement-dialog";
@@ -41,9 +42,7 @@ describe("CashMovementDialog", () => {
     }
 
     async function chooseReason(value: string) {
-        const select = el.querySelector<HTMLSelectElement>("select")!;
-        select.value = value;
-        select.dispatchEvent(new Event("change"));
+        fixture.componentInstance.pickCategory(value);
         await fixture.whenStable();
     }
 
@@ -54,13 +53,18 @@ describe("CashMovementDialog", () => {
         await fixture.whenStable();
     }
 
+    // Le propriétaire peut payer de sa poche ; l'employé non
+    function asOwner() {
+        Object.assign(fixture.componentInstance, { isOwner: signal(true) });
+    }
+
     async function clickSubmit() {
         el.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
         await fixture.whenStable();
     }
 
     const options = () =>
-        [...el.querySelectorAll("option")].map((option) => option.textContent!.trim());
+        [...el.querySelectorAll(".chip")].map((chip) => chip.textContent!.trim());
 
     it("should show the title and the reasons of the chosen movement", async () => {
         fixture.componentInstance.open("EXPENSE");
@@ -72,7 +76,7 @@ describe("CashMovementDialog", () => {
         fixture.componentInstance.open("WITHDRAWAL");
         await fixture.whenStable();
         expect(el.querySelector("h2")?.textContent).toBe("Prendre de l'argent");
-        expect(el.querySelector("select")).toBeNull();
+        expect(el.querySelector(".chip")).toBeNull();
     });
 
     it("should take the money from the register of another person", async () => {
@@ -93,7 +97,7 @@ describe("CashMovementDialog", () => {
         fixture.componentInstance.saved.subscribe(saved);
         fixture.componentInstance.open("EXPENSE");
         await typeAmount("2500");
-        await chooseReason("TRANSPORT");
+        await chooseReason("OTHER");
         await typeDetail("  Taxi pour le tissu  ");
         await clickSubmit();
 
@@ -101,7 +105,7 @@ describe("CashMovementDialog", () => {
         expect(req.request.body).toEqual({
             type: "EXPENSE",
             amount: 2500,
-            category: "TRANSPORT",
+            category: "OTHER",
             reason: "Taxi pour le tissu",
         });
         req.flush({ id: 1 });
@@ -133,7 +137,25 @@ describe("CashMovementDialog", () => {
         req.flush({ id: 1 });
     });
 
+    it("should save an expense with the amount and one tap", async () => {
+        fixture.componentInstance.open("EXPENSE");
+        await typeAmount("2500");
+        expect(el.querySelector('input[formcontrolname="reason"]')).toBeNull();
+        await chooseReason("TRANSPORT");
+        await clickSubmit();
+
+        const req = httpMock.expectOne("/api/cash_movements");
+        expect(req.request.body).toEqual({
+            type: "EXPENSE",
+            amount: 2500,
+            category: "TRANSPORT",
+            reason: "",
+        });
+        req.flush({ id: 1 });
+    });
+
     it("should offer to pay the rest of an expense from the owner's pocket", async () => {
+        asOwner();
         fixture.componentInstance.open("EXPENSE");
         await typeAmount("15000");
         await chooseReason("FOOD");
@@ -159,7 +181,28 @@ describe("CashMovementDialog", () => {
         req.flush({ id: 1 });
     });
 
+    it("should tell an employee to ask the owner when the drawer is short", async () => {
+        fixture.componentInstance.open("EXPENSE");
+        await typeAmount("15000");
+        await chooseReason("FOOD");
+        await clickSubmit();
+
+        httpMock
+            .expectOne("/api/cash_movements")
+            .flush(
+                { message: "x", code: "CASH_SHORT", missing: 5000 },
+                { status: 409, statusText: "Conflict" },
+            );
+        await fixture.whenStable();
+
+        expect(el.querySelector('[role="alert"]')!.textContent).toContain(
+            "Il n'y a pas assez dans le tiroir, demandez au propriétaire.",
+        );
+        expect(el.textContent).not.toContain("de ma poche");
+    });
+
     it("should refuse a withdrawal larger than the drawer", async () => {
+        asOwner();
         fixture.componentInstance.open("WITHDRAWAL");
         await typeAmount("15000");
         await clickSubmit();
@@ -177,19 +220,13 @@ describe("CashMovementDialog", () => {
         );
     });
 
-    it("should let the reason from the list be left out", async () => {
-        fixture.componentInstance.open("DEPOSIT");
+    it("should ask what the money is for before saving", async () => {
+        fixture.componentInstance.open("EXPENSE");
         await typeAmount("1000");
-        await typeDetail("Monnaie donnée par la employée");
         await clickSubmit();
 
-        const req = httpMock.expectOne("/api/cash_movements");
-        expect(req.request.body).toEqual({
-            type: "DEPOSIT",
-            amount: 1000,
-            reason: "Monnaie donnée par la employée",
-        });
-        req.flush({ id: 1 });
+        httpMock.expectNone("/api/cash_movements");
+        expect(el.textContent).toContain("Choisissez pour quoi.");
     });
 
     it("should not require the detail for a withdrawal", async () => {
@@ -216,7 +253,6 @@ describe("CashMovementDialog", () => {
         fixture.componentInstance.open("EXPENSE");
         await typeAmount("500");
         await chooseReason("FOOD");
-        await typeDetail("Repas");
         await clickSubmit();
 
         httpMock

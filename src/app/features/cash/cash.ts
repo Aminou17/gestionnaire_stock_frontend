@@ -15,6 +15,7 @@ import { CashMovementDialog } from "./cash-movement-dialog/cash-movement-dialog"
 import { CashMovementList } from "./cash-movement-list/cash-movement-list";
 import { CountCashDialog } from "./count-cash-dialog/count-cash-dialog";
 import { TeamCash } from "./team-cash/team-cash";
+import { ActionItem, ActionMenu } from "../../shared/action-menu/action-menu";
 import { MoneyToggle } from "../../shared/money/money-toggle";
 import { ShopDatePipe } from "../../shared/pipes/shop-date.pipe";
 
@@ -35,6 +36,7 @@ const COUNTING_REMINDER_HOUR = 19;
         CountCashDialog,
         OfflineEmpty,
         TeamCash,
+        ActionMenu,
     ],
     templateUrl: "./cash.html",
     styleUrl: "./cash.css",
@@ -78,6 +80,12 @@ export class Cash {
     drawer = computed(() => Math.max(0, this.cash()?.balance ?? 0));
     // Le détail du calcul reste caché : la phrase du haut suffit
     showCalc = signal(false);
+    // Téléphone : mouvements du jour pliés sous la carte (toujours ouverts sur ordinateur)
+    showMoves = signal(false);
+    // Mettre de l'argent sert rarement : rangé dans « … »
+    protected moreItems: ActionItem[] = [
+        { id: "deposit", label: "Mettre de l'argent", icon: "arrow-down" },
+    ];
     isCounted = computed(() => this.cash()?.status === "CLOSED");
 
     // Le soir, ou s'il reste des jours oubliés, le bouton Compter se met en avant
@@ -121,6 +129,7 @@ export class Cash {
 
     pick(kind: MovementKind) {
         this.picked.set(this.picked() === kind ? null : kind);
+        this.showMoves.set(true);
         document
             .getElementById("movements")
             ?.scrollIntoView({ behavior: "smooth", block: "start" });
