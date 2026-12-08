@@ -32,8 +32,6 @@ export class SettingsCash implements HasUnsavedChanges {
         blindClose: true,
         // Vide : tout l'argent compté reste dans le tiroir
         drawerFloat: new FormControl<number | null>(null, { validators: [Validators.min(0)] }),
-        // Vide ou 0 : tout écart demande une raison
-        gapTolerance: new FormControl<number | null>(null, { validators: [Validators.min(0)] }),
     });
 
     saving = signal(false);
@@ -77,7 +75,6 @@ export class SettingsCash implements HasUnsavedChanges {
         return {
             blindClose: settings.blind_close,
             drawerFloat: settings.drawer_float,
-            gapTolerance: settings.gap_tolerance || null,
         };
     }
 
@@ -98,7 +95,6 @@ export class SettingsCash implements HasUnsavedChanges {
             .updateSettings({
                 blindClose: this.form.getRawValue().blindClose,
                 drawerFloat: this.form.getRawValue().drawerFloat,
-                gapTolerance: this.form.getRawValue().gapTolerance ?? 0,
             })
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe({

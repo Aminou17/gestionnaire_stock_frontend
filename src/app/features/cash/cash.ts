@@ -67,7 +67,7 @@ export class Cash {
         if (days === 0) return null;
         return days === 1 ? "Pas comptée depuis hier" : `Pas comptée depuis ${days} jours`;
     });
-    // Fond gardé pour demain et petit écart accepté (réglages)
+    // Fond gardé pour demain (réglages)
     rules = computed(() => (this.today.hasValue() ? this.today.value().cashRules : undefined));
     // Fond de départ tant que la caisse du jour n'existe pas
     expectedOpening = computed(() =>

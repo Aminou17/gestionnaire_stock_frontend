@@ -91,8 +91,6 @@ export interface CashSession {
     handedOver?: number;
     // Réponse du comptage : nombre de jours oubliés réglés par ce comptage
     settled?: number;
-    // Réponse du comptage : petit écart, pas de raison demandée
-    gapTolerated?: boolean;
     // Jour oublié réglé par le comptage d'un jour suivant (YYYY-MM-DD)
     counted_with_date?: string | null;
 }
@@ -121,8 +119,6 @@ export interface CashToday {
 export interface CashRules {
     // Fond gardé dans le tiroir le soir, le reste est remis au propriétaire ; null : tout reste
     drawerFloat: number | null;
-    // Écart jusqu'auquel aucune raison n'est demandée
-    gapTolerance: number;
 }
 
 export interface CashMovementRow extends CashMovement {

@@ -53,20 +53,6 @@
             </small>
         </label>
 
-        <label class="field narrow">
-            <span>Petit écart accepté <small class="muted">(facultatif)</small></span>
-            <input
-                class="input"
-                appAmountInput
-                formControlName="gapTolerance"
-                placeholder="Ex : 100 F"
-            />
-            <small class="muted">
-                Un écart jusqu'à ce montant ne demande pas de raison. Il reste noté dans
-                l'historique.
-            </small>
-        </label>
-
         @if (message(); as message) {
             <div
                 class="alert"

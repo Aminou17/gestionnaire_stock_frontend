@@ -8,7 +8,7 @@ export interface DashboardSummary {
     // Fond de la caisse du jour tant qu'elle n'existe pas ; null pour le gérant à l'aveugle
     expectedOpening: number | null;
     blindClose: boolean;
-    // Fond gardé pour demain et petit écart accepté (réglages de la caisse)
+    // Fond gardé pour demain (réglages de la caisse)
     cashRules?: CashRules;
     // null pour le manager
     stockValue: number | null;

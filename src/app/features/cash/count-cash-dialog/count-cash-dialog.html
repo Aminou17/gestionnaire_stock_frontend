@@ -9,11 +9,11 @@
         <div class="done">
             <span
                 class="result-icon"
-                [class.ok]="done.difference === 0 || done.gapTolerated"
-                [class.warn]="done.difference !== 0 && !done.gapTolerated"
+                [class.ok]="done.difference === 0"
+                [class.warn]="done.difference !== 0"
             >
                 <app-icon
-                    [name]="done.difference === 0 || done.gapTolerated ? 'check' : 'alert'"
+                    [name]="done.difference === 0 ? 'check' : 'alert'"
                     [size]="22"
                 />
             </span>
@@ -23,8 +23,6 @@
             <p class="verdict" role="status">
                 @if (done.difference === 0) {
                     Tout est juste.
-                } @else if (done.gapTolerated) {
-                    Presque juste : écart de {{ done.difference! | fcfa: true }}, accepté.
                 } @else if (done.difference! > 0) {
                     Il y a {{ done.difference | fcfa }} en trop.
                 } @else {
@@ -180,15 +178,12 @@
             @if (difference() !== null) {
                 <div
                     class="gap"
-                    [class.ok]="difference() === 0 || tolerated()"
+                    [class.ok]="difference() === 0"
                     [class.warn]="needsReason()"
                     aria-live="polite"
                 >
                     @if (difference() === 0) {
                         <strong>Tout est juste.</strong>
-                    } @else if (tolerated()) {
-                        <strong>Presque juste : écart de {{ difference()! | fcfa: true }}.</strong>
-                        <span>Petit écart accepté, pas de raison à donner.</span>
                     } @else if (difference()! > 0) {
                         <strong>Il y a {{ difference() | fcfa }} en trop.</strong>
                         <span>Écrivez pourquoi ci-dessous.</span>

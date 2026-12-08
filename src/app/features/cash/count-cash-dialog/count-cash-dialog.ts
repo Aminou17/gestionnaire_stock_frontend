@@ -25,7 +25,7 @@ export interface CountTarget {
     sessionId?: number;
     // YYYY-MM-DD, pour dire de quelle journée il s'agit
     sessionDate?: string;
-    // Fond gardé pour demain et petit écart accepté (réglages de la caisse)
+    // Fond gardé pour demain (réglages de la caisse)
     rules?: CashRules;
 }
 
@@ -96,7 +96,6 @@ export class CountCashDialog {
             !!done &&
             done.difference !== null &&
             done.difference !== 0 &&
-            !done.gapTolerated &&
             !done.closing_note
         );
     });
@@ -119,12 +118,7 @@ export class CountCashDialog {
         return Number(typed) - expected;
     });
 
-    // Petit écart accepté par les réglages : pas de raison à donner
-    tolerated = computed(() => {
-        const gap = this.difference();
-        return gap !== null && gap !== 0 && Math.abs(gap) <= (this.target().rules?.gapTolerance ?? 0);
-    });
-    needsReason = computed(() => this.difference() !== null && this.difference() !== 0 && !this.tolerated());
+    needsReason = computed(() => this.difference() !== null && this.difference() !== 0);
 
     // Raison choisie d'un tap
     pickReason(reason: string, control: FormControl<string>) {
@@ -185,7 +179,7 @@ export class CountCashDialog {
             return;
         }
 
-        // Montant exact ou petit écart accepté : une raison tapée avant de corriger le montant ne doit pas partir
+        // Montant exact : une raison tapée avant de corriger le montant ne doit pas partir
         const note = this.needsReason() ? closingNote : "";
 
         // Écart connu : pas de comptage sans sa raison (à l'aveugle, elle est demandée juste après)
