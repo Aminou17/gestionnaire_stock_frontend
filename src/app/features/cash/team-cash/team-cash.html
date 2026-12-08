@@ -15,7 +15,9 @@
             <!-- Total des caisses qui ont servi aujourd'hui ; rien à dire s'il est nul -->
             @if (total() > 0) {
                 <small class="muted">
-                    <strong appMoney>{{ total() | fcfa }}</strong> dans les tiroirs
+                    <strong appMoney>{{ total() | fcfa }}</strong> dans les tiroirs{{
+                        hasMine() ? ", le vôtre compris" : ""
+                    }}
                 </small>
             }
         </div>
@@ -55,6 +57,11 @@
             <button type="button" class="btn btn-outline collect" (click)="askCollect()">
                 Ramasser&nbsp;<span appMoney>{{ countedTotal() | fcfa }}</span>
             </button>
+        } @else if (online() && nothingToCollect(); as why) {
+            <button type="button" class="btn btn-outline collect" disabled aria-describedby="collect-why">
+                Ramasser
+            </button>
+            <p class="collect-note" id="collect-why">{{ why }}</p>
         }
     </section>
 

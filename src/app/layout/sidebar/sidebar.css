@@ -11,6 +11,13 @@
     transition: width 0.2s ease;
 }
 
+/* Pendant l'ouverture du menu, les textes restent sur une ligne au lieu de passer à la ligne */
+.search-btn .label,
+.collapse,
+.who {
+    white-space: nowrap;
+}
+
 .brand {
     display: flex;
     align-items: center;
@@ -117,7 +124,9 @@
 }
 
 .search-btn kbd {
+    flex: none;
     margin-left: auto;
+    white-space: nowrap;
     font: inherit;
     font-size: var(--fs-micro);
     opacity: 0.7;

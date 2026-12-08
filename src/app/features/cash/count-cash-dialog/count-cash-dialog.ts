@@ -27,6 +27,8 @@ export interface CountTarget {
     sessionDate?: string;
     // Fond gardé pour demain (réglages de la caisse)
     rules?: CashRules;
+    // Rectifier : le montant compté la première fois, rappelé et déjà saisi
+    previous?: number | null;
 }
 
 // Raisons d'écart les plus courantes : un tap suffit, on peut toujours écrire autre chose
@@ -62,7 +64,8 @@ export class CountCashDialog {
         closingNote: ["", [Validators.maxLength(300)]],
     });
 
-    protected isOwner = inject(AuthService).isAdmin;
+    private auth = inject(AuthService);
+    protected isOwner = this.auth.isAdmin;
     protected reasons = GAP_REASONS;
 
     // Fond des réglages, seulement pour sa caisse du jour
@@ -107,6 +110,14 @@ export class CountCashDialog {
 
     blind = computed(() => this.target().expected === null);
 
+    // L'admin qui donne la raison à la place d'un vendeur lit le prénom de celui qui a compté
+    countedBy = computed(() => {
+        const done = this.result();
+        if (!done?.closed_by || done.closed_by === this.auth.user()?.id) return "Vous avez compté";
+        const first = done.closed_by_name?.trim().split(/\s+/)[0];
+        return first ? `${first} a compté` : "Compté";
+    });
+
     // Écart prévu avant d'enregistrer, quand le solde attendu est connu
     difference = computed(() => {
         const expected = this.target().expected;
@@ -131,6 +142,13 @@ export class CountCashDialog {
         this.result.set(null);
         this.reset();
         this.form.reset();
+
+        // Rectifier : on part du montant déjà compté, l'écart se voit tout de suite
+        if (target.previous !== undefined && target.previous !== null) {
+            this.form.controls.actualAmount.setValue(target.previous);
+            this.edited.set(true);
+        }
+
         this.dialog().nativeElement.showModal();
     }
 

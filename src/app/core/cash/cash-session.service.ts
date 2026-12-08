@@ -25,12 +25,16 @@ export interface CashSessionFilters {
 const toNumber = (value: string | number | null | undefined) =>
     value === null || value === undefined ? null : Number(value);
 
+// Un tiroir ne contient jamais moins que rien : un attendu négatif d'une ancienne donnée s'affiche 0
+const atLeastZero = (value: number | null) => (value === null ? null : Math.max(0, value));
+
 const toSession = <T extends CashSession>(session: T): T => ({
     ...session,
     opening_amount: toNumber(session.opening_amount),
-    theoretical_amount: toNumber(session.theoretical_amount),
+    theoretical_amount: atLeastZero(toNumber(session.theoretical_amount)),
     actual_amount: toNumber(session.actual_amount),
     difference: toNumber(session.difference),
+    current_amount: atLeastZero(toNumber(session.current_amount)),
 });
 
 const toMovement = (movement: CashMovement): CashMovement => ({

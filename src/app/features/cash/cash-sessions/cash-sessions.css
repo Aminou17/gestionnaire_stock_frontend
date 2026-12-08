@@ -94,7 +94,8 @@ app-page-header {
     border-radius: 50%;
 }
 
-.session-icon.success {
+.session-icon.success,
+.session-icon.neutral {
     background: var(--neutral-soft);
     color: var(--text-muted);
 }

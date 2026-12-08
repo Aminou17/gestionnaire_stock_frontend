@@ -163,18 +163,42 @@ app-page-header {
     gap: 16px;
 }
 
-.close-cash {
-    width: 100%;
+/* Carte « Ma caisse » du gérant : une ligne, le bouton à droite */
+.m-close {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
 }
 
-@media (min-width: 768px) {
-    .m-close {
-        display: flex;
-        justify-content: flex-end;
-    }
-    .close-cash {
-        width: auto;
-    }
+.m-close-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--success-soft);
+    color: var(--success);
+}
+
+.m-close-text {
+    display: grid;
+    flex: 1;
+    gap: 2px;
+    min-width: 0;
+}
+
+.m-close-text strong {
+    font-size: var(--fs-body);
+}
+
+.m-close-text small {
+    font-size: var(--fs-small);
+}
+
+.m-close .btn {
+    flex: none;
 }
 
 /* Sur ordinateur : ventes du jour à côté du graphique, puis les dernières ventes.

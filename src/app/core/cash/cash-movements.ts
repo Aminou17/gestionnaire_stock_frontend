@@ -33,6 +33,9 @@ export const getMovementLabel = (movement: CashMovement) => {
     if (isRefund(movement)) return `Remboursement de la vente #${movement.sale_number}`;
     if (movement.reference_type === "purchase_cost") return "Frais de commande";
     if (movement.type === "EXPENSE") return isOffDrawer(movement) ? "Dépense de ma poche" : "Dépense";
+    // Argent remis au propriétaire au comptage, ou ramassé par lui le soir
+    if (movement.reference_type === "handover") return "Remis au propriétaire";
+    if (movement.reference_type === "collect") return "Ramassé par le propriétaire";
     return movement.type === "DEPOSIT" ? "Argent mis" : "Argent pris";
 };
 

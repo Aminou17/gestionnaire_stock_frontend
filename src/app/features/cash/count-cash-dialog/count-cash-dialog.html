@@ -36,7 +36,7 @@
                     <dd>{{ done.theoretical_amount | fcfa }}</dd>
                 </div>
                 <div>
-                    <dt>Vous avez compté</dt>
+                    <dt>{{ countedBy() }}</dt>
                     <dd>{{ done.actual_amount | fcfa }}</dd>
                 </div>
                 @if (done.handedOver) {
@@ -103,7 +103,7 @@
                             @if (saving()) {
                                 <span class="spinner"></span>
                             }
-                            Enregistrer la raison
+                            Enregistrer
                         </button>
                     </div>
                 </form>
@@ -120,7 +120,9 @@
         </div>
     } @else {
         <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-            <h2 id="count-cash-title">Compter la caisse</h2>
+            <h2 id="count-cash-title">
+                {{ target().previous !== undefined && target().previous !== null ? "Rectifier le comptage" : "Compter la caisse" }}
+            </h2>
 
             <p class="muted">
                 @if (target().sessionDate; as day) {
@@ -135,9 +137,14 @@
             @if (!blind()) {
                 <div class="expected">
                     <span>Il devrait y avoir</span>
-                    <strong>{{
-                        (target().expected ?? 0) < 0 ? 0 : (target().expected | fcfa)
-                    }}</strong>
+                    <strong>{{ ((target().expected ?? 0) < 0 ? 0 : target().expected) | fcfa }}</strong>
+                </div>
+            }
+
+            @if (target().previous !== undefined && target().previous !== null) {
+                <div class="expected previous">
+                    <span>Compté avant</span>
+                    <strong>{{ target().previous | fcfa }}</strong>
                 </div>
             }
 

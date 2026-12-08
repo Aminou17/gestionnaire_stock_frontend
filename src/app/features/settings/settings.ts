@@ -85,7 +85,7 @@ const GROUPS: SettingsGroup[] = [
                 adminOnly: true,
                 icon: "banknote",
                 label: "Caisse",
-                description: "Règles de clôture",
+                description: "Règles du comptage",
             },
             {
                 path: "sales",

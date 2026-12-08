@@ -343,8 +343,8 @@ describe("Cash", () => {
     it("should announce the opening amount while no cash register exists", async () => {
         await render({ today: { cash: null } });
 
-        expect(text()).toContain("Rienàcompteraujourd'hui");
-        expect(text()).toContain("9000Fdansletiroir");
+        expect(text()).toContain("Pasencoredeventeaujourd'hui");
+        expect(text()).toContain("Dansletiroir9000F");
         expect(buttons()).toContain("Nouvelle vente");
         expect(buttons()).not.toContain("Ouvrir la caisse");
     });
@@ -352,7 +352,8 @@ describe("Cash", () => {
     it("should say the cash register opens with the first sale when the amount is hidden", async () => {
         await render({ isAdmin: false, today: { cash: null, expectedOpening: null } });
 
-        expect(text()).toContain("Rienàcompteraujourd'hui");
+        expect(text()).toContain("Pasencoredeventeaujourd'hui");
+        expect(text()).not.toContain("Dansletiroir");
         expect(text()).not.toContain("ouvrira");
     });
 

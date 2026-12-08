@@ -49,8 +49,11 @@ export class CashSessionPage {
 
     private router = inject(Router);
 
-    // Retour vers la page d'où l'on vient (Caisse ou Historique), sinon l'historique
-    private back = getBackLink("/cash/sessions", "Retour à l'historique");
+    // Retour vers la page d'où l'on vient (Caisse ou Historique), sinon l'historique ;
+    // le gérant n'a pas d'historique : il revient à la caisse
+    private back = this.auth.isAdmin()
+        ? getBackLink("/cash/sessions", "Retour à l'historique")
+        : getBackLink("/cash", "Retour à la caisse");
     protected backUrl = this.router.serializeUrl(this.back.link);
     protected backLabel = this.back.label;
 
@@ -166,9 +169,28 @@ export class CashSessionPage {
         });
     }
 
-    errorMessage = computed(() =>
-        this.notFound() ? "Cette caisse est introuvable." : "Impossible de charger cette caisse.",
-    );
+    // Le gérant ne voit que sa caisse du jour et ses jours pas comptés : les autres sont pour l'administrateur
+    errorMessage = computed(() => {
+        if (!this.notFound()) return "Impossible de charger cette caisse.";
+        return this.auth.isAdmin()
+            ? "Cette caisse est introuvable."
+            : "Cette caisse n'est visible que par l'administrateur.";
+    });
+
+    // « Ma caisse » pour la sienne, « Caisse d'Adam » pour celle d'un autre
+    heading = computed(() => {
+        const cash = this.data();
+        if (!cash) return "Caisse";
+        if (cash.opened_by === this.auth.user()?.id) return "Ma caisse";
+        return cash.opened_by_name ? `Caisse ${this.ofName(cash.opened_by_name)}` : "Caisse";
+    });
+
+    // « par vous » quand on a compté soi-même
+    countedBy = computed(() => {
+        const cash = this.data();
+        if (!cash?.closed_by_name) return "";
+        return cash.closed_by === this.auth.user()?.id ? "par vous" : `par ${this.firstName(cash.closed_by_name)}`;
+    });
 
     firstName(name: string) {
         return name.trim().split(/\s+/)[0];

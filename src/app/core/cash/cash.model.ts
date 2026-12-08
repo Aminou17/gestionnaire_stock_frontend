@@ -93,6 +93,8 @@ export interface CashSession {
     settled?: number;
     // Jour oublié réglé par le comptage d'un jour suivant (YYYY-MM-DD)
     counted_with_date?: string | null;
+    // Historique : ce qui devrait être dans le tiroir d'une caisse du jour pas encore comptée
+    current_amount?: number | null;
 }
 
 export interface CashSessionDetail extends CashSession {

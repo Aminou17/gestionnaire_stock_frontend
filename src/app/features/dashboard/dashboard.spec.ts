@@ -431,7 +431,7 @@ describe("Dashboard", () => {
         await render({ isAdmin: false });
 
         const blocks = [...el.querySelectorAll(".manager > *")].map((b) => b.className);
-        expect(blocks).toEqual(["m-today", "m-chart", "m-sales", "m-close"]);
+        expect(blocks).toEqual(["m-today", "m-chart", "card m-close", "m-sales"]);
         expect(text()).toContain("Mes ventes du jour");
         expect(text()).not.toContain("vs hier");
         expect(text()).toContain("Mes ventes sur 7 jours");
@@ -439,13 +439,14 @@ describe("Dashboard", () => {
         expect(text()).not.toContain("Mon activité récente");
     });
 
-    it("should send the manager to the cash page to count, without repeating the cash on the home page", async () => {
+    it("should let the manager count from the home page, right under the sales, without repeating the cash", async () => {
         await render({ isAdmin: false });
 
         expect(el.querySelector("app-manager-cash-banner")).toBeNull();
         expect(text()).not.toContain("312 000 F");
-        expect(el.querySelector(".close-cash")?.getAttribute("href")).toBe("/cash");
-        expect(el.querySelector(".close-cash")?.textContent).toContain("Compter la caisse");
+        const button = el.querySelector<HTMLButtonElement>(".close-cash")!;
+        expect(button.tagName).toBe("BUTTON");
+        expect(button.textContent).toContain("Compter la caisse");
     });
 
     it("should not offer to count when no cash register exists yet", async () => {

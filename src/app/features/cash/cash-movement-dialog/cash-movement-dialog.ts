@@ -69,6 +69,20 @@ export class CashMovementDialog {
 
     type = signal<ManualMovementType>("DEPOSIT");
     target = signal<MovementTarget | null>(null);
+    // Argent dans son propre tiroir pour prendre de l'argent ; null à l'aveugle ou inconnu
+    drawer = signal<number | null>(null);
+    // Ce qu'on peut prendre au plus : son tiroir, ou la caisse de la personne choisie
+    available = computed(() => {
+        if (this.type() !== "WITHDRAWAL") return null;
+        return this.target()?.available ?? (this.target() ? null : this.drawer());
+    });
+    // Montant tapé plus grand que le tiroir : refusé avant l'envoi
+    private typedAmount = toSignal(this.form.controls.amount.valueChanges, { initialValue: null });
+    tooMuch = computed(() => {
+        const available = this.available();
+        const amount = this.typedAmount();
+        return available !== null && amount !== null && Number(amount) > available;
+    });
     saving = signal(false);
     error = signal<string | null>(null);
 
@@ -97,9 +111,10 @@ export class CashMovementDialog {
     // Dépense plus grande que le tiroir : ce qui manque (null en comptage à l'aveugle), en attente d'accord
     shortfall = signal<{ missing: number | null } | null>(null);
 
-    open(type: ManualMovementType, target: MovementTarget | null = null) {
+    open(type: ManualMovementType, target: MovementTarget | null = null, drawer: number | null = null) {
         this.type.set(type);
         this.target.set(target);
+        this.drawer.set(drawer === null ? null : Math.max(0, drawer));
         this.saving.set(false);
         this.form.reset();
         this.error.set(null);
@@ -155,6 +170,7 @@ export class CashMovementDialog {
         if (
             this.form.invalid ||
             amount === null ||
+            this.tooMuch() ||
             (this.categoryRequired() && !category) ||
             (this.reasonRequired() && !reason.trim())
         ) {

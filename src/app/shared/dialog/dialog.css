@@ -63,3 +63,8 @@ p {
     padding: 6px 14px;
     text-align: left;
 }
+
+/* Petite aide sous un champ, même taille que le message d'erreur */
+.field-note {
+    font-size: var(--fs-caption);
+}

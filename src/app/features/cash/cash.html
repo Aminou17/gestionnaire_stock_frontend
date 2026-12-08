@@ -272,7 +272,10 @@
                             }
                         </ul>
                         @if (isCounted() && session.value().closed_by_name; as name) {
-                            <p class="note counted-by">Compté par {{ name }}</p>
+                            <p class="note counted-by">
+                                Compté par
+                                {{ session.value().closed_by === auth.user()?.id ? "vous" : name }}
+                            </p>
                         }
                         @if (isCounted() && session.value().closing_note; as note) {
                             <p class="note closing-note">Raison : {{ note }}</p>
@@ -323,6 +326,7 @@
                                                 ? session.value().theoretical_amount
                                                 : cash.balance,
                                             sessionId: cash.id,
+                                            previous: cash.actualAmount,
                                         })
                                     "
                                 />
@@ -372,16 +376,16 @@
                         <span class="tone-icon"><app-icon name="banknote" [size]="18" /></span>
                         <div class="status-title">
                             <strong>Caisse du jour</strong>
-                            <small class="muted">
-                                @if (expectedOpening()) {
-                                    Rien à compter aujourd'hui ·
-                                    {{ expectedOpening() | fcfa }} dans le tiroir
-                                } @else {
-                                    Rien à compter aujourd'hui
-                                }
-                            </small>
+                            <small class="muted">Pas encore de vente aujourd'hui</small>
                         </div>
                     </div>
+                    <!-- L'argent laissé hier est là, il n'y a rien à compter tant que rien ne bouge -->
+                    @if (expectedOpening()) {
+                        <div class="balance">
+                            <small>Dans le tiroir</small>
+                            <strong appMoney>{{ expectedOpening() | fcfa }}</strong>
+                        </div>
+                    }
                     <div class="actions">
                         <!-- Sur téléphone, Vendre est déjà dans la barre du bas -->
                         <a routerLink="/sales/new" class="btn btn-primary new-sale">
@@ -419,7 +423,7 @@
                     <button
                         type="button"
                         class="quick-tile"
-                        (click)="movementDialog.open('WITHDRAWAL')"
+                        (click)="movementDialog.open('WITHDRAWAL', null, cash()?.balance ?? expectedOpening())"
                     >
                         <span class="quick-icon"
                             ><app-icon name="arrow-up-right" [size]="18"
@@ -440,8 +444,9 @@
                 </section>
             }
 
-            <!-- L'admin voit la caisse de chaque personne et ramasse l'argent compté -->
-            @if (auth.isAdmin()) {
+            <!-- L'admin voit la caisse de chaque personne et ramasse l'argent compté ;
+                 sans caisse du jour, la liste prend la colonne de droite restée libre -->
+            @if (auth.isAdmin() && cash()) {
                 <app-team-cash
                     [online]="online()"
                     [drawerFloat]="rules()?.drawerFloat"
@@ -451,6 +456,13 @@
         </div>
 
         <aside class="side">
+            @if (auth.isAdmin() && !cash()) {
+                <app-team-cash
+                    [online]="online()"
+                    [drawerFloat]="rules()?.drawerFloat"
+                    (collected)="reload()"
+                />
+            }
             @if (cash()) {
                 <!-- Sur téléphone la liste est pliée sous la carte ; sur ordinateur elle reste ouverte -->
                 <section class="card panel movements" id="movements" [class.folded]="!showMoves()">

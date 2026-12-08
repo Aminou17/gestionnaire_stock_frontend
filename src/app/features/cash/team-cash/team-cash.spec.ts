@@ -90,7 +90,9 @@ describe("TeamCash", () => {
             row({ id: 3, openedBy: 5, openedByName: "Issa", status: "CLOSED", expected: 3000, actualAmount: 2000, difference: -1000 }),
         ]);
 
-        expect(text()).toContain("Ma caisse");
+        // Ma caisse est déjà dans la grande carte : le total la compte, la liste ne la répète pas
+        expect(text()).not.toContain("Ma caisse");
+        expect(text()).toContain("le vôtre compris");
         expect(text()).toContain("Raison : monnaie");
         expect(text()).toContain("Raison pas encore donnée");
         expect(text()).toMatch(/31\D000 F dans les tiroirs/);
@@ -111,14 +113,38 @@ describe("TeamCash", () => {
             [{ id: 9, sessionDate: "2026-12-05", openedBy: 7, openedByName: "Fati Ouédraogo", expected: 7000, count: 2, days: 3 }],
         );
 
-        expect(names()).toEqual(["Fati Ouédraogo", "Moussa", "Issa", "Awa", "Ma caisse"]);
+        expect(names()).toEqual(["Fati Ouédraogo", "Moussa", "Issa", "Awa"]);
         const badges = [...el.querySelectorAll(".badge")].map((node) => node.className.replace("badge ", ""));
-        expect(badges).toEqual(["badge-danger", "badge-warning", "badge-warning", "badge-neutral", "badge-success"]);
+        expect(badges).toEqual(["badge-danger", "badge-warning", "badge-warning", "badge-neutral"]);
         // Le retard se lit par personne, pas par jour
         expect(text()).toContain("Fati n'a pas compté depuis 3 jours");
         expect(text()).toContain("Pas encore comptée");
         expect(text()).toMatch(/En trop 500/);
-        expect(text()).toContain("Juste");
+    });
+
+    it("should write a delay on the person's line of the day instead of adding a second line", async () => {
+        await render(
+            [row({ id: 2, openedBy: 4, openedByName: "Awa Traoré", expected: 8000 })],
+            [{ id: 9, sessionDate: "2026-12-05", openedBy: 4, openedByName: "Awa Traoré", expected: 7000, count: 1, days: 2 }],
+        );
+
+        expect(names()).toEqual(["Awa Traoré"]);
+        expect(el.querySelector(".badge")?.textContent?.trim()).toBe("En retard");
+        expect(text()).toContain("Awa n'a pas compté depuis 2 jours");
+        // La ligne ouvre la caisse du jour : la compter règle aussi les jours oubliés
+        expect(el.querySelector("a.row-name")?.getAttribute("href")).toBe("/cash/sessions/2");
+    });
+
+    it("should keep Collect visible but disabled when every counted register holds less than the float", async () => {
+        await render(
+            [row({ id: 2, openedBy: 4, openedByName: "Awa", status: "CLOSED", expected: 3000, actualAmount: 3000, difference: 0 })],
+            [],
+            5000,
+        );
+
+        const button = el.querySelector<HTMLButtonElement>(".collect")!;
+        expect(button.disabled).toBe(true);
+        expect(text()).toMatch(/Rien à ramasser : chaque caisse comptée a moins que le fond de 5\D000 F/);
     });
 
     it("should open the sheet of a register, but not my own open register", async () => {

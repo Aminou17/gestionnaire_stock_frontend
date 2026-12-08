@@ -9,6 +9,8 @@ import { ExportFormat } from "../../../core/export-format";
 import { ExportMenu } from "../../../shared/export-menu/export-menu";
 import { PeriodFilter, PeriodRange } from "../../../shared/period-filter/period-filter";
 import { Icon } from "../../../shared/icon/icon";
+import { IconName } from "../../../shared/icon/icons";
+import { NeedsNetwork } from "../../../shared/needs-network/needs-network";
 import { EmptyState } from "../../../shared/empty-state/empty-state";
 import { Pagination, storedPageSize } from "../../../shared/pagination/pagination";
 import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
@@ -26,6 +28,7 @@ import { ShopDatePipe } from "../../../shared/pipes/shop-date.pipe";
         Icon,
         Pagination,
         EmptyState,
+        NeedsNetwork,
     ],
     templateUrl: "./cash-sessions.html",
     styleUrl: "./cash-sessions.css",
@@ -104,26 +107,32 @@ export class CashSessions {
     total = computed(() => this.last()?.pagination.total ?? 0);
     firstLoad = computed(() => this.sessions.isLoading() && !this.last());
 
-    // Pastille d'état : écart du comptage, caisse en cours ou jamais comptée
-    state(session: CashSession) {
-        if (session.status === "OPEN") return { tone: "neutral", label: "Pas encore comptée" };
-        if (session.status === "UNCOUNTED") return { tone: "warning", label: "Pas comptée" };
+    // Pastille et icône d'état : une icône par état, la couleur dit s'il faut regarder
+    // (en cours : horloge, comptée : coche, pas comptée : alerte, écart : portefeuille orange)
+    state(session: CashSession): { tone: string; label: string; icon: IconName } {
+        if (session.status === "OPEN") return { tone: "primary", label: "Pas encore comptée", icon: "clock" };
+        if (session.status === "UNCOUNTED") return { tone: "danger", label: "Pas comptée", icon: "alert" };
         // Jour oublié, réglé par le comptage d'un jour suivant : son écart éventuel est sur ce jour-là
         if (session.counted_with_date) {
             const day = new Date(session.counted_with_date + "T12:00:00").toLocaleDateString("fr-FR", {
                 day: "numeric",
                 month: "short",
             });
-            return { tone: "neutral", label: `Comptée avec le ${day}` };
+            return { tone: "neutral", label: `Comptée avec le ${day}`, icon: "check" };
         }
 
         const gap = session.difference ?? 0;
-        if (gap === 0) return { tone: "success", label: "Comptée" };
+        if (gap === 0) return { tone: "success", label: "Comptée", icon: "check" };
 
         // Mêmes mots que la liste des caisses du jour
         const label =
             gap < 0 ? `Manque ${this.fcfa.transform(-gap)}` : `En trop ${this.fcfa.transform(gap)}`;
-        return { tone: "warning", label };
+        return { tone: "warning", label, icon: "wallet" };
+    }
+
+    // Le compté ; pour une caisse pas encore comptée, ce qui devrait être dans le tiroir
+    amountOf(session: CashSession) {
+        return session.actual_amount ?? session.current_amount ?? session.theoretical_amount ?? null;
     }
 
     openSession(session: CashSession) {

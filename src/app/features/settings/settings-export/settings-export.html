@@ -80,5 +80,27 @@
                 }
             }
         </div>
+
+        <div class="export-item">
+            <div class="export-text">
+                <strong>Historique des caisses</strong>
+                <small class="muted">
+                    Chaque caisse avec ce qui était attendu, ce qui a été compté et l'écart. Pour une
+                    période précise, utilisez la page
+                    <a routerLink="/cash/sessions">Historique des caisses</a>.
+                </small>
+            </div>
+            <app-export-menu
+                label="Télécharger"
+                [busy]="busy() === 'cash'"
+                [disabled]="busy() !== null"
+                (picked)="exportCash($event)"
+            />
+            @if (error(); as e) {
+                @if (e.kind === "cash") {
+                    <div class="alert alert-error export-alert" role="alert">{{ e.text }}</div>
+                }
+            }
+        </div>
     </div>
 </section>

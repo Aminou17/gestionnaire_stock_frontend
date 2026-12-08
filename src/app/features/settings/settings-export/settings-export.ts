@@ -5,6 +5,7 @@ import { RouterLink } from "@angular/router";
 import { Observable } from "rxjs";
 
 import { StockMovementService } from "../../../core/stock/stock-movement.service";
+import { CashSessionService } from "../../../core/cash/cash-session.service";
 import { PageHeader } from "../../../layout/page-header/page-header";
 import { ExportFormat } from "../../../core/export-format";
 import { ExportMenu } from "../../../shared/export-menu/export-menu";
@@ -13,7 +14,7 @@ import { PeriodFilter, PeriodRange } from "../../../shared/period-filter/period-
 import { ExportService } from "./export.service";
 import { getBackLink } from "../../../core/back-link";
 
-type ExportKind = "products" | "sales" | "movements";
+type ExportKind = "products" | "sales" | "movements" | "cash";
 
 @Component({
     selector: "app-settings-export",
@@ -25,6 +26,7 @@ export class SettingsExport {
     protected back = getBackLink("/settings", "Retour aux paramètres");
     private exportService = inject(ExportService);
     private movementService = inject(StockMovementService);
+    private cashService = inject(CashSessionService);
     private destroyRef = inject(DestroyRef);
 
     range = signal<PeriodRange>({ period: "all", from: null, to: null });
@@ -62,6 +64,16 @@ export class SettingsExport {
             ),
             `mouvements-stock.${format}`,
             "Impossible d'exporter les mouvements.",
+        );
+    }
+
+    // Toutes les caisses comptées ou non ; une période précise se choisit dans l'historique
+    exportCash(format: ExportFormat) {
+        this.run(
+            "cash",
+            this.cashService.exportSessions({}, format),
+            `historique-caisses.${format}`,
+            "Impossible d'exporter l'historique des caisses.",
         );
     }
 

@@ -28,6 +28,7 @@ import { SalesChart } from "./sales-chart/sales-chart";
 import { StatCard } from "./stat-card/stat-card";
 import { StockAlerts } from "./stock-alerts/stock-alerts";
 import { shopFormatDate } from "../../shared/shop-time";
+import { NeedsNetwork } from "../../shared/needs-network/needs-network";
 
 const REFRESH_EVERY = 30_000;
 
@@ -49,6 +50,7 @@ const REFRESH_EVERY = 30_000;
         TeamCashNotice,
         EmptyState,
         OfflineEmpty,
+        NeedsNetwork,
     ],
     templateUrl: "./dashboard.html",
     styleUrl: "./dashboard.css",
@@ -178,10 +180,16 @@ export class Dashboard {
     cash = computed(() => this.summaryData()?.cash ?? null);
     cashOpen = computed(() => this.cash()?.status === "OPEN");
 
+    // Admin : l'argent de toutes les caisses de la boutique (la dernière de chaque personne)
+    drawers = computed(() => this.summaryData()?.drawers ?? null);
+    cashTotal = computed(() => this.drawers()?.total ?? Math.max(0, this.cash()?.balance ?? 0));
+
     // Sous le montant de la carte "En caisse"
     cashHint = computed(() => {
+        const count = this.drawers()?.count ?? 0;
+        if (count > 1) return `Dans les ${count} caisses`;
         const cash = this.cash();
-        if (!cash) return "Pas encore de vente";
+        if (!cash) return count === 1 ? "Dans le tiroir" : "Pas encore de vente";
         return cash.status === "OPEN"
             ? `Depuis ${shopFormatDate(cash.openedAt, "HH:mm", this.locale)}`
             : "Caisse comptée";

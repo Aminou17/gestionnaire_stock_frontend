@@ -96,7 +96,7 @@
                 icon="banknote"
                 [loading]="summary.status() === 'loading'"
                 [error]="!!summary.error()"
-                [value]="cash()?.balance ?? 0 | fcfa"
+                [value]="cashTotal() | fcfa"
                 [hint]="cashHint()"
             />
 
@@ -227,6 +227,26 @@
                 />
             }
 
+            <!-- Sa caisse du jour, juste sous les ventes : on la compte d'ici sans chercher le bouton -->
+            @if (cashOpen() && cash(); as mine) {
+                <section class="card m-close" aria-label="Ma caisse">
+                    <span class="m-close-icon"><app-icon name="wallet" [size]="18" /></span>
+                    <div class="m-close-text">
+                        <strong>Ma caisse</strong>
+                        <!-- Le montant se lit sur la page Caisse, l'accueil ne le répète pas -->
+                        <small class="muted">Comptez le tiroir ce soir</small>
+                    </div>
+                    <button
+                        type="button"
+                        class="btn btn-outline btn-sm close-cash"
+                        appNeedsNetwork
+                        (click)="countDialog.open({ expected: mine.balance, rules: summaryData()?.cashRules })"
+                    >
+                        Compter la caisse
+                    </button>
+                </section>
+            }
+
             <app-recent-sales
                 class="m-sales"
                 title="Mes dernières ventes"
@@ -236,15 +256,6 @@
                 [error]="!!sales.error()"
                 (retry)="sales.reload()"
             />
-
-            @if (cashOpen()) {
-                <div class="m-close">
-                    <a routerLink="/cash" class="btn btn-outline close-cash">
-                        <app-icon name="wallet" [size]="18" />
-                        Compter la caisse
-                    </a>
-                </div>
-            }
         </div>
 
         <app-count-cash-dialog #countDialog (counted)="onCashCounted()" />

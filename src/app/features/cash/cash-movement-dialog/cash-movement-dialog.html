@@ -28,6 +28,12 @@
                 <small class="field-error"
                     >Le montant doit être un nombre entier supérieur à 0.</small
                 >
+            } @else if (tooMuch()) {
+                <small class="field-error" role="alert"
+                    >Il n'y a que {{ available() | fcfa }} dans le tiroir.</small
+                >
+            } @else if (available() !== null && !target()) {
+                <small class="muted field-note">Dans le tiroir : {{ available() | fcfa }}</small>
             }
         </label>
 

@@ -103,12 +103,32 @@
     width: 100%;
 }
 
-/* Raison de l'écart demandée juste après le comptage */
+/* Raison de l'écart demandée juste après le comptage : déjà dans la marge du résultat */
 .reason {
     display: grid;
     gap: 12px;
     width: 100%;
+    padding: 0;
     text-align: left;
+}
+
+/* Deux boutons côte à côte, de même largeur, sur ordinateur comme sur téléphone */
+.done .reason .actions .btn {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+}
+
+/* Le montant du premier comptage, plus discret que l'attendu */
+.expected.previous {
+    margin-top: -8px;
+    background: transparent;
+    border: 1px dashed var(--border);
+}
+
+.expected.previous strong {
+    font-size: var(--fs-body);
+    color: var(--text-muted);
 }
 
 .note-line {

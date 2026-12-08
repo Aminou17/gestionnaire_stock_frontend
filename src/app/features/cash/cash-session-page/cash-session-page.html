@@ -37,19 +37,14 @@
                 <div class="status-head">
                     <span class="tone-icon"><app-icon name="banknote" [size]="18" /></span>
                     <div class="status-title">
-                        <strong>
-                            {{ cash.opened_by_name ? "Caisse " + ofName(cash.opened_by_name) : "Caisse" }}
-                        </strong>
+                        <strong>{{ heading() }}</strong>
                         @if (cash.status === "OPEN") {
                             <small class="muted">Depuis {{ cash.opened_at | date: "HH:mm" }}</small>
                         } @else if (cash.status === "UNCOUNTED") {
                             <small class="late-line">Pas comptée</small>
                         } @else {
                             <small class="muted">
-                                Comptée {{ countedWhen() }}
-                                @if (cash.closed_by_name) {
-                                    par {{ firstName(cash.closed_by_name) }}
-                                }
+                                Comptée {{ countedWhen() }} {{ countedBy() }}
                             </small>
                         }
                     </div>
@@ -217,6 +212,7 @@
                                     expected: cash.theoretical_amount,
                                     sessionId: cash.id,
                                     sessionDate: cash.session_date,
+                                    previous: cash.actual_amount,
                                 })
                             "
                         />

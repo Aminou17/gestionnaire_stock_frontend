@@ -112,12 +112,16 @@ a.row-name:focus-visible {
     background: var(--surface-hover);
 }
 
+/* La raison va à la ligne au lieu d'être coupée ; une très longue s'arrête à trois lignes */
 .row-detail {
+    display: -webkit-box;
     overflow: hidden;
     color: var(--text-muted);
     font-size: var(--fs-small);
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
 }
 
 .row-detail.warn {
@@ -140,6 +144,14 @@ a.row-name:focus-visible {
 .collect {
     justify-self: stretch;
     margin-top: 12px;
+}
+
+/* Rien à ramasser : le bouton reste à sa place, grisé, avec la raison en dessous */
+.collect-note {
+    margin: 6px 0 0;
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+    text-align: center;
 }
 
 @media (max-width: 359px) {

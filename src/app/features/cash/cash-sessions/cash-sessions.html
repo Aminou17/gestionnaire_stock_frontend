@@ -1,4 +1,14 @@
-<app-page-header title="Historique des caisses" section="Caisse" />
+<app-page-header title="Historique des caisses" section="Caisse">
+    <!-- Comme Ventes et Dépenses : en haut de page, une icône sur téléphone -->
+    <app-export-menu
+        class="icon-phone"
+        ariaLabel="Exporter l'historique des caisses"
+        [busy]="exporting()"
+        [disabled]="list().length === 0"
+        (picked)="exportFile($event)"
+        appNeedsNetwork
+    />
+</app-page-header>
 
 <section class="card list-card">
     <!-- Une seule ligne de pastilles qui défile, comme dans Ventes -->
@@ -13,13 +23,6 @@
                 {{ chip.label }}
             </button>
         }
-
-        <app-export-menu
-            variant="chip"
-            [busy]="exporting()"
-            [disabled]="list().length === 0"
-            (picked)="exportFile($event)"
-        />
     </app-period-filter>
 
     @if (exportError()) {
@@ -54,7 +57,7 @@
             @for (session of list(); track session.id) {
                 <li class="session-card" (click)="openSession(session)">
                     <span class="session-icon" [class]="state(session).tone">
-                        <app-icon name="wallet" [size]="18" />
+                        <app-icon [name]="state(session).icon" [size]="18" />
                     </span>
                     <div class="session-main">
                         <a
@@ -69,10 +72,10 @@
                         }
                     </div>
                     <div class="session-end">
-                        @if (session.actual_amount !== null) {
-                            <strong class="session-amount">{{
-                                session.actual_amount | fcfa
-                            }}</strong>
+                        <!-- Le compté, ou ce qui devrait être dans le tiroir tant que rien n'est compté -->
+                        @let amount = amountOf(session);
+                        @if (amount !== null) {
+                            <strong class="session-amount">{{ amount | fcfa }}</strong>
                         }
                         <!-- Une caisse comptée sans écart n'a pas de pastille : seules les exceptions en ont -->
                         @if (state(session).tone !== "success") {

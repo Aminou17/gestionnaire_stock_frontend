@@ -6,6 +6,7 @@ import { of, throwError } from "rxjs";
 
 import { AuthService } from "../../../core/auth/auth.service";
 import { StockMovementService } from "../../../core/stock/stock-movement.service";
+import { CashSessionService } from "../../../core/cash/cash-session.service";
 import { ExportService } from "./export.service";
 import { SettingsExport } from "./settings-export";
 
@@ -15,6 +16,7 @@ describe("SettingsExport", () => {
     let productsFile: ReturnType<typeof vi.fn>;
     let salesFile: ReturnType<typeof vi.fn>;
     let exportFile: ReturnType<typeof vi.fn>;
+    let exportSessions: ReturnType<typeof vi.fn>;
     let click: ReturnType<typeof vi.fn>;
 
     async function render(salesError?: HttpErrorResponse) {
@@ -22,6 +24,7 @@ describe("SettingsExport", () => {
         productsFile = vi.fn(() => of(file));
         salesFile = vi.fn(() => (salesError ? throwError(() => salesError) : of(file)));
         exportFile = vi.fn(() => of(file));
+        exportSessions = vi.fn(() => of(file));
 
         // Jsdom ne sait pas créer d'adresse de fichier ni cliquer sur un lien de téléchargement
         URL.createObjectURL = vi.fn(() => "blob:test");
@@ -34,6 +37,7 @@ describe("SettingsExport", () => {
                 provideRouter([]),
                 { provide: ExportService, useValue: { productsFile, salesFile } },
                 { provide: StockMovementService, useValue: { exportFile } },
+                { provide: CashSessionService, useValue: { exportSessions } },
                 {
                     provide: AuthService,
                     useValue: {
@@ -64,13 +68,24 @@ describe("SettingsExport", () => {
 
     afterEach(() => vi.restoreAllMocks());
 
-    it("should offer the three exports", async () => {
+    it("should offer the four exports", async () => {
         await render();
 
-        expect(menus()).toHaveLength(3);
+        expect(menus()).toHaveLength(4);
         expect(el.textContent).toContain("Produits");
         expect(el.textContent).toContain("Ventes");
         expect(el.textContent).toContain("Mouvements de stock");
+        expect(el.textContent).toContain("Historique des caisses");
+    });
+
+    it("should download the whole cash history, also reachable from a phone", async () => {
+        await render();
+
+        pick(3);
+        await fixture.whenStable();
+
+        expect(exportSessions).toHaveBeenCalledWith({}, "pdf");
+        expect(click).toHaveBeenCalled();
     });
 
     it("should download the products", async () => {
