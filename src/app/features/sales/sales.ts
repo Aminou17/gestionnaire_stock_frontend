@@ -24,16 +24,7 @@ import { NeedsNetwork } from "../../shared/needs-network/needs-network";
 import { OfflineEmpty } from "../../shared/offline-empty/offline-empty";
 import { shopFormatDate } from "../../shared/shop-time";
 
-// Choix de période de la fenêtre Filtre
-const PERIOD_CHOICES: { value: Period; label: string }[] = [
-    { value: "all", label: "Toutes" },
-    { value: "today", label: "Aujourd'hui" },
-    { value: "week", label: "7 jours" },
-    { value: "month", label: "Ce mois" },
-    { value: "custom", label: "Personnalisée" },
-];
-
-// Pastilles sous le titre : "Personnalisée" devient "Dates"
+// Période choisie dans la carte du haut ; le Filtre ne garde que le statut
 const PERIOD_PILLS: { value: Period; label: string }[] = [
     { value: "today", label: "Aujourd'hui" },
     { value: "week", label: "7 jours" },
@@ -175,7 +166,6 @@ export class Sales {
 
     // Fenêtre Filtre : fenêtre du bas sur téléphone, petit panneau sur ordinateur
     filtersOpen = signal(false);
-    periodChoices = PERIOD_CHOICES;
     periodPills = PERIOD_PILLS;
     customFrom = signal("");
     customTo = signal("");

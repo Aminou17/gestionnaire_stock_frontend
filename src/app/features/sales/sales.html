@@ -108,7 +108,6 @@
             @if (filtersOpen()) {
                 <div class="menu-backdrop" (click)="filtersOpen.set(false)"></div>
                 <ul class="menu" role="listbox" aria-label="Filtrer les ventes">
-                    <li class="group">Statut</li>
                     @for (tab of tabs(); track tab.label) {
                         <li>
                             <button
@@ -126,24 +125,6 @@
                                     }
                                 </span>
                                 @if (tab.value !== null && isSelected(tab.value)) {
-                                    <app-icon name="check" [size]="16" />
-                                }
-                            </button>
-                        </li>
-                    }
-                    <li class="group">Date</li>
-                    @for (choice of periodChoices; track choice.value) {
-                        <li>
-                            <button
-                                type="button"
-                                class="option"
-                                role="option"
-                                [class.selected]="range().period === choice.value"
-                                [attr.aria-selected]="range().period === choice.value"
-                                (click)="selectPeriod(choice.value); filtersOpen.set(false)"
-                            >
-                                <span>{{ choice.label }}</span>
-                                @if (range().period === choice.value) {
                                     <app-icon name="check" [size]="16" />
                                 }
                             </button>
