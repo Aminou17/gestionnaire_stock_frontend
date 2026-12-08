@@ -178,15 +178,6 @@
     } @else {
         <!-- Même ordre sur téléphone et sur ordinateur : la grille ne fait que placer les blocs -->
         <div class="manager">
-            <app-manager-cash-banner
-                class="m-cash"
-                [cash]="cash()"
-                [loading]="summary.status() === 'loading'"
-                [error]="!!summary.error()"
-                [expectedOpening]="expectedOpening()"
-                (retry)="summary.reload()"
-            />
-
             @if (uncounted(); as old) {
                 <app-uncounted-cash-notice
                     class="m-previous"

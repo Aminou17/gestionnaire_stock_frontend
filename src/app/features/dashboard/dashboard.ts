@@ -25,7 +25,6 @@ import { TeamCashNotice } from "../cash/team-cash-notice/team-cash-notice";
 import { RecentActivity } from "./recent-activity/recent-activity";
 import { RecentSales } from "./recent-sales/recent-sales";
 import { SalesChart } from "./sales-chart/sales-chart";
-import { ManagerCashBanner } from "./manager-cash-banner/manager-cash-banner";
 import { StatCard } from "./stat-card/stat-card";
 import { StockAlerts } from "./stock-alerts/stock-alerts";
 import { shopFormatDate } from "../../shared/shop-time";
@@ -48,7 +47,6 @@ const REFRESH_EVERY = 30_000;
         CountCashDialog,
         UncountedCashNotice,
         TeamCashNotice,
-        ManagerCashBanner,
         EmptyState,
         OfflineEmpty,
     ],
@@ -200,7 +198,6 @@ export class Dashboard {
             rules: this.summaryData()?.cashRules,
         };
     }
-    expectedOpening = computed(() => this.summaryData()?.expectedOpening ?? null);
     // Admin : caisses des autres à regarder (non comptées, écart sans raison)
     teamToCheck = computed(() => {
         const team = this.summaryData()?.teamCashToCheck;

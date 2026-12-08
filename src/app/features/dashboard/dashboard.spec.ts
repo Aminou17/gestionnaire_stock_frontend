@@ -365,14 +365,6 @@ describe("Dashboard", () => {
         expect(el.querySelector(".view-switch")).toBeNull();
     });
 
-    it("should announce the opening amount when no cash register exists yet", async () => {
-        await render({ cash: null, isAdmin: false });
-
-        expect(text()).toContain("12 000 F dans le tiroir");
-        expect(text()).not.toContain("Caisse fermée");
-        expect(el.querySelector(".alert")).toBeNull();
-    });
-
     it("should never block anything with an open or reopen button for the owner", async () => {
         await render({ cash: null, isAdmin: false });
 
@@ -439,7 +431,7 @@ describe("Dashboard", () => {
         await render({ isAdmin: false });
 
         const blocks = [...el.querySelectorAll(".manager > *")].map((b) => b.className);
-        expect(blocks).toEqual(["m-cash", "m-today", "m-chart", "m-sales", "m-close"]);
+        expect(blocks).toEqual(["m-today", "m-chart", "m-sales", "m-close"]);
         expect(text()).toContain("Mes ventes du jour");
         expect(text()).not.toContain("vs hier");
         expect(text()).toContain("Mes ventes sur 7 jours");
@@ -447,31 +439,23 @@ describe("Dashboard", () => {
         expect(text()).not.toContain("Mon activité récente");
     });
 
-    it("should show the manager the open cash register and its balance", async () => {
+    it("should send the manager to the cash page to count, without repeating the cash on the home page", async () => {
         await render({ isAdmin: false });
 
-        expect(text()).toContain("Caisse");
-        expect(text()).toContain("312 000 F");
+        expect(el.querySelector("app-manager-cash-banner")).toBeNull();
+        expect(text()).not.toContain("312 000 F");
         expect(el.querySelector(".close-cash")?.getAttribute("href")).toBe("/cash");
         expect(el.querySelector(".close-cash")?.textContent).toContain("Compter la caisse");
     });
 
-    it("should let the manager sell right away when no cash register exists yet", async () => {
+    it("should not offer to count when no cash register exists yet", async () => {
         await render({ isAdmin: false, cash: null });
 
-        expect(text()).toContain("12 000 F dans le tiroir");
-        expect(el.querySelector(".new-sale")?.getAttribute("href")).toBe("/sales/new");
         expect(text()).not.toContain("Ouvrir la caisse");
         expect(el.querySelector(".close-cash")).toBeNull();
     });
 
-    it("should say the cash opens with the first sale when the opening amount is hidden", async () => {
-        await render({ isAdmin: false, cash: null, expectedOpening: null });
-
-        expect(text()).toContain("Rien à compter pour l'instant");
-    });
-
-    it("should show a counted cash register to the manager and still let him sell", async () => {
+    it("should not offer to count a cash register already counted", async () => {
         await render({
             isAdmin: false,
             cash: {
@@ -482,9 +466,6 @@ describe("Dashboard", () => {
             },
         });
 
-        expect(text()).toContain("Caisse comptée");
-        expect(text()).toContain("Écart −500 F");
-        expect(el.querySelector(".new-sale")?.getAttribute("href")).toBe("/sales/new");
         expect(el.querySelector(".close-cash")).toBeNull();
     });
 
@@ -508,14 +489,6 @@ describe("Dashboard", () => {
         );
     });
 
-    it("should not show fake cash values to the manager when the summary fails", async () => {
-        await render({ isAdmin: false, summaryFails: true });
-
-        expect(text()).toContain("État de la caisse indisponible");
-        expect(text()).not.toContain("Caisse du jour");
-        expect(text()).not.toContain("Caisse");
-        expect(el.querySelector(".new-sale")).toBeNull();
-    });
     it("should give the manager his sales view and no shop totals", async () => {
         await render({ isAdmin: false });
 
@@ -532,7 +505,6 @@ describe("Dashboard", () => {
             expectedOpening: null,
         });
 
-        expect(text()).toContain("Caisse");
         expect(text()).not.toContain("312 000 F");
         expect(text()).not.toContain("Solde");
     });
