@@ -80,7 +80,7 @@ export class AdminSpace {
     // Ce que représente le stock affiché sous le titre du stock
     stockNote = computed(() =>
         this.range().to === this.today
-            ? null
+            ? "Ce qui reste en boutique maintenant"
             : "Quantités en boutique à cette date",
     );
 
