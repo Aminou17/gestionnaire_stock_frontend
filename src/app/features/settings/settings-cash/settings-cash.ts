@@ -1,10 +1,11 @@
 import { Component, DestroyRef, effect, inject, signal, untracked, viewChild } from "@angular/core";
 import { rxResource, takeUntilDestroyed } from "@angular/core/rxjs-interop";
-import { NonNullableFormBuilder, ReactiveFormsModule } from "@angular/forms";
+import { FormControl, NonNullableFormBuilder, ReactiveFormsModule, Validators } from "@angular/forms";
 
 import { filter } from "rxjs";
 
-import { CashSettingsService } from "../../../core/cash/cash-settings.service";
+import { CashSettings, CashSettingsService } from "../../../core/cash/cash-settings.service";
+import { AmountInput } from "../../../shared/amount-input/amount-input";
 import { PageHeader } from "../../../layout/page-header/page-header";
 import { Icon } from "../../../shared/icon/icon";
 import { errorText } from "../error-text";
@@ -15,7 +16,7 @@ import { getBackLink } from "../../../core/back-link";
 
 @Component({
     selector: "app-settings-cash",
-    imports: [ReactiveFormsModule, PageHeader, Icon, UnsavedDialog, SettingsHistory],
+    imports: [ReactiveFormsModule, PageHeader, Icon, UnsavedDialog, SettingsHistory, AmountInput],
     templateUrl: "./settings-cash.html",
     styleUrls: ["../settings-section.css", "./settings-cash.css"],
 })
@@ -27,7 +28,13 @@ export class SettingsCash implements HasUnsavedChanges {
 
     settings = rxResource({ stream: () => this.cashService.getSettings() });
 
-    form = this.fb.group({ blindClose: true });
+    form = this.fb.group({
+        blindClose: true,
+        // Vide : tout l'argent compté reste dans le tiroir
+        drawerFloat: new FormControl<number | null>(null, { validators: [Validators.min(0)] }),
+        // Vide ou 0 : tout écart demande une raison
+        gapTolerance: new FormControl<number | null>(null, { validators: [Validators.min(0)] }),
+    });
 
     saving = signal(false);
     // Relit la dernière modification affichée en bas de page après chaque enregistrement
@@ -47,8 +54,8 @@ export class SettingsCash implements HasUnsavedChanges {
         effect(() => {
             if (!this.settings.hasValue()) return;
 
-            const blindClose = this.settings.value().blind_close;
-            untracked(() => this.form.reset({ blindClose }));
+            const settings = this.settings.value();
+            untracked(() => this.form.reset(this.toForm(settings)));
         });
     }
 
@@ -62,12 +69,24 @@ export class SettingsCash implements HasUnsavedChanges {
     cancel() {
         this.message.set(null);
         if (this.settings.hasValue()) {
-            this.form.reset({ blindClose: this.settings.value().blind_close });
+            this.form.reset(this.toForm(this.settings.value()));
         }
+    }
+
+    private toForm(settings: CashSettings) {
+        return {
+            blindClose: settings.blind_close,
+            drawerFloat: settings.drawer_float,
+            gapTolerance: settings.gap_tolerance || null,
+        };
     }
 
     save() {
         if (!this.settings.hasValue()) return;
+        if (this.form.invalid) {
+            this.form.markAllAsTouched();
+            return;
+        }
 
         this.saving.set(true);
         this.message.set(null);
@@ -76,7 +95,11 @@ export class SettingsCash implements HasUnsavedChanges {
         this.form.disable({ emitEvent: false });
 
         this.cashService
-            .updateSettings(this.form.getRawValue().blindClose)
+            .updateSettings({
+                blindClose: this.form.getRawValue().blindClose,
+                drawerFloat: this.form.getRawValue().drawerFloat,
+                gapTolerance: this.form.getRawValue().gapTolerance ?? 0,
+            })
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe({
                 next: (settings) => {

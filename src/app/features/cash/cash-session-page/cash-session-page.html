@@ -52,7 +52,13 @@
                                   : "Comptée"
                         }}
                     </span>
-                    @if (cash.status === "CLOSED" && cash.difference === 0) {
+                    @if (cash.counted_with_date) {
+                        <small class="no-gap">
+                            Comptée avec la caisse du
+                            {{ cash.counted_with_date + "T12:00:00" | date: "EEEE d MMMM" }} : l'écart
+                            éventuel est sur ce jour-là.
+                        </small>
+                    } @else if (cash.status === "CLOSED" && cash.difference === 0) {
                         <!-- Pas d'écart : une petite phrase suffit, le gros chiffre est pour un vrai écart -->
                         <small class="no-gap">Aucun écart au comptage</small>
                     } @else if (cash.status === "CLOSED") {
@@ -96,7 +102,7 @@
                     @if (
                         online() &&
                         (cash.status === "UNCOUNTED" ||
-                            (cash.status === "CLOSED" && auth.isAdmin()))
+                            (cash.status === "CLOSED" && auth.isAdmin() && !cash.counted_with_date))
                     ) {
                         <button
                             type="button"

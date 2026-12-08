@@ -14,12 +14,13 @@ export class TeamCashNotice {
     uncounted = input(0);
     noReason = input(0);
 
-    // « 1 caisse pas comptée · 2 écarts sans raison »
+    // uncounted : nombre de personnes qui n'ont pas compté (tous leurs jours oubliés se règlent d'un comptage)
+    // « 1 personne n'a pas compté · 2 écarts sans raison »
     details = computed(() => {
         const parts: string[] = [];
         const u = this.uncounted();
         const r = this.noReason();
-        if (u > 0) parts.push(`${u} caisse${u > 1 ? "s" : ""} pas comptée${u > 1 ? "s" : ""}`);
+        if (u > 0) parts.push(u > 1 ? `${u} personnes n'ont pas compté` : "1 personne n'a pas compté");
         if (r > 0) parts.push(`${r} écart${r > 1 ? "s" : ""} sans raison`);
         return parts.join(" · ");
     });

@@ -333,8 +333,16 @@ app-page-header {
     overflow-wrap: anywhere;
 }
 
-.reopen {
-    margin-top: -4px;
+/* Jours oubliés : une ligne sous le titre, pas un bandeau de plus */
+.late-line {
+    color: var(--warning);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-medium);
+}
+
+/* Comptage d'avant une vente, gardé à l'écran */
+.last-count {
+    color: var(--text-muted);
     font-size: var(--fs-small);
 }
 
@@ -442,6 +450,11 @@ app-page-header {
 :host-context([data-theme="dark"]) .status {
     background: linear-gradient(160deg, #1d2f57 0%, #131f3a 70%);
     box-shadow: 0 0 0 1px var(--border);
+}
+
+/* Orange clair : lisible sur la carte foncée */
+.status .late-line {
+    color: #fdba74;
 }
 
 .status .muted,

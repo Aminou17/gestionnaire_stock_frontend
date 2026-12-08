@@ -2,7 +2,7 @@
     <span class="tone-icon" data-tone="warning"><app-icon name="banknote" [size]="18" /></span>
 
     <div class="text">
-        <strong>Caisse {{ when() }} non comptée</strong>
+        <strong>Caisse pas comptée {{ since() }}</strong>
         @if (details()) {
             <small class="muted">{{ details() }}</small>
         }

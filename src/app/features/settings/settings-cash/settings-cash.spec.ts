@@ -16,7 +16,7 @@ describe("SettingsCash", () => {
 
     async function render(loadError = false) {
         updateSettings = vi.fn((blindClose: boolean) =>
-            of({ blind_close: blindClose, updated_at: null }),
+            of({ blind_close: blindClose, drawer_float: null, gap_tolerance: 0, updated_at: null }),
         );
 
         await TestBed.configureTestingModule({
@@ -30,7 +30,7 @@ describe("SettingsCash", () => {
                         getSettings: () =>
                             loadError
                                 ? throwError(() => new HttpErrorResponse({ status: 500 }))
-                                : of({ blind_close: true, updated_at: null }),
+                                : of({ blind_close: true, drawer_float: null, gap_tolerance: 0, updated_at: null }),
                         updateSettings,
                     },
                 },
@@ -67,7 +67,7 @@ describe("SettingsCash", () => {
         el.querySelector<HTMLFormElement>("form")!.dispatchEvent(new Event("submit"));
         await fixture.whenStable();
 
-        expect(updateSettings).toHaveBeenCalledWith(false);
+        expect(updateSettings).toHaveBeenCalledWith({ blindClose: false, drawerFloat: null, gapTolerance: 0 });
         expect(el.textContent).toContain("Enregistré.");
     });
 

@@ -14,7 +14,6 @@ import { FcfaPipe } from "../../shared/pipes/fcfa.pipe";
 import { CashMovementDialog } from "./cash-movement-dialog/cash-movement-dialog";
 import { CashMovementList } from "./cash-movement-list/cash-movement-list";
 import { CountCashDialog } from "./count-cash-dialog/count-cash-dialog";
-import { UncountedCashNotice } from "./uncounted-cash-notice/uncounted-cash-notice";
 import { TeamCash } from "./team-cash/team-cash";
 import { MoneyToggle } from "../../shared/money/money-toggle";
 import { ShopDatePipe } from "../../shared/pipes/shop-date.pipe";
@@ -34,7 +33,6 @@ const COUNTING_REMINDER_HOUR = 19;
         CashMovementList,
         CashMovementDialog,
         CountCashDialog,
-        UncountedCashNotice,
         OfflineEmpty,
         TeamCash,
     ],
@@ -60,10 +58,17 @@ export class Cash {
     });
 
     cash = computed(() => (this.today.hasValue() ? this.today.value().cash : null));
-    // Caisse d'un jour passé jamais comptée : un rappel, rien n'est bloqué
+    // Jours passés jamais comptés : une ligne dans la carte, rien n'est bloqué ; compter les règle tous
     uncounted = computed(() =>
         this.today.hasValue() ? this.today.value().uncountedSession : null,
     );
+    forgotten = computed(() => {
+        const days = this.uncounted()?.days ?? 0;
+        if (days === 0) return null;
+        return days === 1 ? "Pas comptée depuis hier" : `Pas comptée depuis ${days} jours`;
+    });
+    // Fond gardé pour demain et petit écart accepté (réglages)
+    rules = computed(() => (this.today.hasValue() ? this.today.value().cashRules : undefined));
     // Fond de départ tant que la caisse du jour n'existe pas
     expectedOpening = computed(() =>
         this.today.hasValue() ? this.today.value().expectedOpening : null,
@@ -75,8 +80,23 @@ export class Cash {
     showCalc = signal(false);
     isCounted = computed(() => this.cash()?.status === "CLOSED");
 
-    // Le soir, on rappelle de compter le tiroir pour ne pas oublier
-    countingTime = computed(() => this.isOpen() && new Date().getHours() >= COUNTING_REMINDER_HOUR);
+    // Le soir, ou s'il reste des jours oubliés, le bouton Compter se met en avant
+    countingTime = computed(
+        () =>
+            this.isOpen() &&
+            (new Date().getHours() >= COUNTING_REMINDER_HOUR || !!this.forgotten()),
+    );
+
+    // Comptée puis rouverte par une vente : le comptage reste affiché, avec ce qui a bougé depuis
+    lastCount = computed(() => {
+        const cash = this.cash();
+        if (!this.isOpen() || !cash?.lastCountedAt) return null;
+        return {
+            at: cash.lastCountedAt,
+            difference: cash.lastCountedDifference ?? 0,
+            since: cash.movesSinceCount ?? 0,
+        };
+    });
 
     movements = computed(() => (this.session.hasValue() ? this.session.value().movements : []));
     // Les plus récents en premier, comme un ticket de caisse qui défile

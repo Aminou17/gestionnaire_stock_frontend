@@ -26,7 +26,9 @@ export const zoneOffsetAt = (zone: string, instant: Date): string | undefined =>
         }).formatToParts(instant);
         const part = (type: string) => Number(parts.find((p) => p.type === type)?.value);
         const wall = Date.UTC(part("year"), part("month") - 1, part("day"), part("hour"), part("minute"));
-        const minutes = Math.round((wall - instant.getTime()) / 60000);
+        // wall n'a pas de secondes : on compare à la minute de l'instant, sinon 07:17:43 deviendrait 07:16
+        const minuteStart = Math.floor(instant.getTime() / 60000) * 60000;
+        const minutes = Math.round((wall - minuteStart) / 60000);
         const sign = minutes < 0 ? "-" : "+";
         const abs = Math.abs(minutes);
         const hh = String(Math.floor(abs / 60)).padStart(2, "0");

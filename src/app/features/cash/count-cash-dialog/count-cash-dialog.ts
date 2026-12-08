@@ -8,7 +8,7 @@ import {
     Validators,
 } from "@angular/forms";
 
-import { CashSession } from "../../../core/cash/cash.model";
+import { CashRules, CashSession } from "../../../core/cash/cash.model";
 import { CashSessionService } from "../../../core/cash/cash-session.service";
 import { AuthService } from "../../../core/auth/auth.service";
 import { SaleOutboxService } from "../../../core/offline/sale-outbox.service";
@@ -25,7 +25,17 @@ export interface CountTarget {
     sessionId?: number;
     // YYYY-MM-DD, pour dire de quelle journée il s'agit
     sessionDate?: string;
+    // Fond gardé pour demain et petit écart accepté (réglages de la caisse)
+    rules?: CashRules;
 }
+
+// Raisons d'écart les plus courantes : un tap suffit, on peut toujours écrire autre chose
+export const GAP_REASONS = [
+    "Erreur de monnaie",
+    "Vente pas enregistrée",
+    "Dépense pas notée",
+    "Je ne sais pas",
+];
 
 @Component({
     selector: "app-count-cash-dialog",
@@ -50,37 +60,25 @@ export class CountCashDialog {
             validators: [Validators.required, Validators.min(0), Validators.pattern(/^\d+$/)],
         }),
         closingNote: ["", [Validators.maxLength(300)]],
-        // Facultatif : ce qu'on garde dans le tiroir pour demain, le reste est remis au propriétaire
-        keep: new FormControl<number | null>(null, {
-            validators: [Validators.min(0), Validators.pattern(/^\d+$/)],
-        }),
     });
 
     protected isOwner = inject(AuthService).isAdmin;
-    // Le champ du fond pour demain reste caché tant qu'on ne le demande pas
-    keepOpen = signal(false);
-    private keepTyped = toSignal(this.form.controls.keep.valueChanges, { initialValue: null });
+    protected reasons = GAP_REASONS;
 
-    // Seulement pour sa caisse du jour, une fois le montant compté tapé
-    canKeep = computed(() => {
-        const typed = this.typed();
-        return (
-            this.target().sessionId === undefined &&
-            this.edited() &&
-            typed !== null &&
-            Number(typed) > 0 &&
-            this.form.controls.actualAmount.valid
-        );
-    });
+    // Fond des réglages, seulement pour sa caisse du jour
+    keep = computed(() =>
+        this.target().sessionId === undefined ? (this.target().rules?.drawerFloat ?? null) : null,
+    );
 
-    // Ce qui part chez le propriétaire ; null si le fond n'est pas demandé ou pas valable
+    // Ce qui part chez le propriétaire : l'argent compté au-delà du fond ; null s'il n'y a rien à remettre
     handOver = computed(() => {
-        const keep = this.keepTyped();
+        const keep = this.keep();
         const typed = this.typed();
-        if (!this.keepOpen() || !this.canKeep() || keep === null || typed === null) return null;
-        return Number(typed) - Number(keep);
+        if (keep === null || !this.edited() || typed === null || this.form.controls.actualAmount.invalid)
+            return null;
+        const rest = Number(typed) - keep;
+        return rest > 0 ? rest : null;
     });
-    keepTooHigh = computed(() => (this.handOver() ?? 0) < 0);
 
     target = signal<CountTarget>({ expected: null });
     // La session renvoyée par le serveur : affichée comme résultat
@@ -94,7 +92,13 @@ export class CountCashDialog {
     reasonControl = new FormControl("", { nonNullable: true, validators: [Validators.maxLength(300)] });
     askReason = computed(() => {
         const done = this.result();
-        return !!done && done.difference !== null && done.difference !== 0 && !done.closing_note;
+        return (
+            !!done &&
+            done.difference !== null &&
+            done.difference !== 0 &&
+            !done.gapTolerated &&
+            !done.closing_note
+        );
     });
     reasonSaved = signal(false);
 
@@ -114,6 +118,19 @@ export class CountCashDialog {
 
         return Number(typed) - expected;
     });
+
+    // Petit écart accepté par les réglages : pas de raison à donner
+    tolerated = computed(() => {
+        const gap = this.difference();
+        return gap !== null && gap !== 0 && Math.abs(gap) <= (this.target().rules?.gapTolerance ?? 0);
+    });
+    needsReason = computed(() => this.difference() !== null && this.difference() !== 0 && !this.tolerated());
+
+    // Raison choisie d'un tap
+    pickReason(reason: string, control: FormControl<string>) {
+        control.setValue(reason);
+        this.reasonMissing.set(false);
+    }
 
     open(target: CountTarget) {
         this.target.set(target);
@@ -138,7 +155,6 @@ export class CountCashDialog {
         this.reasonMissing.set(false);
         this.reasonSaved.set(false);
         this.reasonControl.reset();
-        this.keepOpen.set(false);
     }
 
     close() {
@@ -162,21 +178,18 @@ export class CountCashDialog {
     submit() {
         if (this.outbox.count() > 0) return;
 
-        const { actualAmount, closingNote, keep } = this.form.getRawValue();
+        const { actualAmount, closingNote } = this.form.getRawValue();
 
-        if (this.form.invalid || actualAmount === null || this.keepTooHigh()) {
+        if (this.form.invalid || actualAmount === null) {
             this.form.markAllAsTouched();
             return;
         }
 
-        // Fond pour demain : seulement s'il est demandé, et pour sa caisse du jour
-        const keepForTomorrow = this.keepOpen() && this.canKeep() && keep !== null ? keep : null;
-
-        // Montant exact : une raison tapée avant de corriger le montant ne doit pas partir
-        const note = this.difference() === 0 ? "" : closingNote;
+        // Montant exact ou petit écart accepté : une raison tapée avant de corriger le montant ne doit pas partir
+        const note = this.needsReason() ? closingNote : "";
 
         // Écart connu : pas de comptage sans sa raison (à l'aveugle, elle est demandée juste après)
-        if (this.difference() !== null && this.difference() !== 0 && !note.trim()) {
+        if (this.needsReason() && !note.trim()) {
             this.reasonMissing.set(true);
             return;
         }
@@ -184,7 +197,8 @@ export class CountCashDialog {
         this.saving.set(true);
         this.error.set(null);
 
-        this.cash.count(actualAmount, note, this.target().sessionId, keepForTomorrow).subscribe({
+        // Le fond pour demain vient des réglages : le serveur l'applique lui-même
+        this.cash.count(actualAmount, note, this.target().sessionId).subscribe({
             next: (session) => {
                 this.saving.set(false);
                 this.result.set(session);

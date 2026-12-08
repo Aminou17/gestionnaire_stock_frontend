@@ -46,6 +46,8 @@ const uncounted: DashboardSummary["uncountedSession"] = {
     openedByName: "Adam",
     balance: 25000,
     count: 1,
+    since: "2026-11-10",
+    days: 1,
 };
 
 describe("Dashboard", () => {
@@ -383,7 +385,7 @@ describe("Dashboard", () => {
         await render({ uncountedSession: uncounted });
 
         const notice = el.querySelector("app-uncounted-cash-notice");
-        expect(notice?.textContent).toContain("non comptée");
+        expect(notice?.textContent).toContain("pas comptée depuis hier");
         expect(notice?.textContent?.replace(/\s/g, "")).toContain("25000F");
         expect(notice?.querySelector("button")?.textContent).toContain("Compter");
     });
@@ -491,7 +493,7 @@ describe("Dashboard", () => {
 
         const notice = el.querySelector(".m-previous");
         expect(notice?.tagName.toLowerCase()).toBe("app-uncounted-cash-notice");
-        expect(notice?.textContent).toContain("non comptée");
+        expect(notice?.textContent).toContain("pas comptée");
         expect(notice?.querySelector("button")?.textContent).toContain("Compter");
     });
 

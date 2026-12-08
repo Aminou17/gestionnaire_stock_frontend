@@ -33,6 +33,8 @@ const uncounted = {
     openedByName: "Adam",
     balance: 12000,
     count: 1,
+    since: yesterday,
+    days: 1,
 };
 
 const detail = (overrides: Partial<CashSessionDetail> = {}): CashSessionDetail => ({
@@ -337,7 +339,8 @@ describe("Cash", () => {
     it("should announce the opening amount while no cash register exists", async () => {
         await render({ today: { cash: null } });
 
-        expect(text()).toContain("Lacaisses'ouvriraavec9000F");
+        expect(text()).toContain("Rienàcompteraujourd'hui");
+        expect(text()).toContain("elles'ouvriraavec9000Fàlapremièrevente");
         expect(buttons()).toContain("Nouvelle vente");
         expect(buttons()).not.toContain("Ouvrir la caisse");
     });
@@ -345,26 +348,28 @@ describe("Cash", () => {
     it("should say the cash register opens with the first sale when the amount is hidden", async () => {
         await render({ isAdmin: false, today: { cash: null, expectedOpening: null } });
 
-        expect(text()).toContain("Elles'ouvriraàlapremièrevente");
+        expect(text()).toContain("elles'ouvriraàlapremièrevente");
     });
 
-    it("should remind of an uncounted past cash register without blocking anything", async () => {
-        await render({ today: { uncountedSession: uncounted } });
+    it("should say in the card since when the cash register is not counted, with one Count button", async () => {
+        await render({ today: { uncountedSession: { ...uncounted, days: 3, count: 2 } } });
 
-        expect(text()).toContain("Caissed'hiernoncomptée");
-        expect(text()).toContain("Ildevraityavoir12000F");
-        // Un seul bouton Compter : celui du rappel, la caisse d'hier d'abord
-        expect(buttons()).toContain("Compter");
-        expect(buttons()).not.toContain("Compter la caisse");
+        expect(text()).toContain("Pascomptéedepuis3jours");
+        // Un seul bouton Compter, toujours le même : il règle aussi les jours oubliés
+        expect(buttons().filter((b) => b === "Compter la caisse").length).toBe(1);
+        expect(el.querySelector("app-uncounted-cash-notice")).toBeNull();
         // La caisse du jour reste utilisable
         expect(el.querySelector(".quick-tile")).not.toBeNull();
     });
 
-    it("should open the counting dialog for the uncounted session", async () => {
+    it("should count the last forgotten cash register when nothing happened today", async () => {
         await render({ today: { cash: null, uncountedSession: uncounted } });
         stubDialogs();
 
-        el.querySelector<HTMLButtonElement>("app-uncounted-cash-notice button")!.click();
+        expect(text()).toContain("Pascomptéedepuishier");
+        [...el.querySelectorAll<HTMLButtonElement>("button")]
+            .find((b) => b.textContent!.trim() === "Compter la caisse")!
+            .click();
         await fixture.whenStable();
 
         const dialog = el.querySelector("app-count-cash-dialog")!;
@@ -372,19 +377,30 @@ describe("Cash", () => {
         expect(dialog.textContent!.replace(/\s/g, "")).toContain("Ildevraityavoir12000F");
     });
 
-    it("should show no reminder once everything is counted", async () => {
+    it("should show no forgotten line once everything is counted", async () => {
         await render();
 
-        expect(el.querySelector("app-uncounted-cash-notice")).toBeNull();
+        expect(el.querySelector(".late-line")).toBeNull();
+    });
+
+    it("should keep the count on screen after a sale made later", async () => {
+        await render({
+            today: {
+                cash: { ...openCash, lastCountedAt: "2026-11-10T18:00:00", lastCountedDifference: 0, movesSinceCount: 1 },
+            },
+        });
+
+        expect(text()).toContain("Comptéà18:00:toutétaitjuste.");
+        expect(text()).toContain("1mouvementdepuis,recomptezcesoir.");
     });
 
     it("should hide the expected amount of an uncounted session from a blind manager", async () => {
         await render({
             isAdmin: false,
-            today: { uncountedSession: { ...uncounted, balance: null } },
+            today: { cash: null, uncountedSession: { ...uncounted, balance: null } },
         });
 
-        expect(text()).toContain("Caissed'hiernoncomptée");
+        expect(text()).toContain("Pascomptéedepuishier");
         expect(text()).not.toContain("12000F");
     });
 

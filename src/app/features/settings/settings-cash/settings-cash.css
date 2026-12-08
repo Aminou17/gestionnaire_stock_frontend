@@ -24,3 +24,13 @@
     font-size: var(--fs-body);
     line-height: 1.5;
 }
+
+.narrow {
+    max-width: 320px;
+}
+
+@media (max-width: 767px) {
+    .narrow {
+        max-width: none;
+    }
+}

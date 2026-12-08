@@ -9,10 +9,13 @@
         <div class="done">
             <span
                 class="result-icon"
-                [class.ok]="done.difference === 0"
-                [class.warn]="done.difference !== 0"
+                [class.ok]="done.difference === 0 || done.gapTolerated"
+                [class.warn]="done.difference !== 0 && !done.gapTolerated"
             >
-                <app-icon [name]="done.difference === 0 ? 'check' : 'alert'" [size]="22" />
+                <app-icon
+                    [name]="done.difference === 0 || done.gapTolerated ? 'check' : 'alert'"
+                    [size]="22"
+                />
             </span>
 
             <h2 id="count-cash-title">Caisse comptée</h2>
@@ -20,6 +23,8 @@
             <p class="verdict" role="status">
                 @if (done.difference === 0) {
                     Tout est juste.
+                } @else if (done.gapTolerated) {
+                    Presque juste : écart de {{ done.difference! | fcfa: true }}, accepté.
                 } @else if (done.difference! > 0) {
                     Il y a {{ done.difference | fcfa }} en trop.
                 } @else {
@@ -48,6 +53,16 @@
                 }
             </dl>
 
+            @if (done.settled) {
+                <p class="note-line muted">
+                    {{
+                        done.settled === 1
+                            ? "Le jour oublié d'avant est réglé avec ce comptage."
+                            : "Les " + done.settled + " jours oubliés d'avant sont réglés avec ce comptage."
+                    }}
+                </p>
+            }
+
             @if (askReason()) {
                 <!-- Écart sans raison : le propriétaire la lira sans avoir à demander -->
                 <form class="reason" (submit)="$event.preventDefault(); saveReason()" novalidate>
@@ -64,12 +79,24 @@
                             [formControl]="reasonControl"
                             (input)="reasonMissing.set(false)"
                             [class.invalid]="reasonMissing()"
-                            placeholder="Ex: erreur de monnaie rendue"
+                            placeholder="Ou écrivez la raison"
                         />
                         @if (reasonMissing()) {
                             <small class="field-error" role="alert">Donnez la raison de l'écart.</small>
                         }
                     </label>
+                    <div class="reason-chips" role="group" aria-label="Raisons courantes">
+                        @for (reason of reasons; track reason) {
+                            <button
+                                type="button"
+                                class="chip"
+                                [class.active]="reasonControl.value === reason"
+                                (click)="pickReason(reason, reasonControl)"
+                            >
+                                {{ reason }}
+                            </button>
+                        }
+                    </div>
                     <div class="actions">
                         <button type="button" class="btn btn-outline" [disabled]="saving()" (click)="close()">
                             Plus tard
@@ -153,12 +180,15 @@
             @if (difference() !== null) {
                 <div
                     class="gap"
-                    [class.ok]="difference() === 0"
-                    [class.warn]="difference() !== 0"
+                    [class.ok]="difference() === 0 || tolerated()"
+                    [class.warn]="needsReason()"
                     aria-live="polite"
                 >
                     @if (difference() === 0) {
                         <strong>Tout est juste.</strong>
+                    } @else if (tolerated()) {
+                        <strong>Presque juste : écart de {{ difference()! | fcfa: true }}.</strong>
+                        <span>Petit écart accepté, pas de raison à donner.</span>
                     } @else if (difference()! > 0) {
                         <strong>Il y a {{ difference() | fcfa }} en trop.</strong>
                         <span>Écrivez pourquoi ci-dessous.</span>
@@ -170,7 +200,7 @@
             }
 
             <!-- Écart connu : la raison est obligatoire ; à l'aveugle, elle est demandée après le comptage -->
-            @if (difference() !== null && difference() !== 0) {
+            @if (needsReason()) {
                 <label class="field">
                     <span>Pourquoi cet écart ?</span>
                     <input
@@ -181,45 +211,33 @@
                         formControlName="closingNote"
                         (input)="reasonMissing.set(false)"
                         [class.invalid]="reasonMissing()"
-                        placeholder="Ex: erreur de monnaie rendue"
+                        placeholder="Ou écrivez la raison"
                     />
                     @if (reasonMissing()) {
                         <small class="field-error" role="alert">Donnez la raison de l'écart.</small>
                     }
                 </label>
+                <div class="reason-chips" role="group" aria-label="Raisons courantes">
+                    @for (reason of reasons; track reason) {
+                        <button
+                            type="button"
+                            class="chip"
+                            [class.active]="form.controls.closingNote.value === reason"
+                            (click)="pickReason(reason, form.controls.closingNote)"
+                        >
+                            {{ reason }}
+                        </button>
+                    }
+                </div>
             }
 
-            <!-- Le soir : garder un peu de monnaie pour demain, le reste part chez le propriétaire -->
-            @if (canKeep()) {
-                @if (!keepOpen()) {
-                    <button type="button" class="link-button" (click)="keepOpen.set(true)">
-                        Garder seulement un fond pour demain
-                    </button>
-                } @else {
-                    <label class="field">
-                        <span>À garder pour demain</span>
-                        <input
-                            class="input amount"
-                            appAmountInput
-                            formControlName="keep"
-                            placeholder="Ex : 5 000 F"
-                            [class.invalid]="keepTooHigh()"
-                        />
-                        @if (keepTooHigh()) {
-                            <small class="field-error" role="alert">
-                                Pas plus que l'argent compté.
-                            </small>
-                        } @else if (handOver(); as rest) {
-                            <small class="keep-hint">
-                                {{
-                                    isOwner()
-                                        ? "Le reste est pour vous : "
-                                        : "Le reste est remis au propriétaire : "
-                                }}<strong>{{ rest | fcfa }}</strong>
-                            </small>
-                        }
-                    </label>
-                }
+            <!-- Fond des réglages : on garde ce fond pour demain, le reste part chez le propriétaire -->
+            @if (handOver(); as rest) {
+                <p class="keep-hint">
+                    {{ isOwner() ? "Vous prenez" : "Remettez au propriétaire" }}
+                    <strong>{{ rest | fcfa }}</strong>, gardez <strong>{{ keep()! | fcfa }}</strong> pour
+                    demain.
+                </p>
             }
 
             <div class="actions">

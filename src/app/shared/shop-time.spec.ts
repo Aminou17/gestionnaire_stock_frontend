@@ -26,6 +26,12 @@ describe("heure de la boutique", () => {
         expect(shopFormatDate(sale, "d MMM HH:mm", "fr", "Africa/Lagos")).toBe("6 déc. 00:30");
     });
 
+    it("garde la bonne minute quand l'heure a des secondes", () => {
+        expect(zoneOffsetAt("Africa/Ouagadougou", new Date("2026-12-08T07:17:43.277Z"))).toBe("+0000");
+        expect(shopFormatDate("2026-12-08T07:17:43.277Z", "HH:mm", "fr", "Africa/Ouagadougou")).toBe("07:17");
+        expect(shopFormatDate("2026-12-08T07:17:59.999Z", "HH:mm", "fr", "Africa/Lagos")).toBe("08:17");
+    });
+
     it("ne décale jamais un jour sans heure", () => {
         expect(shopFormatDate("2026-12-05", "d MMMM y", "fr", "America/New_York")).toBe("5 décembre 2026");
         expect(shopFormatDate("2026-12-05", "d MMMM y", "fr", "Pacific/Kiritimati")).toBe("5 décembre 2026");

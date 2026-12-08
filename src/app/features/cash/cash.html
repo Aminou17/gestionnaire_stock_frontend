@@ -38,21 +38,6 @@
         </p>
     }
 
-    <!-- Rappel doux : une caisse d'un jour passé n'a pas été comptée -->
-    @if (online() && uncounted(); as old) {
-        <app-uncounted-cash-notice
-            class="reminder"
-            [session]="old"
-            (count)="
-                countDialog.open({
-                    expected: old.balance,
-                    sessionId: old.id,
-                    sessionDate: old.sessionDate,
-                })
-            "
-        />
-    }
-
     <div class="layout">
         <div class="main">
             <!-- Carte vedette de la page : une seule couleur, le solde en grand -->
@@ -68,8 +53,10 @@
                                 } @else {
                                     Depuis {{ cash.openedAt | date: "HH:mm" }}
                                 }
-                                @if (cash.openingAmount !== null) {}
                             </small>
+                            @if (forgotten(); as late) {
+                                <small class="late-line">{{ late }}</small>
+                            }
                         </div>
                         <span class="state" [class.open]="isOpen()">
                             <span class="state-dot" aria-hidden="true"></span>
@@ -107,6 +94,23 @@
                             <small>Il devrait y avoir dans le tiroir</small>
                             <strong appMoney>{{ drawer() | fcfa }}</strong>
                         </div>
+                    }
+
+                    @if (lastCount(); as last) {
+                        <p class="note last-count">
+                            Compté à {{ last.at | date: "HH:mm" }} :
+                            @if (last.difference === 0) {
+                                tout était juste.
+                            } @else if (last.difference < 0) {
+                                il manquait {{ -last.difference | fcfa }}.
+                            } @else {
+                                {{ last.difference | fcfa }} en trop.
+                            }
+                            @if (last.since > 0) {
+                                {{ last.since }} {{ last.since > 1 ? "mouvements" : "mouvement" }} depuis,
+                                recomptez ce soir.
+                            }
+                        </p>
                     }
 
                     @if (session.hasValue()) {
@@ -255,8 +259,8 @@
                     }
 
                     <div class="actions">
-                        <!-- Un seul bouton Compter : s'il reste une caisse passée à compter, c'est le rappel du haut -->
-                        @if (isOpen() && online() && !uncounted()) {
+                        <!-- Un seul bouton Compter : il règle aussi les jours oubliés -->
+                        @if (isOpen() && online()) {
                             <!-- Le soir, le bouton se met en avant au lieu d'ajouter un message -->
                             <button
                                 type="button"
@@ -264,7 +268,7 @@
                                 [class.btn-primary]="countingTime()"
                                 [class.btn-outline]="!countingTime()"
                                 [class.late]="countingTime()"
-                                (click)="countDialog.open({ expected: cash.balance })"
+                                (click)="countDialog.open({ expected: cash.balance, rules: rules() })"
                             >
                                 Compter la caisse
                             </button>
@@ -304,13 +308,43 @@
                             }
                         }
                     </div>
-                    @if (!isOpen() && online()) {
-                        <p class="note reopen">
-                            Une nouvelle vente ou un mouvement rouvre la caisse tout seul.
-                        </p>
-                    }
                     @if (isOpen() && session.error()) {
                         <p class="muted note">Le détail de la journée n'a pas pu être chargé.</p>
+                    }
+                } @else if (uncounted(); as old) {
+                    <!-- Pas de vente aujourd'hui, mais des jours oubliés : on compte la dernière caisse oubliée -->
+                    <div class="status-head">
+                        <span class="tone-icon"><app-icon name="banknote" [size]="18" /></span>
+                        <div class="status-title">
+                            <strong>Caisse</strong>
+                            @if (forgotten(); as late) {
+                                <small class="late-line">{{ late }}</small>
+                            }
+                        </div>
+                    </div>
+                    @if (old.balance !== null) {
+                        <div class="balance">
+                            <small>Il devrait y avoir dans le tiroir</small>
+                            <strong appMoney>{{ (old.balance < 0 ? 0 : old.balance) | fcfa }}</strong>
+                        </div>
+                    }
+                    @if (online()) {
+                        <div class="actions">
+                            <button
+                                type="button"
+                                class="btn btn-primary late"
+                                (click)="
+                                    countDialog.open({
+                                        expected: old.balance,
+                                        sessionId: old.id,
+                                        sessionDate: old.sessionDate ?? undefined,
+                                        rules: rules(),
+                                    })
+                                "
+                            >
+                                Compter la caisse
+                            </button>
+                        </div>
                     }
                 } @else {
                     <div class="status-head">
@@ -318,10 +352,11 @@
                         <div class="status-title">
                             <strong>Caisse du jour</strong>
                             <small class="muted">
-                                @if (expectedOpening() !== null) {
-                                    La caisse s'ouvrira avec {{ expectedOpening() | fcfa }}
+                                @if (expectedOpening()) {
+                                    Rien à compter aujourd'hui · elle s'ouvrira avec
+                                    {{ expectedOpening() | fcfa }} à la première vente
                                 } @else {
-                                    Elle s'ouvrira à la première vente
+                                    Rien à compter aujourd'hui · elle s'ouvrira à la première vente
                                 }
                             </small>
                         </div>

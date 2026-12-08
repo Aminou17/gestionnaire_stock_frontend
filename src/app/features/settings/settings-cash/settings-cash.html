@@ -12,10 +12,8 @@
             ><app-icon name="banknote" [size]="18"
         /></span>
         <div>
-            <h2>Clôture de la caisse</h2>
-            <p class="muted">
-                Règles appliquées quand l'employé ferme la caisse en fin de journée.
-            </p>
+            <h2>Comptage de la caisse</h2>
+            <p class="muted">Règles appliquées quand on compte le tiroir le soir.</p>
         </div>
     </div>
 
@@ -39,6 +37,34 @@
                     toujours tous les montants.
                 </small>
             </span>
+        </label>
+
+        <label class="field narrow">
+            <span>Fond gardé pour demain <small class="muted">(facultatif)</small></span>
+            <input
+                class="input"
+                appAmountInput
+                formControlName="drawerFloat"
+                placeholder="Ex : 5 000 F"
+            />
+            <small class="muted">
+                Au comptage du soir, ce montant reste dans le tiroir pour rendre la monnaie demain, et
+                le reste est remis au propriétaire. Vide : tout reste dans le tiroir.
+            </small>
+        </label>
+
+        <label class="field narrow">
+            <span>Petit écart accepté <small class="muted">(facultatif)</small></span>
+            <input
+                class="input"
+                appAmountInput
+                formControlName="gapTolerance"
+                placeholder="Ex : 100 F"
+            />
+            <small class="muted">
+                Un écart jusqu'à ce montant ne demande pas de raison. Il reste noté dans
+                l'historique.
+            </small>
         </label>
 
         @if (message(); as message) {

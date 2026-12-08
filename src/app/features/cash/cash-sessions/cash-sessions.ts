@@ -108,6 +108,14 @@ export class CashSessions {
     state(session: CashSession) {
         if (session.status === "OPEN") return { tone: "primary", label: "En cours" };
         if (session.status === "UNCOUNTED") return { tone: "warning", label: "Non comptée" };
+        // Jour oublié, réglé par le comptage d'un jour suivant : son écart éventuel est sur ce jour-là
+        if (session.counted_with_date) {
+            const day = new Date(session.counted_with_date + "T12:00:00").toLocaleDateString("fr-FR", {
+                day: "numeric",
+                month: "short",
+            });
+            return { tone: "neutral", label: `Comptée avec le ${day}` };
+        }
 
         const gap = session.difference ?? 0;
         if (gap === 0) return { tone: "success", label: "Comptée" };

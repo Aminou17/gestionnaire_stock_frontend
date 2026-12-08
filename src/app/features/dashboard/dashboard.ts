@@ -18,7 +18,8 @@ import { SecretValues } from "../../shared/secret/secret-values";
 import type { IconName } from "../../shared/icon/icons";
 import { FcfaPipe } from "../../shared/pipes/fcfa.pipe";
 import { DashboardService } from "./dashboard.service";
-import { CountCashDialog } from "../cash/count-cash-dialog/count-cash-dialog";
+import { CountCashDialog, CountTarget } from "../cash/count-cash-dialog/count-cash-dialog";
+import { UncountedSession } from "../../core/cash/cash.model";
 import { UncountedCashNotice } from "../cash/uncounted-cash-notice/uncounted-cash-notice";
 import { TeamCashNotice } from "../cash/team-cash-notice/team-cash-notice";
 import { RecentActivity } from "./recent-activity/recent-activity";
@@ -189,6 +190,16 @@ export class Dashboard {
     });
     // Caisse d'un jour passé jamais comptée : un rappel, rien n'est bloqué
     uncounted = computed(() => this.summaryData()?.uncountedSession ?? null);
+
+    // Compter règle tous les jours oubliés : la caisse du jour si elle est ouverte, sinon la dernière oubliée
+    countTarget(old: UncountedSession): CountTarget {
+        return {
+            expected: old.balance,
+            sessionId: old.sessionDate ? old.id : undefined,
+            sessionDate: old.sessionDate ?? undefined,
+            rules: this.summaryData()?.cashRules,
+        };
+    }
     expectedOpening = computed(() => this.summaryData()?.expectedOpening ?? null);
     // Admin : caisses des autres à regarder (non comptées, écart sans raison)
     teamToCheck = computed(() => {

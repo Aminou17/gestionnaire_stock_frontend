@@ -62,13 +62,7 @@
         @if (uncounted(); as old) {
             <app-uncounted-cash-notice
                 [session]="old"
-                (count)="
-                    countDialog.open({
-                        expected: old.balance,
-                        sessionId: old.id,
-                        sessionDate: old.sessionDate,
-                    })
-                "
+                (count)="countDialog.open(countTarget(old))"
             />
         }
 
@@ -197,13 +191,7 @@
                 <app-uncounted-cash-notice
                     class="m-previous"
                     [session]="old"
-                    (count)="
-                        countDialog.open({
-                            expected: old.balance,
-                            sessionId: old.id,
-                            sessionDate: old.sessionDate,
-                        })
-                    "
+                    (count)="countDialog.open(countTarget(old))"
                 />
             }
 

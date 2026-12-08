@@ -40,12 +40,18 @@ export interface CashSummary {
     // Renseignés une fois la caisse comptée
     actualAmount: number | null;
     difference: number | null;
+    // Comptée puis rouverte par une vente : le dernier comptage reste visible
+    lastCountedAt?: string | null;
+    lastCountedDifference?: number | null;
+    // Ventes et argent bougé depuis ce comptage
+    movesSinceCount?: number;
 }
 
-// Caisse d'un jour passé jamais comptée : elle ne bloque rien, on la rappelle
+// Jours passés jamais comptés : un seul rappel, compter la caisse indiquée règle tous les jours oubliés.
+// La caisse à compter est celle du jour si elle est ouverte (sessionDate vide), sinon la dernière oubliée.
 export interface UncountedSession {
     id: number;
-    sessionDate: string;
+    sessionDate: string | null;
     openedAt: string;
     openedBy: number;
     openedByName: string | null;
@@ -53,6 +59,9 @@ export interface UncountedSession {
     balance: number | null;
     // Nombre de caisses non comptées
     count: number;
+    // Premier jour oublié (YYYY-MM-DD) et nombre de jours depuis
+    since: string;
+    days: number;
 }
 
 export interface CashSession {
@@ -80,6 +89,12 @@ export interface CashSession {
     reasonRequired?: boolean;
     // Réponse du comptage : argent remis au propriétaire, le reste est gardé pour demain
     handedOver?: number;
+    // Réponse du comptage : nombre de jours oubliés réglés par ce comptage
+    settled?: number;
+    // Réponse du comptage : petit écart, pas de raison demandée
+    gapTolerated?: boolean;
+    // Jour oublié réglé par le comptage d'un jour suivant (YYYY-MM-DD)
+    counted_with_date?: string | null;
 }
 
 export interface CashSessionDetail extends CashSession {
@@ -99,6 +114,15 @@ export interface CashToday {
     uncountedSession: UncountedSession | null;
     expectedOpening: number | null;
     blindClose: boolean;
+    cashRules?: CashRules;
+}
+
+// Règles du comptage (réglages de la caisse)
+export interface CashRules {
+    // Fond gardé dans le tiroir le soir, le reste est remis au propriétaire ; null : tout reste
+    drawerFloat: number | null;
+    // Écart jusqu'auquel aucune raison n'est demandée
+    gapTolerance: number;
 }
 
 export interface CashMovementRow extends CashMovement {

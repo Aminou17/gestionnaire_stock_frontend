@@ -1,6 +1,6 @@
 import { Unit } from "../../shared/quantity/quantity";
 
-import { CashSummary, UncountedSession } from "../../core/cash/cash.model";
+import { CashRules, CashSummary, UncountedSession } from "../../core/cash/cash.model";
 
 export interface DashboardSummary {
     cash: CashSummary | null;
@@ -8,6 +8,8 @@ export interface DashboardSummary {
     // Fond de la caisse du jour tant qu'elle n'existe pas ; null pour le gérant à l'aveugle
     expectedOpening: number | null;
     blindClose: boolean;
+    // Fond gardé pour demain et petit écart accepté (réglages de la caisse)
+    cashRules?: CashRules;
     // null pour le manager
     stockValue: number | null;
     activeProducts: number | null;
