@@ -4,11 +4,13 @@
     padding: 16px 20px;
 }
 
-/* Le titre, puis le total en petit dessous : rien ne se serre sur téléphone */
+/* Le titre à gauche, le total de la liste à droite */
 .team-head {
-    display: grid;
-    gap: 2px;
-    margin-bottom: 8px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 4px;
 }
 
 .team-head h2 {
@@ -18,13 +20,10 @@
     letter-spacing: -0.01em;
 }
 
-.team-head small {
-    font-size: var(--fs-small);
-}
-
-.team-head strong {
-    color: var(--text);
+.team-total {
+    font-size: var(--fs-body);
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }
 
 .rows {
@@ -47,37 +46,42 @@
     border-bottom: 0;
 }
 
-.row-icon {
+/* Les initiales dans un rond teinté de la couleur de l'état */
+.avatar {
     display: grid;
     place-items: center;
     flex: none;
-    width: 32px;
-    height: 32px;
+    width: 36px;
+    height: 36px;
     border-radius: 50%;
+    font-size: var(--fs-caption);
+    font-weight: var(--fw-semibold);
+    letter-spacing: 0.02em;
 }
 
-.row-icon.success {
+.avatar.success {
     background: var(--success-soft);
     color: var(--success);
 }
 
-.row-icon.warning {
+.avatar.warning {
     background: var(--warning-soft);
     color: var(--warning);
 }
 
-.row-icon.danger {
+.avatar.danger {
     background: var(--danger-soft);
     color: var(--danger);
 }
 
-.row-icon.neutral {
+.avatar.neutral {
     background: var(--neutral-soft);
     color: var(--text-muted);
 }
 
 .row-main {
     display: grid;
+    gap: 1px;
     flex: 1;
     min-width: 0;
 }
@@ -128,14 +132,32 @@ a.row-name:focus-visible {
     color: var(--warning);
 }
 
-.row-end {
-    display: grid;
-    flex: none;
-    justify-items: end;
-    gap: 4px;
+/* L'état sous le nom, dans sa couleur ; « pas encore comptée » reste gris */
+.row-status {
+    font-size: var(--fs-small);
+    font-weight: var(--fw-medium);
+}
+
+.row-status.neutral {
+    color: var(--text-muted);
+}
+
+.row-status.success {
+    color: var(--success);
+}
+
+.row-status.warning {
+    color: var(--warning);
+}
+
+.row-status.danger {
+    color: var(--danger);
 }
 
 .row-amount {
+    flex: none;
+    align-self: flex-start;
+    padding-top: 2px;
     font-size: var(--fs-body);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -155,7 +177,7 @@ a.row-name:focus-visible {
 }
 
 @media (max-width: 359px) {
-    .row-icon {
+    .avatar {
         display: none;
     }
 }

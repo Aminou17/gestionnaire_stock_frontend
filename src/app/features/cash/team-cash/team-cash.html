@@ -1,7 +1,7 @@
 @if (day.error() && online()) {
     <section class="card team" aria-labelledby="team-cash-title">
         <div class="team-head">
-            <h2 id="team-cash-title">Les caisses du jour</h2>
+            <h2 id="team-cash-title">Les caisses de l'équipe</h2>
         </div>
         <div class="inline-error">
             Impossible de charger les caisses de chacun.
@@ -10,15 +10,11 @@
     </section>
 } @else if (visible()) {
     <section class="card team" aria-labelledby="team-cash-title">
+        <!-- Le titre et, s'il y a plusieurs lignes, leur total à droite -->
         <div class="team-head">
-            <h2 id="team-cash-title">Les caisses du jour</h2>
-            <!-- Total des caisses qui ont servi aujourd'hui ; rien à dire s'il est nul -->
-            @if (total() > 0) {
-                <small class="muted">
-                    <strong appMoney>{{ total() | fcfa }}</strong> dans les tiroirs{{
-                        hasMine() ? ", le vôtre compris" : ""
-                    }}
-                </small>
+            <h2 id="team-cash-title">Les caisses de l'équipe</h2>
+            @if (showTotal()) {
+                <strong class="team-total" appMoney>{{ total() | fcfa }}</strong>
             }
         </div>
 
@@ -26,9 +22,7 @@
         <ul class="rows">
             @for (row of rows(); track row.key) {
                 <li class="row" [class.linked]="row.link !== null">
-                    <span class="row-icon" [class]="row.tone">
-                        <app-icon name="wallet" [size]="16" />
-                    </span>
+                    <span class="avatar {{ row.tone }}" aria-hidden="true">{{ row.initials }}</span>
                     <div class="row-main">
                         @if (row.link !== null) {
                             <a
@@ -40,14 +34,12 @@
                         } @else {
                             <span class="row-name">{{ row.name }}</span>
                         }
+                        <small class="row-status {{ row.tone }}">{{ row.status }}</small>
                         @if (row.detail) {
                             <small class="row-detail" [class.warn]="row.warn">{{ row.detail }}</small>
                         }
                     </div>
-                    <div class="row-end">
-                        <strong class="row-amount" appMoney>{{ row.amount | fcfa }}</strong>
-                        <span class="badge badge-{{ row.tone }}">{{ row.badge }}</span>
-                    </div>
+                    <strong class="row-amount" appMoney>{{ row.amount | fcfa }}</strong>
                 </li>
             }
         </ul>

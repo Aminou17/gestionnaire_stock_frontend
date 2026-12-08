@@ -73,7 +73,7 @@ describe("TeamCash", () => {
         expect(el.querySelector("section")).toBeNull();
     });
 
-    it("should show each register with its gap, its reason and the total in the drawers", async () => {
+    it("should show each register of the team with its gap, its reason and their total", async () => {
         await render([
             row({ expected: 5000 }),
             row({
@@ -90,14 +90,14 @@ describe("TeamCash", () => {
             row({ id: 3, openedBy: 5, openedByName: "Issa", status: "CLOSED", expected: 3000, actualAmount: 2000, difference: -1000 }),
         ]);
 
-        // Ma caisse est déjà dans la grande carte : le total la compte, la liste ne la répète pas
+        // Ma caisse est déjà dans la grande carte : ni la liste ni son total ne la comptent
         expect(text()).not.toContain("Ma caisse");
-        expect(text()).toContain("le vôtre compris");
-        expect(text()).toContain("Raison : monnaie");
+        expect(text()).toContain("« monnaie »");
         expect(text()).toContain("Raison pas encore donnée");
-        expect(text()).toMatch(/31\D000 F dans les tiroirs/);
+        expect(el.querySelector(".team-total")?.textContent).toMatch(/26\D000 F/);
         expect(text()).toMatch(/Manque 1\D000/);
-        expect(el.querySelectorAll(".badge-warning").length).toBe(2);
+        expect(el.querySelectorAll(".row-status.warning").length).toBe(2);
+        expect([...el.querySelectorAll(".avatar")].map((node) => node.textContent!.trim())).toEqual(["IS", "AW"]);
         // Vendu, pris et attendu restent dans la fiche
         expect(text()).not.toContain("Vendu");
     });
@@ -114,10 +114,12 @@ describe("TeamCash", () => {
         );
 
         expect(names()).toEqual(["Fati Ouédraogo", "Moussa", "Issa", "Awa"]);
-        const badges = [...el.querySelectorAll(".badge")].map((node) => node.className.replace("badge ", ""));
-        expect(badges).toEqual(["badge-danger", "badge-warning", "badge-warning", "badge-neutral"]);
+        const tones = [...el.querySelectorAll(".row-status")].map((node) =>
+            ["danger", "warning", "neutral", "success"].find((tone) => node.classList.contains(tone)),
+        );
+        expect(tones).toEqual(["danger", "warning", "warning", "neutral"]);
         // Le retard se lit par personne, pas par jour
-        expect(text()).toContain("Fati n'a pas compté depuis 3 jours");
+        expect(text()).toContain("Pas comptée depuis 3 jours");
         expect(text()).toContain("Pas encore comptée");
         expect(text()).toMatch(/En trop 500/);
     });
@@ -129,8 +131,9 @@ describe("TeamCash", () => {
         );
 
         expect(names()).toEqual(["Awa Traoré"]);
-        expect(el.querySelector(".badge")?.textContent?.trim()).toBe("En retard");
-        expect(text()).toContain("Awa n'a pas compté depuis 2 jours");
+        expect(el.querySelector(".row-status")?.textContent?.trim()).toBe("Pas comptée depuis 2 jours");
+        // Une seule ligne : pas de total qui la répète
+        expect(el.querySelector(".team-total")).toBeNull();
         // La ligne ouvre la caisse du jour : la compter règle aussi les jours oubliés
         expect(el.querySelector("a.row-name")?.getAttribute("href")).toBe("/cash/sessions/2");
     });

@@ -15,7 +15,6 @@ import { RouterLink } from "@angular/router";
 import { AuthService } from "../../../core/auth/auth.service";
 import { DayCashSession, LateCashSession } from "../../../core/cash/cash.model";
 import { CashSessionService } from "../../../core/cash/cash-session.service";
-import { Icon } from "../../../shared/icon/icon";
 import { MoneyToggle } from "../../../shared/money/money-toggle";
 import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
 
@@ -23,27 +22,32 @@ import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
 export interface TeamRow {
     key: string;
     name: string;
+    initials: string;
     // Fiche de la caisse ; null pour sa propre caisse encore ouverte (elle se suit sur cette page)
     link: number | null;
     amount: number;
     tone: "danger" | "warning" | "neutral" | "success";
-    badge: string;
-    // Deuxième ligne, seulement s'il y a quelque chose à lire : raison de l'écart ou retard
+    // Sous le nom, dans la couleur de l'état : « Juste », « Manque 2 000 F », « Pas comptée depuis hier »
+    status: string;
+    // Troisième ligne, seulement pour un écart : sa raison, ou qu'elle manque
     detail: string;
     warn: boolean;
     // Plus petit = plus haut dans la liste
     rank: number;
 }
 
-function firstName(name: string) {
-    return name.trim().split(/\s+/)[0];
+// Deux lettres dans le rond de la ligne : « Hortense Moukokoo » donne « HM »
+function initials(name: string) {
+    const words = name.trim().split(/\s+/).filter(Boolean);
+    const letters = words.length > 1 ? words[0][0] + words[words.length - 1][0] : (words[0] ?? "?").slice(0, 2);
+    return letters.toUpperCase();
 }
 
 // Pour l'admin : la caisse de chaque personne aujourd'hui, celles à regarder en premier.
 // Une boutique où le propriétaire est seul ne voit pas ce panneau.
 @Component({
     selector: "app-team-cash",
-    imports: [RouterLink, Icon, MoneyToggle, FcfaPipe],
+    imports: [RouterLink, MoneyToggle, FcfaPipe],
     templateUrl: "./team-cash.html",
     styleUrls: ["../../../shared/dialog/dialog.css", "./team-cash.css"],
 })
@@ -78,9 +82,9 @@ export class TeamCash {
 
     // Une autre personne a une caisse aujourd'hui, ou une caisse passée à compter
     visible = computed(() => this.late().length > 0 || this.others().length > 0);
-    total = computed(() =>
-        this.sessions().reduce((sum, session) => sum + this.inDrawer(session), 0),
-    );
+    // Total de la liste, à côté du titre ; une seule ligne n'en a pas besoin
+    total = computed(() => this.rows().reduce((sum, row) => sum + row.amount, 0));
+    showTotal = computed(() => this.rows().length > 1 && this.total() > 0);
 
     // Ce que le propriétaire peut ramasser d'un coup : l'argent des caisses déjà comptées moins le fond
     // pour demain ; une caisse qui a déjà gardé son fond au comptage n'est pas ramassée
@@ -98,11 +102,6 @@ export class TeamCash {
 
     // Sa propre caisse est déjà dans la grande carte du haut : la liste ne montre que les autres
     private others = computed(() => this.sessions().filter((session) => session.openedBy !== this.me()));
-    // Une caisse à soi a de l'argent : le total des tiroirs la compte, on le dit
-    hasMine = computed(() =>
-        this.sessions().some((session) => session.openedBy === this.me() && this.inDrawer(session) > 0),
-    );
-
     // À regarder d'abord : pas comptée depuis des jours, écart sans raison, écart expliqué, pas encore comptée, juste.
     // Une seule ligne par personne : un retard sur quelqu'un qui a aussi une caisse aujourd'hui
     // s'écrit sur la ligne du jour (la compter règle aussi les jours oubliés)
@@ -150,6 +149,7 @@ export class TeamCash {
         const base = {
             key: `day-${session.id}`,
             name,
+            initials: initials(name),
             link: session.id,
             amount: this.inDrawer(session),
             detail: "",
@@ -160,21 +160,19 @@ export class TeamCash {
             return {
                 ...base,
                 tone: "danger",
-                badge: "En retard",
-                detail: this.lateText(name, late),
-                warn: true,
+                status: this.lateText(late),
                 rank: 0,
             };
         }
 
         if (session.status === "OPEN") {
-            return { ...base, tone: "neutral", badge: "Pas encore comptée", rank: 3 };
+            return { ...base, tone: "neutral", status: "Pas encore comptée", rank: 3 };
         }
 
         const gap = session.difference ?? 0;
 
         if (gap === 0) {
-            return { ...base, tone: "success", badge: "Juste", rank: 4 };
+            return { ...base, tone: "success", status: "Juste", rank: 4 };
         }
 
         const reason = session.closingNote?.trim();
@@ -182,11 +180,11 @@ export class TeamCash {
         return {
             ...base,
             tone: "warning",
-            badge:
+            status:
                 gap < 0
                     ? `Manque ${this.fcfa.transform(-gap)}`
                     : `En trop ${this.fcfa.transform(gap)}`,
-            detail: reason ? `Raison : ${reason}` : "Raison pas encore donnée",
+            detail: reason ? `« ${reason} »` : "Raison pas encore donnée",
             warn: !reason,
             rank: reason ? 2 : 1,
         };
@@ -199,21 +197,20 @@ export class TeamCash {
         return {
             key: `late-${late.id}`,
             name,
+            initials: initials(name),
             link: late.id,
             amount: Math.max(0, late.expected ?? 0),
             tone: "danger",
-            badge: "Pas comptée",
-            detail: this.lateText(name, late),
-            warn: true,
+            status: this.lateText(late),
+            detail: "",
+            warn: false,
             rank: 0,
         };
     }
 
-    private lateText(name: string, late: LateCashSession) {
+    private lateText(late: LateCashSession) {
         const days = late.days ?? late.count;
-        return days <= 1
-            ? `${firstName(name)} n'a pas compté depuis hier`
-            : `${firstName(name)} n'a pas compté depuis ${days} jours`;
+        return days <= 1 ? "Pas comptée depuis hier" : `Pas comptée depuis ${days} jours`;
     }
 
     reload() {

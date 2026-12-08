@@ -106,11 +106,11 @@ describe("AdminSpace", () => {
         );
         const words = text().replace(/\s/g, "");
 
-        expect(words).toContain("Argentajouté");
-        expect(words).toContain("Depuisledébut:90000F75000F");
-        expect(words).toContain("Argentretiré");
-        expect(words).toContain("Depuisledébut:30000F30000F");
-        expect(text()).toContain("Cet argent ne modifie pas le bénéfice.");
+        expect(words).toContain("Misdanslaboutique75000F");
+        expect(words).toContain("Retirépourvous30000F");
+        expect(words).toContain("Depuisledébut:90000Fmis,30000Fretirés");
+        expect(text()).toContain("(hors bénéfice)");
+        expect(text()).not.toContain("Argent dans les caisses");
     });
 
     it("should not repeat the totals since opening when Tous is chosen", async () => {
