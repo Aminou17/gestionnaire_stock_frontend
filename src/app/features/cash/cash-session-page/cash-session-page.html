@@ -4,9 +4,9 @@
 
 @if (session.isLoading() && !data()) {
     <div class="layout" aria-busy="true">
-        <section class="card summary">
-            <div class="skeleton sk-badge"></div>
-            <div class="skeleton sk-total"></div>
+        <section class="card status">
+            <div class="skeleton sk-title"></div>
+            <div class="skeleton sk-balance"></div>
         </section>
         <section class="card panel">
             @for (i of [1, 2, 3]; track i) {
@@ -30,73 +30,145 @@
         }
     </section>
 } @else if (data(); as cash) {
+    <!-- La même carte que la page Caisse : le propriétaire voit ce que voit la personne -->
     <div class="layout">
         <div class="main">
-            <section class="card summary">
-                <div class="summary-text">
-                    <span
-                        class="badge"
-                        [class]="
-                            cash.status === 'UNCOUNTED'
-                                ? 'badge-warning'
-                                : 'badge-neutral'
-                        "
-                    >
-                        {{
-                            cash.status === "OPEN"
-                                ? "Pas encore comptée"
-                                : cash.status === "UNCOUNTED"
-                                  ? "Pas comptée"
-                                  : "Comptée"
-                        }}
-                    </span>
-                    @if (cash.counted_with_date) {
-                        <small class="no-gap">
-                            Comptée avec la caisse du
-                            {{ cash.counted_with_date + "T12:00:00" | date: "EEEE d MMMM" }} : l'écart
-                            éventuel est sur ce jour-là.
-                        </small>
-                    } @else if (cash.status === "CLOSED" && cash.difference === 0) {
-                        <!-- Pas d'écart : une petite phrase suffit, le gros chiffre est pour un vrai écart -->
-                        <small class="no-gap">Tout était juste</small>
-                    } @else if (cash.status === "CLOSED") {
-                        <small class="muted">
-                            {{ cash.difference! < 0 ? "Il manquait" : "Il y avait en trop" }}
-                        </small>
-                        <strong
-                            class="gap"
-                            [class.in]="cash.difference! > 0"
-                            [class.out]="cash.difference! < 0"
-                        >
-                            {{ (cash.difference! < 0 ? -cash.difference! : cash.difference) | fcfa }}
+            <section class="card status">
+                <div class="status-head">
+                    <span class="tone-icon"><app-icon name="banknote" [size]="18" /></span>
+                    <div class="status-title">
+                        <strong>
+                            {{ cash.opened_by_name ? "Caisse " + ofName(cash.opened_by_name) : "Caisse" }}
                         </strong>
-                        @if (cash.closing_note) {
-                            <p class="note">Raison : {{ cash.closing_note }}</p>
+                        @if (cash.status === "OPEN") {
+                            <small class="muted">Depuis {{ cash.opened_at | date: "HH:mm" }}</small>
+                        } @else if (cash.status === "UNCOUNTED") {
+                            <small class="late-line">Pas comptée</small>
                         } @else {
-                            <p class="note missing">Raison pas encore donnée</p>
-                        }
-                    } @else if (cash.status === "UNCOUNTED") {
-                        <small class="muted">Cette journée n'a pas été comptée.</small>
-                    } @else {
-                        <small class="muted">L'écart sera connu au comptage.</small>
-                    }
-                    <!-- À qui est la caisse, qui l'a comptée et quand -->
-                    <div class="steps muted">
-                        @if (cash.opened_by_name) {
-                            <span>Caisse {{ ofName(cash.opened_by_name) }}</span>
-                        }
-                        @if (cash.closed_at) {
-                            <span
-                                >Comptée {{ countedWhen() }}
+                            <small class="muted">
+                                Comptée {{ countedWhen() }}
                                 @if (cash.closed_by_name) {
                                     par {{ firstName(cash.closed_by_name) }}
                                 }
-                            </span>
+                            </small>
                         }
                     </div>
                 </div>
 
-                <div class="summary-actions">
+                @if (cash.counted_with_date) {
+                    <div class="balance">
+                        <strong class="sentence">
+                            Comptée avec la caisse du
+                            {{ cash.counted_with_date + "T12:00:00" | date: "EEEE d MMMM" }}
+                        </strong>
+                        <p class="note">L'écart éventuel est sur ce jour-là.</p>
+                    </div>
+                } @else if (cash.status === "CLOSED") {
+                    <div class="balance">
+                        <small>Compté</small>
+                        <strong appMoney>{{ cash.actual_amount | fcfa }}</strong>
+                        <p
+                            class="verdict"
+                            [class.ok]="cash.difference === 0"
+                            [class.short]="cash.difference! < 0"
+                            [class.extra]="cash.difference! > 0"
+                        >
+                            @if (cash.difference === 0) {
+                                Tout était juste
+                            } @else if (cash.difference! < 0) {
+                                Il manquait {{ -cash.difference! | fcfa }}
+                            } @else {
+                                Il y avait {{ cash.difference | fcfa }} en trop
+                            }
+                        </p>
+                        @if (cash.difference) {
+                            @if (cash.closing_note) {
+                                <p class="note closing-note">Raison : {{ cash.closing_note }}</p>
+                            } @else {
+                                <p class="note missing">Raison pas encore donnée</p>
+                            }
+                        }
+                    </div>
+                } @else if (cash.blind) {
+                    <div class="balance">
+                        <strong class="sentence">Comptage à l'aveugle</strong>
+                        <p class="note">Les montants seront visibles après le comptage.</p>
+                    </div>
+                } @else {
+                    <div class="balance">
+                        <small>Il devrait y avoir dans le tiroir</small>
+                        <strong appMoney>{{ drawer() | fcfa }}</strong>
+                    </div>
+                }
+
+                @if (!cash.blind) {
+                    <button
+                        type="button"
+                        class="calc-toggle"
+                        [attr.aria-expanded]="showCalc()"
+                        (click)="showCalc.set(!showCalc())"
+                    >
+                        {{ showCalc() ? "Cacher le calcul" : "Voir le calcul" }}
+                        <app-icon name="chevron-down" [size]="14" [class.up]="showCalc()" />
+                    </button>
+                }
+
+                @if (!cash.blind && showCalc()) {
+                    <ul class="lines">
+                        @if (cash.opening_amount) {
+                            <li>
+                                <span class="label">Au début de la journée</span>
+                                <span class="amount"
+                                    ><span appMoney>{{ cash.opening_amount | fcfa }}</span></span
+                                >
+                            </li>
+                        }
+                        <li>
+                            <span class="label">Ventes</span>
+                            <span class="amount"
+                                ><span appMoney class="in">{{ summary().sales | fcfa }}</span></span
+                            >
+                        </li>
+                        @for (line of outLines(); track line.kind) {
+                            <li>
+                                <span class="label">
+                                    <button
+                                        type="button"
+                                        class="line-link"
+                                        [class.active]="picked() === line.kind"
+                                        (click)="pick(line.kind)"
+                                    >
+                                        {{ line.label }}
+                                        <app-icon name="chevron-down" [size]="14" />
+                                    </button>
+                                </span>
+                                <span class="amount"
+                                    ><span appMoney [class.in]="line.in" [class.out]="!line.in"
+                                        >{{ line.in ? "+" : "−" }}{{ line.amount | fcfa }}</span
+                                    ></span
+                                >
+                            </li>
+                        }
+                        @if (cash.mobile_money_total) {
+                            <li>
+                                <span class="label">Mobile Money, hors tiroir</span>
+                                <span class="amount"
+                                    ><span appMoney>{{ cash.mobile_money_total | fcfa }}</span></span
+                                >
+                            </li>
+                        }
+                        @if (cash.status !== "OPEN") {
+                            <li>
+                                <span class="label">Il devait y avoir</span>
+                                <span class="amount"
+                                    ><span appMoney>{{ cash.theoretical_amount | fcfa }}</span></span
+                                >
+                            </li>
+                        }
+                    </ul>
+                }
+
+                <div class="actions">
                     <!-- Un écart sans raison : celui qui a la caisse ou le propriétaire la donne -->
                     @if (canGiveReason()) {
                         <button
@@ -107,7 +179,6 @@
                             Donner la raison
                         </button>
                     }
-                    <!-- Chacun peut compter sa propre caisse passée -->
                     @if (online() && cash.status === "UNCOUNTED") {
                         <button
                             type="button"
@@ -137,9 +208,9 @@
                         !cash.counted_with_date
                     ) {
                         <app-action-menu
-                            class="framed"
+                            class="on-dark"
                             [items]="countItems"
-                            label="Autres actions"
+                            label="Autres actions du comptage"
                             title="Comptage"
                             (picked)="
                                 countDialog.open({
@@ -152,90 +223,37 @@
                     }
                 </div>
             </section>
-
-            <section class="card panel movements">
-                <div class="card-header">
-                    <h2>Entrées et sorties ({{ cash.movements.length }})</h2>
-                </div>
-                <app-cash-movement-list
-                    backLabel="Journée de caisse"
-                    [movements]="latest()"
-                    emptyText="Rien n'est entré ni sorti de cette caisse."
-                />
-            </section>
         </div>
 
         <aside class="side">
-            <section class="card panel amounts">
+            <!-- Sur téléphone la liste est pliée sous la carte ; sur ordinateur elle reste ouverte -->
+            <section class="card panel movements" id="movements" [class.folded]="!showMoves()">
                 <div class="card-header">
-                    <h2>Montants</h2>
+                    <h2>
+                        <button
+                            type="button"
+                            class="moves-toggle"
+                            [attr.aria-expanded]="showMoves()"
+                            aria-controls="movements-body"
+                            (click)="showMoves.set(!showMoves())"
+                        >
+                            Entrées et sorties
+                            @if (cash.movements.length > 0) {
+                                <span class="count">{{ cash.movements.length }}</span>
+                            }
+                            <app-icon name="chevron-down" [size]="16" [class.up]="showMoves()" />
+                        </button>
+                        <span class="moves-title">Entrées et sorties</span>
+                    </h2>
                 </div>
-                @if (cash.blind) {
-                    <p class="muted blind-note">
-                        Comptage à l'aveugle : les montants seront visibles après le comptage.
-                    </p>
-                } @else {
-                    <dl class="lines">
-                        <div>
-                            <dt>Au début de la journée</dt>
-                            <dd appMoney>{{ cash.opening_amount | fcfa }}</dd>
-                        </div>
-                        <div>
-                            <dt>Ventes</dt>
-                            <dd appMoney class="in">{{ summary().sales | fcfa }}</dd>
-                        </div>
-                        @if (summary().deposits > 0) {
-                            <div>
-                                <dt>Argent mis</dt>
-                                <dd appMoney class="in">{{ summary().deposits | fcfa }}</dd>
-                            </div>
-                        }
-                        @if (summary().refunds > 0) {
-                            <div>
-                                <dt>Remboursements</dt>
-                                <dd appMoney class="out">−{{ summary().refunds | fcfa }}</dd>
-                            </div>
-                        }
-                        @if (summary().expenses > 0) {
-                            <div>
-                                <dt>Dépenses</dt>
-                                <dd appMoney class="out">−{{ summary().expenses | fcfa }}</dd>
-                            </div>
-                        }
-                        @if (summary().orderCosts > 0) {
-                            <div>
-                                <dt>Frais de commande</dt>
-                                <dd appMoney class="out">−{{ summary().orderCosts | fcfa }}</dd>
-                            </div>
-                        }
-                        @if (summary().withdrawals > 0) {
-                            <div>
-                                <dt>Argent pris</dt>
-                                <dd appMoney class="out">−{{ summary().withdrawals | fcfa }}</dd>
-                            </div>
-                        }
-                        @if (cash.status !== "OPEN") {
-                            <div class="total">
-                                <dt>Il devait y avoir</dt>
-                                <dd appMoney>{{ cash.theoretical_amount | fcfa }}</dd>
-                            </div>
-                        }
-                        @if (cash.status === "CLOSED") {
-                            <div class="total">
-                                <dt>Compté</dt>
-                                <dd appMoney>{{ cash.actual_amount | fcfa }}</dd>
-                            </div>
-                        }
-                    </dl>
-                    @if (cash.mobile_money_total) {
-                        <dl class="lines apart">
-                            <div>
-                                <dt>Mobile Money, hors tiroir</dt>
-                                <dd appMoney>{{ cash.mobile_money_total | fcfa }}</dd>
-                            </div>
-                        </dl>
-                    }
-                }
+                <div class="moves-body" id="movements-body">
+                    <app-cash-movement-list
+                        backLabel="Journée de caisse"
+                        [movements]="latest()"
+                        [highlight]="picked()"
+                        emptyText="Rien n'est entré ni sorti de cette caisse."
+                    />
+                </div>
             </section>
         </aside>
     </div>

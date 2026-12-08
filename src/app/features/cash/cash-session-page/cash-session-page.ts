@@ -7,7 +7,7 @@ import { map } from "rxjs";
 
 import { getBackLink } from "../../../core/back-link";
 import { CashSessionService } from "../../../core/cash/cash-session.service";
-import { summarizeMovements } from "../../../core/cash/cash-movements";
+import { MovementKind, summarizeMovements } from "../../../core/cash/cash-movements";
 import { NetworkService } from "../../../core/offline/network.service";
 import { PageHeader } from "../../../layout/page-header/page-header";
 import { Icon } from "../../../shared/icon/icon";
@@ -37,7 +37,8 @@ import { shopFormatDate } from "../../../shared/shop-time";
         OfflineEmpty,
     ],
     templateUrl: "./cash-session-page.html",
-    styleUrl: "./cash-session-page.css",
+    // Mêmes styles que la page Caisse : la fiche montre la même carte
+    styleUrls: ["../cash.css", "./cash-session-page.css"],
     host: { "[class.ticket-mode]": "ticketMode()" },
 })
 export class CashSessionPage {
@@ -73,6 +74,40 @@ export class CashSessionPage {
     summary = computed(() => summarizeMovements(this.data()?.movements ?? []));
     // Les plus récents en premier, comme sur la page Caisse
     latest = computed(() => [...(this.data()?.movements ?? [])].reverse());
+
+    // Un tiroir ne contient jamais moins que rien
+    drawer = computed(() => Math.max(0, this.data()?.theoretical_amount ?? 0));
+    // Comme sur la page Caisse : le calcul et la liste restent pliés
+    showCalc = signal(false);
+    showMoves = signal(false);
+
+    // Lignes du calcul après les ventes, avec les mêmes mots que la page Caisse
+    outLines = computed(() => {
+        const s = this.summary();
+        const lines: { kind: MovementKind; label: string; amount: number; in: boolean }[] = [
+            { kind: "deposit", label: "Argent mis", amount: s.deposits, in: true },
+            { kind: "expense", label: "Dépenses", amount: s.expenses, in: false },
+            { kind: "order", label: "Frais de commande", amount: s.orderCosts, in: false },
+            {
+                kind: "withdrawal",
+                label: "Argent pris ou rendu",
+                amount: s.refunds + s.withdrawals,
+                in: false,
+            },
+        ];
+        return lines.filter((line) => line.amount > 0);
+    });
+
+    // Ligne du calcul touchée : la liste s'ouvre et colore les mouvements de ce groupe
+    picked = signal<MovementKind | null>(null);
+
+    pick(kind: MovementKind) {
+        this.picked.set(this.picked() === kind ? null : kind);
+        this.showMoves.set(true);
+        document
+            .getElementById("movements")
+            ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
 
     // « à 21:30 » le jour même, « le 7 décembre à 09:15 » si le comptage s'est fait plus tard
     countedWhen = computed(() => {

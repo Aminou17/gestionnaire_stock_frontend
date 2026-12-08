@@ -88,9 +88,13 @@ describe("CashSessionPage", () => {
         expect(text()).toMatch(/10(novembre|November)2026/);
         expect(text()).toContain("Comptée");
         expect(text()).toContain("Ilmanquait500F");
-        expect(text()).toContain("Ildevaityavoir12000F");
         expect(text()).toContain("Compté11500F");
         expect(text()).toContain("Comptéeà19:00parAdam");
+        // Le calcul est plié, comme sur la page Caisse de l'employé
+        expect(text()).not.toContain("Ildevaityavoir");
+        (el.querySelector(".calc-toggle") as HTMLButtonElement).click();
+        fixture.detectChanges();
+        expect(text()).toContain("Ildevaityavoir12000F");
         expect(text()).toContain("CaissedeYabre");
         // La caisse s'ouvre toute seule : pas d'heure d'ouverture
         expect(text()).not.toContain("Ouverte");
@@ -132,7 +136,8 @@ describe("CashSessionPage", () => {
             }),
         );
 
-        expect(text()).toContain("Pasencorecomptée");
+        expect(text()).toContain("Depuis");
+        expect(text()).toContain("Ildevraityavoirdansletiroir");
         expect(text()).not.toContain("Ildevaityavoir");
         expect(text()).not.toContain("ComptageHeure");
     });
@@ -151,7 +156,7 @@ describe("CashSessionPage", () => {
         );
 
         expect(text()).toContain("Pascomptée");
-        expect(text()).toContain("Ildevaityavoir12000F");
+        expect(text()).toContain("Ildevraityavoirdansletiroir12000F");
         expect(text()).not.toContain("Compté1");
         expect(text()).toContain("Compterlacaisse");
         expect(el.querySelector(".ticket")).toBeNull();
