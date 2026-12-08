@@ -60,7 +60,7 @@ const PAGES = [
     { path: "/cash", data: "/dashboard/summary", label: "Caisse" },
     { path: "/alerts", data: "/low-stock-alerts", label: "Alertes" },
     { path: "/expenses", data: "/cash_movements/expenses/summary", label: "Dépenses" },
-    { path: "/admin", data: "/reports/balance", label: "Gains" },
+    { path: "/admin", data: "/reports/balance", label: "Bilan" },
     { path: "/suppliers", data: "/suppliers", label: "Fournisseurs" },
     { path: "/stock-entries", data: "/stock_entries", label: "Entrées de stock" },
     { path: "/inventories", data: "/inventories", label: "Inventaires" },

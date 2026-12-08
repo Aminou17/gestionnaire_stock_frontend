@@ -217,7 +217,7 @@ describe("AdminSpace", () => {
     it("should offer a retry on error", async () => {
         await render(throwError(() => new Error("boom")));
 
-        expect(text()).toContain("Impossible de charger les gains");
+        expect(text()).toContain("Impossible de charger le bilan");
         expect(text()).toContain("Réessayer");
     });
 });

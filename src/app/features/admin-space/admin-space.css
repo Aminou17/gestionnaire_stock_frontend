@@ -88,13 +88,18 @@ app-page-header {
     transition: background 0.15s;
 }
 
+.period:not([aria-pressed="true"]) {
+    color: var(--text-muted);
+}
+
 .period:hover:not([aria-pressed="true"]) {
     background: var(--bg);
+    color: var(--text);
 }
 
 .period[aria-pressed="true"] {
-    background: var(--primary-soft);
-    color: var(--primary-text);
+    background: var(--primary);
+    color: var(--on-primary);
 }
 
 .period:focus-visible {

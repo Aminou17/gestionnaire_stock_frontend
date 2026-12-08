@@ -22,7 +22,7 @@ export const MODULE_INFO: Record<ModuleKey, { label: string; description: string
         label: "Dépenses",
         description: "Noter les dépenses payées avec l'argent de la caisse.",
     },
-    report: { label: "Gains", description: "Bénéfice net, ventes et dépenses sur une période." },
+    report: { label: "Bilan", description: "Bénéfice net, ventes et dépenses sur une période." },
     inventories: {
         label: "Inventaires",
         description: "Compter le stock réel et corriger les écarts.",
