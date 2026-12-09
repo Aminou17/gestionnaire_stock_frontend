@@ -60,23 +60,24 @@ const render = async (shops: object[], health: object[] = []) => {
     await fixture.whenStable();
     fixture.detectChanges();
 
-    const text = ((fixture.nativeElement as HTMLElement).textContent ?? "").replace(/\s+/g, " ");
-    return { page: fixture.componentInstance, text };
+    const el = fixture.nativeElement as HTMLElement;
+    const text = (el.textContent ?? "").replace(/\s+/g, " ");
+    return { page: fixture.componentInstance, text, el };
 };
 
 describe("OwnerDashboard", () => {
-    it("should greet by first name and show the money collected, not the shops' margin", async () => {
+    it("should show the money collected compared with last month, not the shops' margin", async () => {
         const { text } = await render([shop(1, "Alpha", "ACTIVE")]);
 
-        expect(text).toContain("Bonjour, Awa");
+        expect(text).toContain("Accueil");
         expect(text).toContain("Encaissé ce mois");
         expect(text).toContain("30 000 F");
-        expect(text).toContain("Mois dernier : 12 000 F");
+        expect(text).toContain("+18 000 F par rapport au mois dernier");
         expect(text).not.toContain("Marge");
     });
 
     it("should say there is nothing to do when every shop is fine", async () => {
-        const { page, text } = await render([
+        const { page, text, el } = await render([
             {
                 ...shop(1, "Alpha", "ACTIVE"),
                 trial_ends_at: inDays(20),
@@ -85,11 +86,12 @@ describe("OwnerDashboard", () => {
         ]);
 
         expect(page.todo().length).toBe(0);
-        expect(text).toContain("Rien à faire pour le moment");
+        expect(el.querySelectorAll(".notice").length).toBe(0);
+        expect(text).toContain("Aucune échéance dans les 7 jours");
     });
 
     it("should group the shops to follow up and the trials ending soon, most urgent first", async () => {
-        const { page, text } = await render([
+        const { page, el } = await render([
             { ...shop(1, "Alpha", "ACTIVE"), trial_ends_at: inDays(3), access_ends_at: inDays(3) },
             { ...shop(2, "Beta", "ACTIVE"), trial_ends_at: inDays(2), access_ends_at: inDays(2) },
             {
@@ -103,8 +105,10 @@ describe("OwnerDashboard", () => {
             "1 boutique à relancer",
             "2 essais se terminent dans les 7 jours",
         ]);
-        // Une ligne par sujet, jamais une ligne par boutique
-        expect(text).not.toContain("Gamma");
+        // Un bandeau par sujet, jamais un bandeau par boutique
+        expect(el.querySelectorAll(".notice").length).toBe(2);
+        // Les échéances proches : la plus proche d'abord
+        expect(page.endingSoon().map((row) => row.shop.name)).toEqual(["Beta", "Alpha"]);
     });
 
     it("should leave suspended and deleted shops out of the numbers and the list", async () => {
@@ -142,5 +146,15 @@ describe("OwnerDashboard", () => {
         expect(page.todo().map((item) => item.label)).toEqual([
             "2 boutiques presque plus utilisées",
         ]);
+    });
+
+    it("should list the latest shops first", async () => {
+        const { page } = await render([
+            shop(1, "Alpha", "ACTIVE"),
+            shop(3, "Gamma", "ACTIVE"),
+            shop(2, "Beta", "ACTIVE"),
+        ]);
+
+        expect(page.latest().map((row) => row.shop.name)).toEqual(["Gamma", "Beta", "Alpha"]);
     });
 });

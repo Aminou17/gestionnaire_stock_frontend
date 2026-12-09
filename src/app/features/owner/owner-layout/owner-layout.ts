@@ -9,6 +9,7 @@ import { HelpService } from "../../../core/help/help.service";
 import { SupportService } from "../../../core/support/support.service";
 import { ThemeService } from "../../../core/theme/theme.service";
 import { ReferralAdminService } from "../referral/referral-admin.service";
+import { Avatar } from "../../../shared/avatar/avatar";
 import { Icon } from "../../../shared/icon/icon";
 import { IconName } from "../../../shared/icon/icons";
 import { LogoutDialog } from "../../../shared/logout-dialog/logout-dialog";
@@ -27,11 +28,11 @@ interface OwnerLink {
 }
 
 // Le propriétaire n'a pas de boutique : ni menu de la caisse, ni alertes de stock.
-// Ordinateur : les huit entrées dans le menu latéral, Sécurité et Réglages en bas. Téléphone : quatre entrées en bas
+// Ordinateur : le même menu bleu nuit que les boutiques, Sécurité et Réglages en bas. Téléphone : quatre entrées en bas
 // et un bouton "Plus" qui ouvre le reste dans une feuille, comme Shopify.
 @Component({
     selector: "app-owner-layout",
-    imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon, LogoutDialog, Toast],
+    imports: [RouterOutlet, RouterLink, RouterLinkActive, Avatar, Icon, LogoutDialog, Toast],
     templateUrl: "./owner-layout.html",
     styleUrls: ["../owner-switch.css", "./owner-layout.css"],
 })

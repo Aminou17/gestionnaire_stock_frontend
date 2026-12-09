@@ -1,56 +1,154 @@
-<app-page-header [title]="greeting()" [home]="true" />
+<app-page-header title="Accueil" [subtitle]="today" [home]="true" />
 
-<!-- Chaque chiffre ouvre la page qui le détaille -->
-<section class="kpis" aria-label="Chiffres clés">
-    <a class="card kpi" routerLink="/owner/shops" [queryParams]="{ vue: 'paid' }">
-        <span class="kpi-label">Payantes</span>
-        <strong>{{ shops.hasValue() ? paid() : "–" }}</strong>
-    </a>
-    <a class="card kpi" routerLink="/owner/shops" [queryParams]="{ vue: 'trial' }">
-        <span class="kpi-label">En essai</span>
-        <strong>{{ shops.hasValue() ? trial() : "–" }}</strong>
-    </a>
-    <a class="card kpi" routerLink="/owner/shops" [queryParams]="{ vue: 'follow_up' }">
-        <span class="kpi-label">À relancer</span>
-        <strong [class.warn]="followUp() > 0">{{ shops.hasValue() ? followUp() : "–" }}</strong>
-    </a>
-    <a class="card kpi" routerLink="/owner/subscriptions">
-        <span class="kpi-label">Encaissé ce mois</span>
-        <strong>{{ revenue.hasValue() ? (revenue.value().this_month | fcfa) : "–" }}</strong>
-        @if (revenue.hasValue()) {
-            <small class="kpi-sub">Mois dernier : {{ revenue.value().last_month | fcfa }}</small>
-        }
-    </a>
+<!-- Ce qui demande une action, en bandeaux comme « Caisse pas comptée » chez les boutiques -->
+@for (item of todo(); track item.label) {
+    <section class="notice card tinted" [attr.data-tone]="item.tone">
+        <span class="tone-icon" [attr.data-tone]="item.tone"
+            ><app-icon [name]="item.icon" [size]="18"
+        /></span>
+        <div class="notice-text">
+            <strong>{{ item.label }}</strong>
+            <small class="muted">{{ item.detail }}</small>
+        </div>
+        <a class="btn btn-outline btn-sm" [routerLink]="item.link" [queryParams]="item.query"
+            >Voir</a
+        >
+    </section>
+}
+
+<section class="stats">
+    <app-stat-card
+        class="s-hero"
+        [hero]="true"
+        tone="primary"
+        label="Encaissé ce mois"
+        [money]="true"
+        icon="banknote"
+        link="/owner/subscriptions"
+        [loading]="revenue.isLoading()"
+        [error]="!!revenue.error()"
+        [value]="(revenue.hasValue() ? revenue.value().this_month : 0) | fcfa"
+        [hint]="revenueHint().text"
+        [hintTone]="revenueHint().tone"
+    />
+
+    <app-stat-card
+        tone="success"
+        label="Payantes"
+        icon="store"
+        link="/owner/shops"
+        [linkParams]="{ vue: 'paid' }"
+        [loading]="shops.isLoading()"
+        [error]="!!shops.error()"
+        [value]="'' + paid()"
+        hint="Abonnement en cours"
+    />
+
+    <app-stat-card
+        tone="primary"
+        label="En essai"
+        icon="clock"
+        link="/owner/shops"
+        [linkParams]="{ vue: 'trial' }"
+        [loading]="shops.isLoading()"
+        [error]="!!shops.error()"
+        [value]="'' + trial()"
+        hint="Pas encore abonnées"
+    />
+
+    <app-stat-card
+        [tone]="followUp() > 0 ? 'warning' : 'success'"
+        label="À relancer"
+        icon="alert"
+        link="/owner/shops"
+        [linkParams]="{ vue: 'follow_up' }"
+        [loading]="shops.isLoading()"
+        [error]="!!shops.error()"
+        [value]="'' + followUp()"
+        hint="Essai fini ou impayé"
+    />
+
+    <app-stat-card
+        tone="violet"
+        label="Nouvelles"
+        icon="plus"
+        link="/owner/shops"
+        [loading]="shops.isLoading()"
+        [error]="!!shops.error()"
+        [value]="'' + newThisMonth()"
+        hint="Inscrites ce mois"
+    />
 </section>
 
-<section class="card panel" aria-labelledby="todo-title">
-    <h2 id="todo-title">À faire</h2>
-
-    @if (shops.isLoading() && todo().length === 0) {
-        <div class="skeleton row-skeleton"></div>
-        <div class="skeleton row-skeleton"></div>
-    } @else if (shops.error() && todo().length === 0) {
-        <p class="muted empty" role="alert">Impossible de charger les boutiques.</p>
-    } @else if (todo().length === 0) {
-        <p class="muted empty">
-            <app-icon name="check" [size]="18" /> Rien à faire pour le moment.
-        </p>
-    } @else {
-        <ul class="rows">
-            @for (item of todo(); track item.label) {
-                <li>
-                    <a class="row" [routerLink]="item.link" [queryParams]="item.query">
-                        <span [class]="'row-icon tone-' + item.tone">
-                            <app-icon [name]="item.icon" [size]="18" />
-                        </span>
-                        <span class="row-text">
-                            <strong>{{ item.label }}</strong>
-                            <small class="muted">{{ item.detail }}</small>
-                        </span>
-                        <app-icon name="chevron-right" [size]="18" />
-                    </a>
-                </li>
+<section class="grid">
+    <section class="card panel" aria-labelledby="ending-title">
+        <div class="card-header">
+            <h2 id="ending-title">Échéances proches</h2>
+            <a routerLink="/owner/subscriptions">Tout voir</a>
+        </div>
+        @if (shops.isLoading()) {
+            @for (i of [1, 2, 3]; track i) {
+                <div class="skeleton row-skeleton"></div>
             }
-        </ul>
-    }
+        } @else {
+            <ul>
+                @for (row of endingSoon(); track row.shop.id) {
+                    <li>
+                        <a class="row" [routerLink]="['/owner/shops', row.shop.id]">
+                            <span class="dot" [attr.data-tone]="row.state.tone" aria-hidden="true"
+                                ><app-icon
+                                    [name]="row.state.filter === 'trial' ? 'clock' : 'card'"
+                                    [size]="16"
+                            /></span>
+                            <div class="row-text">
+                                <strong class="clamp-1">{{ row.shop.name }}</strong>
+                                <small>
+                                    {{ row.state.filter === "trial" ? "Fin de l'essai" : "Fin de l'abonnement" }}
+                                    {{ left(row.shop) }}
+                                </small>
+                            </div>
+                            <span class="badge badge-{{ row.state.tone }}">{{ row.state.label }}</span>
+                        </a>
+                    </li>
+                } @empty {
+                    <li class="empty">Aucune échéance dans les 7 jours.</li>
+                }
+            </ul>
+        }
+    </section>
+
+    <section class="card panel" aria-labelledby="latest-title">
+        <div class="card-header">
+            <h2 id="latest-title">Dernières inscrites</h2>
+            <a routerLink="/owner/shops">Tout voir</a>
+        </div>
+        @if (shops.isLoading()) {
+            @for (i of [1, 2, 3]; track i) {
+                <div class="skeleton row-skeleton"></div>
+            }
+        } @else {
+            <ul>
+                @for (row of latest(); track row.shop.id) {
+                    <li>
+                        <a class="row" [routerLink]="['/owner/shops', row.shop.id]">
+                            <span class="initial" aria-hidden="true">{{
+                                row.shop.name.charAt(0).toUpperCase()
+                            }}</span>
+                            <div class="row-text">
+                                <strong class="clamp-1">{{ row.shop.name }}</strong>
+                                <small>
+                                    Le {{ since(row.shop) }}@if (row.shop.city) {
+                                        · {{ row.shop.city }}
+                                    }
+                                </small>
+                            </div>
+                            <span class="badge badge-{{ row.state.tone }}">{{ row.state.label }}</span>
+                        </a>
+                    </li>
+                } @empty {
+                    <li class="empty">Aucune boutique pour le moment.</li>
+                }
+            </ul>
+        }
+    </section>
 </section>

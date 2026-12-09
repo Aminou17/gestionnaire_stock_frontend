@@ -1,6 +1,6 @@
 <aside class="side">
     <div class="brand">
-        <img class="brand-logo" src="/icons/icon-192.png" alt="" width="38" height="38" />
+        <img class="brand-logo" src="/icons/icon-192.png" alt="" width="36" height="36" />
         <div>
             <div class="brand-name">{{ productName }}</div>
             <div class="brand-sub">Administration</div>
@@ -19,7 +19,7 @@
                 ariaCurrentWhenActive="page"
             >
                 <span class="nav-icon">
-                    <app-icon [name]="link.icon" [size]="20" />
+                    <app-icon [name]="link.icon" [size]="18" />
                     @if (link.path === "/owner/referrers" && referral.openPayouts() > 0) {
                         <span
                             class="badge-count"
@@ -62,7 +62,11 @@
     </nav>
 
     <div class="foot">
-        <span class="who">{{ auth.user()?.name }}</span>
+        <app-avatar class="avatar" [photo]="auth.user()?.avatar" [name]="auth.user()?.name" />
+        <span class="who">
+            <strong>{{ auth.user()?.name }}</strong>
+            <small>Propriétaire</small>
+        </span>
         <button
             type="button"
             class="foot-btn"

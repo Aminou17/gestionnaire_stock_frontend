@@ -1,84 +1,83 @@
+/* Mêmes couleurs que l'espace des boutiques : menu bleu nuit, fond gris clair */
 :host {
-    --side-width: 248px;
-
-    /* Textes de cet espace seulement : trois niveaux pleins, jamais d'opacité sur l'écriture */
-    --text: #0b1325;
-    --text-muted: #475167;
-    --owner-line: color-mix(in srgb, var(--border) 92%, var(--text) 8%);
+    --side-width: 240px;
 
     display: block;
     min-height: 100vh;
-    background:
-        radial-gradient(900px 360px at 60% -120px, var(--primary-soft), transparent 70%), var(--bg);
+    background: var(--bg);
     color: var(--text);
-}
-
-:host-context(:root[data-theme="dark"]) {
-    --text: #eef2fb;
-    --text-muted: #a9b4c9;
 }
 
 /* ------- menu latéral (ordinateur) ------- */
 .side {
     position: fixed;
-    inset: 12px auto 12px 12px;
+    inset: 0 auto 0 0;
     z-index: 20;
     width: var(--side-width);
     display: flex;
     flex-direction: column;
-    gap: 20px;
-    padding: 18px 12px 12px;
-    background: var(--surface);
-    border: 1px solid var(--owner-line);
-    border-radius: 20px;
-    box-shadow: var(--shadow-card);
+    padding: 20px 14px 14px;
+    background: var(--sidebar-bg);
+    color: var(--sidebar-text);
 }
 
 .brand {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 0 8px;
+    padding: 4px 8px 20px;
 }
 
 .brand-logo {
-    width: 38px;
-    height: 38px;
+    width: 36px;
+    height: 36px;
     flex: none;
     border-radius: 10px;
+    background: var(--logo-bg);
 }
 
 .brand-name {
-    font-weight: var(--fw-bold);
-    font-size: var(--fs-lead);
+    color: var(--sidebar-text-strong);
+    font-weight: var(--fw-semibold);
+    font-size: var(--fs-body);
+    line-height: 1.3;
 }
 
 .brand-sub {
+    color: var(--sidebar-muted);
     font-size: var(--fs-caption);
-    color: var(--text-muted);
 }
 
 .nav {
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 2px;
 }
 
-/* Sécurité et Réglages descendent en bas du menu, loin du travail de tous les jours */
+/* Sécurité et Réglages descendent en bas du menu, séparés par un trait */
 .nav-link.bottom-start {
     margin-top: auto;
+    position: relative;
+}
+
+.nav-link.bottom-start::before {
+    content: "";
+    position: absolute;
+    inset: -6px 0 auto;
+    border-top: 1px solid var(--sidebar-hover);
 }
 
 .nav-link {
     display: flex;
     align-items: center;
     gap: 12px;
-    height: 44px;
+    height: 36px;
     padding: 0 12px;
-    border-radius: 12px;
-    color: var(--text-muted);
-    font-weight: var(--fw-medium);
+    border-radius: 8px;
+    color: var(--sidebar-text-soft);
+    font-size: var(--fs-body);
+    font-weight: 550;
     text-decoration: none;
     transition:
         background-color 0.15s,
@@ -86,13 +85,14 @@
 }
 
 .nav-link:hover {
-    background: var(--surface-hover);
-    color: var(--text);
+    background: var(--sidebar-hover);
+    color: var(--sidebar-text-strong);
 }
 
 .nav-link.active {
-    background: var(--primary-soft);
-    color: var(--primary-text);
+    background: var(--sidebar-active);
+    color: var(--sidebar-text-strong);
+    font-weight: var(--fw-semibold);
 }
 
 /* "Plus" n'existe que sur téléphone ; c'est un bouton, il perd son style de bouton */
@@ -134,54 +134,74 @@
     text-align: center;
 }
 
+/* Le profil en bas, dans une petite carte comme chez les boutiques */
 .foot {
     display: flex;
     align-items: center;
-    gap: 4px;
-    margin-top: auto;
-    padding: 10px 4px 0;
-    border-top: 1px solid var(--owner-line);
+    gap: 8px;
+    margin-top: 14px;
+    padding: 8px;
+    border-radius: 10px;
+    background: var(--sidebar-surface);
+}
+
+.avatar {
+    flex: none;
+    width: 34px;
+    height: 34px;
 }
 
 .who {
     flex: 1;
     min-width: 0;
-    padding-left: 8px;
+    display: grid;
+    line-height: 1.25;
+}
+
+.who strong {
     overflow: hidden;
-    color: var(--text-muted);
+    color: var(--sidebar-text-strong);
     font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
+.who small {
+    color: var(--sidebar-muted);
+    font-size: var(--fs-caption);
+}
+
 .foot-btn {
-    width: 38px;
-    height: 38px;
+    width: 32px;
+    height: 32px;
+    flex: none;
     display: grid;
     place-items: center;
     border: 0;
-    border-radius: 10px;
+    border-radius: 8px;
     background: transparent;
-    color: var(--text-muted);
+    color: var(--sidebar-text);
     cursor: pointer;
 }
 
 .foot-btn:hover {
-    background: var(--surface-hover);
-    color: var(--text);
+    background: var(--sidebar-surface-hover);
+    color: var(--sidebar-text-strong);
 }
 
 .foot-btn.logout:hover {
-    background: var(--danger-soft);
-    color: var(--danger);
+    background: rgb(239 68 68 / 0.18);
+    color: #fca5a5;
 }
 
 .content {
     position: relative;
     z-index: 1;
-    max-width: 1180px;
-    margin: 0 auto;
-    padding: 28px 28px 28px calc(var(--side-width) + 40px);
+    max-width: 1600px;
+    margin-left: var(--side-width);
+    min-height: 100vh;
+    padding: 28px 28px 40px;
 }
 
 /* ------- téléphone : barre du bas ------- */
@@ -190,10 +210,10 @@
         inset: auto 0 0 0;
         width: auto;
         flex-direction: row;
-        gap: 0;
-        padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
-        border-width: 1px 0 0;
-        border-radius: 0;
+        padding: 0 4px env(safe-area-inset-bottom);
+        background: var(--surface);
+        border-top: 1px solid var(--border);
+        color: var(--text-muted);
     }
 
     .brand,
@@ -216,18 +236,33 @@
         display: flex;
     }
 
-    .nav-link {
+    .nav-link,
+    .nav-link:hover {
         flex-direction: column;
         justify-content: center;
-        gap: 2px;
-        height: 52px;
+        gap: 4px;
+        height: var(--bottom-nav-height);
         padding: 0;
-        font-size: var(--fs-micro);
+        border-radius: 0;
+        background: transparent;
+        color: var(--text-muted);
+        font-size: var(--fs-caption);
+        font-weight: var(--fw-medium);
+    }
+
+    .nav-link.active {
+        background: transparent;
+        color: var(--primary-text);
+    }
+
+    .nav-link.bottom-start::before {
+        display: none;
     }
 
     /* Sans plan à part, les fenêtres du bas des pages (filtres) passent au-dessus de la barre */
     .content {
         z-index: auto;
+        margin-left: 0;
         padding: 16px 16px calc(var(--bottom-nav-height) + 28px + env(safe-area-inset-bottom));
     }
 }
@@ -283,7 +318,7 @@
     width: 36px;
     height: 4px;
     border-radius: 999px;
-    background: var(--owner-line);
+    background: var(--border);
 }
 
 .sheet-head {
@@ -339,7 +374,7 @@
 .sheet-group {
     display: grid;
     padding: 4px;
-    border: 1px solid var(--owner-line);
+    border: 1px solid var(--border);
     border-radius: 14px;
 }
 
@@ -360,7 +395,7 @@
 }
 
 .sheet-item + .sheet-item {
-    border-top: 1px solid var(--owner-line);
+    border-top: 1px solid var(--border);
     border-radius: 0 0 10px 10px;
 }
 
