@@ -8,6 +8,7 @@ import {
     NewPaymentInput,
     NewReferrerInput,
     Payout,
+    PayoutSettings,
     PayoutStatus,
     Referrer,
     ReferrerDetail,
@@ -81,6 +82,24 @@ export class ReferralAdminService {
 
     refreshOpenPayouts() {
         this.getPayouts("REQUESTED").subscribe({ error: () => undefined });
+    }
+
+    getPayoutSettings() {
+        return this.http.get<PayoutSettings>(`${API_URL}/platform/payouts/settings`);
+    }
+
+    setPayoutAuto(auto: boolean) {
+        return this.http.put<PayoutSettings>(`${API_URL}/platform/payouts/settings`, { auto });
+    }
+
+    // Envoi par le prestataire : la demande revient PAID, SENDING, ou REQUESTED avec la raison du refus
+    sendPayout(id: number) {
+        return this.http.post<Payout>(`${API_URL}/platform/payouts/${id}/send`, {}).pipe(
+            tap((payout) => {
+                if (payout.status !== "REQUESTED")
+                    this.openPayouts.update((n) => Math.max(0, n - 1));
+            }),
+        );
     }
 
     markPaid(id: number, reference: string) {

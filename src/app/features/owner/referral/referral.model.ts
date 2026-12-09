@@ -1,7 +1,8 @@
 // Parrainage : partenaires, paiements des boutiques, gains et retraits, vus par le propriétaire
 
 export type ReferrerStatus = "ACTIVE" | "SUSPENDED";
-export type PayoutStatus = "REQUESTED" | "PAID" | "REJECTED";
+// SENDING : parti chez le prestataire de paiement, on attend sa confirmation
+export type PayoutStatus = "REQUESTED" | "SENDING" | "PAID" | "REJECTED";
 export type PayoutMethod = "orange_money" | "moov_money";
 export type EarningState = "PENDING" | "AVAILABLE" | "REQUESTED" | "PAID" | "CANCELLED";
 export type ReferredShopState = "TRIAL" | "PAID" | "LATE" | "STOPPED";
@@ -74,6 +75,17 @@ export interface Payout {
     requestedAt: string;
     processedAt: string | null;
     referrer?: { id: number; code: string; firstName: string; lastName: string };
+    // propriétaire seulement : envoyé par le prestataire, dernier refus d'envoi
+    online?: boolean;
+    sendError?: string | null;
+    sentAt?: string | null;
+}
+
+// Envoi des retraits par le prestataire de paiement : provider vide = versement à la main seulement
+export interface PayoutSettings {
+    provider: string | null;
+    auto: boolean;
+    balances: { country: string; currency: string; available: number; frozen: boolean }[] | null;
 }
 
 export interface ReferrerAccount {

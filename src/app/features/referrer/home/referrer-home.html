@@ -70,8 +70,13 @@
         <div class="card notice" role="status">
             <app-icon name="clock" [size]="18" />
             <span>
-                Retrait de <strong>{{ p.amount | fcfa }}</strong> demandé le
-                {{ p.requestedAt | date: "d MMM" }}, versé sous 3 jours ouvrés.
+                @if (p.status === "SENDING") {
+                    Retrait de <strong>{{ p.amount | fcfa }}</strong> en cours d'envoi sur votre
+                    numéro.
+                } @else {
+                    Retrait de <strong>{{ p.amount | fcfa }}</strong> demandé le
+                    {{ p.requestedAt | date: "d MMM" }}, versé sous 3 jours ouvrés.
+                }
             </span>
         </div>
     } @else if (missing() === 0 && s.balance.available > 0) {

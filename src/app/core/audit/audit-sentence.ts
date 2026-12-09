@@ -437,12 +437,24 @@ export const getAuditSentence = (log: AuditLog): AuditSentence => {
         case "REFERRER_PURGED":
             return { verb: "a effacé un partenaire" };
         case "REFERRAL_PAYOUT_PAID":
-            return { verb: "a payé un retrait de partenaire", note: money(d["amount"]) ?? undefined };
+            return {
+                verb: "a payé un retrait de partenaire",
+                note: money(d["amount"]) ?? undefined,
+            };
         case "REFERRAL_PAYOUT_REJECTED":
             return {
                 verb: "a refusé un retrait de partenaire",
                 note: text(d["reason"]) ?? undefined,
             };
+        case "REFERRAL_PAYOUT_SENT":
+            return {
+                verb: "a envoyé en ligne un retrait de partenaire",
+                note: money(d["amount"]) ?? undefined,
+            };
+        case "REFERRAL_PAYOUTS_AUTO_ON":
+            return { verb: "a rendu automatique l'envoi des retraits" };
+        case "REFERRAL_PAYOUTS_AUTO_OFF":
+            return { verb: "a arrêté l'envoi automatique des retraits" };
         case "SHOP_REFERRER_CHANGED":
             return { verb: "a changé le partenaire de", object: name };
         case "SUBSCRIPTION_PAYMENT_RECORDED":

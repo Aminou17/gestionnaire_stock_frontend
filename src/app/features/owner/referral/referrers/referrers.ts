@@ -8,7 +8,12 @@ import { Icon } from "../../../../shared/icon/icon";
 import { FcfaPipe } from "../../../../shared/pipes/fcfa.pipe";
 import { ToastService } from "../../../../shared/toast/toast.service";
 import { NewReferrerDialog } from "../new-referrer-dialog/new-referrer-dialog";
+import { HttpErrorResponse } from "@angular/common/http";
+import { firstValueFrom } from "rxjs";
+
+import { ConfirmDialog } from "../../../../shared/confirm-dialog/confirm-dialog";
 import { PayoutDialog } from "../payout-dialog/payout-dialog";
+import { PayoutSending } from "../payout-sending/payout-sending";
 import {
     CreatedReferrer,
     PAYOUT_METHOD_LABELS,
@@ -33,6 +38,8 @@ type Tab = "referrers" | "payouts";
         FcfaPipe,
         NewReferrerDialog,
         PayoutDialog,
+        PayoutSending,
+        ConfirmDialog,
     ],
     templateUrl: "./referrers.html",
     styleUrl: "./referrers.css",
@@ -44,6 +51,8 @@ export class Referrers {
 
     private newDialog = viewChild.required(NewReferrerDialog);
     private payoutDialog = viewChild.required(PayoutDialog);
+    private confirmDialog = viewChild.required(ConfirmDialog);
+    private sending = viewChild(PayoutSending);
 
     referrers = rxResource({ stream: () => this.referral.getReferrers() });
     payouts = rxResource({ stream: () => this.referral.getPayouts() });
@@ -58,8 +67,21 @@ export class Referrers {
     protected fullName = fullName;
 
     private allPayouts = computed(() => (this.payouts.hasValue() ? this.payouts.value() : []));
-    openPayouts = computed(() => this.allPayouts().filter((p) => p.status === "REQUESTED"));
-    pastPayouts = computed(() => this.allPayouts().filter((p) => p.status !== "REQUESTED"));
+    // En cours : à verser, ou partie chez le prestataire de paiement
+    openPayouts = computed(() =>
+        this.allPayouts().filter((p) => p.status === "REQUESTED" || p.status === "SENDING"),
+    );
+    pastPayouts = computed(() =>
+        this.allPayouts().filter((p) => p.status === "PAID" || p.status === "REJECTED"),
+    );
+    toPay = computed(() => this.openPayouts().filter((p) => p.status === "REQUESTED"));
+
+    // Le prestataire de paiement sait envoyer : le bouton principal devient « Envoyer »
+    canSend = computed(() => {
+        const panel = this.sending();
+        return panel ? panel.connected() : false;
+    });
+    sendingId = signal<number | null>(null);
 
     // Les trois montants qui comptent pour le propriétaire
     totals = computed(() => {
@@ -114,6 +136,39 @@ export class Referrers {
 
     refuse(payout: Payout) {
         this.payoutDialog().open(payout, "reject");
+    }
+
+    // Envoi d'un clic par le prestataire, après confirmation : l'argent part vraiment
+    async send(payout: Payout) {
+        const who = payout.referrer ? fullName(payout.referrer) : "le partenaire";
+        const ok = await this.confirmDialog().ask({
+            title: "Envoyer ce retrait ?",
+            text: `${new Intl.NumberFormat("fr-FR").format(payout.amount)} F partent maintenant sur le numéro ${payout.phone} de ${who}.`,
+            confirmLabel: "Envoyer",
+        });
+        if (!ok) return;
+
+        this.sendingId.set(payout.id);
+        try {
+            const result = await firstValueFrom(this.referral.sendPayout(payout.id));
+            this.toast.show(
+                result.status === "PAID"
+                    ? "Retrait versé"
+                    : result.status === "SENDING"
+                      ? "Envoi en cours, la confirmation arrive dans quelques minutes"
+                      : "Envoi refusé, la raison est sous la demande",
+            );
+        } catch (err) {
+            this.toast.show(
+                (err as HttpErrorResponse).error?.message ??
+                    "L'envoi n'a pas pu partir. Réessayez.",
+            );
+        } finally {
+            this.sendingId.set(null);
+            this.payouts.reload();
+            this.referrers.reload();
+            this.sending()?.settings.reload();
+        }
     }
 
     onPayoutDone(payout: Payout) {

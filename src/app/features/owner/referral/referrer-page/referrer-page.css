@@ -383,3 +383,9 @@ h2 {
         flex: 1 1 100%;
     }
 }
+
+/* Raison d'un envoi refusé par le prestataire : lisible en entier */
+.line-text .send-error {
+    color: var(--danger);
+    white-space: normal;
+}

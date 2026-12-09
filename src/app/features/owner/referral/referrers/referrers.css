@@ -227,3 +227,15 @@
         justify-content: flex-end;
     }
 }
+
+/* Raison d'un envoi refusé par le prestataire : lisible en entier */
+.row-text .send-error {
+    color: var(--danger);
+    white-space: normal;
+}
+
+/* Le réglage d'envoi garde un peu d'air dans la carte des onglets */
+app-payout-sending {
+    display: block;
+    margin: 16px 16px 8px;
+}

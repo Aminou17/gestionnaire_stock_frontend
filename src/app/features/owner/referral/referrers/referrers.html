@@ -117,6 +117,8 @@
                 </button>
             </div>
         } @else {
+            <app-payout-sending />
+
             @if (openPayouts().length === 0) {
                 <app-empty-state
                     icon="check"
@@ -140,22 +142,52 @@
                                     >{{ methodLabels[p.method] }} {{ p.phone }} · demandé le
                                     {{ p.requestedAt | date: "d MMM à HH:mm" }}</small
                                 >
+                                @if (p.status === "REQUESTED" && p.sendError) {
+                                    <small class="send-error"
+                                        >Envoi refusé : {{ p.sendError }}</small
+                                    >
+                                }
                             </span>
                             <span class="row-side">
-                                <button
-                                    type="button"
-                                    class="btn btn-outline btn-sm"
-                                    (click)="refuse(p)"
-                                >
-                                    Refuser
-                                </button>
-                                <button
-                                    type="button"
-                                    class="btn btn-primary btn-sm"
-                                    (click)="pay(p)"
-                                >
-                                    Verser
-                                </button>
+                                @if (p.status === "SENDING") {
+                                    <span class="badge badge-violet">En cours d'envoi</span>
+                                } @else {
+                                    <button
+                                        type="button"
+                                        class="btn btn-outline btn-sm"
+                                        (click)="refuse(p)"
+                                    >
+                                        Refuser
+                                    </button>
+                                    @if (canSend()) {
+                                        <button
+                                            type="button"
+                                            class="btn btn-outline btn-sm"
+                                            (click)="pay(p)"
+                                        >
+                                            À la main
+                                        </button>
+                                        <button
+                                            type="button"
+                                            class="btn btn-primary btn-sm"
+                                            [disabled]="sendingId() !== null"
+                                            (click)="send(p)"
+                                        >
+                                            @if (sendingId() === p.id) {
+                                                <span class="spinner"></span>
+                                            }
+                                            Envoyer
+                                        </button>
+                                    } @else {
+                                        <button
+                                            type="button"
+                                            class="btn btn-primary btn-sm"
+                                            (click)="pay(p)"
+                                        >
+                                            Verser
+                                        </button>
+                                    }
+                                }
                             </span>
                         </li>
                     }
@@ -177,7 +209,8 @@
                                 >
                                 <small class="muted">
                                     @if (p.status === "PAID") {
-                                        Versé le {{ p.processedAt | date: "d MMM y" }} · réf.
+                                        Versé le {{ p.processedAt | date: "d MMM y" }}
+                                        {{ p.online ? "en ligne" : "à la main" }} · réf.
                                         {{ p.reference }}
                                     } @else {
                                         Refusé le {{ p.processedAt | date: "d MMM y" }} ·
@@ -203,3 +236,4 @@
 
 <app-new-referrer-dialog (created)="onCreated($event)" />
 <app-payout-dialog (done)="onPayoutDone($event)" />
+<app-confirm-dialog />

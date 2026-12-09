@@ -1,0 +1,111 @@
+:host {
+    display: block;
+}
+
+.panel {
+    display: grid;
+    gap: 12px;
+    padding: 16px;
+}
+
+.panel-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--surface-hover);
+    color: var(--text-muted);
+}
+
+.icon.on {
+    background: var(--success-soft);
+    color: var(--success);
+}
+
+.titles {
+    display: grid;
+    flex: 1;
+    gap: 2px;
+    min-width: 0;
+}
+
+h2 {
+    margin: 0;
+    font-size: var(--fs-lead);
+    font-weight: var(--fw-semibold);
+}
+
+.status {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+}
+
+.status.on {
+    color: var(--success);
+    font-weight: var(--fw-medium);
+}
+
+/* Téléphone : le bouton passe sous le titre, aligné sur le texte, pour garder le titre sur une ligne */
+@media (max-width: 480px) {
+    .panel-head {
+        flex-wrap: wrap;
+    }
+
+    .titles {
+        flex-basis: calc(100% - 52px);
+    }
+
+    .panel-head .btn {
+        margin-left: 52px;
+    }
+}
+
+.explain {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+    line-height: 1.5;
+}
+
+.panel-head .btn {
+    flex: none;
+    min-height: 44px;
+}
+
+.balances {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    margin: 0;
+    padding: 12px 0 0;
+    border-top: 1px solid var(--border);
+    list-style: none;
+}
+
+.balances li {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.balances small {
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+}
+
+.balances strong {
+    font-variant-numeric: tabular-nums;
+}
+
+.alert {
+    margin: 0;
+}

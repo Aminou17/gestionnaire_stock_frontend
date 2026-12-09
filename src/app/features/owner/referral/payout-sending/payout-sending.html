@@ -1,0 +1,84 @@
+<section class="card panel" aria-labelledby="payout-sending-title">
+    <div class="panel-head">
+        <span class="icon" [class.on]="auto()" aria-hidden="true">
+            <app-icon name="wallet" [size]="22" />
+        </span>
+        <div class="titles">
+            <h2 id="payout-sending-title">Envoi des retraits</h2>
+            @if (settings.hasValue()) {
+                @if (!connected()) {
+                    <p class="status">À la main</p>
+                } @else if (auto()) {
+                    <p class="status on">Automatique</p>
+                } @else {
+                    <p class="status">D'un clic sur chaque demande</p>
+                }
+            }
+        </div>
+
+        @if (connected()) {
+            <button
+                type="button"
+                class="btn btn-outline btn-sm"
+                [disabled]="saving()"
+                (click)="toggle()"
+            >
+                {{ auto() ? "Arrêter l'automatique" : "Rendre automatique" }}
+            </button>
+        }
+    </div>
+
+    @if (settings.hasValue()) {
+        @let s = settings.value();
+        <p class="explain">
+            @if (!connected()) {
+                Le paiement en ligne n'est pas branché : versez par mobile money, puis notez la
+                référence du transfert.
+            } @else if (auto()) {
+                Chaque demande part sur le numéro du partenaire dès qu'il la fait. Un envoi refusé
+                revient ici avec sa raison.
+            } @else {
+                Les demandes attendent votre clic sur « Envoyer ». Le versement à la main reste
+                possible.
+            }
+        </p>
+
+        @if (s.balances) {
+            <ul class="balances">
+                @for (b of s.balances; track b.country) {
+                    <li>
+                        <small
+                            >Solde disponible{{
+                                s.balances.length > 1 ? " · " + b.country : ""
+                            }}</small
+                        >
+                        <strong>{{ b.available | fcfa }}</strong>
+                        @if (b.frozen) {
+                            <span class="badge badge-warning">Bloqué</span>
+                        }
+                    </li>
+                } @empty {
+                    <li>
+                        <small>Solde disponible</small>
+                        <strong>{{ 0 | fcfa }}</strong>
+                    </li>
+                }
+            </ul>
+        } @else if (connected()) {
+            <p class="explain">Solde du prestataire illisible pour l'instant.</p>
+        }
+    } @else if (settings.error()) {
+        <p class="muted" role="alert">
+            Impossible de lire le réglage d'envoi.
+            <button type="button" class="btn btn-outline btn-sm" (click)="settings.reload()">
+                Réessayer
+            </button>
+        </p>
+    }
+
+    @if (error(); as message) {
+        <p class="alert alert-error" role="alert">{{ message }}</p>
+    }
+</section>
+
+<app-confirm-dialog />

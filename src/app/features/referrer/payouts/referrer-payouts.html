@@ -94,6 +94,9 @@
                                     Demandé le {{ p.requestedAt | date: "d MMM à HH:mm" }} ·
                                     {{ methodLabels[p.method] }} {{ p.phone }}
                                 }
+                                @case ("SENDING") {
+                                    Envoi en cours sur votre numéro {{ p.phone }}
+                                }
                                 @case ("PAID") {
                                     Versé le {{ p.processedAt | date: "d MMM y" }} sur
                                     {{ p.phone }} · réf. {{ p.reference }}
@@ -109,11 +112,11 @@
                     </span>
                     <span
                         class="badge"
-                        [class.badge-violet]="p.status === 'REQUESTED'"
+                        [class.badge-violet]="p.status === 'REQUESTED' || p.status === 'SENDING'"
                         [class.badge-success]="p.status === 'PAID'"
                         [class.badge-neutral]="p.status === 'REJECTED'"
                         >{{
-                            p.status === "REQUESTED"
+                            p.status === "REQUESTED" || p.status === "SENDING"
                                 ? "En cours"
                                 : p.status === "PAID"
                                   ? "Versé"

@@ -111,7 +111,9 @@
                         <strong>{{ d.stats.shops }}</strong>
                         @if (d.stats.shops > 0) {
                             <small class="muted">
-                                {{ d.stats.shopsPaid }} payante{{ d.stats.shopsPaid > 1 ? "s" : "" }}
+                                {{ d.stats.shopsPaid }} payante{{
+                                    d.stats.shopsPaid > 1 ? "s" : ""
+                                }}
                                 · {{ d.stats.shopsTrial }} en essai
                                 @if (d.stats.shopsLate) {
                                     · {{ d.stats.shopsLate }} en retard
@@ -198,8 +200,7 @@
                         <dt>Connexion</dt>
                         <dd>
                             <span class="warn"
-                                >Bloquée jusqu'à
-                                {{ d.account.lockedUntil | date: "HH:mm" }}</span
+                                >Bloquée jusqu'à {{ d.account.lockedUntil | date: "HH:mm" }}</span
                             >
                             <small class="muted">trop d'essais de mot de passe</small>
                         </dd>
@@ -246,8 +247,12 @@
                                     Demandé le {{ p.requestedAt | date: "d MMM à HH:mm" }} ·
                                     {{ methodLabels[p.method] }} {{ p.phone }}
                                 }
+                                @case ("SENDING") {
+                                    Envoi en cours sur {{ methodLabels[p.method] }} {{ p.phone }}
+                                }
                                 @case ("PAID") {
-                                    Versé le {{ p.processedAt | date: "d MMM y" }} · réf.
+                                    Versé le {{ p.processedAt | date: "d MMM y" }}
+                                    {{ p.online ? "par paiement en ligne" : "à la main" }} · réf.
                                     {{ p.reference }}
                                 }
                                 @default {
@@ -256,6 +261,9 @@
                                 }
                             }
                         </small>
+                        @if (p.status === "REQUESTED" && p.sendError) {
+                            <small class="send-error">Envoi refusé : {{ p.sendError }}</small>
+                        }
                     </span>
                     @if (p.status === "REQUESTED") {
                         <span class="line-actions">
@@ -270,6 +278,8 @@
                                 Verser
                             </button>
                         </span>
+                    } @else if (p.status === "SENDING") {
+                        <span class="badge badge-violet">En cours d'envoi</span>
                     } @else {
                         <span
                             class="badge"
