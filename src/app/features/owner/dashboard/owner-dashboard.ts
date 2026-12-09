@@ -103,7 +103,8 @@ export class OwnerDashboard {
     endingSoon = computed(() =>
         this.rows()
             .filter(
-                (row) => (row.state.filter === "trial" || row.state.filter === "paid") && row.state.soon,
+                (row) =>
+                    (row.state.filter === "trial" || row.state.filter === "paid") && row.state.soon,
             )
             .sort((a, b) => this.endOf(a.shop) - this.endOf(b.shop))
             .slice(0, 5),
@@ -122,7 +123,10 @@ export class OwnerDashboard {
         const { this_month, last_month } = this.revenue.value();
         const money = (value: number) => this.fcfa.transform(value);
         if (this_month > last_month) {
-            return { text: `+${money(this_month - last_month)} par rapport au mois dernier`, tone: "success" };
+            return {
+                text: `+${money(this_month - last_month)} par rapport au mois dernier`,
+                tone: "success",
+            };
         }
         if (this_month < last_month) {
             return { text: `Mois dernier : ${money(last_month)}`, tone: "warning" };

@@ -1,80 +1,252 @@
 <app-page-header title="Abonnements" section="Administration" />
 
-<app-subscriptions-switch />
+@if (paymentsOff()) {
+    <p class="off" role="status">
+        <app-icon name="alert" [size]="18" />
+        <span>Les paiements sont coupés : les boutiques utilisent le logiciel sans payer.</span>
+        <a routerLink="/owner/settings">Réglages</a>
+    </p>
+}
 
-<div class="columns">
-    <div class="main">
-        <section class="card panel" aria-labelledby="deadlines-title">
-            <div class="panel-head">
-                <h2 id="deadlines-title">Échéances proches</h2>
-                @if (deadlines().length > 0) {
-                    <span class="count">{{ deadlines().length }}</span>
+<section class="totals" aria-label="Chiffres">
+    <div class="card total">
+        <span class="total-icon tone-green"><app-icon name="wallet" [size]="18" /></span>
+        <span class="total-text">
+            <strong>{{ revenue.hasValue() ? (revenue.value().this_month | fcfa) : "–" }}</strong>
+            <small class="muted">
+                Encaissé ce mois
+                @if (revenue.hasValue()) {
+                    <span class="sub"
+                        >· {{ revenue.value().last_month | fcfa }} le mois dernier</span
+                    >
+                }
+            </small>
+        </span>
+    </div>
+    <button type="button" class="card total" (click)="setTab('abonnements'); view.set('paid')">
+        <span class="total-icon tone-blue"><app-icon name="store" [size]="18" /></span>
+        <span class="total-text">
+            <strong>{{ shops.hasValue() ? paidCount() : "–" }}</strong>
+            <small class="muted">Boutiques payantes</small>
+        </span>
+    </button>
+    <button
+        type="button"
+        class="card total"
+        (click)="setTab('abonnements'); view.set(followUpCount() > 0 ? 'follow_up' : 'soon')"
+    >
+        <span class="total-icon tone-orange"><app-icon name="bell" [size]="18" /></span>
+        <span class="total-text">
+            <strong>{{ shops.hasValue() ? followUpCount() + soonCount() : "–" }}</strong>
+            <small class="muted">À relancer <span class="sub">ou fin dans 7 jours</span></small>
+        </span>
+    </button>
+</section>
+
+<section class="card list-card">
+    <div class="tabs" role="tablist" aria-label="Afficher">
+        <button
+            type="button"
+            role="tab"
+            class="tab"
+            [class.selected]="tab() === 'abonnements'"
+            [attr.aria-selected]="tab() === 'abonnements'"
+            (click)="setTab('abonnements')"
+        >
+            Abonnements
+        </button>
+        <button
+            type="button"
+            role="tab"
+            class="tab"
+            [class.selected]="tab() === 'paiements'"
+            [attr.aria-selected]="tab() === 'paiements'"
+            (click)="setTab('paiements')"
+        >
+            Paiements
+        </button>
+        <button
+            type="button"
+            role="tab"
+            class="tab"
+            [class.selected]="tab() === 'tarifs'"
+            [attr.aria-selected]="tab() === 'tarifs'"
+            (click)="setTab('tarifs')"
+        >
+            Tarifs
+        </button>
+    </div>
+
+    @switch (tab()) {
+        @case ("paiements") {
+            <app-payments-list />
+        }
+        @case ("tarifs") {
+            <app-pricing-form />
+        }
+        @default {
+            <div class="toolbar">
+                <label class="search">
+                    <app-icon name="search" [size]="18" />
+                    <input
+                        class="input"
+                        type="search"
+                        placeholder="Rechercher"
+                        aria-label="Rechercher une boutique"
+                        [value]="search()"
+                        (input)="search.set($any($event.target).value)"
+                    />
+                </label>
+
+                <select
+                    class="chip view-select"
+                    aria-label="Afficher"
+                    (change)="setView($any($event.target).value)"
+                >
+                    <option value="all" [selected]="view() === 'all'">
+                        Toutes ({{ countOf("all") }})
+                    </option>
+                    @for (item of views(); track item.id) {
+                        <option [value]="item.id" [selected]="view() === item.id">
+                            {{ item.label }} ({{ item.count }})
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="chips" role="group" aria-label="Afficher">
+                <button
+                    type="button"
+                    class="chip"
+                    [attr.aria-pressed]="view() === 'all'"
+                    (click)="view.set('all')"
+                >
+                    Toutes <span class="count">{{ shops.hasValue() ? countOf("all") : "–" }}</span>
+                </button>
+                @for (item of views(); track item.id) {
+                    <button
+                        type="button"
+                        class="chip"
+                        [attr.aria-pressed]="view() === item.id"
+                        (click)="view.set(item.id)"
+                    >
+                        <i class="dot" [attr.data-tone]="item.tone"></i>{{ item.label }}
+                        <span class="count">{{ item.count }}</span>
+                    </button>
                 }
             </div>
-            <p class="muted note">
-                Fin d'essai ou de période payée dans les 7 jours, et boutiques à relancer.
-            </p>
 
             @if (shops.isLoading() && !shops.hasValue()) {
-                <div class="skeleton row-skeleton"></div>
-                <div class="skeleton row-skeleton"></div>
+                <div class="loading">
+                    @for (i of [1, 2, 3, 4]; track i) {
+                        <div class="skeleton row-skeleton"></div>
+                    }
+                </div>
             } @else if (shops.error() && !shops.hasValue()) {
-                <p class="muted" role="alert">
-                    Impossible de charger les boutiques.
-                    <button type="button" class="btn btn-outline btn-sm" (click)="shops.reload()">
+                <app-empty-state
+                    icon="alert"
+                    tone="danger"
+                    title="Impossible de charger les boutiques"
+                    text="Vérifiez la connexion puis réessayez."
+                >
+                    <button type="button" class="btn btn-outline" (click)="shops.reload()">
                         Réessayer
                     </button>
-                </p>
-            } @else if (deadlines().length === 0) {
-                <app-empty-state
-                    icon="check"
-                    title="Aucune échéance cette semaine"
-                    text="Les fins d'essai et de paiement apparaîtront ici 7 jours avant."
-                />
+                </app-empty-state>
+            } @else if (list().length === 0) {
+                @if (search()) {
+                    <app-empty-state
+                        icon="search"
+                        title="Aucune boutique trouvée"
+                        [text]="'Rien ne correspond à « ' + search() + ' ».'"
+                    />
+                } @else if (view() === "soon" || view() === "follow_up") {
+                    <app-empty-state
+                        icon="check"
+                        title="Rien à relancer"
+                        text="Les fins d'essai et de paiement apparaissent ici 7 jours avant."
+                    />
+                } @else {
+                    <app-empty-state
+                        icon="store"
+                        title="Aucune boutique dans cette liste"
+                        text="Choisissez une autre puce pour voir les autres boutiques."
+                    />
+                }
             } @else {
+                <div class="rows-head" aria-hidden="true">
+                    <span class="head-shop">Boutique</span>
+                    <span>État</span>
+                    <span>Fin d'accès</span>
+                    <span></span>
+                </div>
+
                 <ul class="rows">
-                    @for (item of deadlines(); track item.shop.id) {
+                    @for (row of paging.visible(); track row.shop.id) {
+                        @let shop = row.shop;
                         <li class="row">
-                            <a class="row-link" [routerLink]="['/owner/shops', item.shop.id]">
-                                <span class="avatar">{{ item.shop.name.charAt(0) }}</span>
-                                <span class="row-text">
-                                    <strong>{{ item.shop.name }}</strong>
-                                    <span class="row-meta">
-                                        <span [class]="'badge badge-' + item.state.tone">{{
-                                            item.state.label
-                                        }}</span>
-                                        <small class="muted">{{ subtitle(item) }}</small>
-                                    </span>
-                                </span>
-                                @if (!item.whatsapp) {
-                                    <app-icon class="chevron" name="chevron-right" [size]="18" />
-                                }
-                            </a>
-                            @if (item.whatsapp) {
-                                <a
-                                    class="remind"
-                                    [href]="item.whatsapp"
-                                    target="_blank"
-                                    rel="noopener"
-                                    [attr.aria-label]="
-                                        'Relancer ' + item.shop.name + ' sur WhatsApp'
-                                    "
-                                    title="Relancer sur WhatsApp"
+                            <span
+                                class="shop-icon"
+                                [attr.data-tone]="row.state.tone"
+                                aria-hidden="true"
+                                >{{ shop.name.charAt(0) }}</span
+                            >
+
+                            <div class="shop-text">
+                                <a class="shop-link" [routerLink]="['/owner/shops', shop.id]"
+                                    ><strong>{{ shop.name }}</strong></a
                                 >
-                                    <app-whatsapp-icon [size]="18" />
-                                </a>
-                            }
+                                <small class="muted">{{
+                                    subtitle(shop.id, shop.admin_name, shop.city)
+                                }}</small>
+                            </div>
+
+                            <div class="state">
+                                <span [class]="'badge badge-' + row.state.tone">{{
+                                    row.state.label
+                                }}</span>
+                                @if (row.state.detail && row.state.state !== "paid") {
+                                    <small class="muted">{{ row.state.detail }}</small>
+                                }
+                            </div>
+
+                            <div class="ends">
+                                @if (lastDay(shop.access_ends_at ?? shop.trial_ends_at); as day) {
+                                    <span [class.soon]="row.state.soon">{{
+                                        day | date: "d MMM y"
+                                    }}</span>
+                                } @else {
+                                    <span class="muted">Sans limite</span>
+                                }
+                            </div>
+
+                            <div class="remind">
+                                @if (row.whatsapp) {
+                                    <a
+                                        class="btn btn-outline btn-sm"
+                                        [href]="row.whatsapp"
+                                        target="_blank"
+                                        rel="noopener"
+                                        [attr.aria-label]="
+                                            'Relancer ' + shop.name + ' sur WhatsApp'
+                                        "
+                                    >
+                                        <app-whatsapp-icon [size]="16" />
+                                        <span class="remind-label">Relancer</span>
+                                    </a>
+                                }
+                            </div>
                         </li>
                     }
                 </ul>
+
+                <app-pagination
+                    [total]="paging.total()"
+                    [(page)]="paging.page"
+                    [(pageSize)]="paging.pageSize"
+                    [attached]="true"
+                />
             }
-        </section>
-
-        <app-pricing-form />
-    </div>
-
-    <!-- Les repères à côté du formulaire, pour fixer les prix -->
-    <div class="side">
-        <app-price-hints />
-    </div>
-</div>
+        }
+    }
+</section>

@@ -1,0 +1,204 @@
+<div class="toolbar">
+    <label class="search">
+        <app-icon name="search" [size]="18" />
+        <input
+            class="input"
+            type="search"
+            placeholder="Rechercher une boutique"
+            aria-label="Rechercher une boutique"
+            maxlength="80"
+            [value]="typed()"
+            (input)="typed.set($any($event.target).value)"
+        />
+    </label>
+
+    <!-- Sur téléphone, les puces tiennent dans ce seul menu -->
+    <select
+        class="chip view-select"
+        aria-label="Afficher"
+        (change)="setView($any($event.target).value)"
+    >
+        @for (item of views; track item.id) {
+            <option [value]="item.id" [selected]="view() === item.id">{{ item.label }}</option>
+        }
+    </select>
+</div>
+
+<div class="chips" role="group" aria-label="Afficher">
+    @for (item of views; track item.id) {
+        <button
+            type="button"
+            class="chip"
+            [attr.aria-pressed]="view() === item.id"
+            (click)="setView(item.id)"
+        >
+            {{ item.label }}
+        </button>
+    }
+</div>
+
+@if (payments.isLoading() && !payments.hasValue()) {
+    <div class="loading">
+        @for (i of [1, 2, 3, 4]; track i) {
+            <div class="skeleton row-skeleton"></div>
+        }
+    </div>
+} @else if (payments.error() && !payments.hasValue()) {
+    <app-empty-state
+        icon="alert"
+        tone="danger"
+        title="Impossible de charger les paiements"
+        text="Vérifiez la connexion puis réessayez."
+    >
+        <button type="button" class="btn btn-outline" (click)="payments.reload()">Réessayer</button>
+    </app-empty-state>
+} @else if (payments.hasValue() && payments.value().rows.length === 0) {
+    @if (typed()) {
+        <app-empty-state
+            icon="search"
+            title="Aucun paiement trouvé"
+            [text]="'Aucune boutique ne correspond à « ' + typed() + ' ».'"
+        />
+    } @else if (view() !== "all") {
+        <app-empty-state
+            icon="receipt"
+            title="Aucun paiement dans cette liste"
+            text="Choisissez une autre puce pour voir les autres paiements."
+        />
+    } @else {
+        <app-empty-state
+            icon="receipt"
+            title="Aucun paiement pour le moment"
+            text="Chaque abonnement payé par une boutique apparaîtra ici."
+        />
+    }
+} @else if (payments.hasValue()) {
+    <div class="rows-head" aria-hidden="true">
+        <span>Date</span>
+        <span>Boutique</span>
+        <span>Moyen</span>
+        <span class="right">Montant</span>
+        <span></span>
+    </div>
+
+    <ul class="payments" [class.reloading]="payments.isLoading()">
+        @for (p of payments.value().rows; track p.id) {
+            <li class="payment" [class.refunded]="p.refunded_at">
+                <span class="when">
+                    <span>{{ p.created_at | date: "d MMM y" }}</span>
+                    <small class="muted">{{ p.created_at | date: "HH:mm" }}</small>
+                </span>
+
+                <span class="who">
+                    <strong>{{ p.shop_name }}</strong>
+                    <small class="muted">
+                        @if (whatFor(p); as duration) {
+                            {{ duration }}
+                        }
+                        @if (whatFor(p) && p.paid_until) {
+                            ·
+                        }
+                        @if (p.paid_until) {
+                            jusqu'au {{ p.paid_until | date: "d MMM y" }}
+                        }
+                    </small>
+                    @if (p.refunded_at) {
+                        <small class="refund-reason">Remboursé : {{ p.refund_reason }}</small>
+                    }
+                </span>
+
+                <span class="how">
+                    <span
+                        class="badge"
+                        [class.badge-primary]="p.source === 'saaspay'"
+                        [class.badge-neutral]="p.source === 'manual'"
+                    >
+                        {{ p.source === "saaspay" ? "En ligne" : "À la main" }}
+                    </span>
+                    @if (p.external_ref) {
+                        <small class="muted ref" [title]="p.external_ref">{{
+                            p.external_ref
+                        }}</small>
+                    }
+                </span>
+
+                <span class="amount">
+                    <strong>{{ p.amount | fcfa }}</strong>
+                    @if (p.refunded_at) {
+                        <span class="badge badge-danger">Remboursé</span>
+                    }
+                </span>
+
+                <span class="menu">
+                    @if (menuOf(p).length > 0) {
+                        <app-action-menu
+                            [items]="menuOf(p)"
+                            [label]="'Actions pour le paiement de ' + p.shop_name"
+                            [title]="p.shop_name"
+                            (picked)="onMenu(p, $event)"
+                        />
+                    }
+                </span>
+            </li>
+        }
+    </ul>
+
+    <app-pagination
+        [total]="payments.value().total"
+        [page]="page()"
+        (pageChange)="page.set($event)"
+        [pageSize]="pageSize()"
+        (pageSizeChange)="setPageSize($event)"
+        [attached]="true"
+    />
+}
+
+<dialog
+    #refundDialog
+    aria-labelledby="refund-title"
+    (cancel)="onRefundCancel($event)"
+    (close)="refunding.set(null)"
+>
+    <form (submit)="$event.preventDefault(); confirmRefund()">
+        <h2 id="refund-title">Rembourser {{ refunding()?.amount ?? 0 | fcfa }} ?</h2>
+        <p class="muted">
+            {{ refunding()?.shop_name }}. À noter après avoir rendu l'argent : la part du partenaire
+            est annulée, la date d'accès ne change pas.
+        </p>
+
+        <label class="field">
+            <span>Motif</span>
+            <input
+                class="input"
+                name="reason"
+                maxlength="300"
+                placeholder="Ex. : payé deux fois"
+                [ngModel]="reason()"
+                (ngModelChange)="reason.set($event)"
+            />
+        </label>
+
+        <app-password-confirm [(value)]="confirmPassword" />
+
+        @if (refundError(); as message) {
+            <div class="alert alert-error" role="alert">{{ message }}</div>
+        }
+
+        <div class="actions">
+            <button
+                type="button"
+                class="btn btn-outline"
+                [disabled]="busy()"
+                (click)="closeRefund()"
+            >
+                Annuler
+            </button>
+            <button type="submit" class="btn btn-danger" [disabled]="busy()">
+                @if (busy()) {
+                    <span class="spinner"></span>
+                }
+                Rembourser
+            </button>
+        </div>
+    </form>
+</dialog>

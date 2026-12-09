@@ -1,6 +1,7 @@
 import { TestBed } from "@angular/core/testing";
 import { of } from "rxjs";
 
+import { ToastService } from "../../../shared/toast/toast.service";
 import { OwnerShopService } from "../owner-shop.service";
 import { SubscriptionsSwitch } from "./subscriptions-switch";
 
@@ -29,6 +30,7 @@ describe("SubscriptionsSwitch", () => {
         await TestBed.configureTestingModule({
             imports: [SubscriptionsSwitch],
             providers: [
+                { provide: ToastService, useValue: { show: vi.fn() } },
                 {
                     provide: OwnerShopService,
                     useValue: {
@@ -46,61 +48,62 @@ describe("SubscriptionsSwitch", () => {
         return { fixture, el: fixture.nativeElement as HTMLElement };
     };
 
-    const mainButton = (el: HTMLElement) =>
-        el.querySelector<HTMLButtonElement>(".panel-head .btn")!;
+    const row = (el: HTMLElement) => el.querySelector<HTMLButtonElement>("button.item")!;
     const dialog = (el: HTMLElement) => el.querySelector<HTMLDialogElement>("dialog")!;
 
-    it("should say the software is free while the subscriptions are off", async () => {
+    it("should say the shops work without paying while payments are off", async () => {
         const { el } = await render();
 
-        expect(el.textContent).toContain("tout est gratuit");
-        expect(mainButton(el).textContent).toContain("Activer");
+        expect(el.textContent).toContain("sans payer");
+        expect(row(el).getAttribute("aria-checked")).toBe("false");
     });
 
-    it("should ask to confirm before activating, and change nothing yet", async () => {
+    it("should ask to confirm with the password, and change nothing on cancel", async () => {
         const { el } = await render();
 
-        mainButton(el).click();
-
+        row(el).click();
         expect(dialog(el).open).toBe(true);
-        expect(el.querySelector("dialog")!.textContent).toContain("Activer les abonnements ?");
-        expect(el.querySelector("dialog")!.textContent).toContain("prévenu vos clients");
-        expect(setSubscriptions).not.toHaveBeenCalled();
-    });
+        expect(dialog(el).textContent).toContain("Ouvrir les paiements ?");
+        expect(dialog(el).textContent).toContain("Votre mot de passe");
 
-    it("should leave everything as it was when the owner cancels", async () => {
-        const { el } = await render();
-
-        mainButton(el).click();
         el.querySelector<HTMLButtonElement>("dialog .btn-outline")!.click();
-
         expect(dialog(el).open).toBe(false);
         expect(setSubscriptions).not.toHaveBeenCalled();
     });
 
-    it("should activate once confirmed, then offer to turn them off again", async () => {
+    it("should send nothing without the password", async () => {
         const { fixture, el } = await render();
 
-        mainButton(el).click();
-        el.querySelector<HTMLButtonElement>("dialog .btn-primary")!.click();
+        row(el).click();
+        fixture.componentInstance.confirm();
+        fixture.detectChanges();
+
+        expect(setSubscriptions).not.toHaveBeenCalled();
+        expect(dialog(el).textContent).toContain("Entrez votre mot de passe");
+    });
+
+    it("should turn payments on once confirmed, then show them open", async () => {
+        const { fixture, el } = await render();
+
+        row(el).click();
+        fixture.componentInstance.confirmPassword.set("secret");
+        fixture.componentInstance.confirm();
         await fixture.whenStable();
         fixture.detectChanges();
 
-        expect(setSubscriptions).toHaveBeenCalledWith(true);
-        expect(el.textContent).toContain("Les abonnements sont activés");
-        expect(el.textContent).toContain("Actif");
-        expect(mainButton(el).textContent).toContain("Désactiver");
+        expect(setSubscriptions).toHaveBeenCalledWith(true, "secret");
+        expect(row(el).getAttribute("aria-checked")).toBe("true");
+        expect(el.textContent).toContain("Ouvert");
     });
 
-    it("should ask to confirm too before turning them off", async () => {
+    it("should turn them off with the password too", async () => {
         const { fixture, el } = await render(true);
 
-        mainButton(el).click();
-        expect(el.querySelector("dialog")!.textContent).toContain("Désactiver les abonnements ?");
+        row(el).click();
+        expect(dialog(el).textContent).toContain("Couper les paiements ?");
+        fixture.componentInstance.confirmPassword.set("secret");
+        fixture.componentInstance.confirm();
 
-        el.querySelector<HTMLButtonElement>("dialog .btn-danger")!.click();
-        await fixture.whenStable();
-
-        expect(setSubscriptions).toHaveBeenCalledWith(false);
+        expect(setSubscriptions).toHaveBeenCalledWith(false, "secret");
     });
 });

@@ -27,7 +27,11 @@ describe("SignupSetting", () => {
             providers: [
                 {
                     provide: ReferralAdminService,
-                    useValue: { getSignupSettings: () => of(settings), setSignupOpen, setSignupRate },
+                    useValue: {
+                        getSignupSettings: () => of(settings),
+                        setSignupOpen,
+                        setSignupRate,
+                    },
                 },
                 { provide: ReferrerSignupStatus, useValue: { reload } },
             ],
@@ -36,7 +40,13 @@ describe("SignupSetting", () => {
         const fixture = TestBed.createComponent(SignupSetting);
         await fixture.whenStable();
         fixture.detectChanges();
-        return { fixture, el: fixture.nativeElement as HTMLElement, setSignupOpen, setSignupRate, reload };
+        return {
+            fixture,
+            el: fixture.nativeElement as HTMLElement,
+            setSignupOpen,
+            setSignupRate,
+            reload,
+        };
     };
 
     it("should say the signup is closed and offer to open it", async () => {
@@ -47,7 +57,11 @@ describe("SignupSetting", () => {
     });
 
     it("should open the signup only after confirmation", async () => {
-        const { fixture, el, setSignupOpen, reload } = await render({ open: false, rate: 25, changedAt: null });
+        const { fixture, el, setSignupOpen, reload } = await render({
+            open: false,
+            rate: 25,
+            changedAt: null,
+        });
 
         el.querySelector<HTMLButtonElement>(".panel-head .btn")!.click();
         fixture.detectChanges();
@@ -64,7 +78,11 @@ describe("SignupSetting", () => {
     });
 
     it("should save the rate for new partners", async () => {
-        const { fixture, el, setSignupRate, reload } = await render({ open: true, rate: 25, changedAt: null });
+        const { fixture, el, setSignupRate, reload } = await render({
+            open: true,
+            rate: 25,
+            changedAt: null,
+        });
 
         expect(el.querySelector(".rate-row .btn")).toBeNull();
         const input = el.querySelector<HTMLInputElement>("#signup-rate")!;

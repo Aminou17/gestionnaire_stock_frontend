@@ -36,9 +36,12 @@ export class OwnerShopService {
         return this.http.get<SubscriptionsState>(`${API_URL}/platform/subscriptions`);
     }
 
-    // Active ou désactive la page Abonnement pour toutes les boutiques
-    setSubscriptions(enabled: boolean) {
-        return this.http.put<SubscriptionsState>(`${API_URL}/platform/subscriptions`, { enabled });
+    // Active ou désactive la page Abonnement pour toutes les boutiques (mot de passe redemandé)
+    setSubscriptions(enabled: boolean, confirmPassword: string) {
+        return this.http.put<SubscriptionsState>(`${API_URL}/platform/subscriptions`, {
+            enabled,
+            confirmPassword,
+        });
     }
 
     // Prix de la formule et instructions de paiement à la main
@@ -46,8 +49,12 @@ export class OwnerShopService {
         return this.http.get<OwnerPricing>(`${API_URL}/platform/pricing`);
     }
 
-    setPricing(pricing: Pricing) {
-        return this.http.put<OwnerPricing>(`${API_URL}/platform/pricing`, pricing);
+    // Changer un prix redemande le mot de passe
+    setPricing(pricing: Pricing, confirmPassword: string) {
+        return this.http.put<OwnerPricing>(`${API_URL}/platform/pricing`, {
+            ...pricing,
+            confirmPassword,
+        });
     }
 
     // Les accès d'une boutique, chacun avec son état

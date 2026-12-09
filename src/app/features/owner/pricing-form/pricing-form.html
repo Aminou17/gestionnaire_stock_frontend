@@ -1,189 +1,138 @@
-<section class="card panel" aria-labelledby="pricing-title">
-    <div class="head">
-        <span class="icon" aria-hidden="true"><app-icon name="tag" [size]="20" /></span>
-        <div>
-            <h2 id="pricing-title">Formule et prix</h2>
-            <p class="muted">Une seule formule, tout compris, pour toutes les boutiques.</p>
-        </div>
+@if (pricing.isLoading() && !pricing.hasValue()) {
+    <div class="loading">
+        @for (i of [1, 2, 3, 4]; track i) {
+            <div class="skeleton line"></div>
+        }
     </div>
-
-    @if (pricing.isLoading() && !pricing.hasValue()) {
-        <div class="skeleton line"></div>
-        <div class="skeleton line"></div>
-        <div class="skeleton line"></div>
-    } @else if (pricing.error() && !pricing.hasValue()) {
-        <p class="muted" role="alert">
-            Impossible de lire les prix.
-            <button type="button" class="btn btn-outline btn-sm" (click)="pricing.reload()">
-                Réessayer
-            </button>
+} @else if (pricing.error() && !pricing.hasValue()) {
+    <p class="muted load-error" role="alert">
+        Impossible de lire les prix.
+        <button type="button" class="btn btn-outline btn-sm" (click)="pricing.reload()">
+            Réessayer
+        </button>
+    </p>
+} @else {
+    <form class="prices" [formGroup]="form" (ngSubmit)="ask()" novalidate>
+        <p class="intro muted">
+            Une seule formule, tout compris. Un nouveau prix vaut pour les prochains paiements,
+            jamais pour ceux déjà faits.
         </p>
-    } @else {
-        <form [formGroup]="form" (ngSubmit)="save()" novalidate>
-            <fieldset class="group">
-                <legend>Prix</legend>
 
-                @for (duration of durations; track duration.key) {
-                    @let s = savingFor(duration);
-                    <div class="price-row">
-                        <label class="price-label" [for]="'price-' + duration.key">
-                            {{ duration.label }}
-                            @if (duration.months > 1 && s.perMonth > 0) {
-                                <small class="muted">soit {{ s.perMonth | fcfa }} par mois</small>
-                            }
-                        </label>
-
-                        <div class="amount">
-                            <input
-                                class="input"
-                                appAmountInput
-                                [id]="'price-' + duration.key"
-                                [formControlName]="duration.key"
-                                [class.invalid]="invalid(duration.key)"
-                                [attr.aria-invalid]="invalid(duration.key)"
-                                [attr.aria-describedby]="'saving-' + duration.key"
-                            />
-                            <span class="unit" aria-hidden="true">F</span>
-                        </div>
-
-                        <span class="saving" [id]="'saving-' + duration.key">
-                            @if (invalid(duration.key)) {
-                                <small class="field-error" role="alert"
-                                    >Entre {{ priceMin | fcfa }} et {{ priceMax | fcfa }}</small
-                                >
-                            } @else if (s.moreExpensive) {
-                                <span class="pill warn"
-                                    >Plus cher que {{ duration.months }} × 1 mois</span
-                                >
-                            } @else if (s.percent > 0) {
-                                <span class="pill good">{{ savingText(s) }}</span>
-                            }
-                        </span>
-                    </div>
-                }
-
+        <div class="rows">
+            @for (duration of durations; track duration.key) {
+                @let s = savingFor(duration);
                 <div class="price-row">
-                    <label class="price-label" for="price-extra">
-                        Boutique en plus
-                        <small class="muted"
-                            >par mois, pour chaque boutique après la première</small
-                        >
+                    <label class="price-label" [for]="'price-' + duration.key">
+                        {{ duration.label }}
+                        @if (duration.months > 1 && s.perMonth > 0) {
+                            <small class="muted">soit {{ s.perMonth | fcfa }} par mois</small>
+                        } @else {
+                            <small class="muted">payé chaque mois</small>
+                        }
                     </label>
+
+                    <span class="saving">
+                        @if (invalid(duration.key)) {
+                            <small class="field-error" role="alert"
+                                >Entre {{ priceMin | fcfa }} et {{ priceMax | fcfa }}</small
+                            >
+                        } @else if (s.moreExpensive) {
+                            <span class="pill warn"
+                                >Plus cher que {{ duration.months }} × 1 mois</span
+                            >
+                        } @else if (s.percent > 0) {
+                            <span class="pill good">{{ savingText(s) }}</span>
+                        }
+                    </span>
+
                     <div class="amount">
                         <input
                             class="input"
                             appAmountInput
-                            id="price-extra"
-                            formControlName="extraShop"
-                            [class.invalid]="invalid('extraShop')"
-                            [attr.aria-invalid]="invalid('extraShop')"
+                            [id]="'price-' + duration.key"
+                            [formControlName]="duration.key"
+                            [class.invalid]="invalid(duration.key)"
+                            [attr.aria-invalid]="invalid(duration.key)"
                         />
                         <span class="unit" aria-hidden="true">F</span>
                     </div>
+                </div>
+            }
+
+            <div class="price-row">
+                <label class="price-label" for="price-extra">
+                    Boutique en plus
+                    <small class="muted">par mois, pour chaque boutique après la première</small>
+                </label>
+                <span class="saving">
                     @if (invalid("extraShop")) {
-                        <small class="field-error saving" role="alert"
+                        <small class="field-error" role="alert"
                             >Entre 0 et {{ priceMax | fcfa }}</small
                         >
                     }
-                </div>
-            </fieldset>
-
-            <fieldset class="group">
-                <legend>Paiement à la main</legend>
-                <p class="muted intro">
-                    Les boutiques vous envoient l'argent, puis vous prolongez leur accès sur leur
-                    fiche.
-                </p>
-
-                <div class="pair">
-                    <app-phone-field
-                        formControlName="orangeMoney"
-                        label="Orange Money"
-                        [optional]="true"
-                        [initialCode]="'226'"
-                        [showCountry]="false"
-                    />
-                    <app-phone-field
-                        formControlName="moov"
-                        label="Moov Money"
-                        [optional]="true"
-                        [initialCode]="'226'"
-                        [showCountry]="false"
-                    />
-                </div>
-
-                <label class="field">
-                    <span>Au nom de <small class="muted">(facultatif)</small></span>
+                </span>
+                <div class="amount">
                     <input
                         class="input"
-                        formControlName="payee"
-                        [maxlength]="payeeMax"
-                        autocomplete="off"
-                        placeholder="Le nom qui s'affiche lors du transfert"
+                        appAmountInput
+                        id="price-extra"
+                        formControlName="extraShop"
+                        [class.invalid]="invalid('extraShop')"
+                        [attr.aria-invalid]="invalid('extraShop')"
                     />
-                </label>
-
-                <label class="field">
-                    <span>Message aux boutiques <small class="muted">(facultatif)</small></span>
-                    <textarea
-                        class="input textarea"
-                        formControlName="note"
-                        rows="3"
-                        [maxlength]="noteMax"
-                        placeholder="Ex. : accès prolongé sous 24 h après réception."
-                    ></textarea>
-                    <small class="counter muted" aria-live="polite"
-                        >{{ noteLength() }} / {{ noteMax }}</small
-                    >
-                </label>
-
-                <!-- Aperçu de l'étape 1 telle que la lira une boutique -->
-                <div class="preview" [class.no-number]="!preview()">
-                    <app-icon [name]="preview() ? 'eye' : 'message'" [size]="16" />
-                    @if (preview(); as ways) {
-                        <span
-                            >Les boutiques liront : « Envoyez
-                            {{ form.controls.month.value | fcfa }} par {{ ways }} ».</span
-                        >
-                    } @else {
-                        <span>Sans numéro, les boutiques sont invitées à écrire au support.</span>
-                    }
+                    <span class="unit" aria-hidden="true">F</span>
                 </div>
-            </fieldset>
-
-            @if (error(); as message) {
-                <p class="alert alert-error" role="alert">{{ message }}</p>
-            }
-
-            <!-- Des changements en cours : la barre reste en bas de l'écran pendant la saisie -->
-            <div
-                class="actions"
-                [class.dirty]="form.dirty"
-                role="region"
-                aria-label="Enregistrement"
-            >
-                @if (form.dirty) {
-                    <span class="actions-text">Modifications non enregistrées</span>
-                    <button
-                        type="button"
-                        class="btn btn-outline"
-                        [disabled]="saving()"
-                        (click)="cancel()"
-                    >
-                        Annuler
-                    </button>
-                }
-                <button
-                    type="submit"
-                    class="btn btn-primary"
-                    [disabled]="saving() || form.pristine"
-                >
-                    @if (saving()) {
-                        <span class="spinner"></span>
-                    }
-                    Enregistrer
-                </button>
             </div>
-        </form>
-    }
-</section>
+        </div>
+
+        <div class="footer">
+            <small class="muted">
+                @if (pricing.value()?.updatedAt; as updated) {
+                    Modifiés le {{ updated | date: "d MMM y" }}
+                }
+            </small>
+            @if (form.dirty) {
+                <button type="button" class="btn btn-outline" (click)="cancel()">Annuler</button>
+            }
+            <button type="submit" class="btn btn-primary" [disabled]="form.pristine">
+                Enregistrer
+            </button>
+        </div>
+    </form>
+}
+
+<dialog #dialog aria-labelledby="prices-title" (cancel)="onCancel($event)">
+    <form (submit)="$event.preventDefault(); confirm()">
+        <h2 id="prices-title">Changer les prix ?</h2>
+        <p class="muted">Les boutiques verront ces prix tout de suite.</p>
+
+        <ul class="changes">
+            @for (change of changes(); track change.label) {
+                <li>
+                    <span>{{ change.label }}</span>
+                    <span class="was">{{ change.before | fcfa }}</span>
+                    <span class="arrow" aria-hidden="true">→</span>
+                    <strong>{{ change.after | fcfa }}</strong>
+                </li>
+            }
+        </ul>
+
+        <app-password-confirm [(value)]="confirmPassword" />
+
+        @if (error(); as message) {
+            <div class="alert alert-error" role="alert">{{ message }}</div>
+        }
+
+        <div class="actions">
+            <button type="button" class="btn btn-outline" [disabled]="saving()" (click)="close()">
+                Annuler
+            </button>
+            <button type="submit" class="btn btn-primary" [disabled]="saving()">
+                @if (saving()) {
+                    <span class="spinner"></span>
+                }
+                Confirmer
+            </button>
+        </div>
+    </form>
+</dialog>

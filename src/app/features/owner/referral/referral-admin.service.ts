@@ -6,6 +6,8 @@ import { API_URL } from "../../../core/api.config";
 import {
     CreatedReferrer,
     NewPaymentInput,
+    PaymentsPage,
+    PaymentsQuery,
     NewReferrerInput,
     Payout,
     PayoutSettings,
@@ -90,11 +92,15 @@ export class ReferralAdminService {
     }
 
     setSignupOpen(open: boolean) {
-        return this.http.put<ReferrerSignupSettings>(`${API_URL}/platform/referrer-signup`, { open });
+        return this.http.put<ReferrerSignupSettings>(`${API_URL}/platform/referrer-signup`, {
+            open,
+        });
     }
 
     setSignupRate(rate: number) {
-        return this.http.put<ReferrerSignupSettings>(`${API_URL}/platform/referrer-signup`, { rate });
+        return this.http.put<ReferrerSignupSettings>(`${API_URL}/platform/referrer-signup`, {
+            rate,
+        });
     }
 
     getPayoutSettings() {
@@ -133,17 +139,31 @@ export class ReferralAdminService {
         return this.http.get<ShopPayment[]>(`${API_URL}/shops/${shopId}/payments`);
     }
 
-    recordPayment(shopId: number, input: NewPaymentInput) {
+    // Tous les paiements d'abonnement, filtrés et page par page
+    getPayments(query: PaymentsQuery) {
+        const params: Record<string, string | number> = {
+            page: query.page,
+            pageSize: query.pageSize,
+        };
+        if (query.source) params["source"] = query.source;
+        if (query.state) params["state"] = query.state;
+        if (query.search) params["q"] = query.search;
+
+        return this.http.get<PaymentsPage>(`${API_URL}/platform/payments`, { params });
+    }
+
+    // Noter un paiement et rembourser redemandent le mot de passe
+    recordPayment(shopId: number, input: NewPaymentInput, confirmPassword: string) {
         return this.http.post<{ payment: ShopPayment; commission: { amount: number } | null }>(
             `${API_URL}/shops/${shopId}/payments`,
-            input,
+            { ...input, confirmPassword },
         );
     }
 
-    refundPayment(paymentId: number, reason: string) {
+    refundPayment(paymentId: number, reason: string, confirmPassword: string) {
         return this.http.post<{ effect: "none" | "cancelled" | "clawback" }>(
             `${API_URL}/platform/payments/${paymentId}/refund`,
-            { reason },
+            { reason, confirmPassword },
         );
     }
 

@@ -29,7 +29,7 @@ const shop = (id: number, name: string, endsIn: number) => ({
 });
 
 describe("Subscriptions", () => {
-    it("should gather the switch, the shops ending soon and the price section", async () => {
+    it("should list the subscriptions with the follow-up count, and open the shop page", async () => {
         await TestBed.configureTestingModule({
             imports: [Subscriptions],
             providers: [
@@ -44,7 +44,7 @@ describe("Subscriptions", () => {
                     useValue: {
                         getShops: () => of([shop(1, "Alpha", 20), shop(2, "Beta", 3)]),
                         getSubscriptions: () => of({ enabled: true, changedAt: null }),
-                        getMargins: () => of({ days: 30, rows: [] }),
+                        getRevenue: () => of({ this_month: 28500, last_month: 0 }),
                         getPricing: () =>
                             of({
                                 prices: {
@@ -66,13 +66,14 @@ describe("Subscriptions", () => {
         fixture.detectChanges();
         const el = fixture.nativeElement as HTMLElement;
 
-        expect(el.querySelector("app-subscriptions-switch")).not.toBeNull();
-        // Seule la boutique dont l'essai finit dans 3 jours est une échéance proche
+        // Les plus proches de la fin d'abord ; Beta finit dans 3 jours
         const names = Array.from(el.querySelectorAll(".rows strong")).map((n) => n.textContent);
-        expect(names).toEqual(["Beta"]);
+        expect(names).toEqual(["Beta", "Alpha"]);
         expect(el.querySelector(".rows a")?.getAttribute("href")).toBe("/owner/shops/2");
-        expect(el.querySelector("app-pricing-form")).not.toBeNull();
-        expect(el.textContent).toContain("Formule et prix");
-        expect(el.querySelector("app-price-hints")).not.toBeNull();
+        expect(el.textContent).toContain("28");
+        expect(el.textContent).toContain("Fin dans 7 jours");
+        // Les prix ne sont pas chargés tant que l'onglet Tarifs n'est pas ouvert
+        expect(el.querySelector("app-pricing-form")).toBeNull();
+        expect(el.querySelector(".off")).toBeNull();
     });
 });

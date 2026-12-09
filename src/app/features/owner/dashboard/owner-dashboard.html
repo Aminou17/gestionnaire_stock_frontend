@@ -103,11 +103,17 @@
                             <div class="row-text">
                                 <strong class="clamp-1">{{ row.shop.name }}</strong>
                                 <small>
-                                    {{ row.state.filter === "trial" ? "Fin de l'essai" : "Fin de l'abonnement" }}
+                                    {{
+                                        row.state.filter === "trial"
+                                            ? "Fin de l'essai"
+                                            : "Fin de l'abonnement"
+                                    }}
                                     {{ left(row.shop) }}
                                 </small>
                             </div>
-                            <span class="badge badge-{{ row.state.tone }}">{{ row.state.label }}</span>
+                            <span class="badge badge-{{ row.state.tone }}">{{
+                                row.state.label
+                            }}</span>
                         </a>
                     </li>
                 } @empty {
@@ -137,12 +143,15 @@
                             <div class="row-text">
                                 <strong class="clamp-1">{{ row.shop.name }}</strong>
                                 <small>
-                                    Le {{ since(row.shop) }}@if (row.shop.city) {
+                                    Le {{ since(row.shop) }}
+                                    @if (row.shop.city) {
                                         · {{ row.shop.city }}
                                     }
                                 </small>
                             </div>
-                            <span class="badge badge-{{ row.state.tone }}">{{ row.state.label }}</span>
+                            <span class="badge badge-{{ row.state.tone }}">{{
+                                row.state.label
+                            }}</span>
                         </a>
                     </li>
                 } @empty {

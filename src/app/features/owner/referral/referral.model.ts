@@ -160,6 +160,42 @@ export interface ShopPayment {
     commission_cancelled_at: string | null;
 }
 
+// Un paiement dans la liste de tous les paiements
+export interface PaymentRow {
+    id: number;
+    shop_id: number;
+    shop_name: string;
+    amount: number;
+    paid_until: string | null;
+    source: "manual" | "saaspay";
+    external_ref: string | null;
+    note: string | null;
+    refunded_at: string | null;
+    refund_reason: string | null;
+    created_at: string;
+    // Durée achetée en ligne ; null pour un paiement noté à la main
+    months: number | null;
+    // false : la boutique a été effacée, son nom reste dans l'historique
+    shop_exists: boolean;
+}
+
+export interface PaymentsQuery {
+    page: number;
+    pageSize: number;
+    source: "saaspay" | "manual" | null;
+    state: "paid" | "refunded" | null;
+    search: string;
+}
+
+export interface PaymentsPage {
+    rows: PaymentRow[];
+    total: number;
+    page: number;
+    pageSize: number;
+    // Encaissé ce mois et le mois dernier, remboursements déduits
+    revenue: { this_month: number; last_month: number };
+}
+
 export interface NewPaymentInput {
     amount: number;
     paidUntil: string | null;

@@ -1,28 +1,25 @@
 import { HttpErrorResponse } from "@angular/common/http";
-import { Component, computed, effect, inject, signal } from "@angular/core";
+import { Component, ElementRef, computed, effect, inject, signal, viewChild } from "@angular/core";
 import { rxResource, toSignal } from "@angular/core/rxjs-interop";
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from "@angular/forms";
 
 import {
     DURATIONS,
     Duration,
-    NOTE_MAX,
     OwnerPricing,
-    PAYEE_MAX,
     PRICE_MAX,
     PRICE_MIN,
-    Pricing,
     Prices,
     Saving,
     savingBadge,
     savingOf,
 } from "../../../core/pricing/pricing";
 import { AmountInput } from "../../../shared/amount-input/amount-input";
-import { Icon } from "../../../shared/icon/icon";
-import { PhoneField } from "../../../shared/phone-field/phone-field";
 import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
+import { ShopDatePipe } from "../../../shared/pipes/shop-date.pipe";
 import { ToastService } from "../../../shared/toast/toast.service";
 import { OwnerShopService } from "../owner-shop.service";
+import { PasswordConfirm } from "../password-confirm/password-confirm";
 
 // Un prix en francs : entier, entre les bornes de l'API (le champ ne laisse taper que des chiffres)
 const priceRules = (min: number) => [
@@ -32,24 +29,33 @@ const priceRules = (min: number) => [
     Validators.pattern(/^\d+$/),
 ];
 
-// La formule unique : trois durées, le supplément par boutique, et comment payer à la main.
-// Un seul bouton Enregistrer pour tout.
+type PriceKey = keyof Prices;
+
+const LABELS: Record<PriceKey, string> = {
+    month: "1 mois",
+    quarter: "3 mois",
+    year: "1 an",
+    extraShop: "Boutique en plus",
+};
+
+// Les prix de la formule unique. Enregistrer montre ce qui change et redemande le mot de passe.
 @Component({
     selector: "app-pricing-form",
-    imports: [ReactiveFormsModule, AmountInput, Icon, PhoneField, FcfaPipe],
+    imports: [ReactiveFormsModule, AmountInput, FcfaPipe, ShopDatePipe, PasswordConfirm],
     templateUrl: "./pricing-form.html",
-    styleUrl: "./pricing-form.css",
+    styleUrls: ["../../../shared/dialog/dialog.css", "./pricing-form.css"],
 })
 export class PricingForm {
     private owner = inject(OwnerShopService);
     private fb = inject(NonNullableFormBuilder);
     private toast = inject(ToastService);
 
+    private dialog = viewChild.required<ElementRef<HTMLDialogElement>>("dialog");
+    private password = viewChild.required(PasswordConfirm);
+
     protected durations = DURATIONS;
     protected priceMin = PRICE_MIN;
     protected priceMax = PRICE_MAX;
-    protected payeeMax = PAYEE_MAX;
-    protected noteMax = NOTE_MAX;
 
     pricing = rxResource({ stream: () => this.owner.getPricing() });
 
@@ -58,14 +64,11 @@ export class PricingForm {
         quarter: [0, priceRules(PRICE_MIN)],
         year: [0, priceRules(PRICE_MIN)],
         extraShop: [0, priceRules(0)],
-        orangeMoney: [""],
-        moov: [""],
-        payee: ["", Validators.maxLength(PAYEE_MAX)],
-        note: ["", Validators.maxLength(NOTE_MAX)],
     });
 
     saving = signal(false);
     error = signal<string | null>(null);
+    confirmPassword = signal("");
 
     // Les valeurs tapées, pour les calculs affichés en direct
     private values = toSignal(this.form.valueChanges, { initialValue: this.form.getRawValue() });
@@ -80,6 +83,17 @@ export class PricingForm {
         };
     });
 
+    // Ce qui change par rapport aux prix enregistrés, montré avant de confirmer
+    changes = computed(() => {
+        if (!this.pricing.hasValue()) return [];
+        const before = this.pricing.value().prices;
+        const after = this.prices();
+
+        return (Object.keys(LABELS) as PriceKey[])
+            .filter((key) => before[key] !== after[key])
+            .map((key) => ({ label: LABELS[key], before: before[key], after: after[key] }));
+    });
+
     constructor() {
         // Le formulaire reprend ce qui est enregistré, à l'ouverture et après chaque enregistrement
         effect(() => {
@@ -88,13 +102,7 @@ export class PricingForm {
     }
 
     private fill(pricing: OwnerPricing) {
-        this.form.reset({
-            ...pricing.prices,
-            orangeMoney: pricing.payment.orangeMoney ?? "",
-            moov: pricing.payment.moov ?? "",
-            payee: pricing.payment.payee ?? "",
-            note: pricing.payment.note ?? "",
-        });
+        this.form.reset({ ...pricing.prices });
     }
 
     // Sous le prix de 3 mois et d'un an : le prix par mois et l'économie
@@ -109,55 +117,60 @@ export class PricingForm {
         return saving.freeMonths >= 1 ? `${percent} · ${free}` : percent;
     }
 
-    invalid(name: keyof typeof this.form.controls) {
+    invalid(name: PriceKey) {
         const control = this.form.controls[name];
         return control.invalid && (control.touched || control.dirty);
     }
 
-    // Ce que lira une boutique à l'étape 1 du paiement
-    preview = computed(() => {
-        const v = this.values();
-        const ways = [
-            v.orangeMoney ? `Orange Money au ${v.orangeMoney}` : null,
-            v.moov ? `Moov au ${v.moov}` : null,
-        ].filter(Boolean);
-
-        return ways.length > 0 ? ways.join(", ou ") : null;
-    });
-
-    noteLength = computed(() => (this.values().note ?? "").length);
-
     // Revient à ce qui est enregistré
     cancel() {
         if (this.pricing.hasValue()) this.fill(this.pricing.value());
-        this.error.set(null);
     }
 
-    save() {
+    ask() {
         if (this.form.invalid) {
             this.form.markAllAsTouched();
             return;
         }
+        if (this.changes().length === 0) {
+            this.form.markAsPristine();
+            return;
+        }
 
-        const v = this.form.getRawValue();
-        const body: Pricing = {
-            prices: {
-                month: Number(v.month),
-                quarter: Number(v.quarter),
-                year: Number(v.year),
-                extraShop: Number(v.extraShop),
-            },
-            payment: { orangeMoney: v.orangeMoney, moov: v.moov, payee: v.payee, note: v.note },
-        };
+        this.error.set(null);
+        this.password().reset();
+        this.dialog().nativeElement.showModal();
+        this.password().focus();
+    }
+
+    close() {
+        if (!this.saving()) this.dialog().nativeElement.close();
+    }
+
+    onCancel(event: Event) {
+        if (this.saving()) event.preventDefault();
+    }
+
+    confirm() {
+        const password = this.confirmPassword();
+        if (!password) {
+            this.error.set("Entrez votre mot de passe.");
+            return;
+        }
+        if (!this.pricing.hasValue()) return;
 
         this.saving.set(true);
         this.error.set(null);
 
-        this.owner.setPricing(body).subscribe({
+        // Les numéros de paiement à la main ne se règlent plus ici : ils sont renvoyés tels quels
+        const payment = this.pricing.value().payment;
+
+        this.owner.setPricing({ prices: this.prices(), payment }, password).subscribe({
             next: (saved) => {
                 this.saving.set(false);
+                this.dialog().nativeElement.close();
                 this.pricing.set(saved);
-                this.toast.show("Prix et paiement enregistrés");
+                this.toast.show("Nouveaux prix enregistrés");
             },
             error: (err: HttpErrorResponse) => {
                 this.saving.set(false);

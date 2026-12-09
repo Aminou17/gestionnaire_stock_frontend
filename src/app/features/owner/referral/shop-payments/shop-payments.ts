@@ -25,12 +25,22 @@ import { OwnerShopService } from "../../owner-shop.service";
 import { ReferrerRow, ShopPayment, fullName } from "../referral.model";
 import { ReferralAdminService } from "../referral-admin.service";
 import { ShopDatePipe } from "../../../../shared/pipes/shop-date.pipe";
+import { PasswordConfirm } from "../../password-confirm/password-confirm";
 
 // Paiements d'abonnement d'une boutique, notés à la main, et son partenaire.
 // Un paiement noté ici donne sa part au partenaire ; plus tard le paiement en ligne passera par le même chemin.
 @Component({
     selector: "app-shop-payments",
-    imports: [ShopDatePipe, FormsModule, RouterLink, ActionMenu, AmountInput, Icon, FcfaPipe],
+    imports: [
+        ShopDatePipe,
+        FormsModule,
+        RouterLink,
+        ActionMenu,
+        AmountInput,
+        Icon,
+        FcfaPipe,
+        PasswordConfirm,
+    ],
     templateUrl: "./shop-payments.html",
     styleUrls: ["../../../../shared/dialog/dialog.css", "./shop-payments.css"],
 })
@@ -83,6 +93,7 @@ export class ShopPayments {
     reference = signal("");
     note = signal("");
     payError = signal<string | null>(null);
+    payPassword = signal("");
     private prices: Record<string, number> = {};
 
     // months : durée choisie d'avance (boutons +1 mois, +3 mois, +1 an de la carte Abonnement)
@@ -93,6 +104,7 @@ export class ShopPayments {
         this.reference.set("");
         this.note.set("");
         this.payError.set(null);
+        this.payPassword.set("");
         this.payDialog().nativeElement.showModal();
 
         // Les prix de la formule préremplissent le montant
@@ -126,17 +138,25 @@ export class ShopPayments {
             this.payError.set("Indiquez le montant reçu.");
             return;
         }
+        if (!this.payPassword()) {
+            this.payError.set("Entrez votre mot de passe.");
+            return;
+        }
 
         this.busy.set(true);
         this.payError.set(null);
 
         this.referral
-            .recordPayment(this.shopId(), {
-                amount,
-                paidUntil: this.until() || null,
-                reference: this.reference().trim() || null,
-                note: this.note().trim() || null,
-            })
+            .recordPayment(
+                this.shopId(),
+                {
+                    amount,
+                    paidUntil: this.until() || null,
+                    reference: this.reference().trim() || null,
+                    note: this.note().trim() || null,
+                },
+                this.payPassword(),
+            )
             .subscribe({
                 next: (res) => {
                     this.busy.set(false);
@@ -160,12 +180,14 @@ export class ShopPayments {
     refunding = signal<ShopPayment | null>(null);
     refundReason = signal("");
     refundError = signal<string | null>(null);
+    refundPassword = signal("");
 
     onPaymentMenu(action: string, payment: ShopPayment) {
         if (action !== "refund") return;
         this.refunding.set(payment);
         this.refundReason.set("");
         this.refundError.set(null);
+        this.refundPassword.set("");
         this.refundDialog().nativeElement.showModal();
     }
 
@@ -181,11 +203,15 @@ export class ShopPayments {
             this.refundError.set("Indiquez le motif du remboursement.");
             return;
         }
+        if (!this.refundPassword()) {
+            this.refundError.set("Entrez votre mot de passe.");
+            return;
+        }
 
         this.busy.set(true);
         this.refundError.set(null);
 
-        this.referral.refundPayment(payment.id, reason).subscribe({
+        this.referral.refundPayment(payment.id, reason, this.refundPassword()).subscribe({
             next: (res) => {
                 this.busy.set(false);
                 this.refundDialog().nativeElement.close();

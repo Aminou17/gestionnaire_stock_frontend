@@ -159,6 +159,8 @@
             />
         </label>
 
+        <app-password-confirm [(value)]="payPassword" />
+
         @if (payError(); as message) {
             <div class="alert alert-error" role="alert">{{ message }}</div>
         }
@@ -197,6 +199,7 @@
                 (ngModelChange)="refundReason.set($event)"
             />
         </label>
+        <app-password-confirm [(value)]="refundPassword" />
         @if (refundError(); as message) {
             <div class="alert alert-error" role="alert">{{ message }}</div>
         }

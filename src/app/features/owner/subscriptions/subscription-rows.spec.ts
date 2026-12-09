@@ -1,5 +1,5 @@
 import { OwnedShop } from "../owned-shop.model";
-import { reminderText, upcomingDeadlines } from "./deadlines";
+import { inView, reminderText, subscriptionRows } from "./subscription-rows";
 
 const NOW = new Date("2026-11-28T12:00:00Z").getTime();
 const inDays = (days: number) => new Date(NOW + days * 86_400_000).toISOString();
@@ -26,25 +26,28 @@ const shop = (id: number, overrides: Partial<OwnedShop> = {}): OwnedShop => ({
     ...overrides,
 });
 
-describe("upcomingDeadlines", () => {
-    it("should keep the shops ending within 7 days and the ones to follow up, those first", () => {
-        const list = upcomingDeadlines(
+describe("subscriptionRows", () => {
+    it("should list the shops to follow up first, then the nearest end, without the deleted ones", () => {
+        const rows = subscriptionRows(
             [
                 shop(1, { trial_ends_at: inDays(20), access_ends_at: inDays(20) }),
                 shop(2, { trial_ends_at: inDays(5), access_ends_at: inDays(5) }),
-                shop(3, { trial_ends_at: inDays(2), access_ends_at: inDays(2) }),
-                shop(4, { trial_ends_at: inDays(-10), access_ends_at: inDays(-10) }),
-                shop(5, { status: "SUSPENDED", trial_ends_at: inDays(1) }),
-                shop(6),
+                shop(3, { trial_ends_at: inDays(-10), access_ends_at: inDays(-10) }),
+                shop(4, { deleted_at: inDays(-1) }),
+                shop(5),
             ],
             NOW,
         );
 
-        expect(list.map((item) => item.shop.id)).toEqual([4, 3, 2]);
+        expect(rows.map((row) => row.shop.id)).toEqual([3, 2, 1, 5]);
+        expect(rows.filter((row) => inView(row, "soon")).map((row) => row.shop.id)).toEqual([2]);
+        expect(rows.filter((row) => inView(row, "follow_up")).map((row) => row.shop.id)).toEqual([
+            3,
+        ]);
     });
 
     it("should prepare a WhatsApp reminder only when the shop has a phone number", () => {
-        const [withPhone, withoutPhone] = upcomingDeadlines(
+        const [withPhone, withoutPhone] = subscriptionRows(
             [
                 shop(1, {
                     trial_ends_at: inDays(2),
@@ -62,7 +65,7 @@ describe("upcomingDeadlines", () => {
     });
 
     it("should not write two dots after a short month in the paid reminder", () => {
-        const [item] = upcomingDeadlines(
+        const [item] = subscriptionRows(
             [
                 shop(1, {
                     trial_ends_at: inDays(-30),
@@ -79,7 +82,7 @@ describe("upcomingDeadlines", () => {
     });
 
     it("should word the reminder for an access that has already ended", () => {
-        const [item] = upcomingDeadlines(
+        const [item] = subscriptionRows(
             [shop(1, { trial_ends_at: inDays(-10), access_ends_at: inDays(-10) })],
             NOW,
         );

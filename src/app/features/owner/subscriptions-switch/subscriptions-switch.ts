@@ -1,70 +1,77 @@
 import { HttpErrorResponse } from "@angular/common/http";
-import { Component, ElementRef, inject, signal, viewChild } from "@angular/core";
+import { Component, ElementRef, computed, inject, signal, viewChild } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
-import { firstValueFrom } from "rxjs";
 
 import { Icon } from "../../../shared/icon/icon";
-import { OwnerShopService } from "../owner-shop.service";
 import { ShopDatePipe } from "../../../shared/pipes/shop-date.pipe";
+import { ToastService } from "../../../shared/toast/toast.service";
+import { OwnerShopService } from "../owner-shop.service";
+import { PasswordConfirm } from "../password-confirm/password-confirm";
 
-// L'interrupteur des abonnements : tant qu'il est éteint, le logiciel est gratuit et la page Abonnement n'existe pas.
-// Chaque changement demande une confirmation.
+// Interrupteur des paiements, dans les Réglages : éteint, le logiciel est gratuit et la page Abonnement
+// n'existe pas pour les boutiques. Chaque changement redemande le mot de passe.
 @Component({
     selector: "app-subscriptions-switch",
-    imports: [ShopDatePipe, Icon],
+    imports: [ShopDatePipe, Icon, PasswordConfirm],
     templateUrl: "./subscriptions-switch.html",
-    styleUrls: ["../../../shared/dialog/dialog.css", "./subscriptions-switch.css"],
+    styleUrls: [
+        "../../../shared/dialog/dialog.css",
+        "../owner-switch.css",
+        "./subscriptions-switch.css",
+    ],
 })
 export class SubscriptionsSwitch {
     private owner = inject(OwnerShopService);
+    private toast = inject(ToastService);
 
     private dialog = viewChild.required<ElementRef<HTMLDialogElement>>("dialog");
+    private password = viewChild.required(PasswordConfirm);
 
     state = rxResource({ stream: () => this.owner.getSubscriptions() });
 
-    enabled = () => (this.state.hasValue() ? this.state.value().enabled : false);
+    enabled = computed(() => (this.state.hasValue() ? this.state.value().enabled : false));
 
-    // Le changement demandé : activer si éteint, désactiver si allumé
     saving = signal(false);
-    notice = signal<{ ok: boolean; text: string } | null>(null);
+    error = signal<string | null>(null);
+    confirmPassword = signal("");
 
     ask() {
-        this.notice.set(null);
+        if (!this.state.hasValue()) return;
+        this.error.set(null);
+        this.password().reset();
         this.dialog().nativeElement.showModal();
+        this.password().focus();
     }
 
     close() {
-        this.dialog().nativeElement.close();
+        if (!this.saving()) this.dialog().nativeElement.close();
     }
 
-    onBackdropClick(event: MouseEvent) {
-        if (event.target === this.dialog().nativeElement) this.close();
+    onCancel(event: Event) {
+        if (this.saving()) event.preventDefault();
     }
 
-    async confirm() {
+    confirm() {
+        if (!this.confirmPassword()) {
+            this.error.set("Entrez votre mot de passe.");
+            return;
+        }
+
         const next = !this.enabled();
         this.saving.set(true);
+        this.error.set(null);
 
-        try {
-            await firstValueFrom(this.owner.setSubscriptions(next));
-            this.state.reload();
-            this.close();
-            this.notice.set({
-                ok: true,
-                text: next
-                    ? "Les abonnements sont activés : les boutiques voient la page Abonnement."
-                    : "Les abonnements sont désactivés : le logiciel est de nouveau totalement gratuit.",
-            });
-        } catch (err) {
-            this.close();
-            this.notice.set({
-                ok: false,
-                text:
-                    (err as HttpErrorResponse).error?.message ??
-                    "Le changement n'a pas pu être enregistré. Réessayez.",
-            });
-        } finally {
-            this.saving.set(false);
-        }
+        this.owner.setSubscriptions(next, this.confirmPassword()).subscribe({
+            next: (saved) => {
+                this.saving.set(false);
+                this.state.set(saved);
+                this.dialog().nativeElement.close();
+                this.toast.show(next ? "Paiements ouverts" : "Paiements coupés");
+            },
+            error: (err: HttpErrorResponse) => {
+                this.saving.set(false);
+                this.error.set(err.error?.message ?? "Le changement n'a pas pu être enregistré.");
+            },
+        });
     }
 }

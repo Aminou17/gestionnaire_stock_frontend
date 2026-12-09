@@ -6,6 +6,7 @@ import { ThemeService } from "../../../core/theme/theme.service";
 import { PageHeader } from "../../../layout/page-header/page-header";
 import { Icon } from "../../../shared/icon/icon";
 import { IconName } from "../../../shared/icon/icons";
+import { SubscriptionsSwitch } from "../subscriptions-switch/subscriptions-switch";
 
 interface SettingsLink {
     path: string;
@@ -15,10 +16,10 @@ interface SettingsLink {
 }
 
 // Réglages du compte du propriétaire : une carte par sous-page, puis l'apparence et la déconnexion.
-// Les abonnements des boutiques ont leur propre page
+// Le paiement des abonnements s'ouvre ou se coupe ici ; les prix sont sur la page Abonnements
 @Component({
     selector: "app-owner-settings",
-    imports: [RouterLink, PageHeader, Icon],
+    imports: [RouterLink, PageHeader, Icon, SubscriptionsSwitch],
     templateUrl: "./settings-hub.html",
     styleUrls: ["../owner-switch.css", "./settings-hub.css"],
 })

@@ -1,171 +1,426 @@
 :host {
     display: grid;
     gap: 16px;
-}
-
-/* Échéances et formule à gauche, repères de prix à droite */
-.columns {
-    display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-    align-items: start;
-    gap: 16px;
-}
-
-.main,
-.side {
-    display: grid;
-    gap: 16px;
-    min-width: 0;
-}
-
-.panel {
-    display: grid;
     align-content: start;
-    gap: 12px;
-    padding: 16px;
 }
 
-.panel-head {
+/* Paiements coupés : une seule ligne discrète, le réglage est ailleurs */
+.off {
     display: flex;
     align-items: center;
-    gap: 8px;
-}
-
-h2 {
+    gap: 10px;
     margin: 0;
-    font-size: var(--fs-lead);
-    font-weight: var(--fw-semibold);
-}
-
-.count {
-    min-width: 22px;
-    padding: 0 7px;
-    border-radius: 999px;
+    padding: 12px 16px;
+    border-radius: var(--radius);
     background: var(--warning-soft);
     color: var(--warning);
-    font-size: var(--fs-caption);
-    font-weight: var(--fw-semibold);
-    line-height: 22px;
-    text-align: center;
-}
-
-.note {
-    margin: 0;
     font-size: var(--fs-small);
 }
 
-.rows {
+.off span {
+    flex: 1;
+    min-width: 0;
+    color: var(--text);
+}
+
+.off a {
+    font-weight: var(--fw-semibold);
+}
+
+/* Les trois chiffres, comme sur la page Partenaires */
+.totals {
     display: grid;
-    gap: 4px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.total {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+}
+
+button.total {
+    cursor: pointer;
+    transition: border-color 0.15s;
+}
+
+button.total:hover {
+    border-color: var(--primary);
+}
+
+.total-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+}
+
+.tone-blue {
+    background: var(--primary-soft);
+    color: var(--primary-text);
+}
+
+.tone-orange {
+    background: var(--warning-soft);
+    color: var(--warning);
+}
+
+.tone-green {
+    background: var(--success-soft);
+    color: var(--success);
+}
+
+.total-text {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+}
+
+.total-text strong {
+    font-size: var(--fs-lead);
+    font-variant-numeric: tabular-nums;
+}
+
+.total-text small {
+    font-size: var(--fs-small);
+}
+
+.sub {
+    font-size: inherit;
+}
+
+.list-card {
+    min-width: 0;
+    overflow: hidden;
+}
+
+/* Recherche puis puces, comme la liste des boutiques */
+.toolbar {
+    display: flex;
+    gap: 8px;
+    padding: 16px 16px 0;
+}
+
+.search {
+    position: relative;
+    display: block;
+    flex: 1;
+    min-width: 0;
+    max-width: 420px;
+}
+
+.search app-icon {
+    position: absolute;
+    top: 50%;
+    left: 14px;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    pointer-events: none;
+}
+
+.search .input {
+    padding-left: 40px;
+}
+
+.view-select {
+    display: none;
+}
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 12px 16px 16px;
+    border-bottom: 1px solid var(--border);
+}
+
+.chips .chip {
+    gap: 6px;
+    padding: 0 12px;
+}
+
+.count {
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.chip[aria-pressed="true"] .count {
+    color: inherit;
+}
+
+.dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.dot[data-tone="success"] {
+    background: var(--success);
+}
+
+.dot[data-tone="primary"] {
+    background: var(--primary);
+}
+
+.dot[data-tone="warning"] {
+    background: var(--warning);
+}
+
+.dot[data-tone="danger"] {
+    background: var(--danger);
+}
+
+.dot[data-tone="neutral"] {
+    background: var(--text-muted);
+}
+
+.loading {
+    display: grid;
+    gap: 10px;
+    padding: 16px;
+}
+
+.row-skeleton {
+    height: 56px;
+}
+
+/* Colonnes partagées par l'en-tête et les lignes */
+.rows-head,
+.row {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1.6fr) minmax(0, 1fr) 130px 120px;
+    align-items: center;
+    column-gap: 16px;
+    padding: 0 16px;
+}
+
+.rows-head {
+    min-height: 40px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: var(--fs-caption);
+    font-weight: var(--fw-semibold);
+}
+
+.head-shop {
+    grid-column: 1 / 3;
+}
+
+.rows {
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
 .row {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    border-radius: 12px;
+    position: relative;
+    min-height: 64px;
+    padding-block: 12px;
+    border-top: 1px solid var(--border);
+    transition: background-color 0.15s;
+}
+
+.row:first-child {
+    border-top: 0;
 }
 
 .row:hover {
     background: var(--surface-hover);
 }
 
-.row-link {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-width: 0;
-    min-height: 56px;
-    padding: 8px;
-    border-radius: 12px;
-    color: var(--text);
-    text-decoration: none;
-}
-
-.row-text {
-    flex: 1;
-    display: grid;
-    gap: 4px;
-    min-width: 0;
-}
-
-.row-text strong {
-    overflow: hidden;
-    font-weight: var(--fw-semibold);
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-/* L'état en pastille, puis sa précision */
-.row-meta {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-}
-
-.row-meta .badge {
-    flex: none;
-}
-
-.row-meta small {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.avatar {
-    width: 38px;
-    height: 38px;
-    flex: none;
+.shop-icon {
     display: grid;
     place-items: center;
+    width: 40px;
+    height: 40px;
     border-radius: 12px;
-    background: var(--avatar-bg);
-    color: var(--avatar-text);
-    font-weight: var(--fw-semibold);
-}
-
-.chevron {
-    flex: none;
+    background: var(--neutral-soft);
     color: var(--text-muted);
+    font-weight: var(--fw-semibold);
+    text-transform: uppercase;
 }
 
-/* Relance en un geste : WhatsApp s'ouvre avec le message déjà écrit */
-.remind {
-    width: 44px;
-    height: 44px;
-    flex: none;
+.shop-icon[data-tone="primary"] {
+    background: var(--primary-soft);
+    color: var(--primary-text);
+}
+
+.shop-icon[data-tone="success"] {
+    background: var(--success-soft);
+    color: var(--success);
+}
+
+.shop-icon[data-tone="warning"] {
+    background: var(--warning-soft);
+    color: var(--warning);
+}
+
+.shop-icon[data-tone="danger"] {
+    background: var(--danger-soft);
+    color: var(--danger);
+}
+
+.shop-text {
     display: grid;
-    place-items: center;
-    margin-right: 4px;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    background: var(--surface);
-    color: #25d366;
+    gap: 2px;
+    min-width: 0;
 }
 
-.remind:hover {
-    border-color: #25d366;
+.shop-text strong,
+.shop-text small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
-.row-link:focus-visible,
-.remind:focus-visible {
+.shop-text strong {
+    font-weight: var(--fw-semibold);
+}
+
+small {
+    font-size: var(--fs-small);
+}
+
+.state {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+
+.ends span {
+    font-size: var(--fs-small);
+    font-variant-numeric: tabular-nums;
+}
+
+.ends .soon {
+    color: var(--warning);
+    font-weight: var(--fw-semibold);
+}
+
+.remind {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.remind .btn {
+    gap: 6px;
+}
+
+/* Le lien couvre toute la ligne ; le bouton Relancer passe au-dessus */
+.shop-link {
+    color: inherit;
+    text-decoration: none;
+    outline: none;
+}
+
+.shop-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+.row:has(.shop-link:focus-visible) {
     outline: 2px solid var(--primary);
-    outline-offset: 2px;
+    outline-offset: -2px;
 }
 
-.row-skeleton {
-    height: 56px;
-    border-radius: 12px;
-}
+/* Téléphone : chiffres en colonne, une ligne par boutique, l'état sous le nom */
+@media (max-width: 767px) {
+    /* Trois tuiles côte à côte : le chiffre et un mot, sans icône */
+    .totals {
+        gap: 8px;
+    }
 
-@media (max-width: 899px) {
-    .columns {
-        grid-template-columns: minmax(0, 1fr);
+    .total {
+        padding: 10px 12px;
+    }
+
+    .total-icon,
+    .sub {
+        display: none;
+    }
+
+    .total-text strong {
+        font-size: var(--fs-body);
+        white-space: nowrap;
+    }
+
+    .total-text small {
+        font-size: var(--fs-caption);
+    }
+
+    .tabs {
+        padding: 0 4px;
+    }
+
+    .toolbar {
+        padding: 12px 12px 0;
+    }
+
+    .search {
+        max-width: none;
+    }
+
+    .view-select {
+        display: inline-flex;
+        flex: none;
+        max-width: 46%;
+    }
+
+    .chips,
+    .rows-head {
+        display: none;
+    }
+
+    .rows {
+        margin-top: 12px;
+        border-top: 1px solid var(--border);
+    }
+
+    .row {
+        grid-template-columns: 40px minmax(0, 1fr) auto;
+        grid-template-areas:
+            "icon text remind"
+            "icon state ends";
+        column-gap: 12px;
+        row-gap: 6px;
+        padding: 12px 12px 12px 14px;
+    }
+
+    .shop-icon {
+        grid-area: icon;
+        align-self: start;
+    }
+
+    .shop-text {
+        grid-area: text;
+    }
+
+    .state {
+        grid-area: state;
+    }
+
+    .ends {
+        grid-area: ends;
+        text-align: right;
+    }
+
+    .remind {
+        grid-area: remind;
+    }
+
+    .remind-label {
+        display: none;
     }
 }
