@@ -181,15 +181,14 @@ app-page-header {
 .list-head {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    flex-wrap: wrap;
     gap: 12px;
     padding: 4px 0;
 }
 
 .search {
     position: relative;
-    flex: 1;
-    max-width: 320px;
+    flex: 1 1 100%;
 }
 
 .search app-icon {
@@ -394,15 +393,6 @@ app-page-header {
 
     .row-chevron {
         display: none;
-    }
-
-    .list-head {
-        flex-wrap: wrap;
-    }
-
-    .search {
-        flex: 1 1 100%;
-        max-width: none;
     }
 
     /* La liste ne passe pas sous le bouton flottant */
