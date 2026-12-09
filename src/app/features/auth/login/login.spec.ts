@@ -90,7 +90,7 @@ describe("Login", () => {
         fillForm();
         await submit();
 
-        expect(auth.login).toHaveBeenCalledWith("adam@test.com", "secret", true);
+        expect(auth.login).toHaveBeenCalledWith("adam@test.com", "secret");
         expect(router.navigate).toHaveBeenCalledWith(["/dashboard"]);
     });
 
@@ -100,17 +100,8 @@ describe("Login", () => {
         fillForm();
         await submit();
 
-        expect(auth.login).toHaveBeenCalledWith("adam@test.com", "secret", true);
+        expect(auth.login).toHaveBeenCalledWith("adam@test.com", "secret");
         expect(router.navigate).toHaveBeenCalledWith(["/owner"]);
-    });
-
-    it("should pass remember = false when the box is unchecked", async () => {
-        auth.login.mockReturnValue(of({}));
-        fillForm();
-        component.form.controls.remember.setValue(false);
-        await submit();
-
-        expect(auth.login).toHaveBeenCalledWith("adam@test.com", "secret", false);
     });
 
     it("should display the error message returned by the API", async () => {
@@ -176,7 +167,7 @@ describe("Login", () => {
             component.codeControl.setValue("123456");
             component.submitCode();
 
-            expect(auth.verifyTwoFactor).toHaveBeenCalledWith("jeton", "123456", true);
+            expect(auth.verifyTwoFactor).toHaveBeenCalledWith("jeton", "123456");
             expect(router.navigate).toHaveBeenCalledWith(["/dashboard"]);
         });
 

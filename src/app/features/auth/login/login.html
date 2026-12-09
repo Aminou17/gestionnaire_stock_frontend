@@ -57,7 +57,6 @@
     <div class="heading">
         <span class="mark" aria-hidden="true"><app-icon name="box" [size]="22" /></span>
         <h1>Content de vous revoir</h1>
-        <p>Connectez-vous pour retrouver votre boutique.</p>
     </div>
 
     <app-google-button text="signin_with" (credential)="onGoogle($event)" />
@@ -123,10 +122,6 @@
         </div>
 
         <div class="row">
-            <label class="remember">
-                <input type="checkbox" formControlName="remember" />
-                Rester connecté
-            </label>
             <a routerLink="/forgot-password" class="forgot">Mot de passe oublié ?</a>
         </div>
 

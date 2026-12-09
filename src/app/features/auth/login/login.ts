@@ -22,7 +22,6 @@ export class Login {
     form = this.fb.group({
         email: ["", [Validators.required, Validators.email]],
         password: ["", Validators.required],
-        remember: [true],
     });
 
     productName = PRODUCT_NAME;
@@ -55,9 +54,9 @@ export class Login {
         this.loading.set(true);
         this.error.set(null);
 
-        const { email, password, remember } = this.form.getRawValue();
+        const { email, password } = this.form.getRawValue();
 
-        this.auth.login(email.trim(), password, remember).subscribe({
+        this.auth.login(email.trim(), password).subscribe({
             next: (challenge) => {
                 if (challenge?.twoFactorRequired) {
                     this.twoFactorToken = challenge.twoFactorToken;
@@ -114,21 +113,19 @@ export class Login {
         this.loading.set(true);
         this.error.set(null);
 
-        this.auth
-            .verifyTwoFactor(this.twoFactorToken, code, this.form.controls.remember.value)
-            .subscribe({
-                next: () => this.enterApp(),
-                error: (err: HttpErrorResponse) => {
-                    this.loading.set(false);
-                    // Le jeton dure 5 minutes : au-delà, on repart du mot de passe en gardant le message
-                    if (err.status === 401 && err.error?.message?.includes("expiré")) {
-                        this.backToPassword(this.messageFor(err));
-                        return;
-                    }
-                    this.error.set(this.messageFor(err));
-                    this.codeControl.reset("");
-                },
-            });
+        this.auth.verifyTwoFactor(this.twoFactorToken, code).subscribe({
+            next: () => this.enterApp(),
+            error: (err: HttpErrorResponse) => {
+                this.loading.set(false);
+                // Le jeton dure 5 minutes : au-delà, on repart du mot de passe en gardant le message
+                if (err.status === 401 && err.error?.message?.includes("expiré")) {
+                    this.backToPassword(this.messageFor(err));
+                    return;
+                }
+                this.error.set(this.messageFor(err));
+                this.codeControl.reset("");
+            },
+        });
     }
 
     toggleBackupCode() {

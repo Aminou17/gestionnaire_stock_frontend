@@ -80,14 +80,14 @@ export class Landing {
         {
             icon: "monitor",
             title: "Ordinateur et téléphone",
-            text: "Un seul compte pour les deux",
+            text: "Le même compte partout",
         },
         {
             icon: "wifi-off",
             title: "Ventes hors ligne",
-            text: "Envoyées au retour du réseau",
+            text: "Enregistrées même sans internet",
         },
-        { icon: "message", title: "Ticket par WhatsApp", text: "Partagé après la vente" },
+        { icon: "message", title: "Ticket par WhatsApp", text: "Envoyé au client après la vente" },
         { icon: "shield", title: "Données sauvegardées", text: "Une copie chaque jour" },
     ];
 
@@ -197,16 +197,16 @@ export class Landing {
     // Réponses vérifiées dans le logiciel : les revoir si ces règles changent
     questions: Question[] = [
         {
-            question: "Et sans connexion ?",
-            answer: "Vous continuez à vendre. Ouvrez d'abord la page de vente une fois avec internet : ensuite, les ventes faites sans connexion sont gardées sur l'appareil, puis envoyées au retour du réseau. D'autres actions, comme modifier un produit, demandent internet.",
+            question: "Puis-je vendre sans connexion internet ?",
+            answer: "Oui. Ouvrez la page de vente une fois avec internet : vous pouvez ensuite encaisser sans connexion. Les ventes sont enregistrées sur l'appareil et se synchronisent automatiquement dès que le réseau revient. Certaines actions, comme la modification d'un produit, nécessitent une connexion.",
         },
         {
-            question: "Mes données sont-elles protégées ?",
-            answer: "Oui. La connexion est chiffrée, les mots de passe ne sont jamais conservés en clair et les données de chaque boutique sont séparées. Vos données sont sauvegardées chaque jour.",
+            question: "Mes données sont-elles en sécurité ?",
+            answer: "Oui. Les échanges sont chiffrés, les mots de passe sont stockés sous forme protégée et les données de chaque boutique sont isolées des autres. Une sauvegarde est réalisée chaque jour.",
         },
         {
-            question: "Mes employés voient-ils mes bénéfices ?",
-            answer: "Non. Les bénéfices de la boutique, les prix d'achat et le bilan sont réservés à l'administrateur.",
+            question: "Mes employés ont-ils accès à mes bénéfices ?",
+            answer: "Non. Les bénéfices, les prix d'achat et le bilan de la boutique sont réservés à l'administrateur.",
         },
     ];
 
