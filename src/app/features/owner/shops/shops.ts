@@ -7,7 +7,9 @@ import { ActivatedRoute, RouterLink } from "@angular/router";
 import { ActionItem, ActionMenu } from "../../../shared/action-menu/action-menu";
 import { PageHeader } from "../../../layout/page-header/page-header";
 import { Icon } from "../../../shared/icon/icon";
+import { EmptyState } from "../../../shared/empty-state/empty-state";
 import { Pagination, clientPaging } from "../../../shared/pagination/pagination";
+import { ShopDatePipe } from "../../../shared/pipes/shop-date.pipe";
 import { NewShopDialog } from "../new-shop-dialog/new-shop-dialog";
 import { OwnedShop, ShopStatus } from "../owned-shop.model";
 import { OwnerShopService } from "../owner-shop.service";
@@ -32,7 +34,17 @@ const DAY = 86_400_000;
 
 @Component({
     selector: "app-shops",
-    imports: [FormsModule, RouterLink, PageHeader, Icon, ActionMenu, NewShopDialog, Pagination],
+    imports: [
+        FormsModule,
+        RouterLink,
+        PageHeader,
+        Icon,
+        ActionMenu,
+        NewShopDialog,
+        Pagination,
+        EmptyState,
+        ShopDatePipe,
+    ],
     templateUrl: "./shops.html",
     styleUrls: ["../../../shared/dialog/dialog.css", "./shops.css"],
 })
@@ -78,6 +90,15 @@ export class Shops {
     allCount = computed(
         () => this.every().filter(({ state }) => state.filter !== "deleted").length,
     );
+
+    // Sous le titre : le nombre de boutiques et celles qui paient
+    headline = computed(() => {
+        if (!this.shops.hasValue()) return "";
+        const total = this.allCount();
+        const paid = this.every().filter(({ state }) => state.filter === "paid").length;
+        const count = `${total} boutique${total > 1 ? "s" : ""}`;
+        return paid > 0 ? `${count}, dont ${paid} payante${paid > 1 ? "s" : ""}` : count;
+    });
 
     // Les puces vides sont cachées, sauf celle qui est choisie
     filters = computed(() =>
@@ -131,6 +152,16 @@ export class Shops {
         if (hint && hint !== shop.city && hint !== shop.admin_name) return hint;
 
         return [shop.admin_name, shop.city].filter(Boolean).join(" · ") || "Aucun administrateur";
+    }
+
+    // Sur ordinateur, l'administrateur a sa colonne : sous le nom, la ville et l'inscription
+    placeLine(shop: OwnedShop) {
+        const since = new Date(shop.created_at).toLocaleDateString("fr-FR", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+        });
+        return [shop.city, `inscrite le ${since}`].filter(Boolean).join(" · ");
     }
 
     purgeLabel(shop: OwnedShop) {

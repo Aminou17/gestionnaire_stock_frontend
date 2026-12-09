@@ -52,7 +52,9 @@
 
     <section class="card hero" aria-label="Résumé">
         <div class="hero-top">
-            <span class="hero-icon" aria-hidden="true">{{ s.name.charAt(0) }}</span>
+            <span class="hero-icon" [attr.data-tone]="status()?.tone" aria-hidden="true">{{
+                s.name.charAt(0)
+            }}</span>
 
             <div class="hero-text">
                 @if (status(); as st) {
@@ -72,7 +74,7 @@
             }
         </div>
 
-        <!-- Infos de contact compactes : une icône par ligne, rien quand le champ est vide -->
+        <!-- Infos de contact compactes : rien quand le champ est vide -->
         <ul class="facts">
             <li>
                 <app-icon name="clock" [size]="16" />
@@ -101,222 +103,254 @@
         </ul>
     </section>
 
-    @if (!s.deleted_at && access(); as a) {
-        <section class="card block subscription" aria-labelledby="sub-title">
-            <h2 id="sub-title">Abonnement</h2>
-
-            <div class="sub-summary">
-                <span class="sub-icon" [ngClass]="'tone-' + a.tone" aria-hidden="true">
-                    <app-icon name="clock" [size]="18" />
-                </span>
-                <div class="sub-text">
-                    <strong>{{ a.title }}</strong>
-                    <small class="muted">{{ a.note }}</small>
+    <div class="layout">
+        <div class="main">
+            @if (!s.deleted_at) {
+                <app-shop-health class="health" [shopId]="s.id" />
+                <app-shop-payments
+                    class="payments"
+                    [shopId]="s.id"
+                    [paidUntil]="s.paid_until"
+                    (changed)="shop.reload()"
+                />
+            }
+            <section class="card block accounts-card" aria-labelledby="accounts-title">
+                <div class="block-head">
+                    <h2 id="accounts-title">Comptes</h2>
+                    <span class="muted">{{ activeAccounts().length }}</span>
                 </div>
-            </div>
 
-            <!-- Chaque bouton montre la nouvelle date, puis ouvre « Noter un paiement » avec cette durée -->
-            <div class="extend" role="group" aria-label="Prolonger l'accès">
-                @for (option of extensions(); track option.months) {
-                    <button
-                        type="button"
-                        class="extend-btn"
-                        [disabled]="busy()"
-                        [attr.aria-label]="option.aria"
-                        (click)="extend(option.months)"
-                    >
-                        <strong>{{ option.label }}</strong>
-                        <small>{{ option.until }}</small>
-                    </button>
-                }
-            </div>
-
-            <button
-                type="button"
-                class="more-link"
-                aria-controls="sub-more"
-                [attr.aria-expanded]="moreOpen()"
-                (click)="toggleMore()"
-            >
-                Autre date ou jours d'essai
-                <app-icon name="chevron-down" [size]="16" [class.turned]="moreOpen()" />
-            </button>
-
-            @if (moreOpen()) {
-                <form id="sub-more" class="more" (submit)="$event.preventDefault(); saveMore()">
-                    <div class="more-fields">
-                        <label class="field">
-                            <span>Dernier jour payé</span>
-                            <input
-                                class="input"
-                                type="date"
-                                name="paidUntil"
-                                [ngModel]="paidUntil()"
-                                (ngModelChange)="paidUntil.set($event)"
-                            />
-                        </label>
-                        <label class="field">
-                            <span>Jours d'essai, dès aujourd'hui</span>
-                            <input
-                                class="input"
-                                type="number"
-                                inputmode="numeric"
-                                min="1"
-                                max="365"
-                                step="1"
-                                name="trialDays"
-                                placeholder="Par exemple 14"
-                                [ngModel]="trialDays()"
-                                (ngModelChange)="trialDays.set($event)"
-                            />
-                        </label>
-                    </div>
-
-                    @if (formError(); as text) {
-                        <div class="alert alert-error" role="alert">{{ text }}</div>
-                    }
-
-                    <div class="more-actions">
-                        <div class="removals">
-                            @if (s.paid_until) {
-                                <button
-                                    type="button"
-                                    class="link-danger"
-                                    [disabled]="busy()"
-                                    (click)="savePaidUntil(null)"
-                                >
-                                    Retirer la date payée
-                                </button>
-                            }
-                            @if (s.trial_ends_at) {
-                                <button
-                                    type="button"
-                                    class="link-danger"
-                                    [disabled]="busy()"
-                                    (click)="removeTrial()"
-                                >
-                                    Retirer l'essai
-                                </button>
-                            }
-                        </div>
-                        <button type="submit" class="btn btn-primary" [disabled]="busy()">
-                            @if (busy()) {
-                                <span class="spinner"></span>
-                            }
-                            Enregistrer
-                        </button>
-                    </div>
-                </form>
-            }
-        </section>
-    }
-
-    @if (!s.deleted_at) {
-        <app-shop-payments [shopId]="s.id" [paidUntil]="s.paid_until" (changed)="shop.reload()" />
-        <app-shop-health [shopId]="s.id" />
-    }
-
-    <nav class="tools" aria-label="Fonctions et suivi">
-        <a class="tool" [routerLink]="['/owner/shops', s.id, 'access']">
-            <span class="tool-icon"><app-icon name="shield" [size]="20" /></span>
-            <span class="tool-text">
-                <strong>Fonctions</strong>
-                <small class="muted">Ce que la boutique peut utiliser</small>
-            </span>
-            <app-icon name="chevron-right" [size]="18" />
-        </a>
-        <a class="tool" [routerLink]="['/owner/shops', s.id, 'activity']">
-            <span class="tool-icon"><app-icon name="trending-up" [size]="20" /></span>
-            <span class="tool-text">
-                <strong>Activité détaillée</strong>
-                <small class="muted">Pages ouvertes et marge</small>
-            </span>
-            <app-icon name="chevron-right" [size]="18" />
-        </a>
-    </nav>
-
-    <app-shop-messages [shopId]="s.id" />
-
-    <section class="card block" aria-labelledby="accounts-title">
-        <div class="block-head">
-            <h2 id="accounts-title">Comptes</h2>
-            <span class="muted">{{ activeAccounts().length }}</span>
-        </div>
-
-        <ul class="accounts">
-            @for (account of activeAccounts(); track account.id) {
-                <li class="account">
-                    <span
-                        class="initials"
-                        [class.admin]="account.role === 'admin'"
-                        aria-hidden="true"
-                    >
-                        {{ initials(account.name) }}
-                    </span>
-                    <div class="account-text">
-                        <strong>{{ account.name }}</strong>
-                        <small class="muted">{{ account.email }}</small>
-                        <small class="muted">
-                            {{ roleLabel(account.role) }} ·
-                            @if (account.last_login_at) {
-                                vu le {{ account.last_login_at | date: "d MMM" }}
-                            } @else {
-                                jamais connecté
-                            }
-                        </small>
-                    </div>
-
-                    @if (!s.deleted_at) {
-                        <app-action-menu
-                            class="account-menu"
-                            [items]="accountItems"
-                            [label]="'Actions pour ' + account.name"
-                            [title]="account.name"
-                            [disabled]="busy()"
-                            (picked)="onAccountMenu($event, account)"
-                        />
-                    }
-                </li>
-            } @empty {
-                <li class="muted none">Aucun compte actif.</li>
-            }
-        </ul>
-
-        @if (deletedAccounts().length > 0) {
-            <button
-                type="button"
-                class="more-link"
-                aria-controls="deleted-accounts"
-                [attr.aria-expanded]="showDeleted()"
-                (click)="showDeleted.set(!showDeleted())"
-            >
-                {{ deletedAccounts().length }} compte{{
-                    deletedAccounts().length > 1 ? "s" : ""
-                }}
-                supprimé{{ deletedAccounts().length > 1 ? "s" : "" }}
-                <app-icon name="chevron-down" [size]="16" [class.turned]="showDeleted()" />
-            </button>
-
-            @if (showDeleted()) {
-                <ul id="deleted-accounts" class="accounts">
-                    @for (account of deletedAccounts(); track account.id) {
-                        <li class="account inactive">
-                            <span class="initials" aria-hidden="true">
+                <ul class="accounts">
+                    @for (account of activeAccounts(); track account.id) {
+                        <li class="account">
+                            <span
+                                class="initials"
+                                [class.admin]="account.role === 'admin'"
+                                aria-hidden="true"
+                            >
                                 {{ initials(account.name) }}
                             </span>
                             <div class="account-text">
-                                <strong>{{ account.name }}</strong>
+                                <span class="account-name">
+                                    <strong>{{ account.name }}</strong>
+                                    <span
+                                        class="badge"
+                                        [ngClass]="
+                                            account.role === 'admin'
+                                                ? 'badge-primary'
+                                                : 'badge-neutral'
+                                        "
+                                        >{{ roleLabel(account.role) }}</span
+                                    >
+                                </span>
                                 <small class="muted">{{ account.email }}</small>
-                                <small class="muted"
-                                    >{{ roleLabel(account.role) }} · supprimé</small
-                                >
+                                <small class="muted seen-inline">
+                                    @if (account.last_login_at) {
+                                        Vu le {{ account.last_login_at | date: "d MMM" }}
+                                    } @else {
+                                        Jamais connecté
+                                    }
+                                </small>
                             </div>
+
+                            <small class="muted seen">
+                                @if (account.last_login_at) {
+                                    Vu le {{ account.last_login_at | date: "d MMM" }}
+                                } @else {
+                                    Jamais connecté
+                                }
+                            </small>
+
+                            @if (!s.deleted_at) {
+                                <app-action-menu
+                                    class="account-menu"
+                                    [items]="accountItems"
+                                    [label]="'Actions pour ' + account.name"
+                                    [title]="account.name"
+                                    [disabled]="busy()"
+                                    (picked)="onAccountMenu($event, account)"
+                                />
+                            }
                         </li>
+                    } @empty {
+                        <li class="muted none">Aucun compte actif.</li>
                     }
                 </ul>
+
+                @if (deletedAccounts().length > 0) {
+                    <button
+                        type="button"
+                        class="more-link"
+                        aria-controls="deleted-accounts"
+                        [attr.aria-expanded]="showDeleted()"
+                        (click)="showDeleted.set(!showDeleted())"
+                    >
+                        {{ deletedAccounts().length }} compte{{
+                            deletedAccounts().length > 1 ? "s" : ""
+                        }}
+                        supprimé{{ deletedAccounts().length > 1 ? "s" : "" }}
+                        <app-icon name="chevron-down" [size]="16" [class.turned]="showDeleted()" />
+                    </button>
+
+                    @if (showDeleted()) {
+                        <ul id="deleted-accounts" class="accounts">
+                            @for (account of deletedAccounts(); track account.id) {
+                                <li class="account inactive">
+                                    <span class="initials" aria-hidden="true">
+                                        {{ initials(account.name) }}
+                                    </span>
+                                    <div class="account-text">
+                                        <strong>{{ account.name }}</strong>
+                                        <small class="muted">{{ account.email }}</small>
+                                        <small class="muted"
+                                            >{{ roleLabel(account.role) }} · supprimé</small
+                                        >
+                                    </div>
+                                </li>
+                            }
+                        </ul>
+                    }
+                }
+            </section>
+        </div>
+
+        <aside class="side">
+            @if (!s.deleted_at && access(); as a) {
+                <section class="card block subscription" aria-labelledby="sub-title">
+                    <h2 id="sub-title">Abonnement</h2>
+
+                    <div class="sub-summary">
+                        <span class="sub-icon" [ngClass]="'tone-' + a.tone" aria-hidden="true">
+                            <app-icon name="clock" [size]="18" />
+                        </span>
+                        <div class="sub-text">
+                            <strong>{{ a.title }}</strong>
+                            <small class="muted">{{ a.note }}</small>
+                        </div>
+                    </div>
+
+                    <!-- Chaque bouton montre la nouvelle date, puis ouvre « Noter un paiement » avec cette durée -->
+                    <div class="extend" role="group" aria-label="Prolonger l'accès">
+                        @for (option of extensions(); track option.months) {
+                            <button
+                                type="button"
+                                class="extend-btn"
+                                [disabled]="busy()"
+                                [attr.aria-label]="option.aria"
+                                (click)="extend(option.months)"
+                            >
+                                <strong>{{ option.label }}</strong>
+                                <small>{{ option.until }}</small>
+                            </button>
+                        }
+                    </div>
+
+                    <button
+                        type="button"
+                        class="more-link"
+                        aria-controls="sub-more"
+                        [attr.aria-expanded]="moreOpen()"
+                        (click)="toggleMore()"
+                    >
+                        Autre date ou jours d'essai
+                        <app-icon name="chevron-down" [size]="16" [class.turned]="moreOpen()" />
+                    </button>
+
+                    @if (moreOpen()) {
+                        <form
+                            id="sub-more"
+                            class="more"
+                            (submit)="$event.preventDefault(); saveMore()"
+                        >
+                            <div class="more-fields">
+                                <label class="field">
+                                    <span>Dernier jour payé</span>
+                                    <input
+                                        class="input"
+                                        type="date"
+                                        name="paidUntil"
+                                        [ngModel]="paidUntil()"
+                                        (ngModelChange)="paidUntil.set($event)"
+                                    />
+                                </label>
+                                <label class="field">
+                                    <span>Jours d'essai, dès aujourd'hui</span>
+                                    <input
+                                        class="input"
+                                        type="number"
+                                        inputmode="numeric"
+                                        min="1"
+                                        max="365"
+                                        step="1"
+                                        name="trialDays"
+                                        placeholder="Par exemple 14"
+                                        [ngModel]="trialDays()"
+                                        (ngModelChange)="trialDays.set($event)"
+                                    />
+                                </label>
+                            </div>
+
+                            @if (formError(); as text) {
+                                <div class="alert alert-error" role="alert">{{ text }}</div>
+                            }
+
+                            <div class="more-actions">
+                                <div class="removals">
+                                    @if (s.paid_until) {
+                                        <button
+                                            type="button"
+                                            class="link-danger"
+                                            [disabled]="busy()"
+                                            (click)="savePaidUntil(null)"
+                                        >
+                                            Retirer la date payée
+                                        </button>
+                                    }
+                                    @if (s.trial_ends_at) {
+                                        <button
+                                            type="button"
+                                            class="link-danger"
+                                            [disabled]="busy()"
+                                            (click)="removeTrial()"
+                                        >
+                                            Retirer l'essai
+                                        </button>
+                                    }
+                                </div>
+                                <button type="submit" class="btn btn-primary" [disabled]="busy()">
+                                    @if (busy()) {
+                                        <span class="spinner"></span>
+                                    }
+                                    Enregistrer
+                                </button>
+                            </div>
+                        </form>
+                    }
+                </section>
             }
-        }
-    </section>
+
+            <nav class="tools" aria-label="Fonctions et suivi">
+                <a class="tool" [routerLink]="['/owner/shops', s.id, 'access']">
+                    <span class="tool-icon"><app-icon name="shield" [size]="20" /></span>
+                    <span class="tool-text">
+                        <strong>Fonctions</strong>
+                        <small class="muted">Ce que la boutique peut utiliser</small>
+                    </span>
+                    <app-icon name="chevron-right" [size]="18" />
+                </a>
+                <a class="tool" [routerLink]="['/owner/shops', s.id, 'activity']">
+                    <span class="tool-icon"><app-icon name="trending-up" [size]="20" /></span>
+                    <span class="tool-text">
+                        <strong>Activité détaillée</strong>
+                        <small class="muted">Pages ouvertes et marge</small>
+                    </span>
+                    <app-icon name="chevron-right" [size]="18" />
+                </a>
+            </nav>
+
+            <app-shop-messages class="messages" [shopId]="s.id" />
+        </aside>
+    </div>
 }
 
 <dialog #suspendDialog aria-labelledby="suspend-title">

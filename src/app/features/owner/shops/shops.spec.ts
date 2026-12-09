@@ -96,7 +96,7 @@ describe("Shops", () => {
         ]);
         const el = fixture.nativeElement as HTMLElement;
 
-        (el.querySelectorAll(".chip")[2] as HTMLButtonElement).click();
+        (el.querySelectorAll(".chips .chip")[2] as HTMLButtonElement).click();
         await fixture.whenStable();
 
         const names = [...el.querySelectorAll(".shop a strong")].map((e) => e.textContent);
@@ -214,7 +214,7 @@ describe("Shops", () => {
         expect(label.textContent).toContain("Essai terminé");
         expect(label.classList.contains("badge-warning")).toBe(true);
 
-        const followUp = [...el.querySelectorAll<HTMLButtonElement>(".chip")].find((chip) =>
+        const followUp = [...el.querySelectorAll<HTMLButtonElement>(".chips .chip")].find((chip) =>
             chip.textContent?.includes("À relancer"),
         );
         followUp!.click();
@@ -367,13 +367,13 @@ describe("Shops", () => {
         expect(fixture.nativeElement.querySelector(".chips")?.textContent).toContain("–");
     });
 
-    it("should keep the card short: name, administrator and city only", async () => {
+    it("should keep the row short: name, administrator, city and e-mail, never the phone", async () => {
         const fixture = await render([shop()]);
         const text = fixture.nativeElement.querySelector(".shop").textContent;
 
         expect(text).toContain("Adam Ouédraogo");
         expect(text).toContain("Adam · Bobo-Dioulasso");
-        expect(text).not.toContain("adam@exemple.com");
+        expect(text).toContain("adam@exemple.com");
         expect(text).not.toContain("+226 70 12 34 56");
         expect(text).not.toContain("employé");
     });

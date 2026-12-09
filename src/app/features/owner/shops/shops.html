@@ -1,32 +1,9 @@
-<app-page-header title="Boutiques" section="Administration">
+<app-page-header title="Boutiques" section="Administration" [subtitle]="headline()">
     <button type="button" class="btn btn-primary btn-sm new-shop" (click)="openNewShop()">
         <app-icon name="plus" [size]="18" />
         <span>Nouvelle boutique</span>
     </button>
 </app-page-header>
-
-<!-- Une puce par état : chaque boutique n'est que dans une seule -->
-<div class="chips" role="group" aria-label="Afficher">
-    <button
-        type="button"
-        class="chip"
-        [attr.aria-pressed]="view() === 'all'"
-        (click)="view.set('all')"
-    >
-        Toutes <span class="count">{{ shops.hasValue() ? allCount() : "–" }}</span>
-    </button>
-    @for (filter of filters(); track filter.id) {
-        <button
-            type="button"
-            class="chip"
-            [attr.aria-pressed]="view() === filter.id"
-            (click)="view.set(filter.id)"
-        >
-            <i class="dot" [attr.data-tone]="filter.tone"></i>{{ filter.label }}
-            <span class="count">{{ filter.count }}</span>
-        </button>
-    }
-</div>
 
 <section class="card list-card">
     <div class="toolbar">
@@ -57,52 +34,123 @@
         </select>
     </div>
 
+    <!-- Une puce par état : chaque boutique n'est que dans une seule -->
+    <div class="chips" role="group" aria-label="Afficher">
+        <button
+            type="button"
+            class="chip"
+            [attr.aria-pressed]="view() === 'all'"
+            (click)="view.set('all')"
+        >
+            Toutes <span class="count">{{ shops.hasValue() ? allCount() : "–" }}</span>
+        </button>
+        @for (filter of filters(); track filter.id) {
+            <button
+                type="button"
+                class="chip"
+                [attr.aria-pressed]="view() === filter.id"
+                (click)="view.set(filter.id)"
+            >
+                <i class="dot" [attr.data-tone]="filter.tone"></i>{{ filter.label }}
+                <span class="count">{{ filter.count }}</span>
+            </button>
+        }
+    </div>
+
     @if (actionError() && !pending()) {
         <div class="alert alert-error list-error" role="alert">{{ actionError() }}</div>
     }
 
     @if (shops.isLoading() && !shops.hasValue()) {
         <div class="loading">
-            @for (i of [1, 2, 3]; track i) {
+            @for (i of [1, 2, 3, 4]; track i) {
                 <div class="skeleton row-skeleton"></div>
             }
         </div>
     } @else if (shops.error() && !shops.hasValue()) {
-        <div class="empty" role="alert">
-            Impossible de charger les boutiques.
-            <button type="button" class="btn btn-outline btn-sm" (click)="shops.reload()">
+        <app-empty-state
+            icon="alert"
+            tone="danger"
+            title="Impossible de charger les boutiques"
+            text="Vérifiez la connexion puis réessayez."
+        >
+            <button type="button" class="btn btn-outline" (click)="shops.reload()">
                 Réessayer
             </button>
-        </div>
+        </app-empty-state>
     } @else if (list().length === 0) {
-        <div class="empty">
-            @if (search()) {
-                Aucune boutique ne correspond à « {{ search() }} ».
-                <button type="button" class="btn btn-outline btn-sm" (click)="search.set('')">
+        @if (search()) {
+            <app-empty-state
+                icon="search"
+                title="Aucune boutique trouvée"
+                [text]="'Rien ne correspond à « ' + search() + ' ».'"
+            >
+                <button type="button" class="btn btn-outline" (click)="search.set('')">
                     Effacer la recherche
                 </button>
-            } @else if (view() !== "all") {
-                Aucune boutique dans cette liste.
-            } @else {
-                Aucune boutique pour le moment.
-                <button type="button" class="btn btn-outline btn-sm" (click)="openNewShop()">
+            </app-empty-state>
+        } @else if (view() !== "all") {
+            <app-empty-state
+                icon="store"
+                title="Aucune boutique dans cette liste"
+                text="Choisissez une autre puce pour voir les autres boutiques."
+            />
+        } @else {
+            <app-empty-state
+                icon="store"
+                title="Aucune boutique pour le moment"
+                text="Les boutiques inscrites ou créées ici apparaîtront dans cette liste."
+            >
+                <button type="button" class="btn btn-primary" (click)="openNewShop()">
                     Nouvelle boutique
                 </button>
-            }
-        </div>
+            </app-empty-state>
+        }
     } @else {
+        <div class="rows-head" aria-hidden="true">
+            <span class="head-shop">Boutique</span>
+            <span>Administrateur</span>
+            <span>Ventes sur 30 jours</span>
+            <span>État</span>
+        </div>
+
         <ul class="shops">
             @for (item of paging.visible(); track item.shop.id) {
                 @let shop = item.shop;
                 <li class="shop" [attr.data-state]="item.state.state">
-                    <span class="shop-icon" aria-hidden="true">{{ shop.name.charAt(0) }}</span>
+                    <span class="shop-icon" [attr.data-tone]="item.state.tone" aria-hidden="true">{{
+                        shop.name.charAt(0)
+                    }}</span>
 
                     <div class="shop-text">
-                        <!-- Le lien couvre toute la carte ; les boutons passent au-dessus -->
+                        <!-- Le lien couvre toute la ligne ; les boutons passent au-dessus -->
                         <a class="shop-link" [routerLink]="['/owner/shops', shop.id]"
                             ><strong>{{ shop.name }}</strong></a
                         >
-                        <small class="muted">{{ subtitle(shop) }}</small>
+                        <small class="muted on-phone">{{ subtitle(shop) }}</small>
+                        <small class="muted on-desk">{{ placeLine(shop) }}</small>
+                    </div>
+
+                    <div class="col admin">
+                        @if (shop.admin_name) {
+                            <span>{{ shop.admin_name }}</span>
+                            <small class="muted">{{ shop.admin_email }}</small>
+                        } @else {
+                            <span class="muted">Aucun administrateur</span>
+                        }
+                    </div>
+
+                    <div class="col sales">
+                        @if (shop.sales_last_30_days > 0) {
+                            <span>{{ shop.sales_last_30_days }}</span>
+                            @if (shop.last_sale_at) {
+                                <small class="muted"
+                                    >dernière le {{ shop.last_sale_at | date: "d MMM" }}</small
+                                >
+                            }
+                        } @else {
+                            <span class="muted">Aucune</span>
+                        }
                     </div>
 
                     <div class="shop-status">
@@ -126,6 +174,11 @@
                             <span [class]="'badge badge-' + item.state.tone">{{
                                 stateText(item.state)
                             }}</span>
+                        }
+                    </div>
+
+                    <div class="shop-menu">
+                        @if (!shop.deleted_at) {
                             <app-action-menu
                                 [items]="actionsOf(shop)"
                                 [label]="'Actions pour ' + shop.name"

@@ -22,37 +22,57 @@
     font-size: var(--fs-lead);
 }
 
-/* Carte de tête : statut, menu, puis les quelques infos utiles */
+/* Carte de tête : pastille teintée selon l'état, statut, menu, puis les infos de contact */
 .hero {
     display: grid;
-    gap: 12px;
-    padding: 16px;
+    gap: 14px;
+    padding: 18px 20px;
 }
 
 .hero-top {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 14px;
 }
 
 .hero-icon {
     display: grid;
     place-items: center;
     flex: none;
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
-    background: var(--icon-bg);
-    color: var(--icon-color);
-    font-size: var(--fs-lead);
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: var(--neutral-soft);
+    color: var(--text-muted);
+    font-size: var(--fs-title, 1.375rem);
     font-weight: var(--fw-semibold);
     text-transform: uppercase;
+}
+
+.hero-icon[data-tone="primary"] {
+    background: var(--primary-soft);
+    color: var(--primary-text);
+}
+
+.hero-icon[data-tone="success"] {
+    background: var(--success-soft);
+    color: var(--success);
+}
+
+.hero-icon[data-tone="warning"] {
+    background: var(--warning-soft);
+    color: var(--warning);
+}
+
+.hero-icon[data-tone="danger"] {
+    background: var(--danger-soft);
+    color: var(--danger);
 }
 
 .hero-text {
     display: grid;
     flex: 1;
-    gap: 4px;
+    gap: 6px;
     justify-items: start;
     min-width: 0;
 }
@@ -61,14 +81,15 @@
     --menu-btn-size: 44px;
 }
 
-/* Infos de contact : une ligne discrète par info, icône à gauche */
+/* Infos de contact : en ligne sur ordinateur, une par ligne sur téléphone */
 .facts {
     list-style: none;
     margin: 0;
-    padding: 12px 0 0;
+    padding: 14px 0 0;
     border-top: 1px solid var(--border);
-    display: grid;
-    gap: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 28px;
     color: var(--text-muted);
     font-size: var(--fs-small);
 }
@@ -92,7 +113,71 @@
 
 .facts a {
     color: var(--text);
+    font-weight: var(--fw-medium);
     text-decoration: none;
+}
+
+.facts a:hover {
+    color: var(--primary-text);
+}
+
+@media (max-width: 767px) {
+    .facts {
+        display: grid;
+    }
+}
+
+/* Deux colonnes sur ordinateur : le suivi à gauche, l'abonnement et les raccourcis à droite */
+.layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 380px;
+    gap: 16px;
+    align-items: start;
+}
+
+.main,
+.side {
+    display: grid;
+    gap: 16px;
+    align-content: start;
+    min-width: 0;
+}
+
+.side .tools {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+/* En dessous, une seule colonne : l'abonnement d'abord, les comptes à la fin */
+@media (max-width: 1099px) {
+    .layout,
+    .main,
+    .side {
+        display: contents;
+    }
+
+    .subscription {
+        order: 1;
+    }
+
+    .health {
+        order: 2;
+    }
+
+    .payments {
+        order: 3;
+    }
+
+    .messages {
+        order: 4;
+    }
+
+    .tools {
+        order: 5;
+    }
+
+    .accounts-card {
+        order: 6;
+    }
 }
 
 .deleted-banner {
@@ -310,7 +395,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 12px 0;
+    padding: 10px 0;
     border-top: 1px solid var(--border);
 }
 
@@ -344,7 +429,31 @@
 }
 
 .account-text strong {
+    overflow: hidden;
     font-weight: var(--fw-semibold);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.account-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.account-name .badge {
+    flex: none;
+}
+
+.seen-inline {
+    display: none;
+}
+
+.seen {
+    flex: none;
+    font-size: var(--fs-small);
+    white-space: nowrap;
 }
 
 .account-text small {
@@ -390,6 +499,14 @@
 }
 
 @media (max-width: 640px) {
+    .seen {
+        display: none;
+    }
+
+    .account-text .seen-inline {
+        display: block;
+    }
+
     .more-fields {
         grid-template-columns: minmax(0, 1fr);
     }

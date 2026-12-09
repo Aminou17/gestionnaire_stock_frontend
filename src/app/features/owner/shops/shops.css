@@ -3,13 +3,48 @@
     gap: 16px;
 }
 
-.chips {
+.list-card {
+    min-width: 0;
+    overflow: hidden;
+}
+
+/* Recherche puis puces, dans la carte comme la liste des clients */
+.toolbar {
     display: flex;
-    flex-wrap: wrap;
+    gap: 8px;
+    padding: 16px 16px 0;
+}
+
+.search {
+    position: relative;
+    display: block;
+    flex: 1;
+    min-width: 0;
+}
+
+.search app-icon {
+    position: absolute;
+    top: 50%;
+    left: 14px;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    pointer-events: none;
+}
+
+.search .input {
+    padding-left: 40px;
+}
+
+.view-select {
+    display: none;
 }
 
 .chips {
+    display: flex;
+    flex-wrap: wrap;
     gap: 6px;
+    padding: 12px 16px 16px;
+    border-bottom: 1px solid var(--border);
 }
 
 .chips .chip {
@@ -52,39 +87,6 @@
     background: var(--text-muted);
 }
 
-.list-card {
-    min-width: 0;
-}
-
-.toolbar {
-    padding: 16px;
-    border-bottom: 1px solid var(--border);
-}
-
-.search {
-    position: relative;
-    display: block;
-    flex: 1;
-    min-width: 0;
-}
-
-.view-select {
-    display: none;
-}
-
-.search app-icon {
-    position: absolute;
-    top: 50%;
-    left: 14px;
-    transform: translateY(-50%);
-    color: var(--text-muted);
-    pointer-events: none;
-}
-
-.search .input {
-    padding-left: 40px;
-}
-
 .list-error {
     margin: 16px;
 }
@@ -96,16 +98,29 @@
 }
 
 .row-skeleton {
-    height: 68px;
+    height: 56px;
 }
 
-.empty {
+/* Colonnes partagées par l'en-tête et les lignes */
+.rows-head,
+.shop {
     display: grid;
-    justify-items: center;
-    gap: 12px;
-    padding: 40px 16px;
+    grid-template-columns: 40px minmax(0, 1.5fr) minmax(0, 1.3fr) 150px 230px 36px;
+    align-items: center;
+    column-gap: 16px;
+    padding: 0 16px;
+}
+
+.rows-head {
+    min-height: 40px;
+    border-bottom: 1px solid var(--border);
     color: var(--text-muted);
-    text-align: center;
+    font-size: var(--fs-caption);
+    font-weight: var(--fw-semibold);
+}
+
+.head-shop {
+    grid-column: 1 / 3;
 }
 
 .shops {
@@ -114,99 +129,122 @@
     list-style: none;
 }
 
-/* Une carte cliquable par boutique : nom, une ligne, état et menu */
 .shop {
     position: relative;
-    display: grid;
-    grid-template-columns: 40px minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 14px;
-    min-height: 72px;
-    padding: 12px 16px;
+    min-height: 68px;
+    padding-block: 12px;
     border-top: 1px solid var(--border);
     transition: background-color 0.15s;
-}
-
-.shop:hover {
-    background: var(--surface-hover);
 }
 
 .shop:first-child {
     border-top: 0;
 }
 
+.shop:hover {
+    background: var(--surface-hover);
+}
+
+/* Pastille teintée selon l'état, comme les icônes des cartes de l'accueil */
 .shop-icon {
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
     display: grid;
     place-items: center;
-    background: var(--icon-bg);
-    color: var(--icon-color);
-    font-size: var(--fs-lead);
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--neutral-soft);
+    color: var(--text-muted);
     font-weight: var(--fw-semibold);
     text-transform: uppercase;
 }
 
-.shop[data-state="suspended"] .shop-icon,
-.shop[data-state="deleted"] .shop-icon {
-    background: var(--neutral-soft);
-    color: var(--text-muted);
+.shop-icon[data-tone="primary"] {
+    background: var(--primary-soft);
+    color: var(--primary-text);
 }
 
-.shop-text {
+.shop-icon[data-tone="success"] {
+    background: var(--success-soft);
+    color: var(--success);
+}
+
+.shop-icon[data-tone="warning"] {
+    background: var(--warning-soft);
+    color: var(--warning);
+}
+
+.shop-icon[data-tone="danger"] {
+    background: var(--danger-soft);
+    color: var(--danger);
+}
+
+.shop-text,
+.col {
     display: grid;
     gap: 2px;
     min-width: 0;
 }
 
 .shop-text strong,
-.shop-text small {
+.shop-text small,
+.col span,
+.col small {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
 .shop-text strong {
-    font-size: var(--fs-body);
     font-weight: var(--fw-semibold);
 }
 
-.shop-text small {
+.shop-text small,
+.col small {
     font-size: var(--fs-small);
+}
+
+.col span {
+    font-size: var(--fs-small);
+}
+
+.sales span {
+    font-variant-numeric: tabular-nums;
+}
+
+.on-phone {
+    display: none;
 }
 
 .shop-status {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    justify-content: flex-end;
     gap: 8px;
+    min-width: 0;
 }
 
-.shop-status .btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
+.shop-status .btn,
+.shop-menu {
+    position: relative;
+    z-index: 1;
 }
 
+.shop-menu {
+    display: flex;
+    justify-content: flex-end;
+}
+
+/* Le lien couvre toute la ligne */
 .shop-link {
-    display: block;
-    overflow: hidden;
     color: inherit;
     text-decoration: none;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    outline: none;
 }
 
-/* Le lien s'étend sur toute la carte */
 .shop-link::after {
     content: "";
     position: absolute;
     inset: 0;
-}
-
-.shop-link:focus-visible {
-    outline: none;
 }
 
 .shop:has(.shop-link:focus-visible) {
@@ -214,105 +252,88 @@
     outline-offset: -2px;
 }
 
-.shop-status {
-    position: relative;
-    z-index: 1;
+/* Écran moyen : la colonne des ventes s'efface */
+@media (max-width: 1180px) {
+    .rows-head,
+    .shop {
+        grid-template-columns: 40px minmax(0, 1.4fr) minmax(0, 1.2fr) 210px 36px;
+    }
+
+    .rows-head span:nth-child(3),
+    .sales {
+        display: none;
+    }
 }
 
+/* Téléphone : une seule carte, une ligne par boutique, l'état sous le nom */
 @media (max-width: 767px) {
-    :host {
-        gap: 12px;
+    .toolbar {
+        padding: 0;
     }
 
     .list-card {
-        padding-bottom: 16px;
-        background: transparent;
+        overflow: visible;
         border: 0;
-    }
-
-    .toolbar {
-        display: flex;
-        gap: 8px;
-        padding: 0 0 12px;
-        border: 0;
-    }
-
-    .chips {
-        display: none;
+        background: none;
+        box-shadow: none;
     }
 
     .view-select {
         display: inline-flex;
-        height: 44px;
+        flex: none;
         max-width: 46%;
     }
 
-    .list-error {
-        margin: 0 0 12px;
-    }
-
-    .loading {
-        padding: 0;
-    }
-
-    .shop-status .btn,
-    .empty .btn-sm {
-        min-height: 44px;
+    .chips,
+    .rows-head,
+    .admin {
+        display: none;
     }
 
     .shops {
-        display: grid;
-        gap: 12px;
-    }
-
-    .shop,
-    .shop:first-child {
-        gap: 12px;
-        min-height: 84px;
-        padding: 14px 16px;
+        margin-top: 12px;
         border: 1px solid var(--border);
         border-radius: var(--radius);
         background: var(--surface);
+        overflow: hidden;
     }
 
-    .shop-text strong {
-        font-size: var(--fs-lead);
+    .shop {
+        grid-template-columns: 40px minmax(0, 1fr) 36px;
+        grid-template-areas:
+            "icon text menu"
+            "icon status menu";
+        column-gap: 12px;
+        row-gap: 6px;
+        padding: 12px 8px 12px 14px;
     }
 
-    /* L'état passe sous le nom, le menu reste à droite sur toute la hauteur */
-    .shop-status {
-        display: contents;
+    .shop-icon {
+        grid-area: icon;
+        align-self: start;
     }
 
     .shop-text {
-        grid-column: 2;
-        grid-row: 1;
+        grid-area: text;
     }
 
-    .shop-status .badge {
-        grid-column: 2;
-        grid-row: 2;
-        justify-self: start;
-        margin-top: -4px;
+    .shop-status {
+        grid-area: status;
     }
 
-    .shop-status .btn {
-        grid-column: 2 / -1;
-        grid-row: 3;
-        justify-self: start;
+    .shop-menu {
+        grid-area: menu;
     }
 
-    .shop-status app-action-menu {
-        grid-column: 3;
-        grid-row: 1 / span 2;
+    .on-phone {
+        display: block;
     }
 
-    .shop-status > * {
-        position: relative;
-        z-index: 1;
+    .on-desk {
+        display: none;
     }
-}
 
-.shop-status app-action-menu {
-    --menu-btn-size: 44px;
+    .loading {
+        padding: 12px 0 0;
+    }
 }
