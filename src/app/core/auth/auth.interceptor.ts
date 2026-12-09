@@ -26,7 +26,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
     if (!isApi || PUBLIC_AUTH.test(req.url.split("?")[0])) return next(req);
 
-    // L'espace démarcheur a son propre jeton (referrerInterceptor)
+    // L'espace partenaire a son propre jeton (referrerInterceptor)
     if (req.url.startsWith(`${API_URL}/referrer/`)) return next(req);
 
     const canRefresh = !!auth.refreshToken;

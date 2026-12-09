@@ -1,7 +1,7 @@
-<app-page-header title="Démarcheurs" section="Espace propriétaire">
+<app-page-header title="Partenaires" section="Administration">
     <button type="button" class="btn btn-primary btn-sm new-btn" (click)="openNew()">
         <app-icon name="plus" [size]="18" />
-        <span>Nouveau démarcheur</span>
+        <span>Nouveau partenaire</span>
     </button>
 </app-page-header>
 
@@ -39,7 +39,7 @@
             [attr.aria-selected]="tab() === 'referrers'"
             (click)="setTab('referrers')"
         >
-            Démarcheurs<span>{{ referrers.hasValue() ? referrers.value().length : "" }}</span>
+            Partenaires<span>{{ referrers.hasValue() ? referrers.value().length : "" }}</span>
         </button>
         <button
             type="button"
@@ -65,7 +65,7 @@
             </div>
         } @else if (referrers.error() && !referrers.hasValue()) {
             <div class="empty" role="alert">
-                Impossible de charger les démarcheurs.
+                Impossible de charger les partenaires.
                 <button type="button" class="btn btn-outline btn-sm" (click)="referrers.reload()">
                     Réessayer
                 </button>
@@ -73,8 +73,8 @@
         } @else if (referrers.value()?.length === 0) {
             <app-empty-state
                 icon="users"
-                title="Aucun démarcheur"
-                text="Créez un démarcheur : il reçoit son code et touche une part de chaque paiement des boutiques qu'il amène."
+                title="Aucun partenaire"
+                text="Créez un partenaire : il reçoit son code et touche une part de chaque paiement des boutiques qu'il amène."
             />
         } @else {
             <ul class="rows">
@@ -121,7 +121,7 @@
                 <app-empty-state
                     icon="check"
                     title="Aucun retrait à verser"
-                    text="Les demandes des démarcheurs apparaissent ici. À verser sous 3 jours ouvrés."
+                    text="Les demandes des partenaires apparaissent ici. À verser sous 3 jours ouvrés."
                 />
             } @else {
                 <h2 class="group-title">À verser</h2>

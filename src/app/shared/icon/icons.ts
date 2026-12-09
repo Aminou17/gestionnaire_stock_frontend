@@ -153,6 +153,7 @@ export const ICONS = {
         "M8 15h5",
     ],
     "trending-up": ["M16 7h6v6", "m22 7-8.5 8.5-5-5L2 17"],
+    "trending-down": ["M16 17h6v-6", "m22 17-8.5-8.5-5 5L2 7"],
     search: [circle(11, 11, 8), "m21 21-4.3-4.3"],
     filter: ["M3 6h18", "M7 12h10", "M10 18h4"],
     more: [circle(5, 12, 1), circle(12, 12, 1), circle(19, 12, 1)],

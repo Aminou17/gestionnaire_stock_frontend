@@ -83,7 +83,7 @@ export interface RegisterData {
     password: string;
     phone: string;
     country: string;
-    // Code d'un démarcheur, facultatif
+    // Code d'un partenaire, facultatif
     referralCode?: string | null;
 }
 

@@ -77,6 +77,6 @@ import { ReferralRules } from "../referrer-auth.service";
 })
 export class RulesList {
     rules = input.required<ReferralRules>();
-    // Taux du démarcheur : le sien peut différer du taux habituel
+    // Taux du partenaire : le sien peut différer du taux habituel
     rate = input.required<number>();
 }

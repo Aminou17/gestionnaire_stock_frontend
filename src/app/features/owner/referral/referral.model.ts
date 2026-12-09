@@ -1,4 +1,4 @@
-// Parrainage : démarcheurs, paiements des boutiques, gains et retraits, vus par le propriétaire
+// Parrainage : partenaires, paiements des boutiques, gains et retraits, vus par le propriétaire
 
 export type ReferrerStatus = "ACTIVE" | "SUSPENDED";
 export type PayoutStatus = "REQUESTED" | "PAID" | "REJECTED";
@@ -166,7 +166,7 @@ export const PAYOUT_METHOD_LABELS: Record<PayoutMethod, string> = {
     moov_money: "Moov Money",
 };
 
-// États affichés en badge, chez le propriétaire comme dans l'espace démarcheur
+// États affichés en badge, chez le propriétaire comme dans l'espace partenaire
 export const SHOP_STATES: Record<ReferredShopState, { label: string; tone: string }> = {
     TRIAL: { label: "En essai", tone: "primary" },
     PAID: { label: "Payée", tone: "success" },

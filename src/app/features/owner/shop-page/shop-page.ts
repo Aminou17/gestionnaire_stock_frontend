@@ -268,7 +268,7 @@ export class ShopPage {
     private payments = viewChild(ShopPayments);
 
     // Une prolongation est un paiement : la fenêtre « Noter un paiement » s'ouvre avec la durée choisie,
-    // pour que le paiement soit gardé et que le démarcheur touche sa part.
+    // pour que le paiement soit gardé et que le partenaire touche sa part.
     // Un geste gratuit passe par « Autre date ou jours d'essai ».
     extend(months: number) {
         this.payments()?.openPay(months);

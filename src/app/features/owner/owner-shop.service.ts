@@ -97,6 +97,13 @@ export class OwnerShopService {
     }
 
     // Santé de toutes les boutiques, les plus en difficulté d'abord
+    // Abonnements encaissés ce mois-ci et le mois dernier
+    getRevenue() {
+        return this.http.get<{ this_month: number; last_month: number }>(
+            `${API_URL}/shops/stats/revenue`,
+        );
+    }
+
     getHealth() {
         return this.http.get<ShopHealth[]>(`${API_URL}/shops/stats/health`);
     }

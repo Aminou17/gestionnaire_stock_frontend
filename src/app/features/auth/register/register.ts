@@ -123,7 +123,7 @@ export class Register {
                     return;
                 }
                 this.referralStatus.set(result.valid ? "valid" : "invalid");
-                // le code s'affiche comme le démarcheur l'a reçu : « 482 913 » devient 482913
+                // le code s'affiche comme le partenaire l'a reçu : « 482 913 » devient 482913
                 if (result.code && result.code !== this.referralCode.value) {
                     this.referralCode.setValue(result.code, { emitEvent: false });
                 }
@@ -133,7 +133,7 @@ export class Register {
                 this.referralBonusDays.set(result.trialBonusDays);
             });
 
-        // Arrivée par le lien d'un démarcheur : le code est vérifié tout de suite
+        // Arrivée par le lien d'un partenaire : le code est vérifié tout de suite
         if (this.referralCode.value) this.referralCode.setValue(this.referralCode.value);
 
         phone.valueChanges

@@ -1,6 +1,6 @@
 <app-page-header
-    [title]="detail.hasValue() ? fullName(detail.value().referrer) : 'Démarcheur'"
-    section="Espace propriétaire"
+    [title]="detail.hasValue() ? fullName(detail.value().referrer) : 'Partenaire'"
+    section="Administration"
     [back]="back.link"
     [backLabel]="back.label"
 />
@@ -16,7 +16,7 @@
     </div>
 } @else if (detail.error() && !detail.hasValue()) {
     <div class="card block empty" role="alert">
-        Impossible de charger le démarcheur.
+        Impossible de charger le partenaire.
         <button type="button" class="btn btn-outline btn-sm" (click)="detail.reload()">
             Réessayer
         </button>
@@ -403,7 +403,7 @@
     <form (submit)="$event.preventDefault(); saveRate()">
         <h2 id="rate-title">Changer le taux</h2>
         <p class="muted">
-            Le nouveau taux compte pour les prochains paiements seulement. Prévenez le démarcheur 30
+            Le nouveau taux compte pour les prochains paiements seulement. Prévenez le partenaire 30
             jours avant une baisse.
         </p>
         <label class="field">
@@ -442,7 +442,7 @@
 
 <dialog #suspendDialog aria-labelledby="suspend-title">
     <form (submit)="$event.preventDefault(); suspend()">
-        <h2 id="suspend-title">Suspendre ce démarcheur ?</h2>
+        <h2 id="suspend-title">Suspendre ce partenaire ?</h2>
         <p class="muted">
             Il ne touche plus rien sur les prochains paiements et son code ne marche plus à
             l'inscription. Ses gains déjà acquis restent retirables.
@@ -504,8 +504,8 @@
                 @case (1) {
                     <h2 id="purge-title">Effacer {{ fullName(r) }} définitivement ?</h2>
                     <p class="muted">
-                        Le démarcheur, ses gains et ses retraits sont effacés tout de suite. Les
-                        boutiques qu'il a amenées restent, sans démarcheur. Son e-mail et son code
+                        Le partenaire, ses gains et ses retraits sont effacés tout de suite. Les
+                        boutiques qu'il a amenées restent, sans partenaire. Son e-mail et son code
                         redeviennent libres.
                     </p>
                     <div class="actions">

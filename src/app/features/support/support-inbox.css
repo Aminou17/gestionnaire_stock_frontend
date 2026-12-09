@@ -381,7 +381,7 @@ textarea.input {
     }
 }
 
-/* Espace propriétaire : l'heure garde une couleur pleine, sans opacité */
+/* Administration : l'heure garde une couleur pleine, sans opacité */
 :host-context(app-owner-layout) .time {
     opacity: 1;
     color: var(--text-muted);

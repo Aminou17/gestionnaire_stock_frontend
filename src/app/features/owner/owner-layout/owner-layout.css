@@ -59,8 +59,15 @@
 }
 
 .nav {
-    display: grid;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
     gap: 4px;
+}
+
+/* Sécurité et Réglages descendent en bas du menu, loin du travail de tous les jours */
+.nav-link.bottom-start {
+    margin-top: auto;
 }
 
 .nav-link {
@@ -195,6 +202,7 @@
     }
 
     .nav {
+        display: grid;
         width: 100%;
         grid-template-columns: repeat(5, minmax(0, 1fr));
         gap: 2px;

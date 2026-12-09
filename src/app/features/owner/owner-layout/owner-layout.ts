@@ -22,10 +22,12 @@ interface OwnerLink {
     exact?: boolean;
     // Sur téléphone, l'entrée passe dans la feuille "Plus"
     inMore?: boolean;
+    // Sur ordinateur, l'entrée est rangée en bas du menu
+    bottom?: boolean;
 }
 
 // Le propriétaire n'a pas de boutique : ni menu de la caisse, ni alertes de stock.
-// Ordinateur : les huit entrées dans le menu latéral. Téléphone : quatre entrées en bas
+// Ordinateur : les huit entrées dans le menu latéral, Sécurité et Réglages en bas. Téléphone : quatre entrées en bas
 // et un bouton "Plus" qui ouvre le reste dans une feuille, comme Shopify.
 @Component({
     selector: "app-owner-layout",
@@ -52,11 +54,19 @@ export class OwnerLayout {
         { path: "/owner/shops", label: "Boutiques", icon: "store" },
         { path: "/owner/subscriptions", label: "Abonnements", icon: "card" },
         { path: "/owner/support", label: "Messages", icon: "message" },
-        { path: "/owner/referrers", label: "Démarcheurs", icon: "users", inMore: true },
+        { path: "/owner/referrers", label: "Partenaires", icon: "users", inMore: true },
         { path: "/owner/stats", label: "Statistiques", icon: "trending-up", inMore: true },
-        { path: "/owner/security", label: "Sécurité", icon: "shield", inMore: true },
-        { path: "/owner/settings", label: "Réglages", icon: "settings", inMore: true },
+        { path: "/owner/security", label: "Sécurité", icon: "shield", inMore: true, bottom: true },
+        {
+            path: "/owner/settings",
+            label: "Réglages",
+            icon: "settings",
+            inMore: true,
+            bottom: true,
+        },
     ];
+
+    protected firstBottomPath = this.links.find((link) => link.bottom)?.path;
 
     protected moreLinks = this.links.filter((link) => link.inMore);
 

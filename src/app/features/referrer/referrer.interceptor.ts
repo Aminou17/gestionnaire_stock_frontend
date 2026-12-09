@@ -10,7 +10,7 @@ const BASE = `${API_URL}/referrer/`;
 // Connexion, mot de passe et vérification du code à l'inscription : sans jeton
 const PUBLIC = /\/referrer\/(auth\/|code-check)/;
 
-// Les requêtes de l'espace démarcheur partent avec le jeton du démarcheur, jamais celui d'une boutique
+// Les requêtes de l'espace partenaire partent avec le jeton du partenaire, jamais celui d'une boutique
 export const referrerInterceptor: HttpInterceptorFn = (req, next) => {
     if (!req.url.startsWith(BASE) || PUBLIC.test(req.url)) return next(req);
 

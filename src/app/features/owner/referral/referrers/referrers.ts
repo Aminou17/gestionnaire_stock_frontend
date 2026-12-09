@@ -21,7 +21,7 @@ import { ShopDatePipe } from "../../../../shared/pipes/shop-date.pipe";
 
 type Tab = "referrers" | "payouts";
 
-// Démarcheurs et retraits : qui amène des boutiques, combien on leur doit, ce qu'il reste à verser
+// Partenaires et retraits : qui amène des boutiques, combien on leur doit, ce qu'il reste à verser
 @Component({
     selector: "app-referrers",
     imports: [
@@ -105,7 +105,7 @@ export class Referrers {
 
     onCreated(created: CreatedReferrer) {
         this.referrers.reload();
-        this.toast.show(`Démarcheur créé : ${created.referrer.code}`);
+        this.toast.show(`Partenaire créé : ${created.referrer.code}`);
     }
 
     pay(payout: Payout) {

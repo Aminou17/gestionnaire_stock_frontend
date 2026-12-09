@@ -1,4 +1,4 @@
-<app-page-header [title]="title()" [section]="isOwner ? 'Espace propriétaire' : undefined">
+<app-page-header [title]="title()" [section]="isOwner ? 'Administration' : undefined">
     @if (isOwner && tab() === "envoyes") {
         <a routerLink="/owner/announcements/new" class="btn btn-primary btn-sm">
             <app-icon name="plus" [size]="16" />

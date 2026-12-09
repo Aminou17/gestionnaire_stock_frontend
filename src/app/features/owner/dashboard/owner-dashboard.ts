@@ -1,31 +1,33 @@
 import { Component, computed, inject } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
-import { RouterLink } from "@angular/router";
+import { Params, RouterLink } from "@angular/router";
 
 import { AuthService } from "../../../core/auth/auth.service";
+import { HelpService } from "../../../core/help/help.service";
 import { SupportService } from "../../../core/support/support.service";
 import { PageHeader } from "../../../layout/page-header/page-header";
 import { Icon } from "../../../shared/icon/icon";
+import { IconName } from "../../../shared/icon/icons";
 import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
 import { OwnerShopService } from "../owner-shop.service";
+import { ReferralAdminService } from "../referral/referral-admin.service";
 import { securityAlerts } from "../security/security-alert";
 import { SecurityService } from "../security/security.service";
-import { HEALTH_LABELS, HEALTH_TONES } from "../health";
-import { OwnedShop } from "../owned-shop.model";
-import { sameNameHints } from "../same-name";
-import { ShopFilter, ShopStateInfo, shopStateOf } from "../shop-state";
+import { shopStateOf } from "../shop-state";
 
-const WATCH_ORDER: Record<ShopFilter, number> = {
-    follow_up: 0,
-    suspended: 1,
-    trial: 2,
-    paid: 2,
-    free: 3,
-    deleted: 3,
-};
+interface TodoItem {
+    label: string;
+    detail: string;
+    icon: IconName;
+    tone: "warning" | "primary" | "neutral";
+    link: string;
+    query?: Params;
+}
 
-// Page d'accueil du propriétaire : quatre chiffres et ce qui demande une action.
-// Les marges et l'activité détaillées sont dans la page Statistiques
+const plural = (count: number, one: string, many: string) => `${count} ${count > 1 ? many : one}`;
+
+// Page d'accueil de l'administration : quatre chiffres, puis ce qui demande une action,
+// regroupé par sujet. Chaque ligne ouvre la page où l'on agit
 @Component({
     selector: "app-owner-dashboard",
     imports: [RouterLink, PageHeader, Icon, FcfaPipe],
@@ -33,72 +35,156 @@ const WATCH_ORDER: Record<ShopFilter, number> = {
     styleUrls: ["../owner-kpis.css", "./owner-dashboard.css"],
 })
 export class OwnerDashboard {
-    protected auth = inject(AuthService);
-    protected support = inject(SupportService);
-
+    private auth = inject(AuthService);
+    private support = inject(SupportService);
+    private help = inject(HelpService);
+    private referral = inject(ReferralAdminService);
     private owner = inject(OwnerShopService);
     private security = inject(SecurityService);
 
     shops = rxResource({ stream: () => this.owner.getShops() });
     overview = rxResource({ stream: () => this.security.getOverview() });
-    marginReport = rxResource({ stream: () => this.owner.getMargins(30) });
+    revenue = rxResource({ stream: () => this.owner.getRevenue() });
     health = rxResource({ stream: () => this.owner.getHealth() });
 
-    protected redLabel = HEALTH_LABELS.red;
-    protected redTone = HEALTH_TONES.red;
+    // Le prénom seul, comme les grands logiciels
+    protected greeting = computed(() => {
+        const first = this.auth.user()?.name?.trim().split(/\s+/)[0];
+        return first ? `Bonjour, ${first}` : "Bonjour";
+    });
 
-    all = computed(() => (this.shops.hasValue() ? this.shops.value() : []));
-
-    // L'état de chaque boutique encore là ; les supprimées ne comptent nulle part sur l'accueil
+    // Les supprimées ne comptent nulle part sur l'accueil
     private states = computed(() =>
-        this.all()
+        (this.shops.hasValue() ? this.shops.value() : [])
             .filter((shop) => !shop.deleted_at)
-            .map((shop) => ({ shop, state: shopStateOf(shop) })),
+            .map((shop) => shopStateOf(shop)),
     );
 
     // Les mêmes nombres que les filtres de la page Boutiques
-    total = computed(() => this.states().length);
-    trial = computed(() => this.states().filter(({ state }) => state.filter === "trial").length);
-    followUp = computed(
-        () => this.states().filter(({ state }) => state.filter === "follow_up").length,
+    private count = (test: (state: ReturnType<typeof shopStateOf>) => boolean) =>
+        this.states().filter(test).length;
+
+    paid = computed(() => this.count((state) => state.filter === "paid"));
+    trial = computed(() => this.count((state) => state.filter === "trial"));
+    followUp = computed(() => this.count((state) => state.filter === "follow_up"));
+
+    private trialsEnding = computed(() =>
+        this.count((state) => state.filter === "trial" && state.soon),
+    );
+    private paidEnding = computed(() =>
+        this.count((state) => state.filter === "paid" && state.soon),
     );
 
-    // Boutiques à regarder : à relancer d'abord, puis suspendues, puis celles dont la fin approche
-    toWatch = computed(() =>
-        this.states()
-            .filter(({ state }) => state.soon || state.state === "suspended")
-            .sort((a, b) => WATCH_ORDER[a.state.filter] - WATCH_ORDER[b.state.filter])
-            .slice(0, 5),
-    );
-
-    // Après les relances : les boutiques presque plus utilisées (santé rouge), sans répéter celles déjà listées
-    almostUnused = computed(() => {
-        if (!this.health.hasValue()) return [];
-        const listed = new Set(this.toWatch().map(({ shop }) => shop.id));
-
-        return this.health
-            .value()
-            .filter((shop) => shop.health === "red" && !listed.has(shop.shop_id))
-            .slice(0, 3);
-    });
-
-    // Deux boutiques du même nom : la ville ou l'administrateur pour les distinguer
-    private hints = computed(() => sameNameHints(this.states().map(({ shop }) => shop)));
-
-    // Sous le nom : la précision de l'état, sinon l'administrateur
-    subtitle(shop: OwnedShop, state: ShopStateInfo) {
-        const parts = [this.hints().get(shop.id), state.detail ?? shop.admin_name];
-        return parts.filter(Boolean).join(" · ");
-    }
-
-    margin = computed(() =>
-        this.marginReport.hasValue()
-            ? this.marginReport.value().rows.reduce((sum, row) => sum + row.margin, 0)
+    private almostUnused = computed(() =>
+        this.health.hasValue()
+            ? this.health.value().filter((shop) => shop.health === "red").length
             : 0,
     );
 
-    // Une phrase sur la sécurité, seulement quand c'est vraiment suspect (même règle que la page Sécurité)
-    alerts = computed(() =>
+    // Une ligne sur la sécurité, seulement quand c'est vraiment suspect (même règle que la page Sécurité)
+    private alerts = computed(() =>
         this.overview.hasValue() ? securityAlerts(this.overview.value()) : [],
     );
+
+    // Les sujets les plus urgents d'abord : clients à relancer, argent dû, personnes qui attendent
+    todo = computed(() => {
+        const items: TodoItem[] = [];
+        const followUp = this.followUp();
+        const trialsEnding = this.trialsEnding();
+        const paidEnding = this.paidEnding();
+        const payouts = this.referral.openPayouts();
+        const unread = this.support.unread();
+        const helpOpen = this.help.open();
+        const unused = this.almostUnused();
+        const alerts = this.alerts();
+
+        if (followUp > 0) {
+            items.push({
+                label: plural(followUp, "boutique à relancer", "boutiques à relancer"),
+                detail: "Essai terminé ou abonnement impayé",
+                icon: "alert",
+                tone: "warning",
+                link: "/owner/shops",
+                query: { vue: "follow_up" },
+            });
+        }
+        if (payouts > 0) {
+            items.push({
+                label: plural(
+                    payouts,
+                    "retrait de partenaire à verser",
+                    "retraits de partenaires à verser",
+                ),
+                detail: "À verser sous 3 jours ouvrés",
+                icon: "wallet",
+                tone: "warning",
+                link: "/owner/referrers",
+            });
+        }
+        if (unread > 0) {
+            items.push({
+                label: plural(unread, "message non lu", "messages non lus"),
+                detail: "Envoyés par les boutiques",
+                icon: "message",
+                tone: "primary",
+                link: "/owner/support",
+            });
+        }
+        if (helpOpen > 0) {
+            items.push({
+                label: plural(helpOpen, "demande d'aide à traiter", "demandes d'aide à traiter"),
+                detail: "Envoyées sans compte, depuis le site",
+                icon: "message",
+                tone: "primary",
+                link: "/owner/support",
+                query: { onglet: "sans-compte" },
+            });
+        }
+        if (trialsEnding > 0) {
+            items.push({
+                label:
+                    plural(trialsEnding, "essai se termine", "essais se terminent") +
+                    " dans les 7 jours",
+                detail: "Bon moment pour proposer l'abonnement",
+                icon: "clock",
+                tone: "primary",
+                link: "/owner/shops",
+                query: { vue: "trial" },
+            });
+        }
+        if (paidEnding > 0) {
+            items.push({
+                label:
+                    plural(paidEnding, "abonnement arrive", "abonnements arrivent") +
+                    " à échéance dans les 7 jours",
+                detail: "Rappeler de renouveler",
+                icon: "card",
+                tone: "primary",
+                link: "/owner/subscriptions",
+            });
+        }
+        if (unused > 0) {
+            items.push({
+                label: plural(
+                    unused,
+                    "boutique presque plus utilisée",
+                    "boutiques presque plus utilisées",
+                ),
+                detail: "Sur les 14 derniers jours",
+                icon: "trending-down",
+                tone: "neutral",
+                link: "/owner/stats",
+            });
+        }
+        if (alerts.length > 0) {
+            items.push({
+                label: "Sécurité à vérifier",
+                detail: alerts.join(", "),
+                icon: "shield",
+                tone: "warning",
+                link: "/owner/security",
+            });
+        }
+        return items;
+    });
 }

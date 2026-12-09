@@ -107,7 +107,7 @@ export const routes: Routes = [
         ],
     },
     {
-        // Espace démarcheur : comptes à part, sans aucun accès aux données des boutiques
+        // Espace partenaire : comptes à part, sans aucun accès aux données des boutiques
         path: "referrer",
         canActivate: [referrerGuard, referrerRulesGuard],
         loadComponent: () =>
@@ -154,13 +154,13 @@ export const routes: Routes = [
         ],
     },
     {
-        // Connexion et mots de passe du démarcheur. Après l'espace : sinon /referrer tomberait ici, sur une page vide
+        // Connexion et mots de passe du partenaire. Après l'espace : sinon /referrer tomberait ici, sur une page vide
         path: "referrer",
         component: AuthLayout,
         children: [
             {
                 path: "login",
-                title: "Espace démarcheur",
+                title: "Espace partenaire",
                 canActivate: [referrerGuestGuard],
                 loadComponent: () =>
                     import("./features/referrer/login/referrer-login").then((m) => m.ReferrerLogin),
@@ -672,7 +672,7 @@ export const routes: Routes = [
             },
             {
                 path: "referrers",
-                title: "Démarcheurs",
+                title: "Partenaires",
                 loadComponent: () =>
                     import("./features/owner/referral/referrers/referrers").then(
                         (m) => m.Referrers,
@@ -680,7 +680,7 @@ export const routes: Routes = [
             },
             {
                 path: "referrers/:id",
-                title: "Démarcheur",
+                title: "Partenaire",
                 loadComponent: () =>
                     import("./features/owner/referral/referrer-page/referrer-page").then(
                         (m) => m.ReferrerPage,

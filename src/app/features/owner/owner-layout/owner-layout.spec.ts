@@ -23,7 +23,7 @@ describe("OwnerLayout", () => {
         await fixture.whenStable();
         const el = fixture.nativeElement as HTMLElement;
 
-        expect(el.textContent).toContain("Espace propriétaire");
+        expect(el.textContent).toContain("Administration");
         expect(el.textContent).toContain("Yabré");
         const settings = el.querySelector('a[href="/owner/settings"]');
         expect(settings?.textContent).toContain("Réglages");
@@ -58,7 +58,7 @@ describe("OwnerLayout", () => {
             a.textContent?.trim(),
         );
 
-        expect(labels).toEqual(["Démarcheurs", "Statistiques", "Sécurité", "Réglages"]);
+        expect(labels).toEqual(["Partenaires", "Statistiques", "Sécurité", "Réglages"]);
         expect(sheet.textContent).toContain("Mode sombre");
         (sheet.querySelector(".sheet-item.danger") as HTMLButtonElement).click();
         expect(logoutAsked()).toBe(true);

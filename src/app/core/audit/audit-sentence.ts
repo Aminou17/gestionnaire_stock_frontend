@@ -425,26 +425,26 @@ export const getAuditSentence = (log: AuditLog): AuditSentence => {
         case "ANNOUNCEMENT_CANCELLED":
             return { verb: "a annulé un message aux boutiques" };
         case "REFERRER_CREATED":
-            return { verb: "a créé le démarcheur", object: text(d["code"]) ?? name };
+            return { verb: "a créé le partenaire", object: text(d["code"]) ?? name };
         case "REFERRER_INVITE_SENT":
-            return { verb: "a envoyé son lien à un démarcheur", object: name };
+            return { verb: "a envoyé son lien à un partenaire", object: name };
         case "REFERRER_SUSPENDED":
-            return { verb: "a suspendu un démarcheur", object: name };
+            return { verb: "a suspendu un partenaire", object: name };
         case "REFERRER_REACTIVATED":
-            return { verb: "a réactivé un démarcheur", object: name };
+            return { verb: "a réactivé un partenaire", object: name };
         case "REFERRER_RATE_CHANGED":
-            return { verb: "a changé la commission d'un démarcheur", object: name };
+            return { verb: "a changé la commission d'un partenaire", object: name };
         case "REFERRER_PURGED":
-            return { verb: "a effacé un démarcheur" };
+            return { verb: "a effacé un partenaire" };
         case "REFERRAL_PAYOUT_PAID":
-            return { verb: "a payé un retrait de démarcheur", note: money(d["amount"]) ?? undefined };
+            return { verb: "a payé un retrait de partenaire", note: money(d["amount"]) ?? undefined };
         case "REFERRAL_PAYOUT_REJECTED":
             return {
-                verb: "a refusé un retrait de démarcheur",
+                verb: "a refusé un retrait de partenaire",
                 note: text(d["reason"]) ?? undefined,
             };
         case "SHOP_REFERRER_CHANGED":
-            return { verb: "a changé le démarcheur de", object: name };
+            return { verb: "a changé le partenaire de", object: name };
         case "SUBSCRIPTION_PAYMENT_RECORDED":
             return {
                 verb: "a enregistré un paiement d'abonnement pour",

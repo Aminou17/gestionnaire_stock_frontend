@@ -30,7 +30,7 @@
                         <span class="badge badge-neutral">Suspendu</span>
                     }
                 } @else {
-                    <span class="muted">Aucun démarcheur</span>
+                    <span class="muted">Aucun partenaire</span>
                 }
             </span>
             <button type="button" class="link-btn" (click)="openReferrer()">Changer</button>
@@ -57,7 +57,7 @@
                             <small class="muted">Remboursé : {{ p.refund_reason }}</small>
                         } @else if (p.commission_amount !== null && !p.commission_cancelled_at) {
                             <small class="muted"
-                                >Démarcheur : {{ p.commission_amount | fcfa }}</small
+                                >Partenaire : {{ p.commission_amount | fcfa }}</small
                             >
                         }
                     </span>
@@ -181,7 +181,7 @@
     <form (submit)="$event.preventDefault(); confirmRefund()">
         <h2 id="refund-title">Rembourser {{ refunding()?.amount | fcfa }} ?</h2>
         <p class="muted">
-            Notez-le ici après avoir rendu l'argent. La part du démarcheur est annulée, ou reprise
+            Notez-le ici après avoir rendu l'argent. La part du partenaire est annulée, ou reprise
             sur ses prochains gains si elle lui a déjà été versée. La date de fin d'abonnement ne
             change pas.
         </p>
@@ -221,12 +221,12 @@
 
 <dialog #referrerDialog aria-labelledby="referrer-title">
     <form (submit)="$event.preventDefault(); saveReferrer()">
-        <h2 id="referrer-title">Démarcheur de la boutique</h2>
+        <h2 id="referrer-title">Partenaire de la boutique</h2>
         <p class="muted">
             Le changement compte pour les prochains paiements. Les parts déjà notées ne bougent pas.
         </p>
         <label class="field">
-            <span>Démarcheur</span>
+            <span>Partenaire</span>
             <select
                 class="input"
                 name="referrer"

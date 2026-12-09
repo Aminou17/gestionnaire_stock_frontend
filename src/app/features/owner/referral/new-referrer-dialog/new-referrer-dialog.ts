@@ -8,7 +8,7 @@ import { PhoneField } from "../../../../shared/phone-field/phone-field";
 import { CreatedReferrer } from "../referral.model";
 import { ReferralAdminService } from "../referral-admin.service";
 
-// Nouveau démarcheur : il reçoit un e-mail pour choisir son mot de passe, son code est créé tout de suite
+// Nouveau partenaire : il reçoit un e-mail pour choisir son mot de passe, son code est créé tout de suite
 @Component({
     selector: "app-new-referrer-dialog",
     imports: [ReactiveFormsModule, Icon, PhoneField],
@@ -83,7 +83,7 @@ export class NewReferrerDialog {
                 },
                 error: (err: HttpErrorResponse) => {
                     this.saving.set(false);
-                    this.error.set(err.error?.message ?? "Impossible de créer le démarcheur.");
+                    this.error.set(err.error?.message ?? "Impossible de créer le partenaire.");
                 },
             });
     }

@@ -29,7 +29,7 @@ export interface ProfileInput {
     phone: string;
 }
 
-// Données de l'espace démarcheur : jamais rien des ventes des boutiques
+// Données de l'espace partenaire : jamais rien des ventes des boutiques
 @Injectable({ providedIn: "root" })
 export class ReferrerService {
     private http = inject(HttpClient);
@@ -68,7 +68,7 @@ export class ReferrerService {
         });
     }
 
-    // Un code à 6 chiffres part sur l'e-mail du démarcheur
+    // Un code à 6 chiffres part sur l'e-mail du partenaire
     requestPayoutPhone(method: PayoutMethod, phone: string) {
         return this.http.post<{ sentTo: string; expiresInMinutes: number }>(
             `${BASE}/payout-phone`,

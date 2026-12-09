@@ -23,7 +23,7 @@ import {
 import { ReferralAdminService } from "../referral-admin.service";
 import { ShopDatePipe } from "../../../../shared/pipes/shop-date.pipe";
 
-// Ce que le propriétaire a fait sur ce démarcheur, en une phrase
+// Ce que le propriétaire a fait sur ce partenaire, en une phrase
 const historyLabel = (event: ReferrerHistoryEvent): string => {
     const d = event.details ?? {};
     const reason = typeof d["reason"] === "string" && d["reason"] ? ` · ${d["reason"]}` : "";
@@ -50,7 +50,7 @@ const historyLabel = (event: ReferrerHistoryEvent): string => {
     }
 };
 
-// Fiche d'un démarcheur : son code, ce qu'on lui doit, ses boutiques, ses gains et ses retraits
+// Fiche d'un partenaire : son code, ce qu'on lui doit, ses boutiques, ses gains et ses retraits
 @Component({
     selector: "app-referrer-page",
     imports: [
@@ -67,7 +67,7 @@ const historyLabel = (event: ReferrerHistoryEvent): string => {
     styleUrls: ["../../../../shared/dialog/dialog.css", "./referrer-page.css"],
 })
 export class ReferrerPage {
-    protected back = getBackLink("/owner/referrers", "Retour aux démarcheurs");
+    protected back = getBackLink("/owner/referrers", "Retour aux partenaires");
     private referral = inject(ReferralAdminService);
     private toast = inject(ToastService);
     private router = inject(Router);
@@ -241,7 +241,7 @@ export class ReferrerPage {
                 this.toast.show(
                     res.cancelledAmount > 0
                         ? `Suspendu, ${res.cancelledAmount.toLocaleString("fr-FR")} F de gains annulés`
-                        : "Démarcheur suspendu",
+                        : "Partenaire suspendu",
                 );
                 this.detail.reload();
                 this.referral.refreshOpenPayouts();
@@ -280,11 +280,11 @@ export class ReferrerPage {
             next: () => {
                 this.busy.set(false);
                 this.purgeDialog().nativeElement.close();
-                this.toast.show("Démarcheur effacé définitivement");
+                this.toast.show("Partenaire effacé définitivement");
                 this.router.navigate(["/owner/referrers"]);
             },
             error: (err: HttpErrorResponse) => {
-                this.fail(err, "Impossible d'effacer le démarcheur.");
+                this.fail(err, "Impossible d'effacer le partenaire.");
                 this.purgeDialog().nativeElement.close();
             },
         });
@@ -296,7 +296,7 @@ export class ReferrerPage {
         this.referral.setStatus(this.id, "ACTIVE").subscribe({
             next: () => {
                 this.busy.set(false);
-                this.toast.show("Démarcheur réactivé");
+                this.toast.show("Partenaire réactivé");
                 this.detail.reload();
             },
             error: (err: HttpErrorResponse) => this.fail(err, "Impossible de réactiver."),

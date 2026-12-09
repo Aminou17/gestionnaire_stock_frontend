@@ -9,7 +9,7 @@ import { Referrer } from "../owner/referral/referral.model";
 const TOKEN_KEY = "referrerToken";
 const BASE = `${API_URL}/referrer`;
 
-// Règles envoyées par l'API : le démarcheur les accepte à sa première connexion
+// Règles envoyées par l'API : le partenaire les accepte à sa première connexion
 export interface ReferralRules {
     version: string;
     rate: number;
@@ -26,7 +26,7 @@ export interface ReferrerProfile {
     rulesAccepted: boolean;
 }
 
-// Session du démarcheur, à part de celle des boutiques : son jeton n'ouvre que l'espace démarcheur
+// Session du partenaire, à part de celle des boutiques : son jeton n'ouvre que l'espace partenaire
 @Injectable({ providedIn: "root" })
 export class ReferrerAuthService {
     private http = inject(HttpClient);

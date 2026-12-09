@@ -1,110 +1,51 @@
-<app-page-header
-    [title]="'Bonjour ' + (auth.user()?.name ?? '')"
-    section="Espace propriétaire"
-    [home]="true"
-/>
+<app-page-header [title]="greeting()" [home]="true" />
 
-<!-- Chaque chiffre ouvre la liste des boutiques déjà filtrée -->
+<!-- Chaque chiffre ouvre la page qui le détaille -->
 <section class="kpis" aria-label="Chiffres clés">
-    <a class="card kpi" routerLink="/owner/shops">
-        <span class="kpi-icon tone-blue"><app-icon name="store" [size]="20" /></span>
-        <span class="kpi-label">Boutiques</span>
-        <strong>{{ shops.hasValue() ? total() : "–" }}</strong>
+    <a class="card kpi" routerLink="/owner/shops" [queryParams]="{ vue: 'paid' }">
+        <span class="kpi-label">Payantes</span>
+        <strong>{{ shops.hasValue() ? paid() : "–" }}</strong>
     </a>
     <a class="card kpi" routerLink="/owner/shops" [queryParams]="{ vue: 'trial' }">
-        <span class="kpi-icon tone-blue"><app-icon name="clock" [size]="20" /></span>
         <span class="kpi-label">En essai</span>
         <strong>{{ shops.hasValue() ? trial() : "–" }}</strong>
     </a>
     <a class="card kpi" routerLink="/owner/shops" [queryParams]="{ vue: 'follow_up' }">
-        <span class="kpi-icon tone-orange"><app-icon name="alert" [size]="20" /></span>
         <span class="kpi-label">À relancer</span>
         <strong [class.warn]="followUp() > 0">{{ shops.hasValue() ? followUp() : "–" }}</strong>
     </a>
-    <a class="card kpi" routerLink="/owner/stats">
-        <span class="kpi-icon tone-violet"><app-icon name="wallet" [size]="20" /></span>
-        <span class="kpi-label">Marge, 30 jours</span>
-        <strong>{{ marginReport.hasValue() ? (margin() | fcfa) : "–" }}</strong>
+    <a class="card kpi" routerLink="/owner/subscriptions">
+        <span class="kpi-label">Encaissé ce mois</span>
+        <strong>{{ revenue.hasValue() ? (revenue.value().this_month | fcfa) : "–" }}</strong>
+        @if (revenue.hasValue()) {
+            <small class="kpi-sub">Mois dernier : {{ revenue.value().last_month | fcfa }}</small>
+        }
     </a>
 </section>
 
-<section class="card panel">
-    <div class="panel-head">
-        <h2>À suivre</h2>
-        <a routerLink="/owner/shops" class="more">Toutes les boutiques</a>
-    </div>
+<section class="card panel" aria-labelledby="todo-title">
+    <h2 id="todo-title">À faire</h2>
 
-    @if (shops.isLoading() && all().length === 0) {
+    @if (shops.isLoading() && todo().length === 0) {
         <div class="skeleton row-skeleton"></div>
         <div class="skeleton row-skeleton"></div>
-    } @else if (shops.error() && all().length === 0) {
+    } @else if (shops.error() && todo().length === 0) {
         <p class="muted empty" role="alert">Impossible de charger les boutiques.</p>
-    } @else if (
-        toWatch().length === 0 &&
-        almostUnused().length === 0 &&
-        alerts().length === 0 &&
-        support.unread() === 0
-    ) {
+    } @else if (todo().length === 0) {
         <p class="muted empty">
-            <app-icon name="check" [size]="18" /> Rien à signaler pour le moment.
+            <app-icon name="check" [size]="18" /> Rien à faire pour le moment.
         </p>
     } @else {
         <ul class="rows">
-            @for (item of toWatch(); track item.shop.id) {
+            @for (item of todo(); track item.label) {
                 <li>
-                    <a [routerLink]="['/owner/shops', item.shop.id]" class="row">
-                        <span class="avatar">{{ item.shop.name.charAt(0) }}</span>
-                        <span class="row-text">
-                            <strong>{{ item.shop.name }}</strong>
-                            <span class="row-meta">
-                                <span [class]="'badge badge-' + item.state.tone">{{
-                                    item.state.label
-                                }}</span>
-                                <small class="muted">{{ subtitle(item.shop, item.state) }}</small>
-                            </span>
+                    <a class="row" [routerLink]="item.link" [queryParams]="item.query">
+                        <span [class]="'row-icon tone-' + item.tone">
+                            <app-icon [name]="item.icon" [size]="18" />
                         </span>
-                        <app-icon name="chevron-right" [size]="18" />
-                    </a>
-                </li>
-            }
-            @for (shop of almostUnused(); track shop.shop_id) {
-                <li>
-                    <a [routerLink]="['/owner/shops', shop.shop_id]" class="row">
-                        <span class="avatar">{{ shop.name.charAt(0) }}</span>
                         <span class="row-text">
-                            <strong>{{ shop.name }}</strong>
-                            <span class="row-meta">
-                                <span [class]="'badge badge-' + redTone">{{ redLabel }}</span>
-                                <small class="muted">{{ shop.days_used_14 }} j / 14</small>
-                            </span>
-                        </span>
-                        <app-icon name="chevron-right" [size]="18" />
-                    </a>
-                </li>
-            }
-            @if (alerts().length > 0) {
-                <li>
-                    <a routerLink="/owner/security" class="row">
-                        <span class="avatar alert-icon"><app-icon name="alert" [size]="18" /></span>
-                        <span class="row-text">
-                            <strong>Sécurité</strong>
-                            <small class="muted">{{ alerts().join(", ") }}</small>
-                        </span>
-                        <app-icon name="chevron-right" [size]="18" />
-                    </a>
-                </li>
-            }
-            @if (support.unread() > 0) {
-                <li>
-                    <a routerLink="/owner/support" class="row">
-                        <span class="avatar message-icon"
-                            ><app-icon name="message" [size]="18"
-                        /></span>
-                        <span class="row-text">
-                            <strong>Messages</strong>
-                            <small class="muted">
-                                {{ support.unread() }} non lu{{ support.unread() > 1 ? "s" : "" }}
-                            </small>
+                            <strong>{{ item.label }}</strong>
+                            <small class="muted">{{ item.detail }}</small>
                         </span>
                         <app-icon name="chevron-right" [size]="18" />
                     </a>

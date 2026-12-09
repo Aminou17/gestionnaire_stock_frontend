@@ -26,8 +26,8 @@ import { ReferrerRow, ShopPayment, fullName } from "../referral.model";
 import { ReferralAdminService } from "../referral-admin.service";
 import { ShopDatePipe } from "../../../../shared/pipes/shop-date.pipe";
 
-// Paiements d'abonnement d'une boutique, notés à la main, et son démarcheur.
-// Un paiement noté ici donne sa part au démarcheur ; plus tard le paiement en ligne passera par le même chemin.
+// Paiements d'abonnement d'une boutique, notés à la main, et son partenaire.
+// Un paiement noté ici donne sa part au partenaire ; plus tard le paiement en ligne passera par le même chemin.
 @Component({
     selector: "app-shop-payments",
     imports: [ShopDatePipe, FormsModule, RouterLink, ActionMenu, AmountInput, Icon, FcfaPipe],
@@ -142,7 +142,7 @@ export class ShopPayments {
                     this.busy.set(false);
                     this.payDialog().nativeElement.close();
                     const share = res.commission
-                        ? `, ${res.commission.amount.toLocaleString("fr-FR")} F pour le démarcheur`
+                        ? `, ${res.commission.amount.toLocaleString("fr-FR")} F pour le partenaire`
                         : "";
                     this.toast.show(`Paiement noté${share}`);
                     this.data.reload();
@@ -191,7 +191,7 @@ export class ShopPayments {
                 this.refundDialog().nativeElement.close();
                 const effects = {
                     none: "Paiement remboursé",
-                    cancelled: "Paiement remboursé, part du démarcheur annulée",
+                    cancelled: "Paiement remboursé, part du partenaire annulée",
                     clawback:
                         "Paiement remboursé, la part déjà versée sera reprise sur ses prochains gains",
                 };
@@ -205,7 +205,7 @@ export class ShopPayments {
         });
     }
 
-    // --- démarcheur de la boutique
+    // --- partenaire de la boutique
 
     referrers = signal<ReferrerRow[]>([]);
     chosen = signal<string>("");
@@ -221,7 +221,7 @@ export class ShopPayments {
 
         this.referral.getReferrers().subscribe({
             next: (rows) => this.referrers.set(rows),
-            error: () => this.referrerError.set("Impossible de charger les démarcheurs."),
+            error: () => this.referrerError.set("Impossible de charger les partenaires."),
         });
     }
 
@@ -244,7 +244,7 @@ export class ShopPayments {
             next: () => {
                 this.busy.set(false);
                 this.referrerDialog().nativeElement.close();
-                this.toast.show(id ? "Démarcheur changé" : "Démarcheur retiré");
+                this.toast.show(id ? "Partenaire changé" : "Partenaire retiré");
                 this.data.reload();
             },
             error: (err: HttpErrorResponse) => {
