@@ -57,6 +57,8 @@
     </div>
 
     @if (tab() === "referrers") {
+        <app-signup-setting />
+
         @if (referrers.isLoading() && !referrers.hasValue()) {
             <div class="loading">
                 @for (i of [1, 2, 3]; track i) {

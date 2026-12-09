@@ -31,6 +31,8 @@ const historyLabel = (event: ReferrerHistoryEvent): string => {
     switch (event.action) {
         case "REFERRER_CREATED":
             return `Compte créé, code ${d["code"] ?? ""}, taux ${d["rate"] ?? ""} %`;
+        case "REFERRER_SIGNED_UP":
+            return `Inscrit lui-même sur le site, code ${d["code"] ?? ""}`;
         case "REFERRER_INVITE_SENT":
             return "Lien de mot de passe envoyé";
         case "REFERRER_RATE_CHANGED":

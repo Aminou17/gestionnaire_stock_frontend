@@ -73,6 +73,13 @@
     </button>
 </form>
 
+@if (signup.open()) {
+    <p class="switch">
+        Pas encore partenaire ?
+        <a routerLink="/referrer/signup">Créer mon espace</a>
+    </p>
+}
+
 <p class="switch">
     Vous avez une boutique ?
     <a routerLink="/login">Connexion boutique</a>

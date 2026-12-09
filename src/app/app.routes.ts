@@ -166,6 +166,15 @@ export const routes: Routes = [
                     import("./features/referrer/login/referrer-login").then((m) => m.ReferrerLogin),
             },
             {
+                path: "signup",
+                title: "Devenir partenaire",
+                canActivate: [referrerGuestGuard],
+                loadComponent: () =>
+                    import("./features/referrer/signup/referrer-signup").then(
+                        (m) => m.ReferrerSignup,
+                    ),
+            },
+            {
                 path: "forgot-password",
                 title: "Mot de passe oublié",
                 canActivate: [referrerGuestGuard],

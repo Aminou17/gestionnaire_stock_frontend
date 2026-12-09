@@ -9,6 +9,7 @@ import {
     NewReferrerInput,
     Payout,
     PayoutSettings,
+    ReferrerSignupSettings,
     PayoutStatus,
     Referrer,
     ReferrerDetail,
@@ -82,6 +83,14 @@ export class ReferralAdminService {
 
     refreshOpenPayouts() {
         this.getPayouts("REQUESTED").subscribe({ error: () => undefined });
+    }
+
+    getSignupSettings() {
+        return this.http.get<ReferrerSignupSettings>(`${API_URL}/platform/referrer-signup`);
+    }
+
+    setSignupOpen(open: boolean) {
+        return this.http.put<ReferrerSignupSettings>(`${API_URL}/platform/referrer-signup`, { open });
     }
 
     getPayoutSettings() {

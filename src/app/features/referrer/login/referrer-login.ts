@@ -5,6 +5,7 @@ import { Router, RouterLink } from "@angular/router";
 
 import { Icon } from "../../../shared/icon/icon";
 import { ReferrerAuthService } from "../referrer-auth.service";
+import { ReferrerSignupStatus } from "../referrer-signup-status.service";
 import { serverMessage } from "../server-message";
 
 @Component({
@@ -16,6 +17,7 @@ import { serverMessage } from "../server-message";
 export class ReferrerLogin {
     private auth = inject(ReferrerAuthService);
     private router = inject(Router);
+    protected signup = inject(ReferrerSignupStatus);
 
     form = inject(NonNullableFormBuilder).group({
         email: ["", [Validators.required, Validators.email]],

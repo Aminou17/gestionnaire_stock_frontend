@@ -46,6 +46,10 @@ export class ReferrerAuthService {
             .pipe(tap((res) => this.saveToken(res.token)));
     }
 
+    signup(body: { firstName: string; lastName: string; email: string; phone: string }) {
+        return this.http.post<{ message: string }>(`${BASE}/auth/signup`, body);
+    }
+
     forgotPassword(email: string) {
         return this.http.post<{ message: string }>(`${BASE}/auth/forgot-password`, { email });
     }

@@ -88,6 +88,11 @@ export interface PayoutSettings {
     balances: { country: string; currency: string; available: number; frozen: boolean }[] | null;
 }
 
+export interface ReferrerSignupSettings {
+    open: boolean;
+    changedAt: string | null;
+}
+
 export interface ReferrerAccount {
     failedLogins: number;
     lockedUntil: string | null;

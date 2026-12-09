@@ -1,0 +1,53 @@
+<section class="card panel" aria-labelledby="signup-setting-title">
+    <div class="panel-head">
+        <span class="icon" [class.on]="open()" aria-hidden="true">
+            <app-icon name="users" [size]="22" />
+        </span>
+        <div class="titles">
+            <h2 id="signup-setting-title">Inscription des partenaires</h2>
+            @if (settings.hasValue()) {
+                @if (open()) {
+                    <p class="status on">Ouverte à tous</p>
+                } @else {
+                    <p class="status">Fermée : vous seul créez les partenaires</p>
+                }
+            }
+        </div>
+
+        @if (settings.hasValue()) {
+            <button
+                type="button"
+                class="btn btn-outline btn-sm"
+                [disabled]="saving()"
+                (click)="toggle()"
+            >
+                {{ open() ? "Fermer" : "Ouvrir" }}
+            </button>
+        }
+    </div>
+
+    @if (settings.hasValue()) {
+        <p class="explain">
+            @if (open()) {
+                Les boutons « Devenir partenaire » sont visibles sur la page d'accueil et les pages
+                de connexion. Chacun crée son espace et reçoit un e-mail pour choisir son mot de
+                passe.
+            } @else {
+                Aucun bouton d'inscription n'est visible sur le site.
+            }
+        </p>
+    } @else if (settings.error()) {
+        <p class="muted" role="alert">
+            Impossible de lire ce réglage.
+            <button type="button" class="btn btn-outline btn-sm" (click)="settings.reload()">
+                Réessayer
+            </button>
+        </p>
+    }
+
+    @if (error(); as message) {
+        <p class="alert alert-error" role="alert">{{ message }}</p>
+    }
+</section>
+
+<app-confirm-dialog />

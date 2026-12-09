@@ -223,6 +223,9 @@
             <a routerLink="/privacy">Confidentialité</a>
             <a routerLink="/terms">Conditions</a>
             <a routerLink="/contact">Contact</a>
+            @if (partnerSignup.open()) {
+                <a routerLink="/referrer/signup">Devenir partenaire</a>
+            }
         </nav>
     </div>
 </footer>

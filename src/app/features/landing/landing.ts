@@ -13,6 +13,7 @@ import { COMPANY_NAME, PRODUCT_NAME } from "../../core/brand";
 import { DemoService } from "../../core/demo/demo.service";
 import { DemoOverlay } from "../../shared/demo-overlay/demo-overlay";
 import { Icon } from "../../shared/icon/icon";
+import { ReferrerSignupStatus } from "../referrer/referrer-signup-status.service";
 import { ScreenShow } from "./screen-show/screen-show";
 import type { IconName } from "../../shared/icon/icons";
 
@@ -61,6 +62,7 @@ export class Landing {
 
     // "Essayer sans compte" : la boutique d'exemple se crée derrière l'écran d'attente
     private demo = inject(DemoService);
+    protected partnerSignup = inject(ReferrerSignupStatus);
     protected website = signal("");
     // Retour après les 24 heures de la démonstration
     protected demoEnded = signal(

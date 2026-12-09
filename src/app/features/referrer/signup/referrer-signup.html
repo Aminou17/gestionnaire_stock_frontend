@@ -1,0 +1,130 @@
+@if (sentTo(); as email) {
+    <div class="heading">
+        <span class="status ok"><app-icon name="mail" [size]="26" /></span>
+        <h1>Vérifiez votre boîte mail</h1>
+        <p>
+            Un lien vient de partir à <strong>{{ email }}</strong>. Ouvrez-le pour choisir votre
+            mot de passe et votre code de parrainage.
+        </p>
+    </div>
+
+    <a routerLink="/referrer/login" class="btn btn-primary btn-block">Aller à la connexion</a>
+} @else if (status.state() === null && !closed()) {
+    <div class="heading" aria-busy="true">
+        <span class="spinner"></span>
+    </div>
+} @else if (closed() || !status.open()) {
+    <div class="heading">
+        <span class="status"><app-icon name="users" [size]="26" /></span>
+        <h1>Inscriptions fermées</h1>
+        <p>Les inscriptions de partenaires ne sont pas ouvertes pour le moment.</p>
+    </div>
+
+    <a routerLink="/referrer/login" class="btn btn-outline btn-block">J'ai déjà un espace</a>
+} @else {
+    <div class="heading">
+        <span class="mark" aria-hidden="true"><app-icon name="users" [size]="22" /></span>
+        <h1>Devenir partenaire</h1>
+        <p>Recommandez {{ productName }} aux commerçants et touchez une part de leurs abonnements.</p>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        @if (error()) {
+            <div class="alert alert-error" role="alert">{{ error() }}</div>
+        }
+
+        <div class="group">
+            <div class="float">
+                <app-icon name="user" [size]="18" />
+                <input
+                    id="signup-first-name"
+                    class="input"
+                    formControlName="firstName"
+                    autocomplete="given-name"
+                    placeholder="Prénom"
+                    maxlength="50"
+                    [class.invalid]="isInvalid('firstName')"
+                    [attr.aria-invalid]="isInvalid('firstName')"
+                />
+                <label for="signup-first-name">Prénom</label>
+            </div>
+            @if (isInvalid("firstName")) {
+                <small class="field-error" role="alert">Le prénom est obligatoire.</small>
+            }
+        </div>
+
+        <div class="group">
+            <div class="float">
+                <app-icon name="user" [size]="18" />
+                <input
+                    id="signup-last-name"
+                    class="input"
+                    formControlName="lastName"
+                    autocomplete="family-name"
+                    placeholder="Nom"
+                    maxlength="50"
+                    [class.invalid]="isInvalid('lastName')"
+                    [attr.aria-invalid]="isInvalid('lastName')"
+                />
+                <label for="signup-last-name">Nom</label>
+            </div>
+            @if (isInvalid("lastName")) {
+                <small class="field-error" role="alert">Le nom est obligatoire.</small>
+            }
+        </div>
+
+        <div class="group">
+            <div class="float">
+                <app-icon name="mail" [size]="18" />
+                <input
+                    id="signup-email"
+                    class="input"
+                    type="email"
+                    formControlName="email"
+                    autocomplete="email"
+                    placeholder="E-mail"
+                    [class.invalid]="isInvalid('email')"
+                    [attr.aria-invalid]="isInvalid('email')"
+                />
+                <label for="signup-email">Adresse e-mail</label>
+            </div>
+            @if (hasError("email", "required")) {
+                <small class="field-error" role="alert">L'adresse e-mail est obligatoire.</small>
+            } @else if (hasError("email", "email")) {
+                <small class="field-error" role="alert">L'adresse e-mail n'est pas valide.</small>
+            }
+        </div>
+
+        <div class="group">
+            <app-phone-field
+                formControlName="phone"
+                label="Numéro de téléphone"
+                autocomplete="tel-national"
+                placeholder="Numéro de téléphone"
+                [required]="true"
+                [initialCode]="defaultCode"
+                [invalid]="isInvalid('phone')"
+            />
+            @if (hasError("phone", "required")) {
+                <small class="field-error" role="alert">
+                    Le numéro de téléphone est obligatoire.
+                </small>
+            } @else if (isInvalid("phone")) {
+                <small class="field-error" role="alert">Le numéro n'est pas valide.</small>
+            }
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block" [disabled]="loading()">
+            @if (loading()) {
+                <span class="spinner"></span> Création…
+            } @else {
+                Créer mon espace partenaire
+            }
+        </button>
+    </form>
+
+    <p class="switch">
+        Déjà partenaire ?
+        <a routerLink="/referrer/login">Se connecter</a>
+    </p>
+}

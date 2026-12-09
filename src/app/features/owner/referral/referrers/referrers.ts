@@ -14,6 +14,7 @@ import { firstValueFrom } from "rxjs";
 import { ConfirmDialog } from "../../../../shared/confirm-dialog/confirm-dialog";
 import { PayoutDialog } from "../payout-dialog/payout-dialog";
 import { PayoutSending } from "../payout-sending/payout-sending";
+import { SignupSetting } from "../signup-setting/signup-setting";
 import {
     CreatedReferrer,
     PAYOUT_METHOD_LABELS,
@@ -39,6 +40,7 @@ type Tab = "referrers" | "payouts";
         NewReferrerDialog,
         PayoutDialog,
         PayoutSending,
+        SignupSetting,
         ConfirmDialog,
     ],
     templateUrl: "./referrers.html",

@@ -235,7 +235,8 @@
 }
 
 /* Le réglage d'envoi garde un peu d'air dans la carte des onglets */
-app-payout-sending {
+app-payout-sending,
+app-signup-setting {
     display: block;
     margin: 16px 16px 8px;
 }
