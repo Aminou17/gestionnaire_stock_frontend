@@ -12,6 +12,9 @@ export class ReferrerSignupStatus {
     // null tant que la réponse n'est pas arrivée
     private _open = signal<boolean | null>(null);
 
+    // Part de chaque paiement promise aux nouveaux inscrits, choisie par le propriétaire
+    readonly rate = signal<number | null>(null);
+
     open() {
         return this.state() === true;
     }
@@ -23,8 +26,11 @@ export class ReferrerSignupStatus {
 
     reload() {
         this.loaded = true;
-        this.http.get<{ open: boolean }>(`${API_URL}/referrer/signup`).subscribe({
-            next: (res) => this._open.set(res.open === true),
+        this.http.get<{ open: boolean; rate?: number }>(`${API_URL}/referrer/signup`).subscribe({
+            next: (res) => {
+                this.rate.set(typeof res.rate === "number" ? res.rate : null);
+                this._open.set(res.open === true);
+            },
             error: () => this._open.set(false),
         });
     }

@@ -25,7 +25,13 @@
     <div class="heading">
         <span class="mark" aria-hidden="true"><app-icon name="users" [size]="22" /></span>
         <h1>Devenir partenaire</h1>
-        <p>Recommandez {{ productName }} aux commerçants et touchez une part de leurs abonnements.</p>
+        <p>Recommandez {{ productName }} aux commerçants et touchez
+            @if (status.rate(); as rate) {
+                {{ rate }} %
+            } @else {
+                une part
+            }
+            de chacun de leurs paiements d'abonnement.</p>
     </div>
 
     <form [formGroup]="form" (ngSubmit)="submit()" novalidate>

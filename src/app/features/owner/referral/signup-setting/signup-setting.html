@@ -36,6 +36,33 @@
                 Aucun bouton d'inscription n'est visible sur le site.
             }
         </p>
+
+        <form class="rate-row" (ngSubmit)="saveRate()">
+            <label for="signup-rate">Part de chaque paiement pour les nouveaux inscrits</label>
+            <span class="rate-input">
+                <input
+                    id="signup-rate"
+                    class="input"
+                    type="number"
+                    inputmode="decimal"
+                    min="0"
+                    max="100"
+                    step="0.5"
+                    name="rate"
+                    [ngModel]="rate()"
+                    (ngModelChange)="rate.set($event); rateSaved.set(false)"
+                    [class.invalid]="!rateValid()"
+                />
+                <span aria-hidden="true">%</span>
+            </span>
+            @if (rateChanged()) {
+                <button type="submit" class="btn btn-primary btn-sm" [disabled]="saving()">
+                    Enregistrer
+                </button>
+            } @else if (rateSaved()) {
+                <span class="saved" role="status">Enregistré</span>
+            }
+        </form>
     } @else if (settings.error()) {
         <p class="muted" role="alert">
             Impossible de lire ce réglage.

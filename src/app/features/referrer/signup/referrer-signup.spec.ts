@@ -16,7 +16,7 @@ describe("ReferrerSignup", () => {
                 { provide: ReferrerAuthService, useValue: { signup } },
                 {
                     provide: ReferrerSignupStatus,
-                    useValue: { reload: () => undefined, open: () => open, state: () => open },
+                    useValue: { reload: () => undefined, open: () => open, state: () => open, rate: () => 20 },
                 },
             ],
         }).compileComponents();
@@ -86,5 +86,11 @@ describe("ReferrerSignup", () => {
         fixture.detectChanges();
 
         expect(el.textContent).toContain("Inscriptions fermées");
+    });
+
+    it("should show the rate chosen by the owner", async () => {
+        const { el } = await render(true);
+
+        expect(el.textContent).toContain("20 %");
     });
 });

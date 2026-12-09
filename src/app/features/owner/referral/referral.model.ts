@@ -90,6 +90,7 @@ export interface PayoutSettings {
 
 export interface ReferrerSignupSettings {
     open: boolean;
+    rate: number;
     changedAt: string | null;
 }
 

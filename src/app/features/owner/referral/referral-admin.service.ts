@@ -93,6 +93,10 @@ export class ReferralAdminService {
         return this.http.put<ReferrerSignupSettings>(`${API_URL}/platform/referrer-signup`, { open });
     }
 
+    setSignupRate(rate: number) {
+        return this.http.put<ReferrerSignupSettings>(`${API_URL}/platform/referrer-signup`, { rate });
+    }
+
     getPayoutSettings() {
         return this.http.get<PayoutSettings>(`${API_URL}/platform/payouts/settings`);
     }

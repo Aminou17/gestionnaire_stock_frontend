@@ -77,6 +77,7 @@ export const LABELS: Record<string, string> = {
     REFERRER_SIGNED_UP: "Partenaire inscrit sur le site",
     REFERRER_SIGNUP_OPENED: "Inscription des partenaires ouverte",
     REFERRER_SIGNUP_CLOSED: "Inscription des partenaires fermée",
+    REFERRER_SIGNUP_RATE_CHANGED: "Commission des nouveaux partenaires modifiée",
     REFERRER_INVITE_SENT: "Lien envoyé à un partenaire",
     REFERRER_SUSPENDED: "Partenaire suspendu",
     REFERRER_REACTIVATED: "Partenaire réactivé",

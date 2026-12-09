@@ -20,13 +20,14 @@ describe("SignupSetting", () => {
 
     const render = async (settings: ReferrerSignupSettings) => {
         const setSignupOpen = vi.fn((open: boolean) => of({ ...settings, open }));
+        const setSignupRate = vi.fn((rate: number) => of({ ...settings, rate }));
         const reload = vi.fn();
         await TestBed.configureTestingModule({
             imports: [SignupSetting],
             providers: [
                 {
                     provide: ReferralAdminService,
-                    useValue: { getSignupSettings: () => of(settings), setSignupOpen },
+                    useValue: { getSignupSettings: () => of(settings), setSignupOpen, setSignupRate },
                 },
                 { provide: ReferrerSignupStatus, useValue: { reload } },
             ],
@@ -35,18 +36,18 @@ describe("SignupSetting", () => {
         const fixture = TestBed.createComponent(SignupSetting);
         await fixture.whenStable();
         fixture.detectChanges();
-        return { fixture, el: fixture.nativeElement as HTMLElement, setSignupOpen, reload };
+        return { fixture, el: fixture.nativeElement as HTMLElement, setSignupOpen, setSignupRate, reload };
     };
 
     it("should say the signup is closed and offer to open it", async () => {
-        const { el } = await render({ open: false, changedAt: null });
+        const { el } = await render({ open: false, rate: 25, changedAt: null });
 
         expect(el.textContent).toContain("Fermée");
         expect(el.querySelector(".panel-head .btn")!.textContent).toContain("Ouvrir");
     });
 
     it("should open the signup only after confirmation", async () => {
-        const { fixture, el, setSignupOpen, reload } = await render({ open: false, changedAt: null });
+        const { fixture, el, setSignupOpen, reload } = await render({ open: false, rate: 25, changedAt: null });
 
         el.querySelector<HTMLButtonElement>(".panel-head .btn")!.click();
         fixture.detectChanges();
@@ -60,5 +61,23 @@ describe("SignupSetting", () => {
         expect(setSignupOpen).toHaveBeenCalledWith(true);
         expect(reload).toHaveBeenCalled();
         expect(el.textContent).toContain("Ouverte à tous");
+    });
+
+    it("should save the rate for new partners", async () => {
+        const { fixture, el, setSignupRate, reload } = await render({ open: true, rate: 25, changedAt: null });
+
+        expect(el.querySelector(".rate-row .btn")).toBeNull();
+        const input = el.querySelector<HTMLInputElement>("#signup-rate")!;
+        input.value = "15";
+        input.dispatchEvent(new Event("input"));
+        fixture.detectChanges();
+
+        el.querySelector<HTMLButtonElement>(".rate-row .btn")!.click();
+        await fixture.whenStable();
+        fixture.detectChanges();
+
+        expect(setSignupRate).toHaveBeenCalledWith(15);
+        expect(reload).toHaveBeenCalled();
+        expect(el.textContent).toContain("Enregistré");
     });
 });

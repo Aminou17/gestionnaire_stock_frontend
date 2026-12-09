@@ -432,6 +432,8 @@ export const getAuditSentence = (log: AuditLog): AuditSentence => {
             return { verb: "a ouvert l'inscription des partenaires" };
         case "REFERRER_SIGNUP_CLOSED":
             return { verb: "a fermé l'inscription des partenaires" };
+        case "REFERRER_SIGNUP_RATE_CHANGED":
+            return { verb: "a changé la commission des nouveaux partenaires" };
         case "REFERRER_INVITE_SENT":
             return { verb: "a envoyé son lien à un partenaire", object: name };
         case "REFERRER_SUSPENDED":
