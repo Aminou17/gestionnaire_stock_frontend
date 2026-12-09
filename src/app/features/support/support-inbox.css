@@ -64,8 +64,8 @@
 }
 
 .tabs button.on {
-    background: var(--primary-soft);
-    color: var(--primary-text);
+    background: var(--primary);
+    color: var(--on-primary);
 }
 
 .pill {
@@ -318,8 +318,8 @@ textarea.input {
 }
 
 .owner-tabs button.on {
-    background: var(--primary-soft);
-    color: var(--primary-text);
+    background: var(--primary);
+    color: var(--on-primary);
 }
 
 .owner-tabs button:focus-visible {

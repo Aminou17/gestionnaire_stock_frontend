@@ -91,8 +91,8 @@ h2 {
 
 .pill[aria-pressed="true"] {
     border-color: var(--primary);
-    background: var(--primary-soft);
-    color: var(--primary-text);
+    background: var(--primary);
+    color: var(--on-primary);
 }
 
 .pill:focus-visible,

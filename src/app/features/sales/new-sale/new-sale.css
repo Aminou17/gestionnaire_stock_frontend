@@ -792,8 +792,8 @@ kbd {
 
 .view-single[aria-pressed="true"] {
     border-color: var(--primary);
-    background: var(--primary-soft);
-    color: var(--primary-text);
+    background: var(--primary);
+    color: var(--on-primary);
 }
 
 .view-single:focus-visible {

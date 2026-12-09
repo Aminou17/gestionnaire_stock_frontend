@@ -705,8 +705,8 @@ app-page-header {
 }
 
 .period[aria-pressed="true"] {
-    background: var(--primary-soft);
-    color: var(--primary-text);
+    background: var(--primary);
+    color: var(--on-primary);
 }
 
 .period:focus-visible {

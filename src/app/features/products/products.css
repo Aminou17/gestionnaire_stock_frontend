@@ -665,8 +665,8 @@ td.num small {
 
 .view-single[aria-pressed="true"] {
     border-color: var(--primary);
-    background: var(--primary-soft);
-    color: var(--primary-text);
+    background: var(--primary);
+    color: var(--on-primary);
 }
 
 /* Vue grille : une vignette nette par produit, texte centré dessous */

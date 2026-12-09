@@ -81,8 +81,8 @@
 
 .all-chip.selected {
     border-color: var(--primary);
-    background: var(--primary-soft);
-    color: var(--primary-text);
+    background: var(--primary);
+    color: var(--on-primary);
 }
 
 .all-count {
@@ -130,8 +130,8 @@
 
 .type-chip.selected {
     border-color: var(--primary);
-    background: var(--primary-soft);
-    color: var(--primary-text);
+    background: var(--primary);
+    color: var(--on-primary);
 }
 
 .type-chip:focus-visible,

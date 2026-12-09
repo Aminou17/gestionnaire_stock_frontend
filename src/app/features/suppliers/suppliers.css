@@ -68,9 +68,9 @@ app-page-header {
 
 /* Puce choisie : teinte pâle, comme les puces de Clients et Ventes */
 .chip.selected {
-    background: var(--primary-soft);
+    background: var(--primary);
     border-color: var(--primary);
-    color: var(--primary-text);
+    color: var(--on-primary);
 }
 
 .chip.selected span {

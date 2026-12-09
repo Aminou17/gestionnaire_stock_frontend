@@ -133,8 +133,8 @@
 
 .duration.selected {
     border-color: var(--primary);
-    background: var(--primary-soft);
-    color: var(--primary-text);
+    background: var(--primary);
+    color: var(--on-primary);
 }
 
 .field small {
