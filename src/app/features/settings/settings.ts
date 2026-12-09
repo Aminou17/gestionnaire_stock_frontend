@@ -29,7 +29,7 @@ interface SettingsGroup {
 
 const GROUPS: SettingsGroup[] = [
     {
-        title: "Boutique",
+        title: "Mon commerce",
         links: [
             {
                 path: "shop",
@@ -39,30 +39,22 @@ const GROUPS: SettingsGroup[] = [
                 label: "Ma boutique",
                 description: "Nom, logo, coordonnées et ticket",
             },
-        ],
-    },
-    {
-        title: "Mon compte",
-        links: [
             {
-                path: "account",
-                tone: "#3b82f6",
-                icon: "user",
-                label: "Mon profil",
-                description: "Nom, e-mail et photo",
+                path: "sales",
+                tone: "#6366f1",
+                adminOnly: true,
+                icon: "cart",
+                label: "Ventes",
+                description: "Numéros et remise",
             },
             {
-                path: "password",
-                tone: "#ec4899",
-                icon: "key",
-                label: "Mot de passe",
-                description: "Modifier votre mot de passe",
+                path: "cash",
+                tone: "#10b981",
+                adminOnly: true,
+                icon: "banknote",
+                label: "Caisse",
+                description: "Règles du comptage",
             },
-        ],
-    },
-    {
-        title: "Gestion",
-        links: [
             {
                 path: "stock",
                 tone: "#f59e0b",
@@ -80,27 +72,6 @@ const GROUPS: SettingsGroup[] = [
                 description: "Résumé chaque matin",
             },
             {
-                path: "cash",
-                tone: "#10b981",
-                adminOnly: true,
-                icon: "banknote",
-                label: "Caisse",
-                description: "Règles du comptage",
-            },
-            {
-                path: "sales",
-                tone: "#6366f1",
-                adminOnly: true,
-                icon: "cart",
-                label: "Ventes",
-                description: "Numéros et remise",
-            },
-        ],
-    },
-    {
-        title: "Données",
-        links: [
-            {
                 path: "export",
                 tone: "#64748b",
                 adminOnly: true,
@@ -111,8 +82,15 @@ const GROUPS: SettingsGroup[] = [
         ],
     },
     {
-        title: "Aide et informations",
+        title: "Mon compte",
         links: [
+            {
+                path: "password",
+                tone: "#ec4899",
+                icon: "key",
+                label: "Mot de passe",
+                description: "Modifier votre mot de passe",
+            },
             {
                 path: "/subscription",
                 tone: "#f97316",
@@ -120,27 +98,6 @@ const GROUPS: SettingsGroup[] = [
                 icon: "card",
                 label: "Abonnement",
                 description: "Votre formule",
-            },
-            {
-                path: "/contact",
-                tone: "#0ea5e9",
-                icon: "mail",
-                label: "Contact",
-                description: "Une question ? Écrivez-nous",
-            },
-            {
-                path: "/privacy",
-                tone: "#10b981",
-                icon: "shield",
-                label: "Confidentialité",
-                description: "Protection de vos données",
-            },
-            {
-                path: "/terms",
-                tone: "#64748b",
-                icon: "file-text",
-                label: "Conditions d'utilisation",
-                description: "Les règles d'usage du service",
             },
         ],
     },

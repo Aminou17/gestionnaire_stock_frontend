@@ -202,3 +202,21 @@
     text-align: center;
     font-size: var(--fs-caption);
 }
+
+/* Contact et textes légaux : simples liens en bas, plus de cartes */
+.legal-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 20px;
+}
+
+.legal-links a {
+    padding: 8px 0;
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+}
+
+.legal-links a:hover {
+    color: var(--text);
+}

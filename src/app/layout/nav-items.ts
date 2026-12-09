@@ -31,33 +31,37 @@ export const SECTIONS: NavSection[] = [
             { label: "Bilan", path: "/admin", icon: "shield", adminOnly: true },
             {
                 label: "Plus d'outils",
-                icon: "more",
+                icon: "grid",
                 children: [
                     {
                         label: "Entrées de stock",
                         path: "/stock-entries",
-                        icon: "stock-entry",
+                        icon: "package-plus",
                         adminOnly: true,
                     },
                     // La rotation a sa propre ligne : les alertes ne doivent pas s'allumer dessus
                     { label: "Alertes de stock", path: "/alerts", icon: "alert", exact: true },
-                    { label: "Inventaires", path: "/inventories", icon: "clipboard" },
+                    { label: "Inventaires", path: "/inventories", icon: "clipboard-check" },
                     {
                         label: "Corriger la quantité",
                         path: "/products",
                         queryParams: { adjust: "1" },
-                        icon: "edit",
+                        icon: "sliders",
                         exact: true,
                         adminOnly: true,
                     },
                     { label: "Catégories", path: "/categories", icon: "tag" },
                     { label: "Fournisseurs", path: "/suppliers", icon: "truck", adminOnly: true },
-                    { label: "Commandes fournisseur", path: "/purchase-orders", icon: "stock-entry" },
-                    { label: "Historique du stock", path: "/stock-movements", icon: "movements" },
+                    {
+                        label: "Commandes fournisseur",
+                        path: "/purchase-orders",
+                        icon: "shopping-bag",
+                    },
+                    { label: "Historique du stock", path: "/stock-movements", icon: "history" },
                     {
                         label: "Vitesse de vente",
                         path: "/alerts/rotation",
-                        icon: "trending-up",
+                        icon: "gauge",
                     },
                     { label: "Employés", path: "/users", icon: "users", adminOnly: true },
                     {

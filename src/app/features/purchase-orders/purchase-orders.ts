@@ -79,15 +79,10 @@ export class PurchaseOrders {
 
     filter = signal<Filter>("ALL");
     period = signal<Period>("ALL");
-    activeCount = computed(
-        () => (this.filter() !== "ALL" ? 1 : 0) + (this.period() !== "ALL" ? 1 : 0),
-    );
-    menuOpen = signal(false);
-    // Libellé du bouton quand un seul filtre est actif
-    currentLabel = computed(() =>
-        this.filter() !== "ALL"
-            ? this.filters.find((f) => f.id === this.filter())?.label
-            : this.periods.find((p) => p.id === this.period())?.label,
+    openMenu = signal<"status" | "period" | null>(null);
+    statusLabel = computed(() => this.filters.find((f) => f.id === this.filter())?.label);
+    periodLabel = computed(() =>
+        this.period() === "ALL" ? "Date" : this.periods.find((p) => p.id === this.period())?.label,
     );
     page = signal(1);
     pageSize = storedPageSize("purchase-orders");
@@ -111,15 +106,19 @@ export class PurchaseOrders {
     list = computed(() => this.last()?.data ?? []);
     total = computed(() => this.last()?.total ?? 0);
 
+    toggleMenu(menu: "status" | "period") {
+        this.openMenu.set(this.openMenu() === menu ? null : menu);
+    }
+
     selectFilter(filter: Filter) {
         this.filter.set(filter);
-        this.menuOpen.set(false);
+        this.openMenu.set(null);
         this.page.set(1);
     }
 
     selectPeriod(period: Period) {
         this.period.set(period);
-        this.menuOpen.set(false);
+        this.openMenu.set(null);
         this.page.set(1);
     }
 

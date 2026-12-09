@@ -189,8 +189,31 @@
                     </div>
 
                     <div class="field">
-                        <label for="shop-time-zone">Fuseau horaire</label>
+                        <label for="shop-time-zone-search">Fuseau horaire</label>
+                        <input
+                            id="shop-time-zone-search"
+                            class="input"
+                            type="search"
+                            autocomplete="off"
+                            placeholder="Chercher une ville, ex. Ouagadougou"
+                            [value]="zoneQuery()"
+                            (input)="zoneQuery.set($any($event.target).value)"
+                        />
+                        @if (zoneQuery().trim()) {
+                            <ul class="zone-results" aria-label="Villes trouvées">
+                                @for (zone of zoneResults(); track zone.value) {
+                                    <li>
+                                        <button type="button" (click)="pickZone(zone.value)">
+                                            {{ zone.label }}
+                                        </button>
+                                    </li>
+                                } @empty {
+                                    <li class="muted zone-empty">Aucune ville trouvée.</li>
+                                }
+                            </ul>
+                        }
                         <select
+                            aria-label="Fuseau horaire choisi"
                             id="shop-time-zone"
                             class="input"
                             formControlName="timeZone"

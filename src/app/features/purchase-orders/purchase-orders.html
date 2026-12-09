@@ -1,5 +1,8 @@
 <app-page-header title="Commandes fournisseur" section="Plus d'outils">
-    @if (isAdmin()) {
+    @if (
+        isAdmin() &&
+        !(orders.hasValue() && list().length === 0 && filter() === "ALL" && period() === "ALL")
+    ) {
         <a routerLink="/purchase-orders/new" class="btn btn-primary new-order" appNeedsNetwork>
             <app-icon name="plus" [size]="18" />
             <span>Nouvelle <span class="more">commande</span></span>
@@ -13,43 +16,55 @@
             <button
                 type="button"
                 class="filter-btn"
-                [class.active]="activeCount() > 0"
+                [class.active]="filter() !== 'ALL'"
                 aria-haspopup="listbox"
-                [attr.aria-expanded]="menuOpen()"
-                (click)="menuOpen.set(!menuOpen())"
+                [attr.aria-expanded]="openMenu() === 'status'"
+                (click)="toggleMenu('status')"
             >
                 <app-icon name="filter" [size]="18" />
-                <span>{{
-                    activeCount() === 0
-                        ? "Filtre"
-                        : activeCount() === 1
-                          ? currentLabel()
-                          : "Filtres · 2"
-                }}</span>
+                <span>{{ filter() === "ALL" ? "Statut" : statusLabel() }}</span>
                 <app-icon name="chevron-down" [size]="16" />
             </button>
-            @if (menuOpen()) {
-                <div class="backdrop" (click)="menuOpen.set(false)"></div>
-                <ul class="menu" role="listbox" aria-label="Afficher">
-                    <li class="group">Statut</li>
+            @if (openMenu() === "status") {
+                <div class="backdrop" (click)="openMenu.set(null)"></div>
+                <ul class="menu" role="listbox" aria-label="Statut">
                     @for (item of filters; track item.id) {
                         <li>
                             <button
                                 type="button"
                                 class="option"
                                 role="option"
-                                [class.selected]="item.id !== 'ALL' && filter() === item.id"
+                                [class.selected]="filter() === item.id"
                                 [attr.aria-selected]="filter() === item.id"
                                 (click)="selectFilter(item.id)"
                             >
                                 <span>{{ item.label }}</span>
-                                @if (item.id !== "ALL" && filter() === item.id) {
+                                @if (filter() === item.id) {
                                     <app-icon name="check" [size]="16" />
                                 }
                             </button>
                         </li>
                     }
-                    <li class="group">Date</li>
+                </ul>
+            }
+        </div>
+
+        <div class="filter">
+            <button
+                type="button"
+                class="filter-btn"
+                [class.active]="period() !== 'ALL'"
+                aria-haspopup="listbox"
+                [attr.aria-expanded]="openMenu() === 'period'"
+                (click)="toggleMenu('period')"
+            >
+                <app-icon name="clock" [size]="18" />
+                <span>{{ periodLabel() }}</span>
+                <app-icon name="chevron-down" [size]="16" />
+            </button>
+            @if (openMenu() === "period") {
+                <div class="backdrop" (click)="openMenu.set(null)"></div>
+                <ul class="menu" role="listbox" aria-label="Date">
                     @for (item of periods; track item.id) {
                         <li>
                             <button
@@ -93,10 +108,17 @@
             [title]="filter() === 'ALL' ? 'Aucune commande pour le moment' : 'Aucune commande ici'"
             [text]="
                 filter() === 'ALL' && isAdmin()
-                    ? 'Créez une commande ici, depuis les alertes de stock ou la fiche d\'un produit.'
+                    ? 'Commandez à vos fournisseurs et suivez ce qui est reçu.'
                     : ''
             "
-        />
+        >
+            @if (filter() === "ALL" && period() === "ALL" && isAdmin()) {
+                <a routerLink="/purchase-orders/new" class="btn btn-primary" appNeedsNetwork>
+                    <app-icon name="plus" [size]="18" />
+                    Créer ma première commande
+                </a>
+            }
+        </app-empty-state>
     } @else {
         @if (orders.error()) {
             <div class="alert alert-error list-error" role="alert">

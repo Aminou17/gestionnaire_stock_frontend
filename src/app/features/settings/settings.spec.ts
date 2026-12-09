@@ -68,16 +68,12 @@ describe("Settings", () => {
 
         expect(hrefs()).toEqual([
             "/shop",
-            "/account",
-            "/password",
+            "/sales",
+            "/cash",
             "/stock",
             "/alert-email",
-            "/cash",
-            "/sales",
             "/export",
-            "/contact",
-            "/privacy",
-            "/terms",
+            "/password",
             "/settings/install",
         ]);
     });
@@ -85,14 +81,7 @@ describe("Settings", () => {
     it("should only offer the account to the manager", async () => {
         await render(false);
 
-        expect(hrefs()).toEqual([
-            "/account",
-            "/password",
-            "/contact",
-            "/privacy",
-            "/terms",
-            "/settings/install",
-        ]);
+        expect(hrefs()).toEqual(["/password", "/settings/install"]);
     });
 
     it("should show the Abonnement page link only when the owner has opened the subscriptions", async () => {

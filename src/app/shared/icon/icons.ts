@@ -244,6 +244,38 @@ export const ICONS = {
     wrench: [
         "M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z",
     ],
+    // Icônes du groupe « Plus d'outils » : une forme différente par page
+    "package-plus": [
+        "M16 16h6",
+        "M19 13v6",
+        "M21 11.5V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14",
+        "m7.5 4.27 9 5.15",
+        "M3.29 7 12 12l8.71-5",
+        "M12 22V12",
+    ],
+    "clipboard-check": [
+        rect(8, 2, 8, 4, 1),
+        "M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2",
+        "m9 14 2 2 4-4",
+    ],
+    sliders: [
+        "M21 4h-7",
+        "M10 4H3",
+        "M21 12h-9",
+        "M8 12H3",
+        "M21 20h-5",
+        "M12 20H3",
+        "M14 2v4",
+        "M8 10v4",
+        "M16 18v4",
+    ],
+    "shopping-bag": [
+        "M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z",
+        "M3 6h18",
+        "M16 10a4 4 0 0 1-8 0",
+    ],
+    history: ["M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8", "M3 3v5h5", "M12 7v5l4 2"],
+    gauge: ["m12 14 4-4", "M3.34 19a10 10 0 1 1 17.32 0"],
     // Appareils utilisés par une boutique (statistiques du propriétaire)
     smartphone: [rect(5, 2, 14, 20, 2), "M12 18h.01"],
     tablet: [rect(4, 2, 16, 20, 2), "M12 18h.01"],

@@ -25,9 +25,27 @@
     text-align: center;
 }
 
+.logo {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+}
+
 .logo img {
     display: block;
     border-radius: 12px;
+}
+
+/* Anneau qui tourne autour du logo : l'attente est en cours */
+.spinner {
+    position: absolute;
+    inset: 0;
+    border: 3px solid var(--soft-line);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin 0.9s linear infinite;
 }
 
 h2 {
@@ -135,6 +153,12 @@ h2 {
     }
 }
 
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
 @keyframes rise {
     from {
         opacity: 0;
@@ -159,5 +183,9 @@ h2 {
     .step-done {
         animation-duration: 0.01ms;
         animation-delay: 0s;
+    }
+
+    .spinner {
+        animation-duration: 3s;
     }
 }

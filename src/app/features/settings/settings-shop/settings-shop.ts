@@ -72,6 +72,29 @@ export class SettingsShop implements HasUnsavedChanges {
         timeZoneGroups(this.settings.hasValue() ? [this.settings.value().time_zone ?? ""] : []),
     );
 
+    // Recherche d'une ville : accents et majuscules ignorés
+    zoneQuery = signal("");
+    zoneResults = computed(() => {
+        const plain = (text: string) =>
+            text
+                .normalize("NFD")
+                .replace(/\p{Diacritic}/gu, "")
+                .toLowerCase();
+        const query = plain(this.zoneQuery().trim());
+        if (!query) return [];
+        return this.timeZoneGroups()
+            .flatMap((group) => group.zones)
+            .filter(
+                (zone) => plain(zone.label).includes(query) || plain(zone.value).includes(query),
+            )
+            .slice(0, 8);
+    });
+
+    pickZone(zone: string) {
+        this.useSuggestedZone(zone);
+        this.zoneQuery.set("");
+    }
+
     shopTime = computed(() => zoneTime(this.values().timeZone));
 
     // L'appareil n'est pas réglé sur le fuseau choisi : on propose le sien
