@@ -121,19 +121,22 @@
 </section>
 
 <section class="card list-card">
-    <div class="list-head">
-        <h2>Historique</h2>
-        <div class="search">
-            <app-icon name="search" [size]="18" />
-            <input
-                type="search"
-                class="input"
-                placeholder="Chercher une dépense…"
-                aria-label="Chercher dans la description ou par personne"
-                (input)="onSearch($any($event.target).value)"
-            />
+    <!-- Sans dépense ni filtre, ni titre ni recherche : il n'y a rien à chercher -->
+    @if (firstLoad() || list().length > 0 || search() || category()) {
+        <div class="list-head">
+            <h2>Historique</h2>
+            <div class="search">
+                <app-icon name="search" [size]="18" />
+                <input
+                    type="search"
+                    class="input"
+                    placeholder="Chercher une dépense…"
+                    aria-label="Chercher dans la description ou par personne"
+                    (input)="onSearch($any($event.target).value)"
+                />
+            </div>
         </div>
-    </div>
+    }
 
     @if (category(); as active) {
         <div class="active-filters">
