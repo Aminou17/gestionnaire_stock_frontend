@@ -34,6 +34,8 @@ export interface Access {
     // Jours avant la fin (pendant la grâce : avant la coupure)
     daysLeft: number | null;
     blocked: boolean;
+    // Jours de grâce : tout se consulte et s'exporte, rien ne se modifie
+    readOnly?: boolean;
     // Accès terminé : c'était un essai ou une période payée
     lastPeriod?: "trial" | "paid";
     // Boutique de démonstration sans compte, effacée à demoEndsAt

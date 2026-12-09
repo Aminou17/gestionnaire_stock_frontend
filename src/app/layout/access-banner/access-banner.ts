@@ -4,8 +4,8 @@ import { RouterLink } from "@angular/router";
 import { AuthService } from "../../core/auth/auth.service";
 import { Icon } from "../../shared/icon/icon";
 
-// Rappel affiché 7 jours avant la fin, puis pendant les jours de grâce
-const WARN_DAYS = 7;
+// Rappel affiché 3 jours avant la fin, puis pendant les jours de grâce
+const WARN_DAYS = 3;
 const HIDDEN_KEY = "accessBannerHiddenOn";
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -33,8 +33,8 @@ export class AccessBanner {
             return {
                 tone: "danger" as const,
                 text: this.auth.isAdmin()
-                    ? `Votre accès a expiré. Il sera coupé dans ${days} jour${plural}.`
-                    : `L'accès de la boutique sera coupé dans ${days} jour${plural}. Prévenez l'administrateur.`,
+                    ? `Votre accès a expiré : vous pouvez consulter et exporter, mais plus rien modifier. Il vous reste ${days} jour${plural} pour régler ou répondre à notre message.`
+                    : `L'accès de la boutique a expiré : consultation seulement. Prévenez l'administrateur (${days} jour${plural} restant${plural}).`,
                 dismissible: false,
             };
         }
