@@ -160,6 +160,8 @@ export interface CashMovementDetail extends CashMovementRow {
     user_name: string | null;
     // Photo du reçu (image en base64), seulement sur la fiche
     receipt: string | null;
+    // Jour de la caisse qui a payé la dépense (YYYY-MM-DD)
+    session_date?: string | null;
 }
 
 // Une caisse de GET /cash_sessions/day : une ligne par personne

@@ -50,7 +50,11 @@
                     <dt><app-icon name="banknote" [size]="16" /> Payée avec</dt>
                     <dd>
                         <a [routerLink]="['/cash/sessions', item.session_id]" [state]="backState">
-                            La caisse du jour
+                            {{
+                                item.session_date
+                                    ? "Caisse du " + (item.session_date + "T12:00:00" | date: "d MMMM y")
+                                    : "La caisse"
+                            }}
                         </a>
                     </dd>
                 </div>

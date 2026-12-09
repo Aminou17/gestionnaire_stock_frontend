@@ -183,6 +183,7 @@ app-page-header {
     align-items: center;
     flex-wrap: wrap;
     gap: 12px;
+    margin-top: 12px;
     padding: 4px 0;
 }
 
@@ -206,7 +207,7 @@ app-page-header {
 }
 
 .active-filters {
-    padding: 10px 16px 0;
+    padding: 12px 0 0;
 }
 
 .active-chip {
@@ -254,8 +255,8 @@ app-page-header {
 /* Chaque jour est un bloc séparé : son titre est au-dessus de la carte, les lignes dedans */
 .days {
     display: grid;
-    gap: 20px;
-    padding: 12px 0 16px;
+    gap: 24px;
+    padding: 24px 0 16px;
 }
 
 .day-head {
@@ -263,7 +264,7 @@ app-page-header {
     flex-wrap: wrap;
     align-items: baseline;
     gap: 4px 8px;
-    padding: 0 4px 8px;
+    padding: 0 4px 10px;
 }
 
 .day-name {
@@ -387,6 +388,7 @@ app-page-header {
     /* Les cinq périodes tiennent sur un petit téléphone, « Dates » compris */
     .period {
         flex: 1 1 auto;
+        white-space: nowrap;
         padding: 0 6px;
         font-size: var(--fs-small);
     }

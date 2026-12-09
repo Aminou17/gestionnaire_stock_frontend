@@ -19,7 +19,7 @@ import { Pagination, storedPageSize } from "../../shared/pagination/pagination";
 import { FcfaPipe } from "../../shared/pipes/fcfa.pipe";
 import { ShopDatePipe } from "../../shared/pipes/shop-date.pipe";
 
-type PeriodKey = "month" | "last-month" | "week" | "all" | "custom";
+type PeriodKey = "today" | "month" | "last-month" | "week" | "all" | "custom";
 
 interface DayGroup {
     day: string;
@@ -60,6 +60,7 @@ export class Expenses {
     protected backState = { backTo: "/expenses", backLabel: "Dépenses" };
 
     periods: { key: PeriodKey; label: string }[] = [
+        { key: "today", label: "Aujourd'hui" },
         { key: "month", label: "Ce mois" },
         { key: "last-month", label: "Mois dernier" },
         { key: "week", label: "7 jours" },
@@ -83,6 +84,8 @@ export class Expenses {
         const day = (date: Date) => formatDate(date, "yyyy-MM-dd", this.locale);
 
         switch (this.period()) {
+            case "today":
+                return { from: day(today), to: day(today) };
             case "month":
                 return {
                     from: day(new Date(today.getFullYear(), today.getMonth(), 1)),
