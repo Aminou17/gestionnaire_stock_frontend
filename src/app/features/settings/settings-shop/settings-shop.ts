@@ -36,9 +36,10 @@ import { SettingsHistory } from "../settings-history/settings-history";
 import { HasUnsavedChanges } from "../unsaved-changes.guard";
 import { UnsavedDialog } from "../unsaved-dialog/unsaved-dialog";
 
+import { ConfirmDialog } from "../../../shared/confirm-dialog/confirm-dialog";
 @Component({
     selector: "app-settings-shop",
-    imports: [ReactiveFormsModule, PageHeader, Icon, UnsavedDialog, SettingsHistory],
+    imports: [ReactiveFormsModule, PageHeader, Icon, UnsavedDialog, SettingsHistory, ConfirmDialog],
     templateUrl: "./settings-shop.html",
     styleUrls: ["../settings-section.css", "./settings-shop.css"],
 })
@@ -143,6 +144,7 @@ export class SettingsShop implements HasUnsavedChanges {
     // Relit la dernière modification affichée en bas de page après chaque enregistrement
     saveCount = signal(0);
     private leaveDialog = viewChild.required(UnsavedDialog);
+    private confirmDialog = viewChild.required(ConfirmDialog);
     message = signal<{ ok: boolean; text: string } | null>(null);
 
     constructor() {
@@ -286,7 +288,14 @@ export class SettingsShop implements HasUnsavedChanges {
         }
     }
 
-    removeLogo() {
+    async removeLogo() {
+        const ok = await this.confirmDialog().ask({
+            title: "Retirer le logo ?",
+            text: "Il n'apparaîtra plus sur les reçus ni dans l'application.",
+            confirmLabel: "Retirer",
+        });
+        if (!ok) return;
+
         this.logoBusy.set(true);
         this.logoMessage.set(null);
 

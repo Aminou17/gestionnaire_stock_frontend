@@ -1,0 +1,23 @@
+<dialog
+    #box
+    class="confirm"
+    aria-labelledby="confirm-title"
+    (click)="onBackdrop($event)"
+    (close)="answer(false)"
+>
+    @if (question(); as q) {
+        <div class="confirm-body">
+            <h2 id="confirm-title">{{ q.title }}</h2>
+            <p class="muted">{{ q.text }}</p>
+
+            <div class="confirm-actions">
+                <button type="button" class="btn btn-outline" (click)="answer(false)">
+                    Annuler
+                </button>
+                <button type="button" class="btn btn-danger" (click)="answer(true)">
+                    {{ q.confirmLabel }}
+                </button>
+            </div>
+        </div>
+    }
+</dialog>

@@ -1,6 +1,11 @@
 import { Component, DestroyRef, effect, inject, signal, untracked, viewChild } from "@angular/core";
 import { rxResource, takeUntilDestroyed } from "@angular/core/rxjs-interop";
-import { FormControl, NonNullableFormBuilder, ReactiveFormsModule, Validators } from "@angular/forms";
+import {
+    FormControl,
+    NonNullableFormBuilder,
+    ReactiveFormsModule,
+    Validators,
+} from "@angular/forms";
 
 import { filter } from "rxjs";
 

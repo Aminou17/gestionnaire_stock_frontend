@@ -27,9 +27,18 @@ const namesOf = (user: User | null) => {
     return splitName(user.name);
 };
 
+import { ConfirmDialog } from "../../../shared/confirm-dialog/confirm-dialog";
 @Component({
     selector: "app-settings-account",
-    imports: [ReactiveFormsModule, RouterLink, PageHeader, Icon, Avatar, UnsavedDialog],
+    imports: [
+        ReactiveFormsModule,
+        RouterLink,
+        PageHeader,
+        Icon,
+        Avatar,
+        UnsavedDialog,
+        ConfirmDialog,
+    ],
     templateUrl: "./settings-account.html",
     styleUrls: ["../settings-section.css", "./settings-account.css"],
 })
@@ -43,6 +52,7 @@ export class SettingsAccount implements HasUnsavedChanges {
     private fb = inject(NonNullableFormBuilder);
 
     private leaveDialog = viewChild.required(UnsavedDialog);
+    private confirmDialog = viewChild.required(ConfirmDialog);
 
     profileForm = this.fb.group({
         firstName: [
@@ -140,7 +150,14 @@ export class SettingsAccount implements HasUnsavedChanges {
         }
     }
 
-    removePhoto() {
+    async removePhoto() {
+        const ok = await this.confirmDialog().ask({
+            title: "Retirer la photo ?",
+            text: "Vos initiales s'afficheront à la place.",
+            confirmLabel: "Retirer",
+        });
+        if (!ok) return;
+
         this.photoError.set("");
         this.sendPhoto(null);
     }
