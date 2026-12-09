@@ -22,7 +22,7 @@ export class SettingsInstall {
     protected productName = PRODUCT_NAME;
 
     // L'application Android, servie par le site lui-même (voir public/caissoro.apk)
-    protected apk = { url: "/caissoro.apk", version: "2.0.0", size: "3 Mo" };
+    protected apk = { url: "/caissoro.apk", version: "2.0.0", size: "6 Mo" };
 
     protected platform = this.pwa.platform;
     protected inApp = this.pwa.inAppBrowser;

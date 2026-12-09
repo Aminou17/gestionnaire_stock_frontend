@@ -19,7 +19,7 @@ const QUESTIONS: Question[] = [
     },
     {
         question: "J'ai oublié mon mot de passe",
-        answer: `Sur l'écran de connexion, touchez « Mot de passe oublié », saisissez votre adresse e-mail : vous recevez un lien pour en choisir un nouveau. Pensez à regarder dans vos courriers indésirables.`,
+        answer: `Sur l'écran de connexion, touchez « Mot de passe oublié », saisissez votre adresse e-mail : vous recevez un lien pour en choisir un nouveau.`,
     },
     {
         question: "Mes données sont-elles en sécurité ?",

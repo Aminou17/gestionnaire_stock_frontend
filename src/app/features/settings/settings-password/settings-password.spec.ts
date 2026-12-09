@@ -164,7 +164,7 @@ describe("SettingsPassword", () => {
         await fixture.whenStable();
 
         expect(forgotPassword).toHaveBeenCalledWith("adam@test.com");
-        expect(el.textContent).toContain("Un lien vous a été envoyé par e-mail.");
+        expect(el.textContent).toContain("Lien envoyé à adam@test.com.");
     });
 
     const buttonByText = (text: string) =>

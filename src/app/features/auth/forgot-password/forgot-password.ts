@@ -24,6 +24,7 @@ export class ForgotPassword {
     error = signal<string | null>(null);
     // La réponse est la même que l'adresse ait un compte ou non
     sent = signal(false);
+    sentTo = signal("");
 
     // Les erreurs ne s'affichent qu'après le premier appui sur le bouton, pas en passant d'un champ à l'autre
     protected submitted = signal(false);
@@ -43,9 +44,11 @@ export class ForgotPassword {
         this.loading.set(true);
         this.error.set(null);
 
-        this.auth.forgotPassword(this.form.getRawValue().email.trim().toLowerCase()).subscribe({
+        const email = this.form.getRawValue().email.trim().toLowerCase();
+        this.auth.forgotPassword(email).subscribe({
             next: () => {
                 this.loading.set(false);
+                this.sentTo.set(email);
                 this.sent.set(true);
             },
             error: (err: HttpErrorResponse) => {

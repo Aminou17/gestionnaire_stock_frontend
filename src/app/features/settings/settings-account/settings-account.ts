@@ -87,7 +87,10 @@ export class SettingsAccount implements HasUnsavedChanges {
         this.auth.forgotPassword(email).subscribe({
             next: () => {
                 this.sendingReset.set(false);
-                this.resetMessage.set({ ok: true, text: "Un lien vous a été envoyé par e-mail." });
+                this.resetMessage.set({
+                    ok: true,
+                    text: `Lien envoyé à ${email}. Il est valable 30 minutes.`,
+                });
             },
             error: (err) => {
                 this.sendingReset.set(false);
