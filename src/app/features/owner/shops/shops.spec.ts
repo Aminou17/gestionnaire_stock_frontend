@@ -273,11 +273,12 @@ describe("Shops", () => {
     it("should send the number of days typed", async () => {
         const fixture = await render([shop()]);
         fixture.componentInstance.askTrial(shop());
+        fixture.componentInstance.trialPassword.set("mdp");
         fixture.componentInstance.trialDays.set(45);
 
         fixture.componentInstance.saveTrial();
 
-        expect(service.setTrial).toHaveBeenCalledWith(1, 45);
+        expect(service.setTrial).toHaveBeenCalledWith(1, 45, "mdp");
     });
 
     it("should accept the limits 1 and 365", async () => {
@@ -285,9 +286,11 @@ describe("Shops", () => {
 
         for (const days of [1, 365]) {
             fixture.componentInstance.askTrial(shop());
+            fixture.componentInstance.trialPassword.set("mdp");
+            fixture.componentInstance.trialPassword.set("mdp");
             fixture.componentInstance.trialDays.set(days);
             fixture.componentInstance.saveTrial();
-            expect(service.setTrial).toHaveBeenLastCalledWith(1, days);
+            expect(service.setTrial).toHaveBeenLastCalledWith(1, days, "mdp");
         }
 
         expect(fixture.componentInstance.trialError()).toBeNull();
@@ -296,15 +299,17 @@ describe("Shops", () => {
     it("should send null to remove the trial when the field is empty", async () => {
         const fixture = await render([shop()]);
         fixture.componentInstance.askTrial(shop());
+        fixture.componentInstance.trialPassword.set("mdp");
 
         fixture.componentInstance.saveTrial();
 
-        expect(service.setTrial).toHaveBeenCalledWith(1, null);
+        expect(service.setTrial).toHaveBeenCalledWith(1, null, "mdp");
     });
 
     it("should refuse a number of days outside 1 to 365 without calling the API", async () => {
         const fixture = await render([shop()]);
         fixture.componentInstance.askTrial(shop());
+        fixture.componentInstance.trialPassword.set("mdp");
 
         for (const days of [0, 366, -5, 1.5]) {
             fixture.componentInstance.trialDays.set(days);
@@ -324,6 +329,7 @@ describe("Shops", () => {
             })),
         );
         fixture.componentInstance.askTrial(shop());
+        fixture.componentInstance.trialPassword.set("mdp");
         fixture.componentInstance.trialDays.set(30);
 
         fixture.componentInstance.saveTrial();
@@ -336,9 +342,21 @@ describe("Shops", () => {
         ).toContain("entre 1 et 365");
     });
 
+    it("should ask for the owner password before changing the trial", async () => {
+        const fixture = await render([shop()]);
+        fixture.componentInstance.askTrial(shop());
+        fixture.componentInstance.trialDays.set(30);
+
+        fixture.componentInstance.saveTrial();
+
+        expect(service.setTrial).not.toHaveBeenCalled();
+        expect(fixture.componentInstance.trialError()).toBe("Entrez votre mot de passe.");
+    });
+
     it("should reload the list after the trial is saved", async () => {
         const fixture = await render([shop()]);
         fixture.componentInstance.askTrial(shop());
+        fixture.componentInstance.trialPassword.set("mdp");
         fixture.componentInstance.trialDays.set(30);
 
         fixture.componentInstance.saveTrial();

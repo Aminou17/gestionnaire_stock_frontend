@@ -64,6 +64,8 @@ export class SettingsAccount implements HasUnsavedChanges {
             this.auth.user()?.email ?? "",
             [Validators.required, Validators.email, Validators.maxLength(150)],
         ],
+        // Demandé seulement quand l'adresse change : l'API le vérifie
+        currentPassword: ["", [Validators.maxLength(200)]],
     });
 
     private formValue = toSignal(this.profileForm.valueChanges);
@@ -76,6 +78,12 @@ export class SettingsAccount implements HasUnsavedChanges {
         return (
             joinName(value.firstName ?? "", value.lastName ?? "") || (this.auth.user()?.name ?? "")
         );
+    });
+
+    // Nouvelle adresse saisie : le mot de passe actuel est redemandé
+    emailChanged = computed(() => {
+        const typed = (this.formValue()?.email ?? this.auth.user()?.email ?? "").trim();
+        return typed.toLowerCase() !== (this.auth.user()?.email ?? "").toLowerCase();
     });
 
     savingPhoto = signal(false);
@@ -187,7 +195,15 @@ export class SettingsAccount implements HasUnsavedChanges {
         this.profileForm.markAllAsTouched();
         if (this.profileForm.invalid) return;
 
-        const { firstName, lastName, email } = this.profileForm.getRawValue();
+        const { firstName, lastName, email, currentPassword } = this.profileForm.getRawValue();
+
+        if (this.emailChanged() && !currentPassword) {
+            this.profileMessage.set({
+                ok: false,
+                text: "Entrez votre mot de passe actuel pour changer d'adresse.",
+            });
+            return;
+        }
 
         this.savingProfile.set(true);
         this.profileMessage.set(null);
@@ -195,7 +211,12 @@ export class SettingsAccount implements HasUnsavedChanges {
 
         // Le backend n'accepte que les adresses en minuscules
         this.auth
-            .updateProfile(firstName.trim(), lastName.trim(), email.trim().toLowerCase())
+            .updateProfile(
+                firstName.trim(),
+                lastName.trim(),
+                email.trim().toLowerCase(),
+                this.emailChanged() ? currentPassword : undefined,
+            )
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe({
                 next: () => {
@@ -218,6 +239,6 @@ export class SettingsAccount implements HasUnsavedChanges {
     private resetProfile() {
         const user = this.auth.user();
 
-        this.profileForm.reset({ ...namesOf(user), email: user?.email ?? "" });
+        this.profileForm.reset({ ...namesOf(user), email: user?.email ?? "", currentPassword: "" });
     }
 }

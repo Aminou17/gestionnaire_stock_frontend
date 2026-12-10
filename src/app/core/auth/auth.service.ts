@@ -264,13 +264,17 @@ export class AuthService {
             .pipe(tap((res) => this.openSession(res, remember)));
     }
 
-    setupTwoFactor() {
-        return this.http.post<TwoFactorSetup>(`${API_URL}/auth/2fa/setup`, {});
+    // La clé et l'activation redemandent le mot de passe du compte
+    setupTwoFactor(confirmPassword: string) {
+        return this.http.post<TwoFactorSetup>(`${API_URL}/auth/2fa/setup`, { confirmPassword });
     }
 
     // Renvoie les codes de secours, visibles une seule fois
-    enableTwoFactor(code: string) {
-        return this.http.post<{ backupCodes: string[] }>(`${API_URL}/auth/2fa/enable`, { code });
+    enableTwoFactor(code: string, confirmPassword: string) {
+        return this.http.post<{ backupCodes: string[] }>(`${API_URL}/auth/2fa/enable`, {
+            code,
+            confirmPassword,
+        });
     }
 
     disableTwoFactor(password: string, code: string) {
@@ -370,8 +374,11 @@ export class AuthService {
         );
     }
 
-    updateProfile(firstName: string, lastName: string, email: string) {
-        return this.http.put<User>(`${API_URL}/auth/me`, { firstName, lastName, email }).pipe(
+    // currentPassword : seulement quand l'adresse e-mail change
+    updateProfile(firstName: string, lastName: string, email: string, currentPassword?: string) {
+        const body = { firstName, lastName, email, ...(currentPassword && { currentPassword }) };
+
+        return this.http.put<User>(`${API_URL}/auth/me`, body).pipe(
             tap((user) => {
                 // La réponse ne renvoie pas la photo : on garde celle qu'on a
                 this.saveUser({ ...user, avatar: this._user()?.avatar });

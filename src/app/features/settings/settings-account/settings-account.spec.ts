@@ -84,10 +84,38 @@ describe("SettingsAccount", () => {
         await type("firstName", " Adam ");
         await type("lastName", "Ouédraogo");
         await type("email", "Adam.B@Test.com");
+        await type("currentPassword", "mdp-actuel");
         await submit(0);
 
-        expect(updateProfile).toHaveBeenCalledWith("Adam", "Ouédraogo", "adam.b@test.com");
+        expect(updateProfile).toHaveBeenCalledWith(
+            "Adam",
+            "Ouédraogo",
+            "adam.b@test.com",
+            "mdp-actuel",
+        );
         expect(el.textContent).toContain("Enregistré.");
+    });
+
+    it("should ask the current password only when the email changes", async () => {
+        await render();
+
+        await type("firstName", "Aïcha");
+        expect(field("currentPassword")).toBeNull();
+        await submit(0);
+        expect(updateProfile).toHaveBeenLastCalledWith(
+            "Aïcha",
+            "Traoré",
+            "adam@test.com",
+            undefined,
+        );
+
+        await type("email", "neuve@test.com");
+        expect(field("currentPassword")).not.toBeNull();
+        updateProfile.mockClear();
+        await submit(0);
+
+        expect(updateProfile).not.toHaveBeenCalled();
+        expect(el.querySelector("[role=alert]")?.textContent).toContain("mot de passe actuel");
     });
 
     it("should not save a profile without a first name", async () => {

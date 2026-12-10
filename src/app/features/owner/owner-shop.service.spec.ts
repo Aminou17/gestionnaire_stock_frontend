@@ -50,15 +50,33 @@ describe("OwnerShopService", () => {
     });
 
     it("should patch the trial of a shop with trialDays", () => {
-        service.setTrial(3, 30).subscribe();
+        service.setTrial(3, 30, "mdp").subscribe();
         const trial = httpMock.expectOne("/api/shops/3/trial");
         expect(trial.request.method).toBe("PATCH");
-        expect(trial.request.body).toEqual({ trialDays: 30 });
+        expect(trial.request.body).toEqual({ trialDays: 30, confirmPassword: "mdp" });
         trial.flush({});
 
-        service.setTrial(3, null).subscribe();
+        service.setTrial(3, null, "mdp").subscribe();
         const removed = httpMock.expectOne("/api/shops/3/trial");
-        expect(removed.request.body).toEqual({ trialDays: null });
+        expect(removed.request.body).toEqual({ trialDays: null, confirmPassword: "mdp" });
         removed.flush({});
+    });
+
+    it("should send the password with the purge, the paid date and the temporary password", () => {
+        service.purgeShop(3, "mdp").subscribe();
+        const purge = httpMock.expectOne("/api/shops/3/purge");
+        expect(purge.request.method).toBe("DELETE");
+        expect(purge.request.body).toEqual({ confirmPassword: "mdp" });
+        purge.flush(null);
+
+        service.setPaidUntil(3, "2027-01-15", "mdp").subscribe();
+        const paid = httpMock.expectOne("/api/shops/3/paid-until");
+        expect(paid.request.body).toEqual({ paidUntil: "2027-01-15", confirmPassword: "mdp" });
+        paid.flush({});
+
+        service.setTemporaryPassword(3, 7, "mdp").subscribe();
+        const temp = httpMock.expectOne("/api/shops/3/temporary-password");
+        expect(temp.request.body).toEqual({ userId: 7, confirmPassword: "mdp" });
+        temp.flush({ password: "x" });
     });
 });

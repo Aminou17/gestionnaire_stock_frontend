@@ -23,14 +23,49 @@
 
     @switch (step()) {
         @case ("off") {
-            <div class="actions">
-                <button type="button" class="btn btn-primary" [disabled]="busy()" (click)="start()">
-                    @if (busy()) {
-                        <span class="spinner"></span>
-                    }
-                    Activer la double authentification
-                </button>
-            </div>
+            @if (askingPassword()) {
+                <form class="disable" (submit)="$event.preventDefault(); start()" novalidate>
+                    <label class="field">
+                        <span>Votre mot de passe</span>
+                        <input
+                            class="input"
+                            type="password"
+                            name="confirmPassword"
+                            autocomplete="current-password"
+                            maxlength="200"
+                            [formControl]="passwordControl"
+                            [class.invalid]="passwordControl.touched && passwordControl.invalid"
+                        />
+                        @if (passwordControl.touched && passwordControl.invalid) {
+                            <small class="field-error" role="alert">
+                                Entrez votre mot de passe.
+                            </small>
+                        }
+                    </label>
+                    <div class="actions">
+                        <button
+                            type="button"
+                            class="btn"
+                            [disabled]="busy()"
+                            (click)="cancelSetup()"
+                        >
+                            Annuler
+                        </button>
+                        <button type="submit" class="btn btn-primary" [disabled]="busy()">
+                            @if (busy()) {
+                                <span class="spinner"></span>
+                            }
+                            Continuer
+                        </button>
+                    </div>
+                </form>
+            } @else {
+                <div class="actions">
+                    <button type="button" class="btn btn-primary" (click)="askPassword()">
+                        Activer la double authentification
+                    </button>
+                </div>
+            }
         }
 
         @case ("setup") {

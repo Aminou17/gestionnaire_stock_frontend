@@ -13,6 +13,7 @@ import { ShopDatePipe } from "../../../shared/pipes/shop-date.pipe";
 import { NewShopDialog } from "../new-shop-dialog/new-shop-dialog";
 import { OwnedShop, ShopStatus } from "../owned-shop.model";
 import { OwnerShopService } from "../owner-shop.service";
+import { PasswordConfirm } from "../password-confirm/password-confirm";
 import { sameNameHints } from "../same-name";
 import { ShopFilter, StateTone, shopStateOf, stateText } from "../shop-state";
 
@@ -36,6 +37,7 @@ const DAY = 86_400_000;
     selector: "app-shops",
     imports: [
         FormsModule,
+        PasswordConfirm,
         RouterLink,
         PageHeader,
         Icon,
@@ -178,11 +180,14 @@ export class Shops {
     trialDays = signal<number | null>(null);
     trialError = signal<string | null>(null);
     savingTrial = signal(false);
+    // Mot de passe du propriétaire : un essai est un accès offert
+    trialPassword = signal("");
 
     askTrial(shop: OwnedShop) {
         this.trialShop.set(shop);
         this.trialDays.set(null);
         this.trialError.set(null);
+        this.trialPassword.set("");
         this.trialDialog().nativeElement.showModal();
     }
 
@@ -204,11 +209,15 @@ export class Shops {
             this.trialError.set("Indiquez un nombre de jours entre 1 et 365.");
             return;
         }
+        if (!this.trialPassword()) {
+            this.trialError.set("Entrez votre mot de passe.");
+            return;
+        }
 
         this.savingTrial.set(true);
         this.trialError.set(null);
 
-        this.owner.setTrial(shop.id, days).subscribe({
+        this.owner.setTrial(shop.id, days, this.trialPassword()).subscribe({
             next: () => {
                 this.savingTrial.set(false);
                 this.trialDialog().nativeElement.close();

@@ -417,6 +417,8 @@
                 prochaine connexion.
             </p>
 
+            <app-password-confirm [(value)]="ownerPassword" />
+
             @if (tempError()) {
                 <div class="alert alert-error" role="alert">{{ tempError() }}</div>
             }
@@ -514,6 +516,13 @@
                     <p class="muted">
                         Rien ne pourra être récupéré, ni restauré. Effacer {{ s.name }} maintenant ?
                     </p>
+
+                    <app-password-confirm [(value)]="purgePassword" />
+
+                    @if (purgeError(); as message) {
+                        <div class="alert alert-error" role="alert">{{ message }}</div>
+                    }
+
                     <div class="actions">
                         <button
                             type="button"
@@ -535,3 +544,5 @@
         </form>
     }
 </dialog>
+
+<app-secure-confirm />

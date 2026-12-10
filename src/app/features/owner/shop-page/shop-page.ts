@@ -2,7 +2,7 @@ import { HttpErrorResponse } from "@angular/common/http";
 import { NgClass } from "@angular/common";
 import { Component, ElementRef, computed, inject, signal, viewChild } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
-import { firstValueFrom } from "rxjs";
+import { firstValueFrom, from } from "rxjs";
 import { FormsModule } from "@angular/forms";
 import { ActivatedRoute, Router, RouterLink } from "@angular/router";
 
@@ -20,6 +20,8 @@ import { ToastService } from "../../../shared/toast/toast.service";
 import { getBackLink } from "../../../core/back-link";
 import { extendedDate } from "../extend-date";
 import { ShopPayments } from "../referral/shop-payments/shop-payments";
+import { SecureConfirm } from "../referral/secure-confirm/secure-confirm";
+import { PasswordConfirm } from "../password-confirm/password-confirm";
 import { ShopDatePipe } from "../../../shared/pipes/shop-date.pipe";
 
 @Component({
@@ -35,6 +37,8 @@ import { ShopDatePipe } from "../../../shared/pipes/shop-date.pipe";
         ShopMessages,
         ShopHealthCard,
         ShopPayments,
+        SecureConfirm,
+        PasswordConfirm,
     ],
     templateUrl: "./shop-page.html",
     styleUrls: ["../../../shared/dialog/dialog.css", "./shop-page.css"],
@@ -50,6 +54,8 @@ export class ShopPage {
     private deleteDialog = viewChild.required<ElementRef<HTMLDialogElement>>("deleteDialog");
     private purgeDialog = viewChild.required<ElementRef<HTMLDialogElement>>("purgeDialog");
     private passwordDialog = viewChild.required<ElementRef<HTMLDialogElement>>("passwordDialog");
+    // Fenêtre qui redemande le mot de passe avant les actions sur l'accès d'une boutique
+    private secure = viewChild.required(SecureConfirm);
 
     shop = rxResource({ stream: () => this.owner.getShop(this.id) });
 
@@ -144,6 +150,8 @@ export class ShopPage {
     tempAccount = signal<ShopAccount | null>(null);
     tempPassword = signal<string | null>(null);
     tempError = signal<string | null>(null);
+    // Mot de passe du propriétaire, redemandé avant de créer celui de la personne
+    ownerPassword = signal("");
     copied = signal(false);
     copyFailed = signal(false);
 
@@ -167,6 +175,7 @@ export class ShopPage {
         this.tempError.set(null);
         this.copied.set(false);
         this.copyFailed.set(false);
+        this.ownerPassword.set("");
         this.passwordDialog().nativeElement.showModal();
     }
 
@@ -174,10 +183,15 @@ export class ShopPage {
         const account = this.tempAccount();
         if (!account) return;
 
+        if (!this.ownerPassword()) {
+            this.tempError.set("Entrez votre mot de passe.");
+            return;
+        }
+
         this.busy.set(true);
         this.tempError.set(null);
 
-        this.owner.setTemporaryPassword(this.id, account.id).subscribe({
+        this.owner.setTemporaryPassword(this.id, account.id, this.ownerPassword()).subscribe({
             next: (res) => {
                 this.busy.set(false);
                 this.tempPassword.set(res.password);
@@ -202,6 +216,7 @@ export class ShopPage {
     onPasswordClosed() {
         this.tempPassword.set(null);
         this.tempAccount.set(null);
+        this.ownerPassword.set("");
     }
 
     copy() {
@@ -274,23 +289,27 @@ export class ShopPage {
         this.payments()?.openPay(months);
     }
 
-    savePaidUntil(value: string | null) {
-        this.busy.set(true);
+    // Seul appel restant : retirer la date payée (les dates se choisissent dans le formulaire)
+    async savePaidUntil(value: string | null) {
         this.error.set(null);
 
-        this.owner.setPaidUntil(this.id, value).subscribe({
-            next: () => {
-                this.busy.set(false);
-                this.toast.show(
-                    value
-                        ? `Accès payé jusqu'au ${this.dayLabel(this.toDate(value), true)} inclus`
-                        : "Date de paiement retirée",
-                );
-                this.shop.reload();
-            },
-            error: (err: HttpErrorResponse) =>
-                this.fail(err, "Impossible d'enregistrer le paiement."),
+        const done = await this.secure().ask({
+            title: value ? "Changer la date payée ?" : "Retirer la date payée ?",
+            text: value
+                ? `Accès payé jusqu'au ${this.dayLabel(this.toDate(value), true)} inclus.`
+                : "La boutique garde seulement son essai, s'il en reste un.",
+            confirmLabel: value ? "Enregistrer" : "Retirer la date",
+            danger: !value,
+            run: (password) => this.owner.setPaidUntil(this.id, value, password),
         });
+        if (!done) return;
+
+        this.toast.show(
+            value
+                ? `Accès payé jusqu'au ${this.dayLabel(this.toDate(value), true)} inclus`
+                : "Date de paiement retirée",
+        );
+        this.shop.reload();
     }
 
     // Réglage libre, replié sous le lien "Autre date ou jours d'essai"
@@ -327,37 +346,56 @@ export class ShopPage {
             return;
         }
 
-        this.busy.set(true);
         this.formError.set(null);
 
-        try {
-            if (dateChanged) await firstValueFrom(this.owner.setPaidUntil(this.id, date));
-            if (days !== null) await firstValueFrom(this.owner.setTrial(this.id, days));
-
-            this.toast.show("Abonnement enregistré");
-            this.moreOpen.set(false);
-            this.shop.reload();
-        } catch (err) {
-            const message = err instanceof HttpErrorResponse ? err.error?.message : null;
-            this.formError.set(message ?? "Impossible d'enregistrer l'abonnement.");
-        } finally {
-            this.busy.set(false);
+        // Le résumé montre ce qui sera enregistré avant de demander le mot de passe
+        const lines = [];
+        if (dateChanged) {
+            lines.push(`Accès payé jusqu'au ${this.dayLabel(this.toDate(date), true)} inclus.`);
         }
+        if (days !== null) {
+            lines.push(`${days} jour${days > 1 ? "s" : ""} d'essai à partir d'aujourd'hui.`);
+        }
+
+        const done = await this.secure().ask({
+            title: "Enregistrer l'abonnement ?",
+            text: lines.join(" "),
+            confirmLabel: "Enregistrer",
+            run: (password) =>
+                from(
+                    (async () => {
+                        if (dateChanged) {
+                            await firstValueFrom(this.owner.setPaidUntil(this.id, date, password));
+                        }
+                        if (days !== null) {
+                            await firstValueFrom(this.owner.setTrial(this.id, days, password));
+                        }
+                        return true;
+                    })(),
+                ),
+        });
+        if (!done) return;
+
+        this.toast.show("Abonnement enregistré");
+        this.moreOpen.set(false);
+        this.shop.reload();
     }
 
-    removeTrial() {
-        this.busy.set(true);
+    async removeTrial() {
         this.formError.set(null);
 
-        this.owner.setTrial(this.id, null).subscribe({
-            next: () => {
-                this.busy.set(false);
-                this.toast.show("Essai retiré");
-                this.moreOpen.set(false);
-                this.shop.reload();
-            },
-            error: (err: HttpErrorResponse) => this.fail(err, "Impossible de retirer l'essai."),
+        const done = await this.secure().ask({
+            title: "Retirer l'essai ?",
+            text: "La boutique garde seulement sa date payée, s'il y en a une.",
+            confirmLabel: "Retirer l'essai",
+            danger: true,
+            run: (password) => this.owner.setTrial(this.id, null, password),
         });
+        if (!done) return;
+
+        this.toast.show("Essai retiré");
+        this.moreOpen.set(false);
+        this.shop.reload();
     }
 
     // Les dates AAAA-MM-JJ sont lues à midi pour éviter un décalage de fuseau
@@ -432,10 +470,14 @@ export class ShopPage {
 
     // Effacement définitif : trois confirmations, chacune avec un bouton différent
     purgeStep = signal(1);
+    purgePassword = signal("");
+    purgeError = signal<string | null>(null);
 
     askPurge() {
         this.error.set(null);
         this.purgeStep.set(1);
+        this.purgePassword.set("");
+        this.purgeError.set(null);
         this.purgeDialog().nativeElement.showModal();
     }
 
@@ -450,19 +492,27 @@ export class ShopPage {
             return;
         }
 
+        // La dernière étape redemande le mot de passe du propriétaire
+        if (!this.purgePassword()) {
+            this.purgeError.set("Entrez votre mot de passe.");
+            return;
+        }
+
         this.busy.set(true);
+        this.purgeError.set(null);
         const name = this.shop.hasValue() ? this.shop.value().name : "La boutique";
 
-        this.owner.purgeShop(this.id).subscribe({
+        this.owner.purgeShop(this.id, this.purgePassword()).subscribe({
             next: () => {
                 this.busy.set(false);
                 this.purgeDialog().nativeElement.close();
                 this.toast.show(`${name} a été effacée définitivement`);
                 this.router.navigate(["/owner/shops"]);
             },
+            // L'erreur reste dans la fenêtre : mot de passe faux, boutique déjà payée
             error: (err: HttpErrorResponse) => {
-                this.fail(err, "Impossible d'effacer la boutique.");
-                this.purgeDialog().nativeElement.close();
+                this.busy.set(false);
+                this.purgeError.set(err.error?.message ?? "Impossible d'effacer la boutique.");
             },
         });
     }

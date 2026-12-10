@@ -123,6 +123,21 @@ describe("ShopPage", () => {
         return fixture;
     };
 
+    // Remplit le mot de passe dans une fenêtre, puis valide
+    const typePassword = (dialog: Element, password = "mdp") => {
+        const input = dialog.querySelector<HTMLInputElement>("input[name=confirmPassword]")!;
+        input.value = password;
+        input.dispatchEvent(new Event("input"));
+    };
+
+    const confirmSecure = async (fixture: { whenStable(): Promise<unknown> }, el: HTMLElement) => {
+        await fixture.whenStable();
+        const dialog = el.querySelector("dialog[aria-labelledby=secure-title]")!;
+        typePassword(dialog);
+        dialog.querySelector<HTMLButtonElement>("button[type=submit]")!.click();
+        await fixture.whenStable();
+    };
+
     const button = (el: HTMLElement, text: string) =>
         [...el.querySelectorAll("button")].find((b) =>
             b.textContent?.includes(text),
@@ -274,10 +289,11 @@ describe("ShopPage", () => {
 
         fixture.componentInstance.onAccountMenu("temp", detail().users[0]);
         await fixture.whenStable();
+        typePassword(el.querySelector("dialog[aria-labelledby=temp-title]")!);
         button(el, "Créer le mot de passe").click();
         await fixture.whenStable();
 
-        expect(service.setTemporaryPassword).toHaveBeenCalledWith(5, 7);
+        expect(service.setTemporaryPassword).toHaveBeenCalledWith(5, 7, "mdp");
         expect(el.querySelector(".credentials")?.textContent).toContain("Abcdefgh2345");
 
         button(el, "Fermer").click();
@@ -296,6 +312,7 @@ describe("ShopPage", () => {
 
         fixture.componentInstance.onAccountMenu("temp", detail().users[0]);
         await fixture.whenStable();
+        typePassword(el.querySelector("dialog[aria-labelledby=temp-title]")!);
         button(el, "Créer le mot de passe").click();
         await fixture.whenStable();
 
@@ -305,16 +322,32 @@ describe("ShopPage", () => {
         expect(fixture.componentInstance.tempPassword()).toBeNull();
     });
 
+    it("should not create a temporary password without the owner password", async () => {
+        const fixture = await render();
+        const el = fixture.nativeElement as HTMLElement;
+
+        fixture.componentInstance.onAccountMenu("temp", detail().users[0]);
+        await fixture.whenStable();
+        button(el, "Créer le mot de passe").click();
+        await fixture.whenStable();
+
+        expect(service.setTemporaryPassword).not.toHaveBeenCalled();
+        expect(fixture.componentInstance.tempError()).toBe("Entrez votre mot de passe.");
+    });
+
     it("should send only the trial days when the date did not change", async () => {
         const fixture = await render();
+        const el = fixture.nativeElement as HTMLElement;
         const page = fixture.componentInstance;
 
         for (const days of [1, 365]) {
             page.toggleMore();
             page.trialDays.set(days);
-            await page.saveMore();
+            const saving = page.saveMore();
+            await confirmSecure(fixture, el);
+            await saving;
 
-            expect(service.setTrial).toHaveBeenLastCalledWith(5, days);
+            expect(service.setTrial).toHaveBeenLastCalledWith(5, days, "mdp");
         }
         expect(service.setPaidUntil).not.toHaveBeenCalled();
         expect(TestBed.inject(ToastService).message()).toBe("Abonnement enregistré");
@@ -331,8 +364,16 @@ describe("ShopPage", () => {
         el.querySelector<HTMLButtonElement>(".more button[type=submit]")!.click();
         await fixture.whenStable();
 
-        expect(service.setPaidUntil).toHaveBeenCalledWith(5, "2027-01-15");
-        expect(service.setTrial).toHaveBeenCalledWith(5, 14);
+        // Le résumé est montré avant le mot de passe
+        expect(el.querySelector("dialog[aria-labelledby=secure-title]")?.textContent).toContain(
+            "14 jours d'essai",
+        );
+        expect(service.setPaidUntil).not.toHaveBeenCalled();
+
+        await confirmSecure(fixture, el);
+
+        expect(service.setPaidUntil).toHaveBeenCalledWith(5, "2027-01-15", "mdp");
+        expect(service.setTrial).toHaveBeenCalledWith(5, 14, "mdp");
     });
 
     it("should refuse a trial outside 1 to 365 days without calling the API", async () => {
@@ -413,12 +454,32 @@ describe("ShopPage", () => {
         for (let step = 0; step < 3; step++) {
             expect(service.purgeShop).not.toHaveBeenCalled();
             labels.push(submit().textContent!.trim());
+            if (step === 2) typePassword(el.querySelector("dialog[aria-labelledby=purge-title]")!);
             submit().click();
             await fixture.whenStable();
         }
 
         expect(new Set(labels).size).toBe(3);
-        expect(service.purgeShop).toHaveBeenCalledWith(5);
+        expect(service.purgeShop).toHaveBeenCalledWith(5, "mdp");
+    });
+
+    it("should keep the purge dialog open with the message of the API", async () => {
+        const fixture = await render();
+        const el = fixture.nativeElement as HTMLElement;
+        const page = fixture.componentInstance;
+        service.purgeShop.mockReturnValue(
+            httpError(409, "Cette boutique a déjà payé un abonnement."),
+        );
+
+        page.askPurge();
+        page.purgeStep.set(3);
+        page.purgePassword.set("mdp");
+        page.confirmPurge();
+        await fixture.whenStable();
+
+        const dialog = el.querySelector<HTMLDialogElement>("dialog[aria-labelledby=purge-title]")!;
+        expect(dialog.open).toBe(true);
+        expect(dialog.querySelector("[role=alert]")?.textContent).toContain("déjà payé");
     });
 
     it("should offer to restore a deleted shop and hide the subscription block", async () => {

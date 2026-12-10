@@ -117,6 +117,22 @@
         }
     </label>
 
+    @if (emailChanged()) {
+        <label class="field">
+            <span>Mot de passe actuel</span>
+            <input
+                class="input"
+                type="password"
+                formControlName="currentPassword"
+                maxlength="200"
+                autocomplete="current-password"
+            />
+            <small class="muted"
+                >Pour confirmer la nouvelle adresse. L'ancienne sera prévenue.</small
+            >
+        </label>
+    }
+
     @if (profileMessage(); as message) {
         <div
             class="alert"

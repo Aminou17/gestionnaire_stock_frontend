@@ -136,10 +136,12 @@ export class OwnerShopService {
         return this.http.post<{ message: string }>(`${API_URL}/shops/${id}/reset-link`, { userId });
     }
 
-    // Affiché une seule fois ; la personne devra le changer à sa prochaine connexion
-    setTemporaryPassword(id: number, userId: number) {
+    // Affiché une seule fois ; la personne devra le changer à sa prochaine connexion.
+    // Les actions ci-dessous redemandent le mot de passe du propriétaire (confirmPassword)
+    setTemporaryPassword(id: number, userId: number, confirmPassword: string) {
         return this.http.post<TemporaryPassword>(`${API_URL}/shops/${id}/temporary-password`, {
             userId,
+            confirmPassword,
         });
     }
 
@@ -148,13 +150,19 @@ export class OwnerShopService {
     }
 
     // Dernier jour payé inclus (AAAA-MM-JJ), ou null pour retirer la date
-    setPaidUntil(id: number, paidUntil: string | null) {
-        return this.http.patch<OwnedShop>(`${API_URL}/shops/${id}/paid-until`, { paidUntil });
+    setPaidUntil(id: number, paidUntil: string | null, confirmPassword: string) {
+        return this.http.patch<OwnedShop>(`${API_URL}/shops/${id}/paid-until`, {
+            paidUntil,
+            confirmPassword,
+        });
     }
 
     // Jours d'essai à partir d'aujourd'hui, ou null pour retirer l'essai
-    setTrial(id: number, trialDays: number | null) {
-        return this.http.patch<OwnedShop>(`${API_URL}/shops/${id}/trial`, { trialDays });
+    setTrial(id: number, trialDays: number | null, confirmPassword: string) {
+        return this.http.patch<OwnedShop>(`${API_URL}/shops/${id}/trial`, {
+            trialDays,
+            confirmPassword,
+        });
     }
 
     setStatus(id: number, status: ShopStatus) {
@@ -167,8 +175,10 @@ export class OwnerShopService {
     }
 
     // Effacement immédiat et sans retour : l'e-mail et le numéro redeviennent libres
-    purgeShop(id: number) {
-        return this.http.delete<void>(`${API_URL}/shops/${id}/purge`);
+    purgeShop(id: number, confirmPassword: string) {
+        return this.http.delete<void>(`${API_URL}/shops/${id}/purge`, {
+            body: { confirmPassword },
+        });
     }
 
     restoreShop(id: number) {

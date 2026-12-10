@@ -26,11 +26,15 @@ export class TwoFactorCard {
     setup = signal<TwoFactorSetup | null>(null);
     backupCodes = signal<string[]>([]);
     disabling = signal(false);
+    // Le mot de passe est demandé avant de créer la clé, puis renvoyé à l'activation
+    askingPassword = signal(false);
+    private password = "";
 
     busy = signal(false);
     error = signal<string | null>(null);
     copied = signal<"key" | "codes" | null>(null);
 
+    passwordControl = this.fb.control("", Validators.required);
     codeControl = this.fb.control("", [Validators.required, Validators.pattern(/^\d{6}$/)]);
     disableForm = this.fb.group({
         password: ["", Validators.required],
@@ -64,17 +68,31 @@ export class TwoFactorCard {
         );
     }
 
+    askPassword() {
+        this.passwordControl.reset("");
+        this.error.set(null);
+        this.askingPassword.set(true);
+    }
+
     start() {
+        if (this.passwordControl.invalid) {
+            this.passwordControl.markAsTouched();
+            return;
+        }
+
         this.busy.set(true);
         this.error.set(null);
+        this.password = this.passwordControl.value;
 
         this.auth
-            .setupTwoFactor()
+            .setupTwoFactor(this.password)
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe({
                 next: (setup) => {
                     this.busy.set(false);
                     this.setup.set(setup);
+                    this.askingPassword.set(false);
+                    this.passwordControl.reset("");
                     this.codeControl.reset("");
                     this.step.set("setup");
                 },
@@ -83,6 +101,8 @@ export class TwoFactorCard {
     }
 
     cancelSetup() {
+        this.password = "";
+        this.askingPassword.set(false);
         this.setup.set(null);
         this.error.set(null);
         this.step.set("off");
@@ -98,12 +118,13 @@ export class TwoFactorCard {
         this.error.set(null);
 
         this.auth
-            .enableTwoFactor(this.codeControl.value)
+            .enableTwoFactor(this.codeControl.value, this.password)
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe({
                 next: (res) => {
                     this.busy.set(false);
                     this.backupCodes.set(res.backupCodes);
+                    this.password = "";
                     this.setup.set(null);
                     this.auth.setTwoFactorEnabled(true);
                     this.step.set("codes");

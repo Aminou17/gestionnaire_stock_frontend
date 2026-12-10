@@ -45,28 +45,43 @@ describe("TwoFactorCard", () => {
     it("should show the key in groups of 4 after starting the setup", async () => {
         await render(false);
 
+        component.askPassword();
+        component.passwordControl.setValue("mdp");
         component.start();
         await fixture.whenStable();
 
+        expect(auth["setupTwoFactor"]).toHaveBeenCalledWith("mdp");
         expect(component.step()).toBe("setup");
         expect(el.querySelector("code")?.textContent).toBe("ABCD EFGH IJKL MNOP");
     });
 
     it("should show the backup codes once after a good code", async () => {
         await render(false);
+        component.passwordControl.setValue("mdp");
         component.start();
         component.codeControl.setValue("123456");
 
         component.enable();
         await fixture.whenStable();
 
-        expect(auth["enableTwoFactor"]).toHaveBeenCalledWith("123456");
+        expect(auth["enableTwoFactor"]).toHaveBeenCalledWith("123456", "mdp");
         expect(component.step()).toBe("codes");
         expect(el.textContent).toContain("aaaaa-bbbbb");
 
         component.finishCodes();
         expect(component.backupCodes()).toEqual([]);
         expect(component.step()).toBe("on");
+    });
+
+    it("should ask for the password before creating the key", async () => {
+        await render(false);
+
+        component.askPassword();
+        await fixture.whenStable();
+        expect(el.querySelector("input[name=confirmPassword]")).not.toBeNull();
+
+        component.start();
+        expect(auth["setupTwoFactor"]).not.toHaveBeenCalled();
     });
 
     it("should not send a code that is not 6 digits", async () => {
