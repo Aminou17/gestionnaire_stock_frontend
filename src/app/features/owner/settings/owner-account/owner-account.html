@@ -1,0 +1,169 @@
+<app-page-header
+    title="Compte"
+    section="Administration"
+    back="/owner/settings"
+    backLabel="Retour aux réglages"
+/>
+
+<section class="card rows profile" aria-label="Profil">
+    <div class="row">
+        <app-avatar class="avatar" [name]="auth.user()?.name" />
+        <span class="row-text">
+            <span class="row-title">{{ auth.user()?.name }}</span>
+            <span class="row-hint">{{ auth.user()?.email }}</span>
+        </span>
+        <span class="badge badge-primary">Propriétaire</span>
+    </div>
+</section>
+
+<section class="group" aria-labelledby="login-title">
+    <h2 class="group-title" id="login-title">Connexion</h2>
+    <div class="card rows">
+        <div class="row">
+            <span class="tone-icon"><app-icon name="key" [size]="18" /></span>
+            <span class="row-text">
+                <span class="row-title">Mot de passe</span>
+                <span class="row-hint">Au moins 8 caractères, pour vous seul</span>
+            </span>
+            <button type="button" class="btn btn-outline btn-sm" (click)="openPassword()">
+                Modifier
+            </button>
+        </div>
+
+        <div class="row wrap">
+            <span class="tone-icon" data-tone="danger"
+                ><app-icon name="smartphone" [size]="18"
+            /></span>
+            <span class="row-text">
+                <span class="row-title">Appareils connectés</span>
+                <span class="row-hint">Fermer la session partout, y compris ici</span>
+            </span>
+            <span class="row-end">
+                @if (askingLogoutAll()) {
+                    <button
+                        type="button"
+                        class="btn btn-outline btn-sm"
+                        [disabled]="loggingOutAll()"
+                        (click)="askingLogoutAll.set(false)"
+                    >
+                        Annuler
+                    </button>
+                    <button
+                        type="button"
+                        class="btn btn-danger btn-sm"
+                        [disabled]="loggingOutAll()"
+                        (click)="logoutAll()"
+                    >
+                        @if (loggingOutAll()) {
+                            <span class="spinner"></span>
+                        }
+                        Oui, tout fermer
+                    </button>
+                } @else {
+                    <button
+                        type="button"
+                        class="btn btn-outline btn-sm"
+                        (click)="askingLogoutAll.set(true)"
+                    >
+                        Tout fermer
+                    </button>
+                }
+            </span>
+        </div>
+    </div>
+
+    @if (logoutAllMessage(); as message) {
+        <div class="alert alert-error" role="alert">{{ message }}</div>
+    }
+</section>
+
+<app-two-factor-card />
+
+<dialog #passwordDialog aria-labelledby="password-title" (cancel)="onCancel($event)">
+    <form [formGroup]="passwordForm" (ngSubmit)="savePassword()" novalidate>
+        <h2 id="password-title">Modifier le mot de passe</h2>
+
+        <label class="field">
+            <span>Mot de passe actuel</span>
+            <input
+                class="input"
+                type="password"
+                formControlName="currentPassword"
+                autocomplete="current-password"
+                [class.invalid]="invalidPassword('currentPassword')"
+                [attr.aria-invalid]="invalidPassword('currentPassword')"
+            />
+            @if (invalidPassword("currentPassword")) {
+                <small class="field-error" role="alert">Indiquez votre mot de passe actuel.</small>
+            }
+        </label>
+
+        <button type="button" class="forgot" [disabled]="sendingReset()" (click)="sendReset()">
+            Mot de passe oublié ?
+        </button>
+
+        @if (resetMessage(); as message) {
+            <div
+                class="alert"
+                [class.alert-success]="message.ok"
+                [class.alert-error]="!message.ok"
+                [attr.role]="message.ok ? 'status' : 'alert'"
+            >
+                {{ message.text }}
+            </div>
+        }
+
+        <label class="field">
+            <span>Nouveau mot de passe</span>
+            <input
+                class="input"
+                type="password"
+                formControlName="newPassword"
+                autocomplete="new-password"
+                [class.invalid]="invalidPassword('newPassword')"
+                [attr.aria-invalid]="invalidPassword('newPassword')"
+            />
+            @if (invalidPassword("newPassword")) {
+                <small class="field-error" role="alert">Au moins 8 caractères.</small>
+            }
+        </label>
+
+        <label class="field">
+            <span>Confirmer le nouveau mot de passe</span>
+            <input
+                class="input"
+                type="password"
+                formControlName="confirmPassword"
+                autocomplete="new-password"
+                [class.invalid]="invalidPassword('confirmPassword') || mismatch()"
+                [attr.aria-invalid]="invalidPassword('confirmPassword') || mismatch()"
+            />
+            @if (mismatch()) {
+                <small class="field-error" role="alert"
+                    >Les deux mots de passe sont différents.</small
+                >
+            }
+        </label>
+
+        @if (passwordError(); as message) {
+            <div class="alert alert-error" role="alert">{{ message }}</div>
+        }
+
+        <div class="actions">
+            <button
+                type="button"
+                class="btn btn-outline"
+                [disabled]="savingPassword()"
+                (click)="closePassword()"
+            >
+                Annuler
+            </button>
+            <button type="submit" class="btn btn-primary" [disabled]="savingPassword()">
+                @if (savingPassword()) {
+                    <span class="spinner"></span>
+                }
+                Modifier
+            </button>
+        </div>
+    </form>
+</dialog>

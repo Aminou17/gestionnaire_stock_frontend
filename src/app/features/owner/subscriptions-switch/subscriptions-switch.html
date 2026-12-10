@@ -1,29 +1,31 @@
-<div class="card list">
+<div class="card rows">
     <button
         type="button"
-        class="item"
+        class="row"
         role="switch"
         [attr.aria-checked]="enabled()"
         [disabled]="!state.hasValue()"
         (click)="ask()"
     >
-        <span class="item-icon"><app-icon name="card" [size]="18" /></span>
-        <span class="item-text">
-            <span class="item-title">Paiement des abonnements</span>
-            <small class="muted">
+        <span class="tone-icon" [attr.data-tone]="enabled() ? 'success' : 'neutral'">
+            <app-icon name="card" [size]="18" />
+        </span>
+        <span class="row-text">
+            <span class="row-title">Faire payer les boutiques</span>
+            <span class="row-hint">
                 @if (state.error() && !state.hasValue()) {
                     Impossible de lire l'état
                 } @else if (!state.hasValue()) {
-                    Chargement…
+                    Chargement
                 } @else if (enabled()) {
                     Ouvert
                     @if (state.value().changedAt) {
-                        depuis le {{ state.value().changedAt | date: "d MMM y" }}
+                        depuis le {{ state.value().changedAt | date: "d MMMM" }}
                     }
                 } @else {
-                    Coupé : les boutiques utilisent le logiciel sans payer
+                    Coupé : le logiciel est gratuit pour toutes les boutiques
                 }
-            </small>
+            </span>
         </span>
         <span class="switch" [class.on]="enabled()" aria-hidden="true"></span>
     </button>

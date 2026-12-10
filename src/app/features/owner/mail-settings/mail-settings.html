@@ -5,30 +5,52 @@
     backLabel="Retour aux réglages"
 />
 
-@if (settings.hasValue()) {
-    @let current = settings.value();
-    <div
-        class="status"
-        [class.ok]="current.activeSource !== 'none'"
-        [class.off]="current.activeSource === 'none'"
-        role="status"
-    >
-        <app-icon [name]="current.activeSource === 'none' ? 'alert' : 'check'" [size]="18" />
-        @switch (current.activeSource) {
-            @case ("database") {
-                <span>Les e-mails partent depuis {{ current.gmailUser }}.</span>
-            }
-            @case ("env") {
-                <span>
-                    Les e-mails partent depuis l'adresse réglée sur le serveur. Enregistrez la vôtre
-                    ci-dessous pour la remplacer.
+@if (current(); as current) {
+    <!-- Ce qui envoie en ce moment, avec l'essai à portée de main -->
+    <section class="card rows" aria-label="Envoi en cours">
+        <div class="row wrap">
+            @if (current.sender) {
+                <span class="tone-icon" data-tone="success"
+                    ><app-icon name="send" [size]="18"
+                /></span>
+                <span class="row-text">
+                    <span class="row-title">Les e-mails partent</span>
+                    <span class="row-hint">
+                        Depuis {{ current.sender }}
+                        @switch (current.activeSource) {
+                            @case ("brevo") {
+                                par Brevo
+                            }
+                            @case ("env") {
+                                (réglée sur le serveur)
+                            }
+                        }
+                    </span>
+                </span>
+                <span class="row-end">
+                    <button
+                        type="button"
+                        class="btn btn-outline btn-sm"
+                        [disabled]="testing()"
+                        (click)="test()"
+                    >
+                        @if (testing()) {
+                            <span class="spinner"></span>
+                        }
+                        Envoyer un essai
+                    </button>
+                </span>
+            } @else {
+                <span class="tone-icon" data-tone="warning"
+                    ><app-icon name="alert" [size]="18"
+                /></span>
+                <span class="row-text">
+                    <span class="row-title">Aucun e-mail ne part</span>
+                    <span class="row-hint">Enregistrez un compte Gmail ci-dessous</span>
                 </span>
             }
-            @default {
-                <span>Aucune adresse d'envoi : les e-mails ne partent pas pour l'instant.</span>
-            }
-        }
-    </div>
+        </div>
+    </section>
 
     @if (current.unreadable) {
         <div class="alert alert-error" role="alert">
@@ -36,72 +58,98 @@
         </div>
     }
 } @else if (settings.error()) {
-    <div class="alert alert-error" role="alert">
+    <div class="alert alert-error load-error" role="alert">
         Impossible de charger les réglages.
         <button type="button" class="btn btn-outline btn-sm" (click)="settings.reload()">
             Réessayer
         </button>
     </div>
+} @else {
+    <div class="card skeleton status-skeleton" aria-hidden="true"></div>
 }
 
-<form class="card form" [formGroup]="form" (ngSubmit)="save()" novalidate>
-    <label class="field">
-        <span>Adresse Gmail</span>
-        <input
-            class="input"
-            type="email"
-            formControlName="gmailUser"
-            maxlength="150"
-            autocomplete="off"
-            placeholder="caissoro.contact@gmail.com"
-            [class.invalid]="invalid('gmailUser')"
-            [attr.aria-invalid]="invalid('gmailUser')"
-        />
-        @if (invalid("gmailUser")) {
-            <small class="field-error">Indiquez une adresse Gmail valide.</small>
-        }
-    </label>
-
-    <label class="field">
-        <span>Mot de passe d'application</span>
-        <input
-            class="input"
-            type="password"
-            formControlName="gmailPassword"
-            autocomplete="new-password"
-            [placeholder]="needsPassword() ? '16 lettres données par Google' : 'Déjà enregistré'"
-        />
-        <small class="muted">Mot de passe d'application Google, pas celui de Gmail.</small>
-    </label>
-
-    @if (message(); as message) {
-        <div
-            class="alert"
-            [class.alert-success]="message.ok"
-            [class.alert-error]="!message.ok"
-            [attr.role]="message.ok ? 'status' : 'alert'"
-        >
-            {{ message.text }}
-        </div>
-    }
-
-    <div class="actions">
-        @if (settings.hasValue() && settings.value().gmailUser) {
-            <button type="button" class="btn btn-outline" [disabled]="saving()" (click)="remove()">
-                Retirer
-            </button>
-            <button type="button" class="btn btn-outline" [disabled]="testing()" (click)="test()">
-                @if (testing()) {
-                    <span class="spinner"></span>
-                }
-                Envoyer un essai
-            </button>
-        }
-        <button type="submit" class="btn btn-primary" [disabled]="saving()">
-            @if (saving()) {
-                <span class="spinner"></span>
-            }
-            Enregistrer
-        </button>
+@if (message(); as message) {
+    <div
+        class="alert"
+        [class.alert-success]="message.ok"
+        [class.alert-error]="!message.ok"
+        [attr.role]="message.ok ? 'status' : 'alert'"
+    >
+        {{ message.text }}
     </div>
-</form>
+}
+
+<section class="group" aria-labelledby="gmail-title">
+    <h2 class="group-title" id="gmail-title">
+        Compte Gmail
+        @if (current()?.activeSource === "brevo") {
+            <span class="badge badge-neutral">Secours</span>
+        }
+    </h2>
+
+    <form class="card rows" [formGroup]="form" (ngSubmit)="save()" novalidate>
+        <label class="row field-row">
+            <span class="field-label">Adresse Gmail</span>
+            <span class="field-input">
+                <input
+                    class="input"
+                    type="email"
+                    formControlName="gmailUser"
+                    maxlength="150"
+                    autocomplete="off"
+                    placeholder="contact@votre-domaine.com"
+                    [class.invalid]="invalid('gmailUser')"
+                    [attr.aria-invalid]="invalid('gmailUser')"
+                />
+                @if (invalid("gmailUser")) {
+                    <small class="field-error" role="alert">Indiquez une adresse valide.</small>
+                }
+            </span>
+        </label>
+
+        <label class="row field-row">
+            <span class="field-label">Mot de passe d'application</span>
+            <span class="field-input">
+                <input
+                    class="input"
+                    type="password"
+                    formControlName="gmailPassword"
+                    autocomplete="new-password"
+                    [placeholder]="needsPassword() ? 'abcd efgh ijkl mnop' : 'Déjà enregistré'"
+                    [class.invalid]="invalid('gmailPassword')"
+                    [attr.aria-invalid]="invalid('gmailPassword')"
+                />
+                @if (invalid("gmailPassword")) {
+                    <small class="field-error" role="alert">16 lettres, données par Google.</small>
+                } @else {
+                    <small class="muted hint">
+                        Pas celui de Gmail :
+                        <a
+                            href="https://myaccount.google.com/apppasswords"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            >en créer un</a
+                        >
+                    </small>
+                }
+            </span>
+        </label>
+
+        <div class="row form-actions">
+            @if (current()?.gmailUser) {
+                <button type="button" class="btn btn-outline remove" (click)="remove()">
+                    Retirer
+                </button>
+            }
+            <button type="submit" class="btn btn-primary">Enregistrer</button>
+        </div>
+    </form>
+
+    @if (current()?.activeSource === "brevo") {
+        <p class="note">
+            Brevo, réglé sur le serveur, envoie en premier. Ce compte sert s'il est retiré.
+        </p>
+    }
+</section>
+
+<app-secure-confirm />

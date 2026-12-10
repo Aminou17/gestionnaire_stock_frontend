@@ -1,0 +1,100 @@
+/* Lignes des réglages de l'administration, comme Stripe ou Linear : un titre gris, puis une carte de lignes */
+
+.group {
+    display: grid;
+    gap: 8px;
+}
+
+.group-title {
+    margin: 0 4px;
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-medium);
+}
+
+.rows {
+    display: grid;
+    overflow: hidden;
+}
+
+.row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 64px;
+    padding: 12px 16px;
+    border: 0;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+}
+
+.row + .row {
+    border-top: 1px solid var(--border);
+}
+
+a.row,
+button.row {
+    cursor: pointer;
+}
+
+a.row:hover,
+button.row:hover:not(:disabled) {
+    background: var(--surface-hover);
+}
+
+button.row:disabled {
+    cursor: default;
+}
+
+.row:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: -2px;
+}
+
+.row-text {
+    flex: 1;
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+}
+
+.row-title {
+    font-weight: var(--fw-medium);
+}
+
+.row-hint {
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+    overflow-wrap: anywhere;
+}
+
+.row-end {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.chevron {
+    flex: none;
+    color: var(--text-muted);
+}
+
+/* Ligne avec des boutons : sur téléphone, ils passent sous le texte s'ils manquent de place */
+@media (max-width: 767px) {
+    .row.wrap {
+        flex-wrap: wrap;
+    }
+
+    .row.wrap .row-text {
+        flex: 1 1 200px;
+    }
+
+    .row.wrap .row-end {
+        margin-left: 48px;
+    }
+}

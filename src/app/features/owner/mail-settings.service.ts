@@ -8,8 +8,10 @@ export interface MailSettings {
     hasPassword: boolean;
     unreadable: boolean;
     updatedAt: string | null;
-    // D'où vient le compte qui envoie en ce moment
-    activeSource: "database" | "env" | "none";
+    // D'où vient le compte qui envoie en ce moment : Brevo passe avant Gmail quand le serveur le règle
+    activeSource: "brevo" | "database" | "env" | "none";
+    // Adresse qui apparaît comme expéditeur
+    sender: string | null;
 }
 
 @Injectable({ providedIn: "root" })
@@ -20,15 +22,19 @@ export class MailSettingsService {
         return this.http.get<MailSettings>(`${API_URL}/mail-settings`);
     }
 
-    save(gmailUser: string, gmailPassword: string) {
+    // Changer ou retirer le compte qui envoie redemande le mot de passe du propriétaire
+    save(gmailUser: string, gmailPassword: string, confirmPassword: string) {
         return this.http.put<MailSettings>(`${API_URL}/mail-settings`, {
             gmailUser,
             ...(gmailPassword ? { gmailPassword } : {}),
+            confirmPassword,
         });
     }
 
-    remove() {
-        return this.http.delete<MailSettings>(`${API_URL}/mail-settings`);
+    remove(confirmPassword: string) {
+        return this.http.delete<MailSettings>(`${API_URL}/mail-settings`, {
+            body: { confirmPassword },
+        });
     }
 
     sendTest() {

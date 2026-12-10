@@ -2,67 +2,6 @@
     display: block;
 }
 
-/* Même ligne que les autres réglages */
-.list {
-    display: grid;
-    padding: 4px;
-}
-
-.item {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    width: 100%;
-    min-height: 56px;
-    padding: 8px 12px;
-    border: 0;
-    border-radius: 10px;
-    background: none;
-    color: var(--text);
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
-}
-
-.item:hover {
-    background: var(--surface-hover);
-}
-
-.item:disabled {
-    cursor: default;
-}
-
-.item:focus-visible {
-    outline: 2px solid var(--primary);
-    outline-offset: 2px;
-}
-
-.item-icon {
-    width: 36px;
-    height: 36px;
-    flex: none;
-    display: grid;
-    place-items: center;
-    border-radius: 10px;
-    background: var(--primary-soft);
-    color: var(--primary-text);
-}
-
-.item-text {
-    flex: 1;
-    display: grid;
-    gap: 2px;
-    min-width: 0;
-}
-
-.item-text small {
-    font-size: var(--fs-small);
-}
-
-.item-title {
-    font-weight: var(--fw-medium);
-}
-
 .warning {
     display: flex;
     align-items: flex-start;

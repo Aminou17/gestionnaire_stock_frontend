@@ -48,13 +48,13 @@ describe("SubscriptionsSwitch", () => {
         return { fixture, el: fixture.nativeElement as HTMLElement };
     };
 
-    const row = (el: HTMLElement) => el.querySelector<HTMLButtonElement>("button.item")!;
+    const row = (el: HTMLElement) => el.querySelector<HTMLButtonElement>("button.row")!;
     const dialog = (el: HTMLElement) => el.querySelector<HTMLDialogElement>("dialog")!;
 
-    it("should say the shops work without paying while payments are off", async () => {
+    it("should say the software is free while payments are off", async () => {
         const { el } = await render();
 
-        expect(el.textContent).toContain("sans payer");
+        expect(el.textContent).toContain("gratuit");
         expect(row(el).getAttribute("aria-checked")).toBe("false");
     });
 

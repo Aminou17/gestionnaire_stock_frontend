@@ -8,7 +8,7 @@ import { ToastService } from "../../../shared/toast/toast.service";
 import { OwnerShopService } from "../owner-shop.service";
 import { PasswordConfirm } from "../password-confirm/password-confirm";
 
-// Interrupteur des paiements, dans les Réglages : éteint, le logiciel est gratuit et la page Abonnement
+// Interrupteur des paiements, dans Réglages > Paiement des abonnements : éteint, le logiciel est gratuit et la page Abonnement
 // n'existe pas pour les boutiques. Chaque changement redemande le mot de passe.
 @Component({
     selector: "app-subscriptions-switch",
@@ -17,6 +17,7 @@ import { PasswordConfirm } from "../password-confirm/password-confirm";
     styleUrls: [
         "../../../shared/dialog/dialog.css",
         "../owner-switch.css",
+        "../settings/settings-rows.css",
         "./subscriptions-switch.css",
     ],
 })

@@ -1,43 +1,86 @@
 :host {
     display: grid;
-    gap: 16px;
-    max-width: 640px;
+    gap: 24px;
+    max-width: 720px;
 }
 
-.status {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    padding: 12px 14px;
-    border-radius: var(--radius);
-    font-size: var(--fs-body);
+.status-skeleton {
+    height: 66px;
 }
 
-.status.ok {
-    background: var(--success-soft);
-    color: var(--success);
-}
-
-.status.off {
-    background: var(--warning-soft);
-    color: var(--warning);
-}
-
-.form {
-    display: grid;
-    gap: 16px;
-    padding: 20px;
-}
-
-.actions {
+.load-error {
     display: flex;
     flex-wrap: wrap;
-    justify-content: flex-end;
+    align-items: center;
+    justify-content: space-between;
     gap: 8px;
 }
 
+.group-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Libellé à gauche, champ à droite, comme les réglages de Linear ; l'un sous l'autre sur téléphone */
+.field-row {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    align-items: start;
+    gap: 16px;
+    padding: 16px;
+}
+
+.field-label {
+    padding-top: 10px;
+    font-weight: var(--fw-medium);
+}
+
+.field-input {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+}
+
+.hint {
+    font-size: var(--fs-caption);
+}
+
+.form-actions {
+    justify-content: flex-end;
+    gap: 8px;
+    min-height: 0;
+    background: var(--surface-hover);
+}
+
+.remove {
+    margin-right: auto;
+    color: var(--danger);
+}
+
+.note {
+    margin: 0 4px;
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+    line-height: 1.5;
+}
+
 @media (max-width: 767px) {
-    .actions .btn {
-        flex: 1 1 100%;
+    :host {
+        gap: 16px;
+    }
+
+    .field-row {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    .field-label {
+        padding-top: 0;
+        font-size: var(--fs-small);
+    }
+
+    .form-actions .btn {
+        flex: 1;
     }
 }

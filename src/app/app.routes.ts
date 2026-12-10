@@ -801,12 +801,19 @@ export const routes: Routes = [
                     ),
             },
             {
-                path: "settings/account",
-                title: "Mot de passe",
-                canDeactivate: [unsavedChangesGuard],
+                path: "settings/payments",
+                title: "Paiement des abonnements",
                 loadComponent: () =>
-                    import("./features/settings/settings-password/settings-password").then(
-                        (m) => m.SettingsPassword,
+                    import("./features/owner/settings/payment-settings/payment-settings").then(
+                        (m) => m.PaymentSettings,
+                    ),
+            },
+            {
+                path: "settings/account",
+                title: "Compte",
+                loadComponent: () =>
+                    import("./features/owner/settings/owner-account/owner-account").then(
+                        (m) => m.OwnerAccount,
                     ),
             },
         ],

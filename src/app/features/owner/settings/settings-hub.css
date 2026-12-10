@@ -4,127 +4,20 @@
     max-width: 720px;
 }
 
-/* Le compte connecté, en tête comme dans Notion ou Stripe */
-.account {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 16px;
-}
-
 .avatar {
-    width: 44px;
-    height: 44px;
+    width: 40px;
+    height: 40px;
     flex: none;
-    display: grid;
-    place-items: center;
-    border-radius: 14px;
-    background: var(--avatar-bg);
-    color: var(--avatar-text);
-    font-weight: var(--fw-semibold);
-}
-
-.who {
-    flex: 1;
-    display: grid;
-    min-width: 0;
-}
-
-.who strong {
-    font-weight: var(--fw-semibold);
-}
-
-.who strong,
-.who small {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.group {
-    display: grid;
-    gap: 8px;
-}
-
-h2 {
-    margin: 0 4px;
-    color: var(--text-muted);
-    font-size: var(--fs-small);
-    font-weight: var(--fw-medium);
-}
-
-/* Une carte, des lignes séparées par un trait fin */
-.list {
-    display: grid;
-    padding: 4px;
-}
-
-.item {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-height: 56px;
-    padding: 8px 12px;
-    border: 0;
-    border-radius: 10px;
-    background: none;
-    color: var(--text);
-    font: inherit;
-    text-align: left;
-    text-decoration: none;
-    cursor: pointer;
-}
-
-.item + .item {
-    border-top: 1px solid var(--border);
-    border-radius: 0 0 10px 10px;
-}
-
-.item:hover {
-    background: var(--surface-hover);
-}
-
-.item:focus-visible {
-    outline: 2px solid var(--primary);
-    outline-offset: 2px;
-}
-
-.item-icon {
-    width: 36px;
-    height: 36px;
-    flex: none;
-    display: grid;
-    place-items: center;
-    border-radius: 10px;
     background: var(--primary-soft);
     color: var(--primary-text);
 }
 
-.item-text {
-    flex: 1;
-    display: grid;
-    gap: 2px;
-    min-width: 0;
-}
-
-.item-text small {
-    font-size: var(--fs-small);
-}
-
-.item-title {
-    font-weight: var(--fw-medium);
-}
-
-.chevron {
-    flex: none;
-    color: var(--text-muted);
-}
-
-.item.danger {
+.logout {
     color: var(--danger);
 }
 
-.item.danger .item-icon {
-    background: var(--danger-soft);
-    color: var(--danger);
+@media (max-width: 767px) {
+    :host {
+        gap: 16px;
+    }
 }

@@ -1,0 +1,40 @@
+<app-page-header
+    title="Paiement des abonnements"
+    section="Administration"
+    back="/owner/settings"
+    backLabel="Retour aux réglages"
+/>
+
+<section class="group" aria-labelledby="switch-title">
+    <h2 class="group-title" id="switch-title">Abonnements</h2>
+    <app-subscriptions-switch />
+    <p class="note">
+        Ouvert, chaque boutique voit sa page Abonnement et paie après son essai. Les dates d'essai
+        et de paiement sont gardées quand vous coupez.
+    </p>
+</section>
+
+<section class="group" aria-labelledby="links-title">
+    <h2 class="group-title" id="links-title">Voir aussi</h2>
+    <nav class="card rows" aria-labelledby="links-title">
+        <a class="row" routerLink="/owner/subscriptions" [queryParams]="{ onglet: 'tarifs' }">
+            <span class="tone-icon"><app-icon name="tag" [size]="18" /></span>
+            <span class="row-text">
+                <span class="row-title">Tarifs</span>
+                <span class="row-hint">Prix des formules</span>
+            </span>
+            <app-icon class="chevron" name="chevron-right" [size]="18" />
+        </a>
+
+        <a class="row" routerLink="/owner/subscriptions" [queryParams]="{ onglet: 'paiements' }">
+            <span class="tone-icon" data-tone="success"
+                ><app-icon name="receipt" [size]="18"
+            /></span>
+            <span class="row-text">
+                <span class="row-title">Paiements reçus</span>
+                <span class="row-hint">Historique et remboursements</span>
+            </span>
+            <app-icon class="chevron" name="chevron-right" [size]="18" />
+        </a>
+    </nav>
+</section>
