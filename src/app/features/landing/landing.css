@@ -142,7 +142,6 @@ ol {
 .top-nav button:focus-visible,
 .link-login:focus-visible,
 .btn-top:focus-visible,
-.ask:focus-visible,
 .cta :focus-visible {
     outline: 2px solid #93c5fd;
     outline-offset: 2px;
@@ -656,21 +655,6 @@ h1 .accent {
 
 .final .cta {
     margin-top: 12px;
-}
-
-.ask {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 44px;
-    color: #bfdbfe;
-    font-size: var(--fs-body);
-    font-weight: var(--fw-semibold);
-    text-decoration: none;
-}
-
-.ask:hover {
-    text-decoration: underline;
 }
 
 .foot {

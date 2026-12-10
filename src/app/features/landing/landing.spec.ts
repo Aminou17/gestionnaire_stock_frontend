@@ -156,14 +156,13 @@ describe("Landing", () => {
         }
     });
 
-    it("should answer three questions and offer to contact us", async () => {
+    it("should answer four questions", async () => {
         const page = await render();
 
         expect(page.querySelectorAll(".question").length).toBe(4);
         for (const answer of Array.from(page.querySelectorAll(".question p"))) {
             expect(answer.textContent!.length).toBeGreaterThan(40);
         }
-        expect(page.querySelector(".final .ask")!.getAttribute("href")).toBe("/contact");
     });
 
     it("should link to the legal pages in the footer", async () => {
