@@ -530,6 +530,11 @@ h1 .accent {
     gap: 14px;
 }
 
+/* Écrans empilés : l'aperçu passe en haut de la partie, avant le texte */
+.feature app-screen-show {
+    order: -1;
+}
+
 .feature-text h2 {
     font-size: clamp(26px, 3.4vw, 38px);
     font-weight: var(--fw-bold);
@@ -936,6 +941,7 @@ h1 .accent {
     }
 
     #credits app-screen-show {
+        order: 0;
         max-width: 600px;
         justify-self: end;
     }
