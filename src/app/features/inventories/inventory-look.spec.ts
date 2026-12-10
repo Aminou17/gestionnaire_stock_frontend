@@ -1,11 +1,5 @@
 import { Inventory } from "../../core/stock/inventory.model";
-import {
-    STATUS_TONES,
-    heroSentence,
-    inventoryTitle,
-    isOld,
-    resultSentence,
-} from "./inventory-look";
+import { STATUS_TONES, heroSentence, inventoryTitle, resultSentence } from "./inventory-look";
 
 const inventory = (changes: Partial<Inventory> = {}): Inventory => ({
     id: 12,
@@ -81,14 +75,5 @@ describe("inventory look", () => {
         expect(heroSentence(inventory({ status: "applied" }), false)).toBe(
             "Comptage terminé, stock corrigé",
         );
-    });
-
-    it("should warn about a counting older than one day, until the stock is corrected", () => {
-        const old = new Date(Date.now() - 2 * 86_400_000).toISOString();
-
-        expect(isOld(inventory({ startedAt: old }))).toBe(true);
-        expect(isOld(inventory({ startedAt: old, status: "in_progress" }))).toBe(true);
-        expect(isOld(inventory({ startedAt: old, status: "applied" }))).toBe(false);
-        expect(isOld(inventory())).toBe(false);
     });
 });

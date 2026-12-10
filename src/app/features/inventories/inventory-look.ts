@@ -89,14 +89,6 @@ export const listResult = (inventory: Inventory, isAdmin: boolean) => {
     };
 };
 
-// Un comptage ouvert ou terminé depuis plus d'un jour : le stock a pu bouger depuis
-export const isOld = (inventory: Inventory) =>
-    (inventory.status === "in_progress" || inventory.status === "counted") &&
-    Date.now() - new Date(inventory.startedAt).getTime() > 86_400_000;
-
-export const ageInDays = (inventory: Inventory) =>
-    Math.floor((Date.now() - new Date(inventory.startedAt).getTime()) / 86_400_000);
-
 // La phrase du haut de la fiche : ce qu'il faut retenir du comptage
 export const heroSentence = (inventory: Inventory, isAdmin: boolean) => {
     if (!isAdmin && inventory.status === "counted") {
@@ -106,12 +98,6 @@ export const heroSentence = (inventory: Inventory, isAdmin: boolean) => {
     if (!isAdmin && inventory.status === "applied") return "Comptage terminé, stock corrigé";
 
     return resultSentence(inventory, isAdmin, true);
-};
-
-// "3 jours" pour l'avertissement d'un vieux comptage
-export const ageText = (inventory: Inventory) => {
-    const days = ageInDays(inventory);
-    return `${days} jour${days > 1 ? "s" : ""}`;
 };
 
 // Les raisons proposées pour un écart, dans l'ordre d'affichage

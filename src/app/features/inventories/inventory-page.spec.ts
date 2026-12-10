@@ -273,14 +273,9 @@ describe("InventoryPage", () => {
         expect(text(el)).not.toMatch(/Appliqu/);
     });
 
-    it("should warn about an inventory older than one day", async () => {
+    // Les mouvements faits depuis le comptage sont comptés par le serveur : pas d'alerte d'âge
+    it("should not warn about an old inventory", async () => {
         await render({ startedAt: new Date(Date.now() - 3 * 86_400_000).toISOString() });
-
-        expect(text(el.querySelector(".alert-warning"))).toContain("il y a 3 jours");
-    });
-
-    it("should not warn about a recent inventory", async () => {
-        await render();
 
         expect(el.querySelector(".alert-warning")).toBeNull();
     });
