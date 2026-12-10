@@ -9,6 +9,7 @@ import { IconName } from "../../../shared/icon/icons";
 import { Toast } from "../../../shared/toast/toast";
 import { fullName } from "../../owner/referral/referral.model";
 import { ReferrerAuthService } from "../referrer-auth.service";
+import { ReferrerLogoutDialog } from "../logout-dialog/referrer-logout-dialog";
 
 interface ReferrerLink {
     path: string;
@@ -22,7 +23,7 @@ interface ReferrerLink {
 // Même cadre que l'espace propriétaire : menu à gauche sur ordinateur, cinq entrées en bas sur téléphone
 @Component({
     selector: "app-referrer-layout",
-    imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon, Toast],
+    imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon, Toast, ReferrerLogoutDialog],
     templateUrl: "./referrer-layout.html",
     styleUrls: ["../../owner/owner-layout/owner-layout.css", "./referrer-layout.css"],
 })

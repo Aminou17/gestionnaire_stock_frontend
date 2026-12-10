@@ -115,6 +115,19 @@
                     <small class="field-error">Le mot de passe actuel est obligatoire.</small>
                 }
             </label>
+            <button type="button" class="forgot" [disabled]="sendingReset()" (click)="sendReset()">
+                Mot de passe oublié ?
+            </button>
+            @if (resetMessage(); as message) {
+                <div
+                    class="alert"
+                    [class.alert-success]="message.ok"
+                    [class.alert-error]="!message.ok"
+                    [attr.role]="message.ok ? 'status' : 'alert'"
+                >
+                    {{ message.text }}
+                </div>
+            }
             <label class="field">
                 <span>Nouveau mot de passe</span>
                 <input
@@ -169,13 +182,20 @@
             [attr.aria-checked]="theme.theme() === 'dark'"
             (click)="theme.toggle()"
         >
-            <app-icon name="moon" [size]="18" />
-            Mode sombre
+            <span class="item-icon" [style.--tone]="'#475569'">
+                <app-icon [name]="theme.theme() === 'dark' ? 'moon' : 'sun'" [size]="18" />
+            </span>
+            <span class="item-text">
+                <strong>Mode sombre</strong>
+                <small class="muted">Mémorisé sur cet appareil</small>
+            </span>
             <span class="switch" [class.on]="theme.theme() === 'dark'" aria-hidden="true"></span>
         </button>
-        <button type="button" class="session-item danger" (click)="auth.logout()">
-            <app-icon name="logout" [size]="18" />
-            Se déconnecter
+        <button type="button" class="session-item danger" (click)="auth.logoutAsked.set(true)">
+            <span class="item-icon" [style.--tone]="'#dc2626'">
+                <app-icon name="logout" [size]="18" />
+            </span>
+            <span class="item-text"><strong>Se déconnecter</strong></span>
         </button>
     </section>
 } @else {

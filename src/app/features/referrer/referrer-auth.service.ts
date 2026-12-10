@@ -117,7 +117,11 @@ export class ReferrerAuthService {
         this.profile.set(null);
     }
 
+    // Mis à vrai par les boutons de déconnexion : la fenêtre de confirmation s'ouvre
+    readonly logoutAsked = signal(false);
+
     logout() {
+        this.logoutAsked.set(false);
         this.clearSession();
         this.router.navigate(["/referrer/login"]);
     }
