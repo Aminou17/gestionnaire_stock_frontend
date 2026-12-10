@@ -184,7 +184,7 @@ export class Landing {
             label: "Plus d'outils",
             icon: "more",
             screen: "outils",
-            text: "Dix outils en plus : inventaires, fournisseurs, employés, historique des actions…",
+            text: "Onze outils en plus : commandes fournisseur, inventaires, employés, historique des actions…",
         },
     ];
 
