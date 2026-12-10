@@ -499,7 +499,7 @@ describe("ShopPage", () => {
         const fixture = await render();
         const el = fixture.nativeElement as HTMLElement;
         service.getPricing = vi.fn(() =>
-            of({ prices: { month: 5000, quarter: 13500, year: 50000, extraShop: 3000 } }),
+            of({ prices: { month: 5000, quarter: 13500, year: 50000 } }),
         );
 
         el.querySelector<HTMLButtonElement>(".extend-btn")!.click();

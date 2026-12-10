@@ -4,8 +4,6 @@ export interface Prices {
     month: number;
     quarter: number;
     year: number;
-    // Par mois, pour chaque boutique en plus de la première
-    extraShop: number;
 }
 
 // Pour payer à la main par Orange Money ou Moov ; null quand le propriétaire n'a rien indiqué

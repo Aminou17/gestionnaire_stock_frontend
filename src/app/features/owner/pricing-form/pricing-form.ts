@@ -35,7 +35,6 @@ const LABELS: Record<PriceKey, string> = {
     month: "1 mois",
     quarter: "3 mois",
     year: "1 an",
-    extraShop: "Boutique en plus",
 };
 
 // Les prix de la formule unique. Enregistrer montre ce qui change et redemande le mot de passe.
@@ -63,7 +62,6 @@ export class PricingForm {
         month: [0, priceRules(PRICE_MIN)],
         quarter: [0, priceRules(PRICE_MIN)],
         year: [0, priceRules(PRICE_MIN)],
-        extraShop: [0, priceRules(0)],
     });
 
     saving = signal(false);
@@ -79,7 +77,6 @@ export class PricingForm {
             month: Number(v.month) || 0,
             quarter: Number(v.quarter) || 0,
             year: Number(v.year) || 0,
-            extraShop: Number(v.extraShop) || 0,
         };
     });
 

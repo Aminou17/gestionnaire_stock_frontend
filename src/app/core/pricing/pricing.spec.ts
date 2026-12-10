@@ -1,6 +1,6 @@
 import { DURATIONS, Prices, hasPaymentNumber, savingBadge, savingOf } from "./pricing";
 
-const prices: Prices = { month: 5000, quarter: 13500, year: 50000, extraShop: 3000 };
+const prices: Prices = { month: 5000, quarter: 13500, year: 50000 };
 const [month, quarter, year] = DURATIONS;
 
 describe("pricing", () => {

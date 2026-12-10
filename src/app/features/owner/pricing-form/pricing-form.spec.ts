@@ -7,7 +7,7 @@ import { OwnerShopService } from "../owner-shop.service";
 import { PricingForm } from "./pricing-form";
 
 const saved: OwnerPricing = {
-    prices: { month: 5000, quarter: 13500, year: 50000, extraShop: 3000 },
+    prices: { month: 5000, quarter: 13500, year: 50000 },
     payment: { orangeMoney: "+226 70 12 34 56", moov: null, payee: "Awa", note: null },
     updatedAt: null,
 };
@@ -108,7 +108,6 @@ describe("PricingForm", () => {
             month: 6000,
             quarter: 13500,
             year: 50000,
-            extraShop: 3000,
         });
         expect(sent[0].body.payment).toEqual(saved.payment);
         expect(toast.show).toHaveBeenCalledWith("Nouveaux prix enregistrés");

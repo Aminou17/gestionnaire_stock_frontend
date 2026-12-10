@@ -51,7 +51,6 @@ describe("Subscriptions", () => {
                                     month: 5000,
                                     quarter: 13500,
                                     year: 50000,
-                                    extraShop: 3000,
                                 },
                                 payment: { orangeMoney: null, moov: null, payee: null, note: null },
                                 updatedAt: null,

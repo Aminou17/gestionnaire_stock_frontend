@@ -58,31 +58,6 @@
                     </div>
                 </div>
             }
-
-            <div class="price-row">
-                <label class="price-label" for="price-extra">
-                    Boutique en plus
-                    <small class="muted">par mois, pour chaque boutique après la première</small>
-                </label>
-                <span class="saving">
-                    @if (invalid("extraShop")) {
-                        <small class="field-error" role="alert"
-                            >Entre 0 et {{ priceMax | fcfa }}</small
-                        >
-                    }
-                </span>
-                <div class="amount">
-                    <input
-                        class="input"
-                        appAmountInput
-                        id="price-extra"
-                        formControlName="extraShop"
-                        [class.invalid]="invalid('extraShop')"
-                        [attr.aria-invalid]="invalid('extraShop')"
-                    />
-                    <span class="unit" aria-hidden="true">F</span>
-                </div>
-            </div>
         </div>
 
         <div class="footer">

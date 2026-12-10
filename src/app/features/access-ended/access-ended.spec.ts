@@ -14,7 +14,7 @@ import { ExportService } from "../settings/settings-export/export.service";
 registerLocaleData(localeFr);
 
 describe("AccessEnded", () => {
-    const prices = { month: 5000, quarter: 13500, year: 50000, extraShop: 3000 };
+    const prices = { month: 5000, quarter: 13500, year: 50000 };
 
     const noPayment = { orangeMoney: null, moov: null, payee: null, note: null };
     let pricingCalls = 0;

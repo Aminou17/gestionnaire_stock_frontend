@@ -30,7 +30,7 @@ const norm = (text?: string | null) => (text ?? "").replace(/\u00a0/g, " ");
 const noNumber: PaymentInfo = { orangeMoney: null, moov: null, payee: null, note: null };
 
 const pricing = (payment: Partial<PaymentInfo> = {}): Pricing => ({
-    prices: { month: 5000, quarter: 13500, year: 50000, extraShop: 3000 },
+    prices: { month: 5000, quarter: 13500, year: 50000 },
     payment: { ...noNumber, ...payment },
 });
 
