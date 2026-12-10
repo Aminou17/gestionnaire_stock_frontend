@@ -333,6 +333,13 @@ export class AuthService {
     }
 
     // Le serveur a refusé une requête : le mot de passe provisoire n'est pas encore changé
+    // En ligne, le propriétaire doit activer la double authentification : sa page Compte l'y attend
+    requireTwoFactorSetup() {
+        if (!this.router.url.startsWith("/owner/settings/account")) {
+            this.router.navigate(["/owner/settings/account"], { queryParams: { securite: "2fa" } });
+        }
+    }
+
     requirePasswordChange() {
         const user = this._user();
         if (user && !user.mustChangePassword) this.saveUser({ ...user, mustChangePassword: true });
@@ -382,8 +389,21 @@ export class AuthService {
     }
 
     // currentPassword : seulement quand l'adresse e-mail change
-    updateProfile(firstName: string, lastName: string, email: string, currentPassword?: string) {
-        const body = { firstName, lastName, email, ...(currentPassword && { currentPassword }) };
+    // twoFactorCode : en plus, quand la double authentification est active
+    updateProfile(
+        firstName: string,
+        lastName: string,
+        email: string,
+        currentPassword?: string,
+        twoFactorCode?: string,
+    ) {
+        const body = {
+            firstName,
+            lastName,
+            email,
+            ...(currentPassword && { currentPassword }),
+            ...(twoFactorCode && { twoFactorCode }),
+        };
 
         return this.http.put<User>(`${API_URL}/auth/me`, body).pipe(
             tap((user) => {

@@ -16,6 +16,16 @@
     </div>
 </section>
 
+@if (!auth.user()?.twoFactorEnabled) {
+    <p class="required-2fa" role="status">
+        <app-icon name="shield" [size]="18" />
+        <span
+            >Activez la double authentification ci-dessous : en ligne, l'administration ne s'ouvre
+            qu'avec elle.</span
+        >
+    </p>
+}
+
 <section class="group" aria-labelledby="login-title">
     <h2 class="group-title" id="login-title">Connexion</h2>
     <div class="card rows">

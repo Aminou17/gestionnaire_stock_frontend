@@ -131,6 +131,21 @@
                 >Pour confirmer la nouvelle adresse. L'ancienne sera prévenue.</small
             >
         </label>
+
+        @if (twoFactorOn()) {
+            <label class="field">
+                <span>Code d'authentification</span>
+                <input
+                    class="input"
+                    formControlName="twoFactorCode"
+                    inputmode="numeric"
+                    autocomplete="one-time-code"
+                    maxlength="20"
+                    placeholder="Ex : 123456"
+                />
+                <small class="muted">Le code à 6 chiffres de votre application.</small>
+            </label>
+        }
     }
 
     @if (profileMessage(); as message) {

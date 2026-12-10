@@ -55,3 +55,21 @@ app-two-factor-card {
         gap: 16px;
     }
 }
+
+/* Double authentification pas encore active : une seule ligne claire en haut */
+.required-2fa {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 0;
+    padding: 12px 16px;
+    border-radius: var(--radius);
+    background: var(--warning-soft);
+    color: var(--warning);
+    font-size: var(--fs-small);
+    line-height: 1.45;
+}
+
+.required-2fa span {
+    color: var(--text);
+}

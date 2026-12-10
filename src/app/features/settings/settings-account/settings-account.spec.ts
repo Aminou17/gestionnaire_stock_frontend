@@ -92,6 +92,7 @@ describe("SettingsAccount", () => {
             "Ouédraogo",
             "adam.b@test.com",
             "mdp-actuel",
+            undefined,
         );
         expect(el.textContent).toContain("Enregistré.");
     });
@@ -106,6 +107,7 @@ describe("SettingsAccount", () => {
             "Aïcha",
             "Traoré",
             "adam@test.com",
+            undefined,
             undefined,
         );
 

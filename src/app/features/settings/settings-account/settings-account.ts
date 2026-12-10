@@ -66,7 +66,11 @@ export class SettingsAccount implements HasUnsavedChanges {
         ],
         // Demandé seulement quand l'adresse change : l'API le vérifie
         currentPassword: ["", [Validators.maxLength(200)]],
+        // Avec la double authentification active, le code de l'application en plus
+        twoFactorCode: ["", [Validators.maxLength(20)]],
     });
+
+    twoFactorOn = computed(() => !!this.auth.user()?.twoFactorEnabled);
 
     private formValue = toSignal(this.profileForm.valueChanges);
 
@@ -195,12 +199,21 @@ export class SettingsAccount implements HasUnsavedChanges {
         this.profileForm.markAllAsTouched();
         if (this.profileForm.invalid) return;
 
-        const { firstName, lastName, email, currentPassword } = this.profileForm.getRawValue();
+        const { firstName, lastName, email, currentPassword, twoFactorCode } =
+            this.profileForm.getRawValue();
 
         if (this.emailChanged() && !currentPassword) {
             this.profileMessage.set({
                 ok: false,
                 text: "Entrez votre mot de passe actuel pour changer d'adresse.",
+            });
+            return;
+        }
+
+        if (this.emailChanged() && this.twoFactorOn() && !twoFactorCode.trim()) {
+            this.profileMessage.set({
+                ok: false,
+                text: "Entrez aussi le code de votre application d'authentification.",
             });
             return;
         }
@@ -216,6 +229,7 @@ export class SettingsAccount implements HasUnsavedChanges {
                 lastName.trim(),
                 email.trim().toLowerCase(),
                 this.emailChanged() ? currentPassword : undefined,
+                this.emailChanged() && this.twoFactorOn() ? twoFactorCode.trim() : undefined,
             )
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe({
@@ -239,6 +253,11 @@ export class SettingsAccount implements HasUnsavedChanges {
     private resetProfile() {
         const user = this.auth.user();
 
-        this.profileForm.reset({ ...namesOf(user), email: user?.email ?? "", currentPassword: "" });
+        this.profileForm.reset({
+            ...namesOf(user),
+            email: user?.email ?? "",
+            currentPassword: "",
+            twoFactorCode: "",
+        });
     }
 }

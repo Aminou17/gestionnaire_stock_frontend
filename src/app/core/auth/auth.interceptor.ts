@@ -77,6 +77,10 @@ function send(
                 auth.requirePasswordChange();
             }
 
+            if (error.status === 403 && error.error?.code === "TWO_FACTOR_SETUP_REQUIRED") {
+                auth.requireTwoFactorSetup();
+            }
+
             if (error.status === 402 && error.error?.code === "ACCESS_ENDED") {
                 auth.markAccessEnded();
             }
