@@ -76,6 +76,11 @@ export class Cash {
         this.today.hasValue() ? this.today.value().expectedOpening : null,
     );
     isOpen = computed(() => this.cash()?.status === "OPEN");
+    // Tiroir vide (montant connu et nul) : rien à prendre ; en comptage à l'aveugle le montant est caché, le carreau reste
+    emptyDrawer = computed(() => {
+        const amount = this.cash()?.balance ?? this.expectedOpening();
+        return amount !== null && amount !== undefined && amount <= 0;
+    });
     // Un tiroir ne contient jamais moins que rien
     drawer = computed(() => Math.max(0, this.cash()?.balance ?? 0));
     // Le détail du calcul reste caché : la phrase du haut suffit

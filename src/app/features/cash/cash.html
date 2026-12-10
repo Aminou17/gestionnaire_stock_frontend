@@ -52,13 +52,9 @@
                         <span class="tone-icon"><app-icon name="banknote" [size]="18" /></span>
                         <div class="status-title">
                             <strong>Caisse du jour</strong>
-                            <small class="muted">
-                                @if (cash.closedAt) {
-                                    Comptée à {{ cash.closedAt | date: "HH:mm" }}
-                                } @else {
-                                    Depuis {{ cash.openedAt | date: "HH:mm" }}
-                                }
-                            </small>
+                            @if (cash.closedAt) {
+                                <small class="muted">Comptée à {{ cash.closedAt | date: "HH:mm" }}</small>
+                            }
                             @if (forgotten(); as late) {
                                 <small class="late-line">{{ late }}</small>
                             }
@@ -398,7 +394,8 @@
 
             @if (online()) {
                 <!-- Deux carreaux pour les gestes courants ; mettre de l'argent, plus rare, est dans « … » -->
-                <section class="quick" aria-label="Argent entré ou sorti">
+                <!-- Tiroir vide : rien à prendre, le carreau disparaît -->
+                <section class="quick" [class.single]="emptyDrawer()" aria-label="Argent entré ou sorti">
                     <!-- L'admin garde la page complète (reçu en photo), le gérant passe par la fenêtre -->
                     @if (auth.isAdmin()) {
                         <a routerLink="/expenses/new" [state]="backState" class="quick-tile">
@@ -420,18 +417,20 @@
                         </button>
                     }
 
-                    <button
-                        type="button"
-                        class="quick-tile"
-                        (click)="movementDialog.open('WITHDRAWAL', null, cash()?.balance ?? expectedOpening())"
-                    >
-                        <span class="quick-icon"
-                            ><app-icon name="arrow-up-right" [size]="18"
-                        /></span>
-                        <span class="quick-text">
-                            <strong>Prendre de l'argent</strong>
-                        </span>
-                    </button>
+                    @if (!emptyDrawer()) {
+                        <button
+                            type="button"
+                            class="quick-tile"
+                            (click)="movementDialog.open('WITHDRAWAL', null, cash()?.balance ?? expectedOpening())"
+                        >
+                            <span class="quick-icon"
+                                ><app-icon name="arrow-up-right" [size]="18"
+                            /></span>
+                            <span class="quick-text">
+                                <strong>Prendre de l'argent</strong>
+                            </span>
+                        </button>
+                    }
 
                     <div class="quick-more">
                         <app-action-menu

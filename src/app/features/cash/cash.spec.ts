@@ -151,11 +151,26 @@ describe("Cash", () => {
         });
     }
 
+    it("should hide « Prendre de l'argent » when the drawer is empty", async () => {
+        await render({ isAdmin: false, today: { cash: { ...openCash, balance: 0 } } });
+
+        expect(text()).not.toContain("Prendredel'argent");
+        expect(text()).toContain("Payerunedépense");
+    });
+
+    it("should keep « Prendre de l'argent » when the amount is hidden (blind count)", async () => {
+        await render({ isAdmin: false, today: { cash: { ...openCash, balance: null }, expectedOpening: null } });
+
+        expect(text()).toContain("Prendredel'argent");
+    });
+
     it("should show the balance and the day's movements when the cash is open", async () => {
         await render();
 
         expect(text()).toContain("Caissedujour");
-        expect(text()).toContain("Depuis08:00");
+        // Pas d'heure d'ouverture : la caisse s'ouvre toute seule
+        expect(text()).not.toContain("Depuis");
+        expect(text()).toContain("Prendredel'argent");
         // Plus de pastille « En cours / À jour » : la phrase de la carte suffit
         expect(text()).not.toContain("Encours");
         expect(text()).toContain("9500F");
