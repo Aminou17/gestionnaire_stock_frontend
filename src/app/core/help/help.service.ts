@@ -22,8 +22,13 @@ export class HelpService {
             .subscribe({ next: (res) => this.open.set(res.open), error: () => {} });
     }
 
-    getRequests(status: "OPEN" | "CLOSED") {
-        return this.http.get<HelpRequest[]>(`${API_URL}/help`, { params: { status } });
+    // Par pages de 30, la plus récente d'abord ; ALL : toutes les demandes
+    getRequests(status: "OPEN" | "CLOSED" | "ALL", page = 1) {
+        return this.http.get<HelpRequest[]>(`${API_URL}/help`, { params: { status, page } });
+    }
+
+    getRequest(id: number) {
+        return this.http.get<HelpRequest>(`${API_URL}/help/${id}`);
     }
 
     reply(id: number, reply: string) {

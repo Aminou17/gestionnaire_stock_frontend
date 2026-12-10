@@ -4,6 +4,7 @@ import { tap } from "rxjs";
 
 import { API_URL } from "../api.config";
 import {
+    OwnerThreadFilter,
     SupportMessage,
     SupportSide,
     SupportThread,
@@ -31,6 +32,15 @@ export class SupportService {
 
     getThreads(side: SupportSide) {
         return this.http.get<SupportThread[]>(`${this.base(side)}/threads`);
+    }
+
+    // Boîte du propriétaire : par pages de 30, filtrée sur l'état ou les non lues
+    getOwnerThreads(filter: OwnerThreadFilter, page: number) {
+        const params: Record<string, string | number> = { page };
+        if (filter === "open") params["status"] = "OPEN";
+        if (filter === "unread") params["unread"] = 1;
+
+        return this.http.get<SupportThread[]>(`${API_URL}/support/owner/threads`, { params });
     }
 
     // Ouvrir une conversation la marque lue

@@ -720,26 +720,22 @@ export const routes: Routes = [
             {
                 path: "support",
                 title: "Messages",
-                data: { side: "owner" },
                 loadComponent: () =>
-                    import("./features/support/support-inbox").then((m) => m.SupportInbox),
+                    import("./features/owner/inbox/owner-inbox").then((m) => m.OwnerInbox),
             },
+            // Anciennes adresses : l'élément ouvert est maintenant dans ?id= de la boîte
             {
                 path: "support/:id",
-                title: "Messages",
-                data: { side: "owner" },
-                loadComponent: () =>
-                    import("./features/support/support-inbox").then((m) => m.SupportInbox),
+                redirectTo: ({ params }) => `/owner/support?id=${params["id"]}`,
             },
-            // Les envois sont un onglet de la boîte de messages
             {
                 path: "announcements",
                 pathMatch: "full",
-                redirectTo: "/owner/support?onglet=envoyes",
+                redirectTo: "/owner/support?onglet=annonces",
             },
             {
                 path: "announcements/new",
-                title: "Nouvel envoi",
+                title: "Nouvelle annonce",
                 loadComponent: () =>
                     import("./features/owner/announcements/announcement-form/announcement-form").then(
                         (m) => m.AnnouncementForm,
@@ -747,15 +743,11 @@ export const routes: Routes = [
             },
             {
                 path: "announcements/:id",
-                title: "Envoi",
-                loadComponent: () =>
-                    import("./features/owner/announcements/announcement-page/announcement-page").then(
-                        (m) => m.AnnouncementPage,
-                    ),
+                redirectTo: ({ params }) => `/owner/support?onglet=annonces&id=${params["id"]}`,
             },
             {
                 path: "announcements/:id/edit",
-                title: "Modifier l'envoi",
+                title: "Modifier l'annonce",
                 loadComponent: () =>
                     import("./features/owner/announcements/announcement-form/announcement-form").then(
                         (m) => m.AnnouncementForm,

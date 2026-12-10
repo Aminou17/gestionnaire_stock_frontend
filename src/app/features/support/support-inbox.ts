@@ -6,10 +6,7 @@ import { ActivatedRoute, Router, RouterLink } from "@angular/router";
 import { map } from "rxjs";
 
 import { SupportSide, SupportThread } from "../../core/support/support.model";
-import { HelpService } from "../../core/help/help.service";
 import { SupportService } from "../../core/support/support.service";
-import { Announcements } from "../owner/announcements/announcements";
-import { HelpRequests } from "../owner/help-requests/help-requests";
 import { AuthService } from "../../core/auth/auth.service";
 import { PageHeader } from "../../layout/page-header/page-header";
 import { MessageTabs } from "../messages/message-tabs/message-tabs";
@@ -20,23 +17,10 @@ import { ShopDatePipe } from "../../shared/pipes/shop-date.pipe";
 
 type Filter = "open" | "closed";
 
-// Onglets du propriétaire : conversations reçues des boutiques, envois aux boutiques,
-// et demandes envoyées depuis la page de connexion (sans compte)
-type OwnerTab = "recus" | "envoyes" | "sans-compte";
-
-const OWNER_TABS: { id: OwnerTab; label: string }[] = [
-    { id: "recus", label: "Reçus" },
-    { id: "envoyes", label: "Envoyés" },
-    { id: "sans-compte", label: "Sans compte" },
-];
-
-const readTab = (value: string | null): OwnerTab =>
-    value === "envoyes" || value === "sans-compte" ? value : "recus";
-
 export const MAX_MESSAGE = 2000;
 
-// La messagerie d'assistance : liste des conversations à gauche, conversation à droite.
-// Les utilisateurs d'une boutique écrivent au support ; le propriétaire lit et répond.
+// La messagerie d'assistance d'une boutique : liste des conversations à gauche, conversation à droite.
+// Les utilisateurs écrivent au support ; le propriétaire répond depuis sa boîte (owner/inbox).
 // Sur téléphone on voit l'un ou l'autre.
 @Component({
     selector: "app-support-inbox",
@@ -48,8 +32,6 @@ export const MAX_MESSAGE = 2000;
         PageHeader,
         Icon,
         EmptyState,
-        HelpRequests,
-        Announcements,
         MessageTabs,
     ],
     templateUrl: "./support-inbox.html",
@@ -57,17 +39,15 @@ export const MAX_MESSAGE = 2000;
 })
 export class SupportInbox {
     private support = inject(SupportService);
-    protected help = inject(HelpService);
     private route = inject(ActivatedRoute);
     private router = inject(Router);
 
     protected maxMessage = MAX_MESSAGE;
 
-    protected side: SupportSide = this.route.snapshot.data["side"];
-    protected isOwner = this.side === "owner";
-    // Les onglets "nouvelles / conversations" sont pour l'administrateur d'une boutique
-    protected showTabs = !this.isOwner && inject(AuthService).isAdmin();
-    protected base = this.isOwner ? "/owner/support" : "/support";
+    protected side: SupportSide = "user";
+    // Les onglets "nouvelles / conversations" sont pour l'administrateur de la boutique
+    protected showTabs = inject(AuthService).isAdmin();
+    protected base = "/support";
 
     // "new" ouvre le formulaire d'un nouveau message
     private idParam = toSignal(this.route.paramMap.pipe(map((params) => params.get("id"))), {
@@ -78,14 +58,6 @@ export class SupportInbox {
         const id = Number(this.idParam());
         return Number.isInteger(id) && id > 0 ? id : null;
     });
-
-    // L'onglet est dans l'adresse (?onglet=envoyes) : le retour d'un envoi y ramène,
-    // et les anciennes adresses /owner/help et /owner/announcements y redirigent
-    protected ownerTabs = OWNER_TABS;
-    protected tab = toSignal(
-        this.route.queryParamMap.pipe(map((params) => readTab(params.get("onglet")))),
-        { initialValue: readTab(this.route.snapshot.queryParamMap.get("onglet")) },
-    );
 
     protected filter = signal<Filter>("open");
 
@@ -102,13 +74,6 @@ export class SupportInbox {
             this.filter() === "closed" ? t.status === "CLOSED" : t.status === "OPEN",
         );
     });
-
-    // Pastille de l'onglet Reçus : les conversations que le propriétaire n'a pas encore lues
-    protected unreadCount = computed(
-        () =>
-            (this.threads.hasValue() ? this.threads.value() : []).filter((t) => t.owner_unread)
-                .length,
-    );
 
     protected openCount = computed(
         () =>
@@ -138,15 +103,7 @@ export class SupportInbox {
     }
 
     protected isUnread(thread: SupportThread) {
-        return this.isOwner ? thread.owner_unread : thread.user_unread;
-    }
-
-    protected selectTab(tab: OwnerTab) {
-        this.error.set(null);
-        this.router.navigate([this.base], {
-            queryParams: { onglet: tab === "recus" ? null : tab },
-            replaceUrl: true,
-        });
+        return thread.user_unread;
     }
 
     protected open(thread: SupportThread) {
@@ -155,7 +112,7 @@ export class SupportInbox {
     }
 
     protected title() {
-        return this.isOwner || this.showTabs ? "Messages" : "Assistance";
+        return this.showTabs ? "Messages" : "Assistance";
     }
 
     private fail(err: HttpErrorResponse) {
@@ -202,19 +159,6 @@ export class SupportInbox {
                 this.threads.reload();
                 // La conversation créée prend la place du formulaire dans l'historique
                 this.router.navigate([this.base, thread.id], { replaceUrl: true });
-            },
-            error: (err: HttpErrorResponse) => this.fail(err),
-        });
-    }
-
-    protected toggleStatus() {
-        if (!this.thread.hasValue()) return;
-        const { id, status } = this.thread.value();
-
-        this.support.setStatus(id, status === "OPEN" ? "CLOSED" : "OPEN").subscribe({
-            next: () => {
-                this.thread.reload();
-                this.threads.reload();
             },
             error: (err: HttpErrorResponse) => this.fail(err),
         });

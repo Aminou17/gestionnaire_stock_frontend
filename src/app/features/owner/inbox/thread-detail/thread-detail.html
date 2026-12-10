@@ -1,0 +1,77 @@
+@if (thread.hasValue()) {
+    @let t = thread.value();
+
+    <header class="head">
+        <a class="back" [appBackLink]="back()" aria-label="Retour à la liste">
+            <app-icon name="chevron-left" [size]="20" />
+        </a>
+        <span
+            class="avatar"
+            [attr.data-tone]="t.status === 'OPEN' ? 'primary' : null"
+            aria-hidden="true"
+        >
+            {{ t.shop_name?.charAt(0) }}
+        </span>
+        <div class="head-text">
+            <h2>{{ t.subject }}</h2>
+            <small>
+                {{ t.shop_name }} · {{ t.user_name }} ·
+                <a [href]="'mailto:' + t.user_email">{{ t.user_email }}</a>
+            </small>
+        </div>
+        <div class="head-actions">
+            <a
+                class="icon-link"
+                [routerLink]="['/owner/shops', t.shop_id]"
+                aria-label="Voir la boutique"
+                title="Voir la boutique"
+            >
+                <app-icon name="store" [size]="16" />
+            </a>
+            <button type="button" class="btn btn-outline btn-sm" (click)="toggleStatus()">
+                <app-icon [name]="t.status === 'OPEN' ? 'check' : 'undo'" [size]="16" />
+                {{ t.status === "OPEN" ? "Traité" : "Rouvrir" }}
+            </button>
+        </div>
+    </header>
+
+    <div class="thread" #scroller aria-live="polite">
+        @for (day of days(); track day.key) {
+            <span class="day">{{ day.label }}</span>
+            @for (m of day.items; track m.id) {
+                <div class="bubble" [class.mine]="m.sender === 'owner'">
+                    <p>{{ m.body }}</p>
+                    <time [attr.datetime]="m.created_at">{{ m.created_at | date: "HH:mm" }}</time>
+                </div>
+            }
+        }
+
+        @if (t.status === "CLOSED") {
+            <span class="note">
+                <app-icon name="check" [size]="14" />
+                Traité. Un nouveau message de la boutique rouvrira la conversation.
+            </span>
+        }
+    </div>
+
+    @if (error()) {
+        <div class="alert alert-error error" role="alert">{{ error() }}</div>
+    }
+
+    <app-reply-box
+        [(text)]="reply"
+        [sending]="sending()"
+        placeholder="Répondre"
+        (send)="send($event)"
+    />
+} @else if (thread.error()) {
+    <div class="state" role="alert">
+        Conversation introuvable.
+        <a class="btn btn-outline btn-sm" [appBackLink]="back()">Retour à la liste</a>
+    </div>
+} @else {
+    <div class="loading">
+        <div class="skeleton row-skeleton"></div>
+        <div class="skeleton row-skeleton"></div>
+    </div>
+}

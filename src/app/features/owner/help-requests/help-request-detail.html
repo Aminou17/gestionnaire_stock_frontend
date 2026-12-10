@@ -1,0 +1,81 @@
+@if (request.hasValue()) {
+    @let r = request.value();
+
+    <header class="head">
+        <a class="back" [appBackLink]="back()" aria-label="Retour à la liste">
+            <app-icon name="chevron-left" [size]="20" />
+        </a>
+        <span
+            class="avatar"
+            [attr.data-tone]="r.status === 'OPEN' ? 'primary' : null"
+            aria-hidden="true"
+        >
+            {{ r.name.charAt(0) }}
+        </span>
+        <div class="head-text">
+            <h2>{{ r.name }}</h2>
+            <small>
+                <a [href]="'mailto:' + r.email">{{ r.email }}</a>
+                @if (r.shop_name) {
+                    · {{ r.shop_name }}
+                }
+            </small>
+        </div>
+        <div class="head-actions">
+            <button type="button" class="btn btn-outline btn-sm" (click)="toggleStatus()">
+                <app-icon [name]="r.status === 'OPEN' ? 'check' : 'undo'" [size]="16" />
+                {{ r.status === "OPEN" ? "Traité" : "Rouvrir" }}
+            </button>
+        </div>
+    </header>
+
+    <div class="thread">
+        <span class="day">{{ reasonLabel(r.reason) }}</span>
+
+        <div class="bubble">
+            <p>{{ r.message }}</p>
+            <time [attr.datetime]="r.created_at">{{
+                r.created_at | date: "d MMMM 'à' HH:mm"
+            }}</time>
+        </div>
+
+        @if (r.reply) {
+            <div class="bubble mine">
+                <p>{{ r.reply }}</p>
+                <time [attr.datetime]="r.replied_at">
+                    Envoyé par e-mail le {{ r.replied_at | date: "d MMMM 'à' HH:mm" }}
+                </time>
+            </div>
+        } @else if (r.status === "CLOSED") {
+            <span class="note">
+                <app-icon name="check" [size]="14" />
+                Traité sans réponse
+            </span>
+        }
+    </div>
+
+    @if (error()) {
+        <div class="alert alert-error error" role="alert">{{ error() }}</div>
+    }
+
+    <!-- Une demande traitée se rouvre pour répondre à nouveau -->
+    @if (r.status === "OPEN") {
+        <app-reply-box
+            [(text)]="reply"
+            [sending]="sending()"
+            [max]="4000"
+            placeholder="Répondre par e-mail"
+            (send)="send($event)"
+        />
+    }
+} @else if (request.error()) {
+    <div class="state" role="alert">
+        Demande introuvable.
+        <a class="btn btn-outline btn-sm" [appBackLink]="back()">Retour à la liste</a>
+    </div>
+} @else {
+    <div class="loading">
+        <div class="skeleton row-skeleton"></div>
+        <div class="skeleton row-skeleton"></div>
+    </div>
+}

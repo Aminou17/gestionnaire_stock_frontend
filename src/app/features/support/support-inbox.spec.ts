@@ -4,7 +4,6 @@ import { of } from "rxjs";
 
 import { AnnouncementService } from "../../core/announcements/announcement.service";
 import { AuthService } from "../../core/auth/auth.service";
-import { HelpService } from "../../core/help/help.service";
 import { SupportThread, SupportThreadDetail } from "../../core/support/support.model";
 import { SupportService } from "../../core/support/support.service";
 import { SupportInbox } from "./support-inbox";
@@ -74,14 +73,6 @@ describe("SupportInbox", () => {
                     useValue: { unread: () => 2, getSent: () => of([]) },
                 },
                 {
-                    provide: HelpService,
-                    useValue: {
-                        open: () => 2,
-                        refreshOpen: vi.fn(),
-                        getRequests: () => of([]),
-                    },
-                },
-                {
                     provide: AuthService,
                     useValue: {
                         user: () => ({ id: 1, name: "Fatou", role: "admin", firstName: "Fatou" }),
@@ -119,12 +110,6 @@ describe("SupportInbox", () => {
         expect(tabs.textContent).toContain("Mes conversations");
     });
 
-    it("n'affiche pas ces onglets au propriétaire", async () => {
-        const fixture = await render({ side: "owner" });
-
-        expect(fixture.nativeElement.querySelector("app-message-tabs")).toBeNull();
-    });
-
     it("liste seulement les conversations en cours au départ", async () => {
         const fixture = await render({ side: "user" });
         const text = fixture.nativeElement.textContent;
@@ -133,14 +118,9 @@ describe("SupportInbox", () => {
         expect(text).not.toContain("Ancienne question");
     });
 
-    it("l'utilisateur voit le bouton Écrire, pas le propriétaire", async () => {
+    it("l'utilisateur voit le bouton Écrire", async () => {
         const user = await render({ side: "user" });
         expect(user.nativeElement.textContent).toContain("Écrire");
-        TestBed.resetTestingModule();
-
-        const owner = await render({ side: "owner" });
-        expect(owner.nativeElement.textContent).not.toContain("Écrire");
-        expect(owner.nativeElement.textContent).toContain("Chez Fatou");
     });
 
     it("affiche les messages de la conversation ouverte", async () => {
@@ -153,7 +133,7 @@ describe("SupportInbox", () => {
     });
 
     it("envoie une réponse puis vide le champ", async () => {
-        const fixture = await render({ side: "owner" }, "1");
+        const fixture = await render({ side: "user" }, "1");
         const inbox = fixture.componentInstance as unknown as {
             reply: { set: (v: string) => void; (): string };
             sendReply: () => void;
@@ -162,7 +142,7 @@ describe("SupportInbox", () => {
         inbox.reply.set("  Merci, c'est réglé  ");
         inbox.sendReply();
 
-        expect(service["sendMessage"]).toHaveBeenCalledWith("owner", 1, "Merci, c'est réglé");
+        expect(service["sendMessage"]).toHaveBeenCalledWith("user", 1, "Merci, c'est réglé");
         expect(inbox.reply()).toBe("");
     });
 
@@ -208,60 +188,6 @@ describe("SupportInbox", () => {
 
         expect(service["createThread"]).toHaveBeenCalledWith("Question", "Bonjour");
         expect(navigate).toHaveBeenCalledWith(["/support", 9], { replaceUrl: true });
-    });
-
-    it("le propriétaire peut terminer une conversation", async () => {
-        const fixture = await render({ side: "owner" }, "1");
-        const button = Array.from(fixture.nativeElement.querySelectorAll("button")).find((b) =>
-            (b as HTMLElement).textContent?.includes("Terminer"),
-        ) as HTMLButtonElement;
-
-        button.click();
-
-        expect(service["setStatus"]).toHaveBeenCalledWith(1, "CLOSED");
-    });
-
-    it("le propriétaire a trois onglets : Reçus, Envoyés et Sans compte avec ses nombres", async () => {
-        const fixture = await render({ side: "owner" });
-        const tabs = Array.from(
-            fixture.nativeElement.querySelectorAll(".owner-tabs button") as NodeListOf<HTMLElement>,
-        ).map((tab) => tab.textContent!.replace(/\s+/g, " ").trim());
-
-        // Deux conversations non lues (en cours et terminée), deux demandes sans compte
-        expect(tabs).toEqual(["Reçus 2", "Envoyés", "Sans compte 2"]);
-        expect(fixture.nativeElement.textContent).toContain("Problème de caisse");
-        expect(fixture.nativeElement.textContent).not.toContain("Envois aux boutiques");
-    });
-
-    it("l'adresse ?onglet=sans-compte ouvre les demandes sans compte", async () => {
-        const fixture = await render({ side: "owner" }, null, "sans-compte");
-
-        expect(fixture.nativeElement.querySelector("app-help-requests")).not.toBeNull();
-        expect(fixture.nativeElement.textContent).not.toContain("Problème de caisse");
-    });
-
-    it("l'onglet Envoyés montre les envois et le bouton Nouvel envoi", async () => {
-        const fixture = await render({ side: "owner" }, null, "envoyes");
-        const el = fixture.nativeElement as HTMLElement;
-
-        expect(el.querySelector("app-announcements")).not.toBeNull();
-        expect(el.querySelector("a[href='/owner/announcements/new']")?.textContent).toContain(
-            "Nouvel envoi",
-        );
-        expect(el.textContent).not.toContain("Problème de caisse");
-    });
-
-    it("changer d'onglet met l'onglet dans l'adresse", async () => {
-        const fixture = await render({ side: "owner" });
-        const navigate = vi.spyOn(TestBed.inject(Router), "navigate").mockResolvedValue(true);
-        const sent = fixture.nativeElement.querySelectorAll(".owner-tabs button")[1] as HTMLElement;
-
-        sent.click();
-
-        expect(navigate).toHaveBeenCalledWith(["/owner/support"], {
-            queryParams: { onglet: "envoyes" },
-            replaceUrl: true,
-        });
     });
 
     it("l'administrateur d'une boutique n'a pas l'onglet Sans compte", async () => {

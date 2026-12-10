@@ -4,52 +4,247 @@
     gap: 16px;
 }
 
-form {
+/* Le formulaire à gauche, l'aperçu à droite qui suit le défilement */
+.layout {
     display: grid;
-    gap: 16px;
-    max-width: 640px;
-    padding: 16px;
+    grid-template-columns: minmax(0, 600px) minmax(280px, 380px);
+    gap: 24px;
+    align-items: start;
+}
+
+.form {
+    display: grid;
+    gap: 20px;
+    padding: 24px;
+}
+
+.label-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.counter {
+    color: var(--text-muted);
+    font-size: var(--fs-caption);
+    font-weight: var(--fw-regular);
+    font-variant-numeric: tabular-nums;
 }
 
 textarea.input {
     height: auto;
+    min-height: 140px;
     padding-block: 10px;
+    line-height: 1.5;
     resize: vertical;
 }
 
-fieldset {
+/* Deux choix côte à côte, comme dans la fiche produit */
+.segmented {
     display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 4px;
-    margin: 0;
-    padding: 0;
-    border: 0;
+    padding: 4px;
+    border-radius: 12px;
+    background: var(--neutral-soft);
 }
 
-legend {
-    margin-bottom: 4px;
-    font-weight: var(--fw-semibold);
-}
-
-.choice {
-    display: flex;
+.segmented button {
+    display: inline-flex;
     align-items: center;
-    gap: 10px;
-    min-height: 40px;
+    justify-content: center;
+    gap: 6px;
+    height: 40px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-muted);
+    font: inherit;
+    font-weight: var(--fw-semibold);
     cursor: pointer;
 }
 
-.choice input {
-    width: 18px;
-    height: 18px;
-    accent-color: var(--primary);
+.segmented button.selected {
+    background: var(--surface);
+    color: var(--primary-text);
+    box-shadow: var(--shadow-card);
+}
+
+.segmented button:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+.seg-count {
+    color: var(--text-muted);
+    font-weight: var(--fw-regular);
+    font-variant-numeric: tabular-nums;
+}
+
+.picker {
+    display: grid;
+    gap: 8px;
+    margin-top: -8px;
+}
+
+.search {
+    position: relative;
+    display: block;
+}
+
+.search app-icon {
+    position: absolute;
+    top: 50%;
+    left: 12px;
+    translate: 0 -50%;
+    color: var(--text-muted);
+    pointer-events: none;
+}
+
+.search .input {
+    padding-left: 36px;
 }
 
 .shops {
     max-height: 240px;
     margin: 0;
-    padding: 4px 12px;
+    padding: 4px 0;
     overflow-y: auto;
     border: 1px solid var(--border);
     border-radius: 10px;
     list-style: none;
+}
+
+.shop {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 12px;
+    cursor: pointer;
+}
+
+.shop:hover {
+    background: var(--surface-hover);
+}
+
+.shop input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--primary);
+}
+
+.initial {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--neutral-soft);
+    color: var(--text-muted);
+    font-size: var(--fs-caption);
+    font-weight: var(--fw-semibold);
+}
+
+.shop-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.none {
+    padding: 12px;
+    font-size: var(--fs-small);
+}
+
+.actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding-top: 4px;
+}
+
+.preview {
+    position: sticky;
+    top: 24px;
+    display: grid;
+    gap: 8px;
+}
+
+.preview-label {
+    color: var(--text-muted);
+    font-size: var(--fs-caption);
+    font-weight: var(--fw-semibold);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.message {
+    display: grid;
+    gap: 12px;
+    padding: 16px;
+}
+
+.message-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.message-title {
+    display: grid;
+    flex: 1;
+    gap: 2px;
+    min-width: 0;
+}
+
+.message-title strong {
+    overflow-wrap: anywhere;
+}
+
+.message p {
+    margin: 0;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.placeholder {
+    color: var(--text-muted);
+    font-weight: var(--fw-regular);
+}
+
+.fake-button {
+    justify-self: start;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: var(--primary);
+    color: var(--on-primary);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+}
+
+/* Téléphone : l'aperçu passe sous le formulaire, le bouton prend toute la largeur */
+@media (max-width: 899px) {
+    .layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+    }
+
+    .form {
+        padding: 16px;
+    }
+
+    .preview {
+        position: static;
+    }
+
+    .actions {
+        flex-direction: column-reverse;
+    }
+
+    .actions .btn {
+        width: 100%;
+    }
 }

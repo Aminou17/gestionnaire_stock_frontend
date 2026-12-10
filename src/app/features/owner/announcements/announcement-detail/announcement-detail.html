@@ -1,0 +1,147 @@
+@if (sent.hasValue()) {
+    @let a = sent.value();
+
+    <header class="head">
+        <a class="back" [appBackLink]="back()" aria-label="Retour à la liste">
+            <app-icon name="chevron-left" [size]="20" />
+        </a>
+        <span
+            class="avatar"
+            [attr.data-tone]="a.scheduled ? 'violet' : 'primary'"
+            aria-hidden="true"
+        >
+            <app-icon name="megaphone" [size]="18" />
+        </span>
+        <div class="head-text">
+            <h2>{{ a.subject }}</h2>
+            <small>
+                {{ a.scheduled ? "Partira le" : "Envoyée le" }}
+                {{ a.send_at | date: "d MMMM 'à' HH:mm" }} · {{ a.total }}
+                {{ a.total > 1 ? "boutiques" : "boutique" }}
+            </small>
+        </div>
+        @if (a.scheduled && !confirming()) {
+            <div class="head-actions">
+                <a
+                    class="btn btn-outline btn-sm"
+                    [routerLink]="['/owner/announcements', a.id, 'edit']"
+                >
+                    <app-icon name="edit" [size]="16" />
+                    <span class="hide-small">Modifier</span>
+                </a>
+            </div>
+        }
+    </header>
+
+    <div class="thread page">
+        @if (error()) {
+            <div class="alert alert-error" role="alert">{{ error() }}</div>
+        }
+
+        <!-- Le message tel que la boutique le reçoit -->
+        <article class="card message">
+            <strong>{{ a.subject }}</strong>
+            <p>{{ a.body }}</p>
+            @if (a.action) {
+                <span class="fake-button">{{ actionLabels[a.action] }}</span>
+            }
+        </article>
+
+        @if (a.scheduled) {
+            <div class="card scheduled">
+                <span class="badge badge-violet">Programmée</span>
+                @if (confirming()) {
+                    <span class="grow">Annuler cette annonce ?</span>
+                    <button
+                        type="button"
+                        class="btn btn-outline btn-sm"
+                        (click)="confirming.set(false)"
+                    >
+                        Non
+                    </button>
+                    <button
+                        type="button"
+                        class="btn btn-danger btn-sm"
+                        [disabled]="busy()"
+                        (click)="cancel()"
+                    >
+                        @if (busy()) {
+                            <span class="spinner"></span>
+                        }
+                        Oui, annuler
+                    </button>
+                } @else {
+                    <span class="grow"></span>
+                    <button
+                        type="button"
+                        class="btn btn-outline btn-sm"
+                        (click)="confirming.set(true)"
+                    >
+                        Annuler l'envoi
+                    </button>
+                }
+            </div>
+        } @else {
+            <section class="card steps" aria-label="Suivi">
+                @for (step of steps(); track step.label) {
+                    <div class="step">
+                        <span class="step-top">
+                            <span class="muted">{{ step.label }}</span>
+                            <strong
+                                >{{ step.value }}<small> / {{ a.total }}</small></strong
+                            >
+                        </span>
+                        <span
+                            class="bar"
+                            role="progressbar"
+                            [attr.aria-label]="step.label"
+                            [attr.aria-valuenow]="step.percent"
+                            aria-valuemin="0"
+                            aria-valuemax="100"
+                            ><i [style.width.%]="step.percent"></i
+                        ></span>
+                    </div>
+                }
+            </section>
+        }
+
+        <section class="card recipients" aria-labelledby="recipients-title">
+            <h3 id="recipients-title">Boutiques</h3>
+            <ul>
+                @for (shop of a.recipients; track shop.shop_id) {
+                    @let state = status(shop, a.scheduled);
+                    <li>
+                        <a class="shop" [routerLink]="['/owner/shops', shop.shop_id]">
+                            <span class="initial" aria-hidden="true">{{
+                                shop.shop_name.charAt(0)
+                            }}</span>
+                            <span class="shop-name">{{ shop.shop_name }}</span>
+                        </a>
+                        @if (shop.thread_id) {
+                            <a
+                                class="badge badge-success"
+                                routerLink="/owner/support"
+                                [queryParams]="{ id: shop.thread_id }"
+                                >Voir la réponse</a
+                            >
+                        } @else {
+                            <span class="badge" [ngClass]="'badge-' + state.badge">{{
+                                state.label
+                            }}</span>
+                        }
+                    </li>
+                }
+            </ul>
+        </section>
+    </div>
+} @else if (sent.error()) {
+    <div class="state" role="alert">
+        Annonce introuvable.
+        <a class="btn btn-outline btn-sm" [appBackLink]="back()">Retour à la liste</a>
+    </div>
+} @else {
+    <div class="loading">
+        <div class="skeleton row-skeleton"></div>
+        <div class="skeleton row-skeleton"></div>
+    </div>
+}

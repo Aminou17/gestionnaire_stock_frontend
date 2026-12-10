@@ -8,7 +8,7 @@ import { receiptStatus } from "../../../core/announcements/receipt-status";
 import { Icon } from "../../../shared/icon/icon";
 import { ShopDatePipe } from "../../../shared/pipes/shop-date.pipe";
 
-// Fiche d'une boutique : le dernier message envoyé, avec son accusé, et un bouton pour écrire
+// Fiche d'une boutique : la dernière annonce envoyée, avec son accusé, et un bouton pour écrire
 @Component({
     selector: "app-shop-messages",
     imports: [ShopDatePipe, NgClass, RouterLink, Icon],

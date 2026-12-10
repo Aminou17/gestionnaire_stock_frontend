@@ -43,8 +43,9 @@ export class AnnouncementService {
 
     // Propriétaire
 
-    getSent() {
-        return this.http.get<OwnerAnnouncement[]>(`${this.base}/owner`);
+    // Par pages de 30, la plus récente d'abord
+    getSent(page = 1) {
+        return this.http.get<OwnerAnnouncement[]>(`${this.base}/owner`, { params: { page } });
     }
 
     getOne(id: number) {

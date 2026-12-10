@@ -1,131 +1,189 @@
 <app-page-header
-    [title]="id ? 'Modifier l\'envoi' : 'Nouvel envoi'"
+    [title]="id ? 'Modifier l\'annonce' : 'Nouvelle annonce'"
     section="Administration"
     [back]="back"
 />
 
-<form class="card" (submit)="$event.preventDefault(); submit()" novalidate>
-    @if (error()) {
-        <div class="alert alert-error" role="alert">{{ error() }}</div>
-    }
+<div class="layout">
+    <form class="card form" (submit)="$event.preventDefault(); submit()" novalidate>
+        @if (error()) {
+            <div class="alert alert-error" role="alert">{{ error() }}</div>
+        }
 
-    <label class="field">
-        <span>Sujet</span>
-        <input
-            class="input"
-            type="text"
-            name="subject"
-            maxlength="120"
-            [ngModel]="subject()"
-            (ngModelChange)="subject.set($event)"
-        />
-    </label>
-
-    <label class="field">
-        <span>Message</span>
-        <textarea
-            class="input"
-            rows="5"
-            name="body"
-            maxlength="2000"
-            [ngModel]="body()"
-            (ngModelChange)="body.set($event)"
-        ></textarea>
-    </label>
-
-    <label class="field">
-        <span>Bouton dans le message</span>
-        <select
-            class="input"
-            name="action"
-            [ngModel]="action()"
-            (ngModelChange)="action.set($event)"
-        >
-            <option value="">Aucun</option>
-            <option value="shop">Compléter ma boutique</option>
-            <option value="products">Voir mes produits</option>
-        </select>
-    </label>
-
-    <fieldset>
-        <legend>Destinataires</legend>
-        <label class="choice">
-            <input
-                type="radio"
-                name="audience"
-                [checked]="audience() === 'ALL'"
-                (change)="audience.set('ALL')"
-            />
-            Toutes les boutiques actives ({{ shops().length }})
-        </label>
-        <label class="choice">
-            <input
-                type="radio"
-                name="audience"
-                [checked]="audience() === 'SELECTED'"
-                (change)="audience.set('SELECTED')"
-            />
-            Choisir
-            @if (audience() === "SELECTED") {
-                ({{ selected().length }})
-            }
-        </label>
+        <div class="field">
+            <span id="audience-label">Destinataires</span>
+            <div class="segmented" role="group" aria-labelledby="audience-label">
+                <button
+                    type="button"
+                    [class.selected]="audience() === 'ALL'"
+                    [attr.aria-pressed]="audience() === 'ALL'"
+                    (click)="audience.set('ALL')"
+                >
+                    Toutes
+                    <span class="seg-count">{{ shops().length }}</span>
+                </button>
+                <button
+                    type="button"
+                    [class.selected]="audience() === 'SELECTED'"
+                    [attr.aria-pressed]="audience() === 'SELECTED'"
+                    (click)="audience.set('SELECTED')"
+                >
+                    Choisir
+                    @if (selected().length) {
+                        <span class="seg-count">{{ selected().length }}</span>
+                    }
+                </button>
+            </div>
+        </div>
 
         @if (audience() === "SELECTED") {
-            <ul class="shops">
-                @for (shop of shops(); track shop.id) {
-                    <li>
-                        <label class="choice">
-                            <input
-                                type="checkbox"
-                                [checked]="selected().includes(shop.id)"
-                                (change)="toggleShop(shop.id)"
-                            />
-                            {{ shop.name }}
-                        </label>
-                    </li>
-                }
-            </ul>
+            <div class="picker">
+                <label class="search">
+                    <app-icon name="search" [size]="16" />
+                    <input
+                        class="input"
+                        type="search"
+                        name="search"
+                        placeholder="Rechercher une boutique"
+                        aria-label="Rechercher une boutique"
+                        [ngModel]="search()"
+                        (ngModelChange)="search.set($event)"
+                    />
+                </label>
+                <ul class="shops">
+                    @for (shop of visibleShops(); track shop.id) {
+                        <li>
+                            <label class="shop">
+                                <input
+                                    type="checkbox"
+                                    [checked]="selected().includes(shop.id)"
+                                    (change)="toggleShop(shop.id)"
+                                />
+                                <span class="initial" aria-hidden="true">{{
+                                    shop.name.charAt(0)
+                                }}</span>
+                                <span class="shop-name">{{ shop.name }}</span>
+                            </label>
+                        </li>
+                    } @empty {
+                        <li class="none muted">Aucune boutique</li>
+                    }
+                </ul>
+            </div>
         }
-    </fieldset>
 
-    <fieldset>
-        <legend>Envoi</legend>
-        <label class="choice">
-            <input
-                type="radio"
-                name="when"
-                [checked]="!scheduled()"
-                (change)="scheduled.set(false)"
-            />
-            Maintenant
-        </label>
-        <label class="choice">
-            <input
-                type="radio"
-                name="when"
-                [checked]="scheduled()"
-                (change)="scheduled.set(true)"
-            />
-            Programmer
-        </label>
-
-        @if (scheduled()) {
+        <label class="field">
+            <span>Sujet</span>
             <input
                 class="input"
-                type="datetime-local"
-                name="sendAt"
-                aria-label="Date et heure d'envoi"
-                [ngModel]="sendAt()"
-                (ngModelChange)="sendAt.set($event)"
+                type="text"
+                name="subject"
+                [attr.maxlength]="maxSubject"
+                [ngModel]="subject()"
+                (ngModelChange)="subject.set($event)"
             />
-        }
-    </fieldset>
+        </label>
 
-    <button type="submit" class="btn btn-primary" [disabled]="!ready() || saving()">
-        @if (saving()) {
-            <span class="spinner"></span>
-        }
-        {{ scheduled() ? "Programmer" : "Envoyer" }}
-    </button>
-</form>
+        <label class="field">
+            <span class="label-row">
+                Message
+                <small class="counter">{{ body().length }} / {{ maxBody }}</small>
+            </span>
+            <textarea
+                class="input"
+                rows="6"
+                name="body"
+                [attr.maxlength]="maxBody"
+                [ngModel]="body()"
+                (ngModelChange)="body.set($event)"
+            ></textarea>
+        </label>
+
+        <label class="field">
+            <span>Bouton sous le message (facultatif)</span>
+            <select
+                class="input"
+                name="action"
+                [ngModel]="action()"
+                (ngModelChange)="action.set($event)"
+            >
+                <option value="">Aucun</option>
+                <option value="shop">{{ actionLabels.shop }}</option>
+                <option value="products">{{ actionLabels.products }}</option>
+            </select>
+        </label>
+
+        <div class="field">
+            <span id="when-label">Envoi</span>
+            <div class="segmented" role="group" aria-labelledby="when-label">
+                <button
+                    type="button"
+                    [class.selected]="!scheduled()"
+                    [attr.aria-pressed]="!scheduled()"
+                    (click)="scheduled.set(false)"
+                >
+                    Maintenant
+                </button>
+                <button
+                    type="button"
+                    [class.selected]="scheduled()"
+                    [attr.aria-pressed]="scheduled()"
+                    (click)="scheduled.set(true)"
+                >
+                    Programmer
+                </button>
+            </div>
+            @if (scheduled()) {
+                <input
+                    class="input"
+                    type="datetime-local"
+                    name="sendAt"
+                    aria-label="Date et heure d'envoi"
+                    [ngModel]="sendAt()"
+                    (ngModelChange)="sendAt.set($event)"
+                />
+            }
+        </div>
+
+        <div class="actions">
+            <a class="btn btn-outline" [appBackLink]="back">Annuler</a>
+            <button type="submit" class="btn btn-primary" [disabled]="!ready() || saving()">
+                @if (saving()) {
+                    <span class="spinner"></span>
+                } @else {
+                    <app-icon [name]="scheduled() ? 'clock' : 'send'" [size]="16" />
+                }
+                {{ submitLabel() }}
+            </button>
+        </div>
+    </form>
+
+    <!-- Ce que la boutique verra, mis à jour pendant la saisie -->
+    <aside class="preview" aria-label="Aperçu">
+        <span class="preview-label">Aperçu</span>
+        <article class="card message">
+            <div class="message-head">
+                <span class="tone-icon" aria-hidden="true">
+                    <app-icon name="megaphone" [size]="16" />
+                </span>
+                <span class="message-title">
+                    <strong [class.placeholder]="!subject().trim()">{{
+                        subject().trim() || "Sujet de l'annonce"
+                    }}</strong>
+                    <small class="muted">{{
+                        scheduled() && sendAt()
+                            ? (sendAt() | date: "d MMMM 'à' HH:mm")
+                            : (now | date: "d MMMM 'à' HH:mm")
+                    }}</small>
+                </span>
+                <span class="badge badge-primary">Nouveau</span>
+            </div>
+            <p [class.placeholder]="!body().trim()">
+                {{ body().trim() || "Le message apparaîtra ici." }}
+            </p>
+            @if (action(); as chosen) {
+                <span class="fake-button">{{ actionLabels[chosen] }}</span>
+            }
+        </article>
+    </aside>
+</div>

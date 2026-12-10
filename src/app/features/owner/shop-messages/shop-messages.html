@@ -1,11 +1,11 @@
 <section class="card">
-    <span class="icon" aria-hidden="true"><app-icon name="message" [size]="18" /></span>
+    <span class="icon" aria-hidden="true"><app-icon name="megaphone" [size]="18" /></span>
 
     <div class="text">
-        <strong>Messages</strong>
+        <strong>Annonces</strong>
 
         @if (history.error()) {
-            <small class="muted" role="alert">Impossible de charger les messages.</small>
+            <small class="muted" role="alert">Impossible de charger les annonces.</small>
         } @else if (last(); as entry) {
             @let state = status(entry, entry.scheduled);
             <small class="muted line">
@@ -15,13 +15,17 @@
             <span class="meta">
                 <span class="badge" [ngClass]="'badge-' + state.badge">{{ state.label }}</span>
                 @if (entry.thread_id) {
-                    <a class="reply" [routerLink]="['/owner/support', entry.thread_id]">
+                    <a
+                        class="reply"
+                        routerLink="/owner/support"
+                        [queryParams]="{ id: entry.thread_id }"
+                    >
                         Voir la réponse
                     </a>
                 }
             </span>
         } @else if (history.hasValue()) {
-            <small class="muted">Aucun message envoyé.</small>
+            <small class="muted">Aucune annonce envoyée.</small>
         }
     </div>
 

@@ -1,0 +1,208 @@
+<app-page-header title="Messages" section="Administration" />
+
+<div class="inbox card">
+    <section class="list-pane" aria-label="Liste">
+        <div class="tabs" role="tablist" aria-label="Boîte">
+            @for (item of tabs; track item.id) {
+                <button
+                    type="button"
+                    role="tab"
+                    class="tab"
+                    [class.selected]="tab() === item.id"
+                    [attr.aria-selected]="tab() === item.id"
+                    (click)="selectTab(item.id)"
+                >
+                    {{ item.label }}
+                    @if (item.id === "boutiques" && support.unread() > 0) {
+                        <span class="count" data-tone="primary">{{ support.unread() }}</span>
+                    }
+                    @if (item.id === "sans-compte" && help.open() > 0) {
+                        <span class="count" data-tone="warning">{{ help.open() }}</span>
+                    }
+                </button>
+            }
+        </div>
+
+        <div class="tools">
+            @if (tab() === "annonces") {
+                <a class="btn btn-primary btn-sm" routerLink="/owner/announcements/new">
+                    <app-icon name="plus" [size]="16" />
+                    Nouvelle annonce
+                </a>
+            } @else {
+                <div class="chips" role="group" aria-label="Afficher">
+                    <button
+                        type="button"
+                        class="chip"
+                        [attr.aria-pressed]="filter() === 'a-traiter'"
+                        (click)="selectFilter('a-traiter')"
+                    >
+                        À traiter
+                    </button>
+                    @if (tab() === "boutiques") {
+                        <button
+                            type="button"
+                            class="chip"
+                            [attr.aria-pressed]="filter() === 'non-lus'"
+                            (click)="selectFilter('non-lus')"
+                        >
+                            <i class="dot" data-tone="primary"></i>Non lus
+                        </button>
+                    }
+                    <button
+                        type="button"
+                        class="chip"
+                        [attr.aria-pressed]="filter() === 'tous'"
+                        (click)="selectFilter('tous')"
+                    >
+                        Tous
+                    </button>
+                </div>
+            }
+        </div>
+
+        <div class="rows-scroll">
+            @if (list().loading() && rows().length === 0) {
+                <div class="loading">
+                    @for (i of [1, 2, 3, 4]; track i) {
+                        <div class="skeleton row-skeleton"></div>
+                    }
+                </div>
+            } @else if (list().error() && rows().length === 0) {
+                <div class="state" role="alert">
+                    Impossible de charger la liste.
+                    <button type="button" class="btn btn-outline btn-sm" (click)="list().load()">
+                        Réessayer
+                    </button>
+                </div>
+            } @else if (rows().length === 0) {
+                <app-empty-state
+                    [icon]="filter() === 'a-traiter' && tab() !== 'annonces' ? 'check' : 'message'"
+                    [title]="emptyTitle()"
+                />
+            } @else {
+                <ul class="rows">
+                    @for (row of rows(); track row.id) {
+                        <li>
+                            <button
+                                type="button"
+                                class="row"
+                                [class.active]="row.id === selectedId()"
+                                [class.unread]="row.dot === 'primary'"
+                                [class.done]="row.done"
+                                [attr.aria-current]="row.id === selectedId() ? 'true' : null"
+                                (click)="open(row)"
+                            >
+                                <span class="avatar" [attr.data-tone]="row.tone" aria-hidden="true">
+                                    @if (row.icon) {
+                                        <app-icon [name]="row.icon" [size]="18" />
+                                    } @else {
+                                        {{ row.initial }}
+                                    }
+                                </span>
+
+                                <span class="row-text">
+                                    <span class="row-top">
+                                        <strong class="title">{{ row.title }}</strong>
+                                        <time [attr.datetime]="row.date">{{
+                                            row.date | date: dateFormat(row.date)
+                                        }}</time>
+                                    </span>
+                                    <span class="row-sub">
+                                        <span class="subtitle">{{ row.subtitle }}</span>
+                                        @if (row.dot) {
+                                            <i
+                                                class="dot"
+                                                [attr.data-tone]="row.dot"
+                                                [attr.aria-label]="
+                                                    row.dot === 'primary' ? 'Non lu' : 'À traiter'
+                                                "
+                                            ></i>
+                                        } @else if (row.badge) {
+                                            <span
+                                                class="badge"
+                                                [class]="'badge-' + row.badge.tone"
+                                                >{{ row.badge.label }}</span
+                                            >
+                                        }
+                                    </span>
+                                    <span class="preview">{{ row.preview }}</span>
+                                </span>
+                            </button>
+                        </li>
+                    }
+                </ul>
+
+                @if (list().hasMore()) {
+                    <button
+                        type="button"
+                        class="btn btn-outline btn-sm more"
+                        [disabled]="list().loading()"
+                        (click)="list().more()"
+                    >
+                        @if (list().loading()) {
+                            <span class="spinner"></span>
+                        }
+                        Voir plus
+                    </button>
+                }
+            }
+        </div>
+    </section>
+
+    <section class="detail-pane" aria-label="Détail">
+        @if (selectedId(); as id) {
+            @switch (tab()) {
+                @case ("sans-compte") {
+                    <app-help-request-detail
+                        [id]="id"
+                        [back]="listUrl()"
+                        (changed)="reload()"
+                        (done)="next()"
+                    />
+                }
+                @case ("annonces") {
+                    <app-announcement-detail
+                        [id]="id"
+                        [back]="listUrl()"
+                        (cancelled)="afterCancel()"
+                    />
+                }
+                @default {
+                    <app-thread-detail
+                        [id]="id"
+                        [back]="listUrl()"
+                        (markedRead)="markRead($event)"
+                        (changed)="reload()"
+                        (done)="next()"
+                    />
+                }
+            }
+        } @else {
+            <div class="pick">
+                <span class="tone-icon" aria-hidden="true">
+                    <app-icon [name]="tab() === 'annonces' ? 'megaphone' : 'message'" [size]="20" />
+                </span>
+                <strong>{{
+                    tab() === "annonces" ? "Choisissez une annonce" : "Choisissez une conversation"
+                }}</strong>
+                <!-- Le résumé de ce qui attend, d'un coup d'œil -->
+                @if (support.unread() > 0 || help.open() > 0) {
+                    <small class="muted">
+                        @if (support.unread() > 0) {
+                            {{ support.unread() }}
+                            {{ support.unread() > 1 ? "messages non lus" : "message non lu" }}
+                        }
+                        @if (support.unread() > 0 && help.open() > 0) {
+                            ·
+                        }
+                        @if (help.open() > 0) {
+                            {{ help.open() }}
+                            {{ help.open() > 1 ? "demandes à traiter" : "demande à traiter" }}
+                        }
+                    </small>
+                }
+            </div>
+        }
+    </section>
+</div>
