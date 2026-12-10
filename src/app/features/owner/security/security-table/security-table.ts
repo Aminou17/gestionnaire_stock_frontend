@@ -1,37 +1,33 @@
-import { Component, input, output } from "@angular/core";
+import { Component, LOCALE_ID, computed, inject, input, output } from "@angular/core";
 
 import { EmptyState } from "../../../../shared/empty-state/empty-state";
 import { Icon } from "../../../../shared/icon/icon";
 import type { IconName } from "../../../../shared/icon/icons";
+import { getDayLabel } from "../../../../shared/day-label";
 import { ShopDatePipe } from "../../../../shared/pipes/shop-date.pipe";
-
-export type RowTone = "danger" | "warning" | "success" | "neutral";
+import { EventTone } from "../security-events";
 
 // Une ligne affichable, quelle que soit la liste d'origine
 export interface SecurityRow {
     id: string | number;
+    label: string;
+    tone: EventTone;
     icon: IconName;
-    tone: RowTone;
-    title: string;
-    subtitle: string | null;
+    account: string | null;
     shop: string | null;
-    detail: string | null;
-    badge: { label: string; tone: RowTone } | null;
-    // Date ISO ; note : précision courte sous la date (ex. "dans 12 min")
+    ip: string | null;
+    device: string | null;
+    // Date ISO : celle de l'événement, ou la fin du blocage d'un compte
     when: string;
+    // Précision courte : page tentée, adresse suspecte, fin du blocage
     note?: string | null;
-    // Donnée d'origine, rendue à la page quand la ligne est touchée
+    // Compte bloqué : identifiant à débloquer
+    unlockId?: number;
+    // Événement d'origine, rendu à la page quand la ligne est touchée
     raw?: unknown;
 }
 
-export interface TableHeadings {
-    main: string;
-    shop: string;
-    detail: string;
-    when: string;
-}
-
-// Tableau sur ordinateur, cartes empilées sur téléphone : les mêmes lignes, deux mises en page
+// Tableau sur ordinateur, cartes par jour sur téléphone : les mêmes lignes, deux mises en page
 @Component({
     selector: "app-security-table",
     imports: [ShopDatePipe, Icon, EmptyState],
@@ -39,23 +35,60 @@ export interface TableHeadings {
     styleUrls: ["../security-shared.css", "./security-table.css"],
 })
 export class SecurityTable {
+    private locale = inject(LOCALE_ID);
+
     rows = input.required<SecurityRow[]>();
-    headings = input.required<TableHeadings>();
+    grouped = input(true);
     loading = input(false);
     error = input<string | null>(null);
     emptyTitle = input("Rien à signaler");
     emptyText = input<string>();
-
-    // Lignes cliquables : touchées, elles ouvrent leur détail
-    clickable = input(false);
+    // Compte en cours de déblocage : son bouton attend la réponse
+    unlocking = input<number | null>(null);
 
     retry = output<void>();
     picked = output<SecurityRow>();
+    ipPicked = output<string>();
+    unlock = output<SecurityRow>();
 
     skeletons = [1, 2, 3, 4, 5, 6];
 
-    // Ligne de détails du téléphone : boutique et détail réunis
+    // Un groupe par jour ; sans regroupement, un seul groupe sans titre
+    groups = computed(() => {
+        const rows = this.rows();
+        if (!this.grouped()) return [{ key: "all", label: null as string | null, rows }];
+
+        const groups: { key: string; label: string | null; rows: SecurityRow[] }[] = [];
+        for (const row of rows) {
+            const date = new Date(row.when);
+            const key = date.toDateString();
+            let group = groups.at(-1);
+            if (group?.key !== key) {
+                group = { key, label: getDayLabel(date, this.locale), rows: [] };
+                groups.push(group);
+            }
+            group.rows.push(row);
+        }
+        return groups;
+    });
+
+    open(row: SecurityRow) {
+        if (row.raw) this.picked.emit(row);
+    }
+
+    // Toucher une adresse IP filtre le journal sur elle, sans ouvrir la ligne
+    pickIp(event: Event, ip: string) {
+        event.stopPropagation();
+        this.ipPicked.emit(ip);
+    }
+
+    askUnlock(event: Event, row: SecurityRow) {
+        event.stopPropagation();
+        this.unlock.emit(row);
+    }
+
+    // Ligne de détails du téléphone : boutique, adresse IP et appareil réunis
     meta(row: SecurityRow) {
-        return [row.shop, row.detail].filter(Boolean).join(" · ");
+        return [row.shop, row.ip, row.device].filter(Boolean).join(" · ");
     }
 }

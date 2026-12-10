@@ -16,7 +16,7 @@
 .head,
 .row {
     display: grid;
-    grid-template-columns: 40px minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr) 96px 120px;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.5fr) 140px minmax(0, 0.9fr) 96px;
     align-items: center;
     gap: 16px;
     padding: 12px 16px;
@@ -31,6 +31,17 @@
     font-weight: var(--fw-medium);
 }
 
+/* Titre du jour, discret, comme une séparation de tableau */
+.day {
+    margin: 0;
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-hover);
+    color: var(--text-muted);
+    font-size: var(--fs-caption);
+    font-weight: var(--fw-semibold);
+}
+
 .rows {
     margin: 0;
     padding: 0;
@@ -38,12 +49,12 @@
 }
 
 .row {
-    min-height: 64px;
-    border-top: 1px solid var(--border);
+    min-height: 60px;
+    border-bottom: 1px solid var(--border);
 }
 
-.row:first-child {
-    border-top: 0;
+.group:last-child .row:last-child {
+    border-bottom: 0;
 }
 
 .row.clickable {
@@ -60,70 +71,94 @@
     outline-offset: -2px;
 }
 
-.icon {
-    width: 36px;
-    height: 36px;
-    display: grid;
-    place-items: center;
-    border-radius: 10px;
-    background: var(--neutral-soft);
-    color: var(--text-muted);
+.event {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
 }
 
-.icon.tone-danger {
-    background: var(--danger-soft);
-    color: var(--danger);
+.tone-icon {
+    width: 32px;
+    height: 32px;
 }
 
-.icon.tone-warning {
-    background: var(--warning-soft);
-    color: var(--warning);
+.tone-icon[data-tone="primary"] {
+    --tone: var(--primary);
 }
 
-.icon.tone-success {
-    background: var(--success-soft);
-    color: var(--success);
+.pill {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
-.main {
+.title {
+    display: none;
+}
+
+.account {
     display: grid;
     gap: 2px;
     min-width: 0;
 }
 
-.main strong,
-.main small,
-.shop,
-.detail {
+.email,
+.account small,
+.device {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-.main strong {
+.email {
     font-size: var(--fs-body);
-    font-weight: var(--fw-semibold);
 }
 
-.main small {
+.account small {
+    color: var(--text-muted);
     font-size: var(--fs-small);
 }
 
-.main small.mobile-meta {
+.account .alert-note {
+    color: var(--danger);
+}
+
+.mobile-meta {
     display: none;
-    white-space: normal;
 }
 
-.shop,
-.detail {
-    font-size: var(--fs-body);
-    font-variant-numeric: tabular-nums;
+.ip,
+.device {
+    font-size: var(--fs-small);
+    color: var(--text-muted);
 }
 
-.when {
-    display: grid;
-    gap: 2px;
-    justify-items: end;
+/* L'adresse IP est un lien discret : la toucher filtre le journal */
+.ip-link {
+    padding: 4px 6px;
+    margin-left: -6px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--text);
+    font-family: ui-monospace, monospace;
+    font-size: var(--fs-small);
+    cursor: pointer;
+}
+
+.ip-link:hover {
+    background: var(--primary-soft);
+    color: var(--primary-text);
+}
+
+.ip-link:focus-visible {
+    outline: 2px solid var(--primary);
+}
+
+.end {
+    display: flex;
+    justify-content: flex-end;
     font-size: var(--fs-small);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -138,57 +173,89 @@
         display: none;
     }
 
-    /* Une carte par ligne : icône, texte, puis badge et date à droite */
-    .rows {
-        display: grid;
-        gap: 12px;
-    }
-
-    .row,
-    .row:first-child {
-        grid-template-columns: 36px minmax(0, 1fr) auto;
-        gap: 12px;
-        min-height: 84px;
-        padding: 14px 16px;
+    /* Une carte par jour, des lignes aérées dedans */
+    .group {
+        margin-bottom: 16px;
         border: 1px solid var(--border);
         border-radius: var(--radius);
         background: var(--surface);
+        overflow: hidden;
     }
 
-    .shop,
-    .detail {
-        display: none;
+    .day {
+        background: none;
+        padding: 12px 16px 4px;
+        border: 0;
+        font-size: var(--fs-small);
+        color: var(--text);
     }
 
-    .main small {
-        white-space: normal;
+    .row {
+        grid-template-columns: 32px minmax(0, 1fr) auto;
+        column-gap: 12px;
+        row-gap: 2px;
+        align-items: start;
+        min-height: 84px;
+        padding: 14px 16px;
     }
 
-    .main small.mobile-meta {
-        display: block;
+    .group .row:last-child {
+        border-bottom: 0;
     }
 
-    .icon,
-    .main {
+    /* Icône à gauche, texte au centre, heure ou bouton à droite */
+    .event {
+        display: contents;
+    }
+
+    .tone-icon {
+        grid-column: 1;
         grid-row: 1 / span 2;
     }
 
-    .icon {
-        align-self: start;
+    .pill,
+    .ip,
+    .device,
+    .account .shop {
+        display: none;
     }
 
-    .badge-cell {
+    .title {
+        display: block;
+        grid-column: 2;
+        grid-row: 1;
+        min-width: 0;
+        overflow: hidden;
+        font-size: var(--fs-body);
+        font-weight: var(--fw-semibold);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .account {
+        grid-column: 2;
+        grid-row: 2;
+    }
+
+    .email {
+        font-size: var(--fs-small);
+    }
+
+    .mobile-meta {
+        display: block;
+        font-size: var(--fs-caption) !important;
+        white-space: normal !important;
+    }
+
+    .end {
         grid-column: 3;
         grid-row: 1;
-        justify-self: end;
+        color: var(--text-muted);
+        font-size: var(--fs-caption);
     }
 
-    .when {
-        grid-column: 3;
-        grid-row: 2;
-        align-self: end;
-        font-size: var(--fs-caption);
-        color: var(--text-muted);
+    .end .btn {
+        min-height: 36px;
     }
 
     .skeletons {

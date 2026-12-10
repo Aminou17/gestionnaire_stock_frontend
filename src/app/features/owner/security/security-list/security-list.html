@@ -1,24 +1,23 @@
 <section class="card list-card">
     <div class="toolbar">
         <div class="bar">
-            @if (has("email")) {
-                <label class="search">
-                    <app-icon name="search" [size]="18" />
-                    <input
-                        class="input"
-                        type="search"
-                        placeholder="Adresse e-mail…"
-                        aria-label="Rechercher une adresse e-mail"
-                        [value]="filters().email"
-                        (input)="onSearch($any($event.target).value)"
-                    />
-                </label>
-            }
+            <label class="search">
+                <app-icon name="search" [size]="18" />
+                <input
+                    class="input"
+                    type="search"
+                    placeholder="E-mail ou adresse IP"
+                    aria-label="Rechercher un e-mail ou une adresse IP"
+                    [value]="search()"
+                    (input)="onSearch($any($event.target).value)"
+                />
+            </label>
 
             <button
                 type="button"
-                class="btn btn-outline export-btn"
+                class="btn btn-outline icon-btn"
                 aria-label="Exporter en CSV"
+                title="Exporter en CSV"
                 [disabled]="exporting() || total() === 0"
                 (click)="exportCsv()"
             >
@@ -27,7 +26,6 @@
                 } @else {
                     <app-icon name="download" [size]="18" />
                 }
-                <span>Exporter</span>
             </button>
         </div>
 
@@ -36,12 +34,12 @@
             <button
                 type="button"
                 class="all-chip"
-                [class.selected]="showingAll()"
-                [attr.aria-pressed]="showingAll()"
-                (click)="showAll()"
+                [class.selected]="activeFilters().length === 0"
+                [attr.aria-pressed]="activeFilters().length === 0"
+                (click)="resetFilters(); selectType('tout')"
             >
                 Tous
-                @if (showingAll()) {
+                @if (activeFilters().length === 0) {
                     <span class="all-count">{{ total() }}</span>
                 }
             </button>
@@ -88,44 +86,44 @@
                             [attr.aria-checked]="type() === item.value"
                             (click)="selectType(item.value)"
                         >
+                            @if (item.value !== "tout") {
+                                <i class="dot" [attr.data-tone]="item.tone"></i>
+                            }
                             {{ item.label }}
+                            @if (type() === item.value) {
+                                <span class="type-count">{{ total() }}</span>
+                            }
                         </button>
                     }
                 </div>
             </div>
 
-            @if (has("shop")) {
-                <select
-                    class="chip"
-                    aria-label="Boutique"
-                    [class.active]="filters().shopId !== null"
-                    [value]="filters().shopId ?? ''"
-                    (change)="selectShop($any($event.target).value)"
-                >
-                    <option value="">Toutes les boutiques</option>
-                    @if (shops.hasValue()) {
-                        @for (shop of shops.value(); track shop.id) {
-                            <option [value]="shop.id">{{ shop.name }}</option>
+            <div class="selects">
+                @if (has("shop")) {
+                    <select
+                        class="chip"
+                        aria-label="Boutique"
+                        [class.active]="filters().shopId !== null"
+                        [value]="filters().shopId ?? ''"
+                        (change)="selectShop($any($event.target).value)"
+                    >
+                        <option value="">Toutes les boutiques</option>
+                        @if (shops.hasValue()) {
+                            @for (shop of shops.value(); track shop.id) {
+                                <option [value]="shop.id">{{ shop.name }}</option>
+                            }
                         }
-                    }
-                </select>
-            }
+                    </select>
+                }
 
-            @if (has("ip")) {
-                <input
-                    class="input ip-field"
-                    type="search"
-                    inputmode="text"
-                    placeholder="Adresse IP"
-                    aria-label="Adresse IP"
-                    [value]="filters().ip"
-                    (input)="onIp($any($event.target).value)"
-                />
-            }
-
-            @if (has("period")) {
-                <app-period-filter [chips]="true" [flat]="true" (changed)="selectRange($event)" />
-            }
+                @if (has("period")) {
+                    <app-period-filter
+                        [chips]="true"
+                        [flat]="true"
+                        (changed)="selectRange($event)"
+                    />
+                }
+            </div>
 
             <div class="sheet-foot">
                 <button type="button" class="btn btn-outline" (click)="resetFilters()">
@@ -168,13 +166,15 @@
 
     <app-security-table
         [rows]="rows()"
-        [headings]="config().headings"
+        [grouped]="config().grouped"
         [loading]="list.isLoading()"
         [error]="list.error() ? errorMessage() : null"
         [emptyTitle]="emptyTitle()"
         [emptyText]="emptyText()"
-        [clickable]="config().clickable"
+        [unlocking]="unlocking()"
         (picked)="open($event)"
+        (ipPicked)="searchIp($event)"
+        (unlock)="unlock($event)"
         (retry)="list.reload()"
     >
         @if (filtered()) {
@@ -201,7 +201,7 @@
             <dl class="facts">
                 <div>
                     <dt>Date</dt>
-                    <dd>{{ event.created_at | date: "d MMMM y, HH:mm:ss" }}</dd>
+                    <dd>{{ event.created_at | date: "d MMMM y 'à' HH:mm:ss" }}</dd>
                 </div>
                 <div>
                     <dt>Résultat</dt>
@@ -220,9 +220,7 @@
                 @if (event.user_role) {
                     <div>
                         <dt>Rôle</dt>
-                        <dd>
-                            {{ roleLabel(event.user_role) }}
-                        </dd>
+                        <dd>{{ roleLabel(event.user_role) }}</dd>
                     </div>
                 }
                 @if (event.shop_name) {
@@ -250,6 +248,10 @@
                 <div>
                     <dt>Adresse IP</dt>
                     <dd class="mono">{{ event.ip_address || "–" }}</dd>
+                </div>
+                <div>
+                    <dt>Appareil</dt>
+                    <dd>{{ event.device || "Inconnu" }}</dd>
                 </div>
             </dl>
 

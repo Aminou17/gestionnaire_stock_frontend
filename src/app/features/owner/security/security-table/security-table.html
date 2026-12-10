@@ -17,55 +17,90 @@
     </app-empty-state>
 } @else {
     <div class="head" aria-hidden="true">
-        <span></span>
-        <span>{{ headings().main }}</span>
-        <span>{{ headings().shop }}</span>
-        <span>{{ headings().detail }}</span>
-        <span></span>
-        <span class="right">{{ headings().when }}</span>
+        <span>Événement</span>
+        <span>Compte</span>
+        <span>Adresse IP</span>
+        <span>Appareil</span>
+        <span class="right">{{ grouped() ? "Heure" : "Action" }}</span>
     </div>
 
-    <ul class="rows">
-        @for (row of rows(); track row.id) {
-            <li
-                class="row"
-                [class.clickable]="clickable()"
-                [attr.role]="clickable() ? 'button' : null"
-                [attr.tabindex]="clickable() ? 0 : null"
-                (click)="clickable() && picked.emit(row)"
-                (keydown.enter)="clickable() && picked.emit(row)"
-            >
-                <span class="icon tone-{{ row.tone }}" aria-hidden="true">
-                    <app-icon [name]="row.icon" [size]="18" />
-                </span>
+    @for (group of groups(); track group.key) {
+        <section class="group" [attr.aria-label]="group.label">
+            @if (group.label) {
+                <h3 class="day">{{ group.label }}</h3>
+            }
 
-                <div class="main">
-                    <strong>{{ row.title }}</strong>
-                    @if (row.subtitle) {
-                        <small class="muted">{{ row.subtitle }}</small>
-                    }
-                    <!-- Téléphone : boutique et détail passent sous le titre -->
-                    @if (meta(row); as line) {
-                        <small class="muted mobile-meta">{{ line }}</small>
-                    }
-                </div>
+            <ul class="rows">
+                @for (row of group.rows; track row.id) {
+                    <li
+                        class="row"
+                        [class.clickable]="row.raw"
+                        [attr.role]="row.raw ? 'button' : null"
+                        [attr.tabindex]="row.raw ? 0 : null"
+                        (click)="open(row)"
+                        (keydown.enter)="open(row)"
+                    >
+                        <div class="event">
+                            <span class="tone-icon" [attr.data-tone]="row.tone" aria-hidden="true">
+                                <app-icon [name]="row.icon" [size]="16" />
+                            </span>
+                            <!-- Ordinateur : pastille ; téléphone : libellé en gras -->
+                            <span class="badge badge-{{ row.tone }} pill">{{ row.label }}</span>
+                            <strong class="title">{{ row.label }}</strong>
+                        </div>
 
-                <span class="shop">{{ row.shop ?? "–" }}</span>
-                <span class="detail">{{ row.detail ?? "–" }}</span>
+                        <div class="account">
+                            <span class="email">{{ row.account ?? "–" }}</span>
+                            @if (row.shop) {
+                                <small class="shop">{{ row.shop }}</small>
+                            }
+                            @if (row.note) {
+                                <small class="note" [class.alert-note]="row.tone === 'danger'">{{
+                                    row.note
+                                }}</small>
+                            }
+                            <!-- Téléphone : boutique, adresse et appareil passent sous le compte -->
+                            @if (meta(row); as line) {
+                                <small class="mobile-meta">{{ line }}</small>
+                            }
+                        </div>
 
-                <span class="badge-cell">
-                    @if (row.badge) {
-                        <span class="badge badge-{{ row.badge.tone }}">{{ row.badge.label }}</span>
-                    }
-                </span>
+                        <span class="ip">
+                            @if (row.ip; as ip) {
+                                <button
+                                    type="button"
+                                    class="ip-link"
+                                    [attr.aria-label]="'Voir tout le journal de l\'adresse ' + ip"
+                                    (click)="pickIp($event, ip)"
+                                >
+                                    {{ ip }}
+                                </button>
+                            } @else {
+                                –
+                            }
+                        </span>
 
-                <span class="when">
-                    <time [attr.datetime]="row.when">{{ row.when | date: "d MMM, HH:mm" }}</time>
-                    @if (row.note) {
-                        <small class="muted">{{ row.note }}</small>
-                    }
-                </span>
-            </li>
-        }
-    </ul>
+                        <span class="device">{{ row.device ?? "–" }}</span>
+
+                        <span class="end">
+                            @if (row.unlockId) {
+                                <button
+                                    type="button"
+                                    class="btn btn-outline btn-sm"
+                                    [disabled]="unlocking() === row.unlockId"
+                                    (click)="askUnlock($event, row)"
+                                >
+                                    {{ unlocking() === row.unlockId ? "Déblocage" : "Débloquer" }}
+                                </button>
+                            } @else {
+                                <time [attr.datetime]="row.when">{{
+                                    row.when | date: "HH:mm"
+                                }}</time>
+                            }
+                        </span>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
 }

@@ -19,6 +19,8 @@ export interface SecurityOverview {
     topAccountFailures24h: number;
     topShops: { id: number; name: string; failed_logins: number; access_denied: number }[];
     daily: { day: string; failed_logins: number; access_denied: number }[];
+    // Le compte connecté : double authentification et appareils encore ouverts
+    account: { twoFactorEnabled: boolean; sessions: number; lastActiveAt: string | null };
 }
 
 // Connexion échouée : une ligne par tentative
@@ -29,16 +31,8 @@ export interface FailedLogin {
     shop_id: number | null;
     shop_name: string | null;
     created_at: string;
-    suspicious: boolean;
-}
-
-// Connexions échouées regroupées par adresse IP
-export interface FailedLoginIp {
-    ip_address: string | null;
-    attempts: number;
-    emails: number;
-    shops: number;
-    last_attempt_at: string;
+    // Nom court de l'appareil ("Chrome · Android"), absent pour les événements anciens
+    device: string | null;
     suspicious: boolean;
 }
 
@@ -52,7 +46,7 @@ export interface LockedAccount {
     locked_until: string;
 }
 
-// Accès refusé, changement ou réinitialisation de mot de passe
+// Un événement du journal. details ne contient que la page tentée, un nom de boutique ou une adresse visée.
 export interface SecurityEvent {
     id: number;
     action: string;
@@ -62,6 +56,7 @@ export interface SecurityEvent {
     user_name: string | null;
     user_role: string | null;
     ip_address: string | null;
+    device: string | null;
     shop_id: number | null;
     shop_name: string | null;
     created_at: string;

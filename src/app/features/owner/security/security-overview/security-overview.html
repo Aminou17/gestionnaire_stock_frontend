@@ -1,132 +1,169 @@
-@if (overview.isLoading()) {
-    <div class="kpis" aria-busy="true" aria-label="Chargement">
-        @for (i of skeletons; track i) {
-            <div class="skeleton skeleton-kpi"></div>
-        }
+@if (overview.isLoading() && !overview.hasValue()) {
+    <div class="grid" aria-busy="true" aria-label="Chargement">
+        <div class="card skeleton skeleton-checkup"></div>
+        <div class="card skeleton skeleton-recent"></div>
     </div>
-    <div class="skeleton skeleton-chart"></div>
 } @else if (overview.error()) {
     <div class="card state" role="alert">
-        <p>Impossible de charger la vue d'ensemble.</p>
+        <p>Impossible de charger la sécurité.</p>
         <button type="button" class="btn btn-outline btn-sm" (click)="overview.reload()">
             Réessayer
         </button>
     </div>
 } @else if (overview.hasValue()) {
-    @let data = overview.value();
+    @let state = summary();
 
-    @if (status(); as status) {
-        <p class="status" [class.warn]="status.tone === 'warn'" role="status">
-            <app-icon [name]="status.tone === 'warn' ? 'alert' : 'shield'" [size]="18" />
-            {{ status.text }}
-        </p>
-    }
-
-    <!-- Chaque chiffre mène à la liste correspondante, comme chez Stripe -->
-    <section class="kpis" aria-label="Chiffres clés">
-        <a class="card kpi" routerLink="/owner/security/journal" [queryParams]="{ type: 'echecs' }">
-            <span class="kpi-label">Échecs, 24 heures</span>
-            <strong [class.warn]="status()?.tone === 'warn' && data.failedLogins24h > 0">{{
-                data.failedLogins24h
-            }}</strong>
-        </a>
-        <a class="card kpi" routerLink="/owner/security/journal" [queryParams]="{ type: 'echecs' }">
-            <span class="kpi-label">Échecs, 7 jours</span>
-            <strong>{{ data.failedLogins7d }}</strong>
-        </a>
-        <a
-            class="card kpi"
-            routerLink="/owner/security/journal"
-            [queryParams]="{ type: 'bloques' }"
-        >
-            <span class="kpi-label">Comptes bloqués</span>
-            <strong [class.warn]="data.lockedAccounts > 0">{{ data.lockedAccounts }}</strong>
-        </a>
-        <a
-            class="card kpi"
-            routerLink="/owner/security/journal"
-            [queryParams]="{ type: 'refuses' }"
-        >
-            <span class="kpi-label">Refusés, 7 jours</span>
-            <strong>{{ data.accessDenied7d }}</strong>
-            <small class="kpi-note">Souvent normal</small>
-        </a>
-    </section>
-
-    <div class="panels">
-        <section class="card panel">
-            <div class="panel-head">
-                <h2>7 derniers jours</h2>
-                <div class="legend">
-                    <span><i class="dot dot-logins"></i>Connexions échouées</span>
-                    <span><i class="dot dot-denied"></i>Accès refusés</span>
+    <div class="grid">
+        <!-- Bilan : l'état général en tête, puis un point de contrôle par ligne avec son action -->
+        <section class="card checkup" aria-labelledby="checkup-title">
+            <header class="status" [attr.data-tone]="state.tone">
+                <span
+                    class="ring"
+                    [style.--percent]="state.percent"
+                    role="img"
+                    [attr.aria-label]="state.good + ' points sur ' + state.total + ' au vert'"
+                >
+                    <app-icon [name]="state.tone === 'success' ? 'shield' : 'alert'" [size]="22" />
+                </span>
+                <div class="status-text">
+                    <h2 id="checkup-title" role="status">{{ state.title }}</h2>
+                    <p>{{ state.good }} sur {{ state.total }} points au vert</p>
                 </div>
-            </div>
+            </header>
 
-            @if (hasActivity()) {
-                <ul class="chart" aria-label="Événements par jour">
-                    @for (day of days(); track day.day) {
-                        <li
-                            class="bar-col"
-                            [attr.aria-label]="
-                                (day.date | date: 'EEEE d MMMM') +
-                                ' : ' +
-                                day.failed_logins +
-                                ' connexions échouées, ' +
-                                day.access_denied +
-                                ' accès refusés'
-                            "
-                        >
-                            <span class="bar-total">{{ day.total || "" }}</span>
-                            <span class="bar-track">
-                                <span
-                                    class="bar bar-denied"
-                                    [style.height.%]="day.deniedHeight"
-                                ></span>
-                                <span
-                                    class="bar bar-logins"
-                                    [style.height.%]="day.loginsHeight"
-                                ></span>
+            <ul class="checks">
+                @for (check of checks(); track check.id) {
+                    <li class="check">
+                        <span class="tone-icon" [attr.data-tone]="check.tone">
+                            <app-icon [name]="check.icon" [size]="18" />
+                        </span>
+
+                        <div class="check-text">
+                            <strong>{{ check.title }}</strong>
+                            <small>{{ check.text }}</small>
+                        </div>
+
+                        @if (check.bars) {
+                            <span class="bars" aria-hidden="true">
+                                @for (bar of check.bars; track bar.day) {
+                                    <i
+                                        [class.filled]="bar.count > 0"
+                                        [style.height.%]="bar.height"
+                                        [title]="(bar.day | date: 'EEE d') + ' : ' + bar.count"
+                                    ></i>
+                                }
                             </span>
-                            <!-- Initiale du jour sur téléphone, sinon les dates se chevauchent -->
-                            <span class="bar-day">
-                                <span class="day-long">{{ day.date | date: "EEE d" }}</span>
-                                <span class="day-short">{{ day.date | date: "EEEEE d" }}</span>
-                            </span>
-                        </li>
-                    }
-                </ul>
-                <p class="muted chart-note">
-                    Les accès refusés sont surtout des employés qui ouvrent une page réservée : ce
-                    n'est pas une attaque.
-                </p>
-            } @else {
-                <p class="muted calm">Aucun événement de sécurité sur la semaine.</p>
-            }
+                        }
+
+                        <div class="check-action">
+                            @if (check.id === "sessions" && otherSessions() > 0) {
+                                <button
+                                    type="button"
+                                    class="btn btn-outline btn-sm"
+                                    (click)="openSessions()"
+                                >
+                                    Déconnecter<span class="long">&nbsp;les autres</span>
+                                </button>
+                            } @else if (check.link; as link) {
+                                <a
+                                    class="btn btn-sm"
+                                    [class.btn-primary]="check.tone !== 'success'"
+                                    [class.btn-outline]="check.tone === 'success'"
+                                    [routerLink]="link.path"
+                                    [queryParams]="link.query"
+                                    >{{ link.label }}</a
+                                >
+                            } @else {
+                                <span class="ok" aria-label="En ordre">
+                                    <app-icon name="check" [size]="16" />
+                                </span>
+                            }
+                        </div>
+                    </li>
+                }
+            </ul>
         </section>
 
-        <section class="card panel">
-            <div class="panel-head">
-                <h2>Boutiques les plus visées</h2>
-            </div>
+        <!-- Les derniers événements qui comptent, sans le bruit des accès refusés -->
+        <section class="card recent" aria-labelledby="recent-title">
+            <header class="recent-head">
+                <h2 id="recent-title">Activité récente</h2>
+                <a routerLink="/owner/security/journal" class="more">
+                    Tout le journal <app-icon name="chevron-right" [size]="16" />
+                </a>
+            </header>
 
-            @if (topShops().length > 0) {
-                <ul class="shops">
-                    @for (shop of topShops(); track shop.id) {
-                        <li>
-                            <a [routerLink]="['/owner/shops', shop.id]" class="shop-line">
-                                <span class="shop-name">{{ shop.name }}</span>
-                                <strong>{{ shop.total }}</strong>
-                                <span class="shop-bar"
-                                    ><span [style.width.%]="shop.width"></span
-                                ></span>
-                            </a>
+            @if (recent.isLoading() && !recent.hasValue()) {
+                <div class="recent-loading" aria-busy="true">
+                    @for (i of skeletons; track i) {
+                        <div class="skeleton skeleton-line"></div>
+                    }
+                </div>
+            } @else if (recent.error()) {
+                <p class="muted calm" role="alert">Impossible de charger l'activité.</p>
+            } @else if (recentRows().length === 0) {
+                <p class="muted calm">Aucune activité à signaler.</p>
+            } @else {
+                <ul class="events">
+                    @for (row of recentRows(); track row.event.id) {
+                        <li class="event">
+                            <span class="tone-icon small" [attr.data-tone]="row.tone">
+                                <app-icon [name]="row.icon" [size]="16" />
+                            </span>
+                            <div class="event-text">
+                                <strong>{{ row.label }}</strong>
+                                @if (row.who) {
+                                    <small>{{ row.who }}</small>
+                                }
+                            </div>
+                            <div class="event-meta">
+                                <time [attr.datetime]="row.event.created_at">{{
+                                    row.event.created_at | date: "d MMM, HH:mm"
+                                }}</time>
+                                @if (row.event.device) {
+                                    <small>{{ row.event.device }}</small>
+                                }
+                            </div>
                         </li>
                     }
                 </ul>
-            } @else {
-                <p class="muted calm">Aucune boutique visée cette semaine.</p>
             }
         </section>
     </div>
 }
+
+<dialog #sessionsDialog aria-labelledby="sessions-title">
+    <form (submit)="endOtherSessions($event)" novalidate>
+        <h2 id="sessions-title">Déconnecter les autres appareils</h2>
+        <p class="muted">
+            Cet appareil reste connecté. Les autres devront se reconnecter avec le mot de passe.
+        </p>
+
+        <label class="field">
+            <span>Votre mot de passe</span>
+            <input
+                class="input"
+                type="password"
+                autocomplete="current-password"
+                [class.invalid]="endError()"
+                [attr.aria-invalid]="!!endError()"
+                [value]="password()"
+                (input)="password.set($any($event.target).value)"
+            />
+        </label>
+
+        @if (endError(); as error) {
+            <p class="field-error" role="alert">{{ error }}</p>
+        }
+
+        <div class="actions">
+            <button type="button" class="btn btn-outline" (click)="closeSessions()">Annuler</button>
+            <button type="submit" class="btn btn-danger" [disabled]="ending()">
+                @if (ending()) {
+                    <span class="spinner"></span>
+                }
+                Déconnecter {{ otherSessions() }} appareil{{ otherSessions() > 1 ? "s" : "" }}
+            </button>
+        </div>
+    </form>
+</dialog>

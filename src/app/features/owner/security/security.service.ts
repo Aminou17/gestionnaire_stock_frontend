@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from "@angular/common/http";
 import { Injectable, inject } from "@angular/core";
 
 import { API_URL } from "../../../core/api.config";
-import { Page, SecurityFilters, SecurityOverview } from "./security.model";
+import { Page, SecurityEvent, SecurityFilters, SecurityOverview } from "./security.model";
 
 // Routes /security : réservées au propriétaire, toutes boutiques confondues
 @Injectable({ providedIn: "root" })
@@ -11,6 +11,25 @@ export class SecurityService {
 
     getOverview() {
         return this.http.get<SecurityOverview>(`${API_URL}/security/overview`);
+    }
+
+    // Les derniers événements qui comptent (sans les accès refusés ni les connexions réussies)
+    getRecent(limit = 6) {
+        return this.http.get<Page<SecurityEvent>>(`${API_URL}/security/events`, {
+            params: { type: "important", limit },
+        });
+    }
+
+    unlock(userId: number) {
+        return this.http.post<void>(`${API_URL}/security/locked-accounts/${userId}/unlock`, {});
+    }
+
+    // Ferme les sessions des autres appareils ; celle-ci reste ouverte grâce à son jeton
+    endOtherSessions(confirmPassword: string, refreshToken: string | null) {
+        return this.http.post<{ ended: number }>(`${API_URL}/security/sessions/end-others`, {
+            confirmPassword,
+            refreshToken,
+        });
     }
 
     // Une page d'une liste (failed-logins, locked-accounts ou events)
@@ -55,7 +74,7 @@ export class SecurityService {
 
 export interface ListQuery {
     filters: SecurityFilters;
-    // Paramètres propres à la liste (view, type)
+    // Paramètres propres à la liste (type d'événement)
     extra?: Record<string, string>;
     page?: number;
     limit?: number;

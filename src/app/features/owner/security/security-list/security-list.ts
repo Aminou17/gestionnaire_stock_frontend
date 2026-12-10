@@ -2,11 +2,11 @@ import { HttpErrorResponse } from "@angular/common/http";
 import {
     Component,
     DestroyRef,
+    ElementRef,
     computed,
     inject,
     linkedSignal,
     signal,
-    ElementRef,
     viewChild,
 } from "@angular/core";
 import { rxResource, takeUntilDestroyed } from "@angular/core/rxjs-interop";
@@ -15,22 +15,27 @@ import { ActivatedRoute, Router, RouterLink } from "@angular/router";
 import { Icon } from "../../../../shared/icon/icon";
 import { Pagination, storedPageSize } from "../../../../shared/pagination/pagination";
 import { PeriodFilter, PeriodRange } from "../../../../shared/period-filter/period-filter";
+import { ShopDatePipe } from "../../../../shared/pipes/shop-date.pipe";
+import { ToastService } from "../../../../shared/toast/toast.service";
 import { accessAttempt, roleLabel } from "../../page-labels";
 import { OwnerShopService } from "../../owner-shop.service";
+import { eventLabel } from "../security-events";
 import { NO_FILTERS, Page, SecurityEvent, SecurityFilters } from "../security.model";
 import { SecurityService } from "../security.service";
 import { SecurityRow, SecurityTable } from "../security-table/security-table";
 import {
-    EVENT_LABELS,
     FilterName,
     JOURNAL_TYPES,
     JournalType,
     journalType,
+    looksLikeIp,
 } from "./security-list.config";
-import { ShopDatePipe } from "../../../../shared/pipes/shop-date.pipe";
+
+type ChipKey = "type" | "shop" | "search" | "period";
 
 // Le journal de sécurité : une seule liste, filtrée par type (connexions échouées, comptes bloqués,
 // accès refusés...). Le type est dans l'adresse (?type=echecs) ; security-list.config.ts décrit chacun.
+// Il se lit seulement : aucune action ici ne modifie ni n'efface un événement.
 @Component({
     selector: "app-security-list",
     imports: [ShopDatePipe, RouterLink, Icon, Pagination, PeriodFilter, SecurityTable],
@@ -41,26 +46,27 @@ import { ShopDatePipe } from "../../../../shared/pipes/shop-date.pipe";
 export class SecurityList {
     private security = inject(SecurityService);
     private shopService = inject(OwnerShopService);
+    private toast = inject(ToastService);
     private destroyRef = inject(DestroyRef);
-    private periodFilter = viewChild(PeriodFilter);
-    private detailDialog = viewChild.required<ElementRef<HTMLDialogElement>>("detailDialog");
-    // Une minuterie par champ : taper dans l'un ne doit pas annuler la recherche de l'autre
-    private emailTimer: ReturnType<typeof setTimeout> | undefined;
-    private ipTimer: ReturnType<typeof setTimeout> | undefined;
-
     private router = inject(Router);
     private route = inject(ActivatedRoute);
+    private periodFilter = viewChild(PeriodFilter);
+    private detailDialog = viewChild.required<ElementRef<HTMLDialogElement>>("detailDialog");
+    private searchTimer: ReturnType<typeof setTimeout> | undefined;
 
     types = JOURNAL_TYPES;
     type = signal<JournalType>(journalType(this.route.snapshot.queryParamMap.get("type")).value);
     config = computed(() => journalType(this.type()));
 
+    // Texte tapé : une adresse IP ou un e-mail, reconnu tout seul
+    search = signal("");
     filters = signal<SecurityFilters>(NO_FILTERS);
     page = signal(1);
     pageSize = storedPageSize("security");
     filtersOpen = signal(false);
     exporting = signal(false);
     exportError = signal<string | null>(null);
+    unlocking = signal<number | null>(null);
 
     shops = rxResource({ stream: () => this.shopService.getShops() });
 
@@ -87,49 +93,26 @@ export class SecurityList {
 
     selected = signal<SecurityEvent | null>(null);
 
-    open(row: SecurityRow) {
-        this.selected.set(row.raw as SecurityEvent);
-        this.detailDialog().nativeElement.showModal();
-    }
-
-    close() {
-        this.detailDialog().nativeElement.close();
-    }
-
-    eventLabel(event: SecurityEvent) {
-        return EVENT_LABELS[event.action] ?? event.action;
-    }
-
-    eventPath(event: SecurityEvent) {
-        const method = event.details?.["method"];
-        const path = event.details?.["path"];
-        return typeof path === "string" ? accessAttempt(String(method ?? ""), path) : null;
-    }
-
-    roleLabel = roleLabel;
-
     has = (name: FilterName) => this.config().filters.includes(name);
 
-    // Filtres de la fenêtre (téléphone) : le type, la boutique, l'adresse IP et la période
+    // Filtres actifs, montrés en petites puces avec une croix (téléphone)
     activeFilters = computed(() => {
-        const { shopId, ip, from } = this.filters();
-        const chips: { key: "type" | "shop" | "ip" | "period"; label: string }[] = [];
+        const { shopId, from } = this.filters();
+        const chips: { key: ChipKey; label: string }[] = [];
 
         if (this.type() !== "tout") chips.push({ key: "type", label: this.config().label });
         if (shopId !== null && this.has("shop")) {
             chips.push({ key: "shop", label: this.shopName(shopId) });
         }
-        if (ip && this.has("ip")) chips.push({ key: "ip", label: ip });
         if (from && this.has("period")) chips.push({ key: "period", label: "Période" });
         return chips;
     });
 
-    // La puce "Tous" est allumée quand rien ne restreint la liste
-    showingAll = computed(() => this.activeFilters().length === 0);
-
     filtered = computed(
         () =>
-            this.activeFilters().some((chip) => chip.key !== "type") || this.filters().email !== "",
+            this.activeFilters().some((chip) => chip.key !== "type") ||
+            this.filters().email !== "" ||
+            this.filters().ip !== "",
     );
 
     emptyTitle = computed(() => {
@@ -146,14 +129,32 @@ export class SecurityList {
     errorMessage = computed(() => {
         const err = this.list.error();
         if (err instanceof HttpErrorResponse && err.error?.message) return err.error.message;
-        return "Impossible de charger la liste.";
+        return "Impossible de charger le journal.";
     });
 
+    roleLabel = roleLabel;
+
     constructor() {
-        this.destroyRef.onDestroy(() => {
-            clearTimeout(this.emailTimer);
-            clearTimeout(this.ipTimer);
-        });
+        this.destroyRef.onDestroy(() => clearTimeout(this.searchTimer));
+    }
+
+    open(row: SecurityRow) {
+        this.selected.set(row.raw as SecurityEvent);
+        this.detailDialog().nativeElement.showModal();
+    }
+
+    close() {
+        this.detailDialog().nativeElement.close();
+    }
+
+    eventLabel(event: SecurityEvent) {
+        return eventLabel(event.action);
+    }
+
+    eventPath(event: SecurityEvent) {
+        const method = event.details?.["method"];
+        const path = event.details?.["path"];
+        return typeof path === "string" ? accessAttempt(String(method ?? ""), path) : null;
     }
 
     // Le type choisi reste dans l'adresse : un retour arrière ou un lien partagé retrouve la même liste
@@ -168,41 +169,62 @@ export class SecurityList {
         });
     }
 
-    showAll() {
-        this.resetFilters();
-        this.selectType("tout");
-    }
-
     // On attend la fin de la frappe avant d'interroger le serveur
     onSearch(value: string) {
-        clearTimeout(this.emailTimer);
-        this.emailTimer = setTimeout(() => this.setFilter({ email: value.trim() }), 300);
+        this.search.set(value);
+        clearTimeout(this.searchTimer);
+        this.searchTimer = setTimeout(() => this.applySearch(value.trim()), 300);
+    }
+
+    // Une adresse IP touchée dans le tableau devient la recherche
+    searchIp(ip: string) {
+        clearTimeout(this.searchTimer);
+        this.search.set(ip);
+        this.applySearch(ip);
     }
 
     selectShop(value: string) {
         this.setFilter({ shopId: Number(value) || null });
     }
 
-    onIp(value: string) {
-        clearTimeout(this.ipTimer);
-        this.ipTimer = setTimeout(() => this.setFilter({ ip: value.trim() }), 300);
-    }
-
     selectRange(range: PeriodRange) {
         this.setFilter({ from: range.from, to: range.to });
     }
 
-    clearFilter(key: "type" | "shop" | "ip" | "period") {
+    clearFilter(key: ChipKey) {
         if (key === "type") this.selectType("tout");
         if (key === "shop") this.setFilter({ shopId: null });
-        if (key === "ip") this.setFilter({ ip: "" });
+        if (key === "search") this.searchIp("");
         if (key === "period") this.periodFilter()?.selectPeriod("all");
     }
 
     resetFilters() {
+        clearTimeout(this.searchTimer);
         this.periodFilter()?.selectPeriod("all");
+        this.search.set("");
         this.filters.set(NO_FILTERS);
         this.page.set(1);
+    }
+
+    unlock(row: SecurityRow) {
+        if (!row.unlockId) return;
+        this.unlocking.set(row.unlockId);
+
+        this.security
+            .unlock(row.unlockId)
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe({
+                next: () => {
+                    this.unlocking.set(null);
+                    this.toast.show(`${row.account} peut se reconnecter`);
+                    this.list.reload();
+                },
+                error: (err: HttpErrorResponse) => {
+                    this.unlocking.set(null);
+                    this.toast.show(err.error?.message ?? "Impossible de débloquer ce compte.");
+                    this.list.reload();
+                },
+            });
     }
 
     exportCsv() {
@@ -225,9 +247,14 @@ export class SecurityList {
                 },
                 error: () => {
                     this.exporting.set(false);
-                    this.exportError.set("Impossible d'exporter la liste.");
+                    this.exportError.set("Impossible d'exporter le journal.");
                 },
             });
+    }
+
+    private applySearch(text: string) {
+        const ip = looksLikeIp(text);
+        this.setFilter({ ip: ip ? text : "", email: ip ? "" : text });
     }
 
     private setFilter(change: Partial<SecurityFilters>) {
@@ -250,12 +277,13 @@ export class SecurityList {
         const config = journalType(params.type);
         const { shopId, email, ip, from, to } = params.filters;
         const keeps = (name: FilterName) => config.filters.includes(name);
+        const searchIp = keeps("search") && params.type !== "bloques";
 
         return {
             filters: {
                 shopId: keeps("shop") ? shopId : null,
-                email: keeps("email") ? email : "",
-                ip: keeps("ip") ? ip : "",
+                email: keeps("search") ? email : "",
+                ip: searchIp ? ip : "",
                 from: keeps("period") ? from : null,
                 to: keeps("period") ? to : null,
             },

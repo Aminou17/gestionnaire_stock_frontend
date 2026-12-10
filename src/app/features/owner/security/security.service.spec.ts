@@ -53,4 +53,22 @@ describe("SecurityService", () => {
         expect(req.request.responseType).toBe("blob");
         req.flush(new Blob(["x"]));
     });
+
+    it("should unlock an account and end the other sessions with the password", () => {
+        service.unlock(7).subscribe();
+        expect(httpMock.expectOne("/api/security/locked-accounts/7/unlock").request.method).toBe(
+            "POST",
+        );
+
+        service.endOtherSessions("secret", "jeton").subscribe();
+        const req = httpMock.expectOne("/api/security/sessions/end-others");
+        expect(req.request.body).toEqual({ confirmPassword: "secret", refreshToken: "jeton" });
+    });
+
+    it("should read only the important recent events", () => {
+        service.getRecent().subscribe();
+        const req = httpMock.expectOne((r) => r.url === "/api/security/events");
+        expect(req.request.params.get("type")).toBe("important");
+        expect(req.request.params.get("limit")).toBe("6");
+    });
 });

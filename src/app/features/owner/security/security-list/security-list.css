@@ -54,8 +54,23 @@
     }
 }
 
-.export-btn {
-    margin-left: auto;
+.icon-btn {
+    justify-content: center;
+    width: 44px;
+    padding: 0;
+}
+
+.icon-btn .spinner {
+    border-color: var(--border);
+    border-top-color: var(--primary);
+}
+
+/* Boutique et période sur une ligne */
+.selects {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
 }
 
 /* La puce "Tous" et le bouton Filtre n'existent que sur téléphone */
@@ -112,6 +127,9 @@
 }
 
 .type-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     height: 36px;
     padding: 0 14px;
     border: 1px solid var(--border);
@@ -130,8 +148,42 @@
 
 .type-chip.selected {
     border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary-text);
+}
+
+.type-count {
+    color: inherit;
+    opacity: 0.75;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Pastille de couleur du type : même code couleur que les événements */
+.dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
     background: var(--primary);
-    color: var(--on-primary);
+}
+
+.dot[data-tone="danger"] {
+    background: var(--danger);
+}
+
+.dot[data-tone="warning"] {
+    background: var(--warning);
+}
+
+.dot[data-tone="success"] {
+    background: var(--success);
+}
+
+.dot[data-tone="violet"] {
+    background: var(--violet);
+}
+
+.dot[data-tone="neutral"] {
+    background: var(--text-muted);
 }
 
 .type-chip:focus-visible,
@@ -172,14 +224,6 @@
     flex-wrap: wrap;
     align-items: flex-end;
     gap: 12px;
-}
-
-.ip-field {
-    width: 160px;
-    height: 36px;
-    padding: 0 14px;
-    border-radius: 999px;
-    font-size: var(--fs-small);
 }
 
 .sheet-head,
@@ -257,14 +301,9 @@
         display: block;
     }
 
-    /* Seule l'icône reste pour l'export */
-    .export-btn {
-        margin-left: 0;
-        padding: 0 12px;
-    }
-
-    .export-btn span:not(.spinner) {
-        display: none;
+    .selects {
+        flex-direction: column;
+        align-items: stretch;
     }
 
     .active {
@@ -294,8 +333,7 @@
 
     /* Dans la fenêtre, chaque filtre prend toute la largeur */
     .filters select.chip,
-    .filters ::ng-deep app-period-filter select.chip,
-    .ip-field {
+    .filters ::ng-deep app-period-filter select.chip {
         width: 100%;
         height: 44px;
         border-radius: 8px;

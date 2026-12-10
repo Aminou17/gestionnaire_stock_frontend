@@ -1,30 +1,11 @@
-import { journalType } from "./security-list.config";
+import { journalType, looksLikeIp } from "./security-list.config";
 
 describe("security list config", () => {
-    it("should mark a suspicious address and show how many e-mails were tried", () => {
-        const rows = journalType("par-ip").toRows([
-            {
-                ip_address: "1.2.3.4",
-                attempts: 8,
-                emails: 3,
-                shops: 0,
-                last_attempt_at: "2026-11-20T10:00:00Z",
-                suspicious: true,
-            },
-        ]);
-
-        expect(rows[0].title).toBe("1.2.3.4");
-        expect(rows[0].subtitle).toBe("3 adresses e-mail essayées");
-        expect(rows[0].detail).toBe("8 échecs");
-        expect(rows[0].badge?.label).toBe("Suspecte");
-        expect(rows[0].shop).toBeNull();
-    });
-
-    it("should show when a locked account is released", () => {
+    it("should show when a locked account is released and offer to unlock it", () => {
         const until = new Date(Date.now() + 12 * 60_000).toISOString();
         const rows = journalType("bloques").toRows([
             {
-                id: 1,
+                id: 7,
                 name: "Adam",
                 email: "adam@x.com",
                 role: "manager",
@@ -34,8 +15,29 @@ describe("security list config", () => {
             },
         ]);
 
-        expect(rows[0].badge?.label).toBe("Bloqué");
-        expect(rows[0].note).toMatch(/^dans 1[12] min$/);
+        expect(rows[0].label).toBe("Bloqué après 5 essais");
+        expect(rows[0].note).toMatch(/^Libre dans 1[12] min$/);
+        expect(rows[0].unlockId).toBe(7);
+        expect(journalType("bloques").grouped).toBe(false);
+    });
+
+    it("should mark a failed login from a suspicious address, with its device", () => {
+        const [row] = journalType("echecs").toRows([
+            {
+                id: 1,
+                email: "x@y.com",
+                ip_address: "1.2.3.4",
+                shop_id: null,
+                shop_name: null,
+                created_at: "2026-11-20T10:00:00Z",
+                device: "Chrome · Android",
+                suspicious: true,
+            },
+        ]);
+
+        expect(row.tone).toBe("danger");
+        expect(row.note).toBe("Adresse suspecte");
+        expect(row.device).toBe("Chrome · Android");
     });
 
     it("should tell denied accesses and password events apart", () => {
@@ -44,7 +46,10 @@ describe("security list config", () => {
             details: { path: "/reports/balance" },
             email: "m@x.com",
             user_name: null,
+            user_role: null,
             ip_address: "::1",
+            device: null,
+            shop_id: null,
             shop_name: null,
             created_at: "2026-11-20T10:00:00Z",
         };
@@ -55,17 +60,46 @@ describe("security list config", () => {
             { ...base, action: "PASSWORD_CHANGED", result: "SUCCESS" },
         ]);
 
-        expect(denied.badge?.label).toBe("Refusé");
         // Un accès refusé n'est pas présenté comme une alerte
         expect(denied.tone).toBe("neutral");
-        expect(denied.subtitle).toBe("m@x.com · Rapports");
-        expect(changed.title).toBe("Mot de passe changé");
-        expect(changed.badge?.label).toBe("Réussi");
+        expect(denied.note).toBe("Rapports");
+        expect(changed.label).toBe("Mot de passe changé");
+        expect(changed.tone).toBe("success");
+    });
+
+    it("should read the shop of an owner action from the details", () => {
+        const [row] = journalType("administration").toRows([
+            {
+                id: 2,
+                action: "SHOP_SUSPENDED",
+                result: "SUCCESS",
+                details: { name: "Chez Awa" },
+                email: "owner@x.com",
+                user_name: "Proprio",
+                user_role: "owner",
+                ip_address: "1.1.1.1",
+                device: null,
+                shop_id: 3,
+                shop_name: null,
+                created_at: "2026-11-20T10:00:00Z",
+            },
+        ]);
+
+        expect(row.shop).toBe("Chez Awa");
+        expect(row.tone).toBe("warning");
     });
 
     it("should fall back to the whole journal for an unknown type", () => {
         expect(journalType("inconnu").value).toBe("tout");
         expect(journalType(null).params).toEqual({ type: "all" });
+        expect(journalType("administration").params).toEqual({ type: "admin" });
         expect(journalType("refuses").note).toContain("page réservée");
+    });
+
+    it("should tell an IP address from an e-mail in the search", () => {
+        expect(looksLikeIp("41.202")).toBe(true);
+        expect(looksLikeIp("2001:db8::1")).toBe(true);
+        expect(looksLikeIp("adam@x.com")).toBe(false);
+        expect(looksLikeIp("cafe.be")).toBe(false);
     });
 });
