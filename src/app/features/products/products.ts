@@ -112,7 +112,7 @@ export class Products {
     private adjustDialog = viewChild(AdjustDialog);
     private confirmDialog = viewChild.required<ElementRef<HTMLDialogElement>>("confirm");
 
-    // Le menu Stock > Ajuster le stock demande d'ouvrir la fenêtre dès que la page est affichée
+    // Le menu Stock > Régulariser le stock demande d'ouvrir la fenêtre dès que la page est affichée
     private adjustAsked = signal(false);
 
     search = signal("");
@@ -273,7 +273,7 @@ export class Products {
 
         // Suivre la catégorie et l'état du stock de l'URL
         this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {
-            // Le menu Stock > Ajuster le stock arrive ici avec ?adjust=1
+            // Le menu Stock > Régulariser le stock arrive ici avec ?adjust=1
             if (params.get("adjust") === "1") this.adjustAsked.set(true);
 
             const categoryId = toId(params.get("categoryId"));
@@ -384,7 +384,7 @@ export class Products {
                 // Corriger une erreur de comptage : rare, donc après les gestes de tous les jours
                 {
                     id: "adjust",
-                    label: "Ajuster le stock",
+                    label: "Régulariser le stock",
                     icon: "movements",
                     separated: true,
                     disabled,

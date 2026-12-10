@@ -30,7 +30,7 @@ export const LABELS: Record<string, string> = {
     CASH_COLLECTED: "Argent des caisses ramassé",
     CASH_MOVEMENT_CREATED: "Mouvement de caisse",
     STOCK_ENTRY_CREATED: "Entrée de stock",
-    STOCK_ADJUSTED: "Ajustement de stock",
+    STOCK_ADJUSTED: "Régularisation de stock",
     INVENTORY_CREATED: "Inventaire enregistré",
     INVENTORY_STARTED: "Comptage commencé",
     INVENTORY_COUNTED: "Comptage terminé",

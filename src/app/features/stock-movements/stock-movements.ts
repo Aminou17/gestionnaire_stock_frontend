@@ -224,8 +224,8 @@ export class StockMovements {
                 tone: "warning",
             },
             {
-                label: "Ajustements",
-                short: "Ajustements",
+                label: "Régularisations",
+                short: "Régularisations",
                 value: "MANUAL",
                 count: counters?.manual_adjustments,
                 units: counters?.manual_units,

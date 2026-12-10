@@ -54,7 +54,7 @@ export class AdjustDialog {
 
     private dialog = viewChild.required<ElementRef<HTMLDialogElement>>("dialog");
 
-    // Message prêt à afficher dans la page, par exemple : Stock ajusté, -2 Savon
+    // Message prêt à afficher dans la page, par exemple : Stock régularisé, -2 Savon
     saved = output<string>();
 
     protected reasons = ADJUSTMENT_REASONS;
@@ -280,12 +280,12 @@ export class AdjustDialog {
                     this.saving.set(false);
                     this.dialog().nativeElement.close();
                     this.saved.emit(
-                        `Stock ajusté : ${direction === "gain" ? "+" : "−"}${formatQuantity(quantity, product.unit)} « ${product.name} ».`,
+                        `Stock régularisé : ${direction === "gain" ? "+" : "−"}${formatQuantity(quantity, product.unit)} « ${product.name} ».`,
                     );
                 },
                 error: (err: HttpErrorResponse) => {
                     this.saving.set(false);
-                    this.error.set(err.error?.message ?? "Impossible d'ajuster le stock.");
+                    this.error.set(err.error?.message ?? "Impossible de régulariser le stock.");
                 },
             });
     }

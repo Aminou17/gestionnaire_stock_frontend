@@ -231,7 +231,7 @@ export const getAuditSentence = (log: AuditLog): AuditSentence => {
             return {
                 verb: d["quantity"]
                     ? `a ${d["direction"] === "gain" ? "ajouté" : "retiré"} ${d["quantity"]} ${d["direction"] === "gain" ? "au" : "du"} stock de`
-                    : "a ajusté le stock de",
+                    : "a régularisé le stock de",
                 object: log.entity_name ?? "un produit",
             };
         case "INVENTORY_CREATED": {

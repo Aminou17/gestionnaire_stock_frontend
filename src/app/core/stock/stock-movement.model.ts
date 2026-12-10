@@ -57,7 +57,7 @@ export const ADJUSTMENT_REASONS: Record<AdjustmentDirection, { value: string; la
 export const adjustmentReasonLabel = (movement: StockMovement) =>
     ADJUSTMENT_REASONS[movement.type === "MANUAL_GAIN" ? "gain" : "loss"].find(
         (reason) => reason.value === movement.reference_type,
-    )?.label ?? "Ajustement";
+    )?.label ?? "Régularisation";
 
 export interface StockAdjustmentInput {
     productId: number;
@@ -74,8 +74,8 @@ export const MOVEMENT_TYPES = {
     ADJUSTMENT: { label: "Retour", sign: "+", tone: "danger" },
     INVENTORY_GAIN: { label: "Inventaire", sign: "+", tone: "warning" },
     INVENTORY_LOSS: { label: "Inventaire", sign: "−", tone: "warning" },
-    MANUAL_GAIN: { label: "Ajustement", sign: "+", tone: "violet" },
-    MANUAL_LOSS: { label: "Ajustement", sign: "−", tone: "violet" },
+    MANUAL_GAIN: { label: "Régularisation", sign: "+", tone: "violet" },
+    MANUAL_LOSS: { label: "Régularisation", sign: "−", tone: "violet" },
 } as const;
 
 export interface StockMovement {

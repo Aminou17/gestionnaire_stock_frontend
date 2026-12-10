@@ -7,7 +7,7 @@
 >
     <form class="sheet-form" (submit)="$event.preventDefault(); submit()" novalidate>
         <header class="sheet-head">
-            <h2 id="adjust-title" tabindex="-1" autofocus>Ajuster le stock</h2>
+            <h2 id="adjust-title" tabindex="-1" autofocus>Régulariser le stock</h2>
             <button
                 type="button"
                 class="close-btn"
@@ -112,7 +112,7 @@
                             </p>
                         } @else if (stockAfter() !== null) {
                             <p class="preview" [class.loss]="direction() === 'loss'">
-                                <span>Stock après l'ajustement</span>
+                                <span>Stock après la régularisation</span>
                                 <strong>
                                     {{ chosen.theoretical_stock | quantity: chosen.unit }}
                                     <app-icon name="chevron-right" [size]="14" />
@@ -183,7 +183,7 @@
                             class="input"
                             type="search"
                             placeholder="Chercher ou scanner…"
-                            aria-label="Rechercher le produit à ajuster"
+                            aria-label="Rechercher le produit à régulariser"
                             (input)="onSearch($any($event.target).value)"
                         />
                         <app-scan-button (scanned)="searchBox.value = $event; search.set($event)" />

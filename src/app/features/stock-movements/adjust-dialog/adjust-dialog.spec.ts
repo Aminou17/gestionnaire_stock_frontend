@@ -199,7 +199,7 @@ describe("AdjustDialog", () => {
             reason: "breakage",
             note: "carton tombé",
         });
-        expect(saved).toHaveBeenCalledWith("Stock ajusté : −2 « Bazin riche bleu ».");
+        expect(saved).toHaveBeenCalledWith("Stock régularisé : −2 « Bazin riche bleu ».");
     });
 
     it("should show the message of the backend on error", () => {
