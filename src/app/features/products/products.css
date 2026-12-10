@@ -748,48 +748,6 @@ td.num small {
     outline-offset: 2px;
 }
 
-/* Valeur du stock : le chiffre clé de l'admin, juste au-dessus des compteurs */
-.value-card {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    margin-bottom: 16px;
-    padding: 16px;
-}
-
-.value-text {
-    display: grid;
-    flex: 1;
-    min-width: 0;
-}
-
-.value-label {
-    font-size: var(--fs-small);
-    color: var(--text-muted);
-}
-
-.value-amount {
-    font-size: var(--fs-kpi);
-    font-weight: var(--fw-bold);
-    line-height: 1.2;
-    font-variant-numeric: tabular-nums;
-}
-
-.value-note {
-    flex-shrink: 0;
-    font-size: var(--fs-small);
-}
-
-@media (max-width: 767px) {
-    .value-card {
-        margin-bottom: 12px;
-    }
-
-    .value-amount {
-        font-size: var(--fs-figure);
-    }
-}
-
 /* Téléphone : le filtre reste après la recherche, la grille passe à deux colonnes */
 @media (max-width: 767px) {
     .filter-btn {
@@ -839,39 +797,6 @@ td.num small {
 @media (max-width: 767px) {
     :host {
         gap: 8px;
-    }
-
-    /* Sur téléphone la valeur du stock reste une barre fine et blanche */
-    .value-card {
-        gap: 8px;
-        margin-bottom: 0;
-        padding: 0 4px 0 12px;
-        min-height: 40px;
-        border-radius: 10px;
-        border-color: var(--border);
-        background: var(--surface);
-    }
-
-    .value-icon,
-    .value-note {
-        display: none;
-    }
-
-    .value-text {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-    }
-
-    .value-label {
-        font-size: var(--fs-small);
-    }
-
-    .value-amount {
-        margin-left: auto;
-        font-size: var(--fs-body);
-        white-space: nowrap;
     }
 
     .search .input,
@@ -973,10 +898,6 @@ td.num small {
 
 /* Téléphone : une seule barre (recherche, filtre, affichage), puis les pastilles */
 @media (max-width: 767px) {
-    .value-card {
-        display: none;
-    }
-
     .view-single {
         order: 3;
         width: 44px;
@@ -1015,13 +936,6 @@ td.num small {
         min-height: 36px;
         margin-bottom: 8px;
         font-size: var(--fs-small);
-    }
-
-    .summary-value {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        white-space: nowrap;
     }
 }
 

@@ -33,8 +33,6 @@ import { ExportFormat } from "../../core/export-format";
 import { ActionItem, ActionMenu } from "../../shared/action-menu/action-menu";
 import { BarcodeScanner } from "../../shared/barcode-scanner/barcode-scanner";
 import { Icon } from "../../shared/icon/icon";
-import { RevealToggle } from "../../shared/secret/reveal-toggle";
-import { SecretValues } from "../../shared/secret/secret-values";
 import { ExportMenu } from "../../shared/export-menu/export-menu";
 import { Pagination, storedPageSize } from "../../shared/pagination/pagination";
 import { ExportService } from "../settings/settings-export/export.service";
@@ -75,7 +73,6 @@ const toStockStatus = (value: string | null): StockStatus | null =>
         BarcodeScanner,
         NgTemplateOutlet,
         RouterLink,
-        RevealToggle,
         PageHeader,
         Icon,
         FcfaPipe,
@@ -157,7 +154,6 @@ export class Products {
     );
 
     // Vue tableau ou grille sur ordinateur, le choix est gardé d'une visite à l'autre
-    protected secret = inject(SecretValues);
 
     view = signal<"list" | "grid">(readView());
     toDelete = signal<Product | null>(null);
@@ -207,8 +203,6 @@ export class Products {
     );
     // Les ventes ne s'affichent sur la carte que lorsque le tri les concerne
     soldView = computed(() => this.sort().startsWith("sold"));
-    // Valeur au prix d'achat : le backend ne l'envoie qu'à l'admin
-    stockValue = computed(() => this.counters()?.stock_value);
     firstLoad = computed(() => this.products.isLoading() && !this.last());
 
     tabs = computed(() => {

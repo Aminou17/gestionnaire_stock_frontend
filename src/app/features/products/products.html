@@ -23,24 +23,6 @@
     }
 </app-page-header>
 
-@if (stockValue() !== undefined) {
-    <div class="card value-card tinted" data-tone="violet">
-        <span class="value-icon tone-icon"><app-icon name="wallet" [size]="18" /></span>
-        <div class="value-text">
-            <span class="value-label">Valeur totale</span>
-            <strong class="value-amount">
-                @if (secret.revealed()) {
-                    {{ stockValue() | fcfa }}
-                } @else {
-                    <span role="img" aria-label="Valeur masquée">••••••••</span>
-                }
-            </strong>
-        </div>
-        <span class="value-note muted">au prix d'achat</span>
-        <app-reveal-toggle />
-    </div>
-}
-
 <!-- Compteurs : cartes sur ordinateur, pastilles défilantes sur téléphone -->
 <div class="stats">
     @for (tab of tabs(); track tab.label) {
@@ -239,22 +221,9 @@
         }
     </div>
 
-    <!-- Téléphone : nombre de produits et valeur du stock sur une ligne discrète -->
+    <!-- Téléphone : nombre de produits sur une ligne discrète -->
     <div class="summary-line">
         <span class="muted">{{ total() }} produit{{ total() > 1 ? "s" : "" }}</span>
-        @if (stockValue() !== undefined) {
-            <span class="summary-value">
-                <span class="muted">Valeur totale</span>
-                <strong>
-                    @if (secret.revealed()) {
-                        {{ stockValue() | fcfa }}
-                    } @else {
-                        <span role="img" aria-label="Valeur masquée">••••••</span>
-                    }
-                </strong>
-                <app-reveal-toggle />
-            </span>
-        }
     </div>
 
     @if (firstLoad()) {

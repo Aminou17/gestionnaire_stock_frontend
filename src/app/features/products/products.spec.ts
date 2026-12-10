@@ -276,16 +276,6 @@ describe("Products", () => {
         expect(text()).toContain("Ouvrez cette page une fois avec internet");
     });
 
-    it("should show the stock value to the admin only", async () => {
-        await render(true, [product({})]);
-        expect(text(el.querySelector(".value-card"))).toContain("Valeur totale");
-    });
-
-    it("should not show the stock value to the manager", async () => {
-        await render(false, [product({})]);
-        expect(el.querySelector(".value-card")).toBeNull();
-    });
-
     it("should never say désactivé", async () => {
         await render(true, [product({ is_active: false })]);
 
