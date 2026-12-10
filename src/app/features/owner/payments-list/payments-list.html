@@ -4,7 +4,7 @@
         <input
             class="input"
             type="search"
-            placeholder="Rechercher une boutique"
+            placeholder="Rechercher"
             aria-label="Rechercher une boutique"
             maxlength="80"
             [value]="typed()"
@@ -73,72 +73,46 @@
         />
     }
 } @else if (payments.hasValue()) {
-    <div class="rows-head" aria-hidden="true">
-        <span>Date</span>
-        <span>Boutique</span>
-        <span>Moyen</span>
-        <span class="right">Montant</span>
-        <span></span>
-    </div>
-
     <ul class="payments" [class.reloading]="payments.isLoading()">
         @for (p of payments.value().rows; track p.id) {
-            <li class="payment" [class.refunded]="p.refunded_at">
-                <span class="when">
-                    <span>{{ p.created_at | date: "d MMM y" }}</span>
-                    <small class="muted">{{ p.created_at | date: "HH:mm" }}</small>
-                </span>
-
-                <span class="who">
-                    <strong>{{ p.shop_name }}</strong>
-                    <small class="muted">
-                        @if (whatFor(p); as duration) {
-                            {{ duration }}
-                        }
-                        @if (whatFor(p) && p.paid_until) {
-                            ·
-                        }
-                        @if (p.paid_until) {
-                            jusqu'au {{ p.paid_until | date: "d MMM y" }}
-                        }
-                    </small>
-                    @if (p.refunded_at) {
-                        <small class="refund-reason">Remboursé : {{ p.refund_reason }}</small>
-                    }
-                </span>
-
-                <span class="how">
-                    <span
-                        class="badge"
-                        [class.badge-primary]="p.source === 'saaspay'"
-                        [class.badge-neutral]="p.source === 'manual'"
-                    >
-                        {{ p.source === "saaspay" ? "En ligne" : "À la main" }}
-                    </span>
-                    @if (p.external_ref) {
-                        <small class="muted ref" [title]="p.external_ref">{{
-                            p.external_ref
-                        }}</small>
-                    }
-                </span>
-
-                <span class="amount">
-                    <strong>{{ p.amount | fcfa }}</strong>
-                    @if (p.refunded_at) {
-                        <span class="badge badge-danger">Remboursé</span>
-                    }
-                </span>
-
-                <span class="menu">
-                    @if (menuOf(p).length > 0) {
-                        <app-action-menu
-                            [items]="menuOf(p)"
-                            [label]="'Actions pour le paiement de ' + p.shop_name"
-                            [title]="p.shop_name"
-                            (picked)="onMenu(p, $event)"
+            <li>
+                <button
+                    type="button"
+                    class="payment"
+                    [class.refunded]="p.refunded_at"
+                    (click)="openDetail(p)"
+                >
+                    <span class="pay-icon" [attr.data-tone]="toneOf(p)" aria-hidden="true">
+                        <app-icon
+                            [name]="
+                                p.refunded_at
+                                    ? 'undo'
+                                    : p.source === 'saaspay'
+                                      ? 'smartphone'
+                                      : 'banknote'
+                            "
+                            [size]="18"
                         />
-                    }
-                </span>
+                    </span>
+
+                    <span class="who">
+                        <strong>{{ p.shop_name }}</strong>
+                        <small>
+                            {{ p.created_at | date: "d MMM" }}
+                            @if (whatFor(p); as duration) {
+                                · {{ duration }}
+                            }
+                            @if (p.refunded_at) {
+                                · <span class="refunded-text">Remboursé</span>
+                            } @else if (p.source === "manual") {
+                                · À la main
+                            }
+                        </small>
+                    </span>
+
+                    <strong class="amount">{{ p.amount | fcfa }}</strong>
+                    <app-icon class="chevron" name="chevron-right" [size]="18" />
+                </button>
             </li>
         }
     </ul>
@@ -152,6 +126,91 @@
         [attached]="true"
     />
 }
+
+<!-- Petite fenêtre d'un paiement : tout le détail, puis les actions -->
+<dialog #detailDialog class="sheet" aria-labelledby="payment-title" (close)="detail.set(null)">
+    @if (detail(); as p) {
+        <div class="sheet-body">
+            <header class="sheet-head">
+                <div class="sheet-title">
+                    <small class="muted">{{ p.shop_name }}</small>
+                    <h2 id="payment-title" [class.struck]="p.refunded_at">{{ p.amount | fcfa }}</h2>
+                </div>
+                <button type="button" class="close" aria-label="Fermer" (click)="closeDetail()">
+                    <app-icon name="close" [size]="18" />
+                </button>
+            </header>
+
+            @if (p.refunded_at) {
+                <p class="refund-note" role="status">
+                    <app-icon name="undo" [size]="16" />
+                    <span
+                        >Remboursé le {{ p.refunded_at | date: "d MMM y" }} :
+                        {{ p.refund_reason }}</span
+                    >
+                </p>
+            }
+
+            <dl class="facts">
+                <div>
+                    <dt>Date</dt>
+                    <dd>{{ p.created_at | date: "d MMM y 'à' HH:mm" }}</dd>
+                </div>
+                @if (whatFor(p); as duration) {
+                    <div>
+                        <dt>Durée</dt>
+                        <dd>{{ duration }}</dd>
+                    </div>
+                }
+                @if (p.paid_until) {
+                    <div>
+                        <dt>Accès jusqu'au</dt>
+                        <dd>{{ p.paid_until | date: "d MMM y" }}</dd>
+                    </div>
+                }
+                <div>
+                    <dt>Moyen</dt>
+                    <dd>{{ p.source === "saaspay" ? "En ligne" : "Noté à la main" }}</dd>
+                </div>
+                @if (p.external_ref) {
+                    <div>
+                        <dt>Référence</dt>
+                        <dd class="ref">{{ p.external_ref }}</dd>
+                    </div>
+                }
+                @if (p.note && p.source === "manual") {
+                    <div>
+                        <dt>Note</dt>
+                        <dd>{{ p.note }}</dd>
+                    </div>
+                }
+            </dl>
+
+            @if (p.shop_exists || !p.refunded_at) {
+                <div class="sheet-actions">
+                    @if (!p.refunded_at) {
+                        <button
+                            type="button"
+                            class="btn btn-outline danger-text"
+                            (click)="startRefund(p)"
+                        >
+                            Rembourser
+                        </button>
+                    }
+                    @if (p.shop_exists) {
+                        <a
+                            class="btn btn-primary"
+                            [routerLink]="['/owner/shops', p.shop_id]"
+                            (click)="closeDetail()"
+                        >
+                            Voir la boutique
+                        </a>
+                    }
+                </div>
+            }
+        </div>
+    }
+</dialog>
 
 <dialog
     #refundDialog

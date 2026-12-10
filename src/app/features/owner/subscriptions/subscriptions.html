@@ -8,75 +8,53 @@
     </p>
 }
 
-<section class="totals" aria-label="Chiffres">
-    <div class="card total">
-        <span class="total-icon tone-green"><app-icon name="wallet" [size]="18" /></span>
-        <span class="total-text">
-            <strong>{{ revenue.hasValue() ? (revenue.value().this_month | fcfa) : "–" }}</strong>
-            <small class="muted">
-                Encaissé ce mois
-                @if (revenue.hasValue()) {
-                    <span class="sub"
-                        >· {{ revenue.value().last_month | fcfa }} le mois dernier</span
-                    >
-                }
-            </small>
-        </span>
+<!-- Un seul chiffre en avant, le reste en une ligne : l'œil sait où regarder -->
+<section class="card summary" aria-label="Ce mois">
+    <div class="summary-main">
+        <small class="summary-label">Encaissé ce mois</small>
+        <strong class="summary-amount">{{
+            revenue.hasValue() ? (revenue.value().this_month | fcfa) : "–"
+        }}</strong>
+        <small class="summary-sub">
+            @if (revenue.hasValue()) {
+                {{ revenue.value().last_month | fcfa }} le mois dernier
+            }
+            @if (revenue.hasValue() && shops.hasValue()) {
+                ·
+            }
+            @if (shops.hasValue()) {
+                {{ paidCount() }} {{ paidCount() > 1 ? "boutiques payantes" : "boutique payante" }}
+            }
+        </small>
     </div>
-    <button type="button" class="card total" (click)="setTab('abonnements'); view.set('paid')">
-        <span class="total-icon tone-blue"><app-icon name="store" [size]="18" /></span>
-        <span class="total-text">
-            <strong>{{ shops.hasValue() ? paidCount() : "–" }}</strong>
-            <small class="muted">Boutiques payantes</small>
-        </span>
-    </button>
-    <button
-        type="button"
-        class="card total"
-        (click)="setTab('abonnements'); view.set(followUpCount() > 0 ? 'follow_up' : 'soon')"
-    >
-        <span class="total-icon tone-orange"><app-icon name="bell" [size]="18" /></span>
-        <span class="total-text">
-            <strong>{{ shops.hasValue() ? followUpCount() + soonCount() : "–" }}</strong>
-            <small class="muted">À relancer <span class="sub">ou fin dans 7 jours</span></small>
-        </span>
-    </button>
+
+    @if (shops.hasValue() && toFollow() > 0) {
+        <button type="button" class="follow" (click)="showFollowUps()">
+            <app-icon name="bell" [size]="16" />
+            <span
+                ><strong>{{ toFollow() }}</strong> à relancer</span
+            >
+            <app-icon name="chevron-right" [size]="16" />
+        </button>
+    }
 </section>
 
-<section class="card list-card">
-    <div class="tabs" role="tablist" aria-label="Afficher">
+<div class="segmented" role="tablist" aria-label="Afficher">
+    @for (item of tabs; track item.id) {
         <button
             type="button"
             role="tab"
-            class="tab"
-            [class.selected]="tab() === 'abonnements'"
-            [attr.aria-selected]="tab() === 'abonnements'"
-            (click)="setTab('abonnements')"
+            class="seg"
+            [class.selected]="tab() === item.id"
+            [attr.aria-selected]="tab() === item.id"
+            (click)="setTab(item.id)"
         >
-            Abonnements
+            {{ item.label }}
         </button>
-        <button
-            type="button"
-            role="tab"
-            class="tab"
-            [class.selected]="tab() === 'paiements'"
-            [attr.aria-selected]="tab() === 'paiements'"
-            (click)="setTab('paiements')"
-        >
-            Paiements
-        </button>
-        <button
-            type="button"
-            role="tab"
-            class="tab"
-            [class.selected]="tab() === 'tarifs'"
-            [attr.aria-selected]="tab() === 'tarifs'"
-            (click)="setTab('tarifs')"
-        >
-            Tarifs
-        </button>
-    </div>
+    }
+</div>
 
+<section class="card list-card">
     @switch (tab()) {
         @case ("paiements") {
             <app-payments-list />
@@ -174,68 +152,43 @@
                     />
                 }
             } @else {
-                <div class="rows-head" aria-hidden="true">
-                    <span class="head-shop">Boutique</span>
-                    <span>État</span>
-                    <span>Fin d'accès</span>
-                    <span></span>
-                </div>
-
                 <ul class="rows">
                     @for (row of paging.visible(); track row.shop.id) {
                         @let shop = row.shop;
-                        <li class="row">
-                            <span
-                                class="shop-icon"
-                                [attr.data-tone]="row.state.tone"
-                                aria-hidden="true"
-                                >{{ shop.name.charAt(0) }}</span
-                            >
-
-                            <div class="shop-text">
-                                <a class="shop-link" [routerLink]="['/owner/shops', shop.id]"
-                                    ><strong>{{ shop.name }}</strong></a
+                        <li>
+                            <button type="button" class="row" (click)="open(row)">
+                                <span
+                                    class="shop-icon"
+                                    [attr.data-tone]="row.state.tone"
+                                    aria-hidden="true"
+                                    >{{ shop.name.charAt(0) }}</span
                                 >
-                                <small class="muted">{{
-                                    subtitle(shop.id, shop.admin_name, shop.city)
-                                }}</small>
-                            </div>
 
-                            <div class="state">
-                                <span [class]="'badge badge-' + row.state.tone">{{
-                                    row.state.label
-                                }}</span>
-                                @if (row.state.detail && row.state.state !== "paid") {
-                                    <small class="muted">{{ row.state.detail }}</small>
-                                }
-                            </div>
+                                <span class="shop-text">
+                                    <strong
+                                        >{{ shop.name }}
+                                        @if (hint(shop.id); as h) {
+                                            <span class="hint">· {{ h }}</span>
+                                        }
+                                    </strong>
+                                    <small class="state-line" [attr.data-tone]="row.state.tone">{{
+                                        rowState(row)
+                                    }}</small>
+                                </span>
 
-                            <div class="ends">
-                                @if (lastDay(shop.access_ends_at ?? shop.trial_ends_at); as day) {
-                                    <span [class.soon]="row.state.soon">{{
-                                        day | date: "d MMM y"
-                                    }}</span>
-                                } @else {
-                                    <span class="muted">Sans limite</span>
-                                }
-                            </div>
+                                <span class="ends" [class.soon]="row.state.soon">
+                                    @if (
+                                        lastDay(shop.access_ends_at ?? shop.trial_ends_at);
+                                        as day
+                                    ) {
+                                        {{ day | date: "d MMM y" }}
+                                    } @else {
+                                        Sans limite
+                                    }
+                                </span>
 
-                            <div class="remind">
-                                @if (row.whatsapp) {
-                                    <a
-                                        class="btn btn-outline btn-sm"
-                                        [href]="row.whatsapp"
-                                        target="_blank"
-                                        rel="noopener"
-                                        [attr.aria-label]="
-                                            'Relancer ' + shop.name + ' sur WhatsApp'
-                                        "
-                                    >
-                                        <app-whatsapp-icon [size]="16" />
-                                        <span class="remind-label">Relancer</span>
-                                    </a>
-                                }
-                            </div>
+                                <app-icon class="chevron" name="chevron-right" [size]="18" />
+                            </button>
                         </li>
                     }
                 </ul>
@@ -250,3 +203,72 @@
         }
     }
 </section>
+
+<!-- Petite fenêtre d'une boutique : l'état, la fin d'accès et les deux actions utiles -->
+<dialog #shopDialog class="sheet" aria-labelledby="shop-dialog-title" (close)="opened.set(null)">
+    @if (opened(); as row) {
+        <div class="sheet-body">
+            <header class="sheet-head">
+                <span class="shop-icon" [attr.data-tone]="row.state.tone" aria-hidden="true">{{
+                    row.shop.name.charAt(0)
+                }}</span>
+                <div class="sheet-title">
+                    <h2 id="shop-dialog-title">{{ row.shop.name }}</h2>
+                    <span [class]="'badge badge-' + row.state.tone">{{
+                        stateText(row.state)
+                    }}</span>
+                </div>
+                <button type="button" class="close" aria-label="Fermer" (click)="close()">
+                    <app-icon name="close" [size]="18" />
+                </button>
+            </header>
+
+            <dl class="facts">
+                <div>
+                    <dt>Fin d'accès</dt>
+                    <dd>
+                        @if (lastDay(row.shop.access_ends_at ?? row.shop.trial_ends_at); as day) {
+                            {{ day | date: "d MMMM y" }}
+                        } @else {
+                            Sans limite
+                        }
+                    </dd>
+                </div>
+                @if (row.shop.admin_name) {
+                    <div>
+                        <dt>Administrateur</dt>
+                        <dd>{{ row.shop.admin_name }}</dd>
+                    </div>
+                }
+                @if (row.shop.phone) {
+                    <div>
+                        <dt>Téléphone</dt>
+                        <dd>{{ row.shop.phone }}</dd>
+                    </div>
+                }
+                @if (row.shop.city) {
+                    <div>
+                        <dt>Ville</dt>
+                        <dd>{{ row.shop.city }}</dd>
+                    </div>
+                }
+            </dl>
+
+            <div class="sheet-actions">
+                @if (row.whatsapp) {
+                    <a class="btn btn-outline" [href]="row.whatsapp" target="_blank" rel="noopener">
+                        <app-whatsapp-icon [size]="16" />
+                        Relancer
+                    </a>
+                }
+                <a
+                    class="btn btn-primary"
+                    [routerLink]="['/owner/shops', row.shop.id]"
+                    (click)="close()"
+                >
+                    Ouvrir la boutique
+                </a>
+            </div>
+        </div>
+    }
+</dialog>

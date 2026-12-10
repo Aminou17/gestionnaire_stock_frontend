@@ -2,8 +2,8 @@ import { HttpErrorResponse } from "@angular/common/http";
 import { Component, ElementRef, effect, inject, signal, viewChild } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
 import { FormsModule } from "@angular/forms";
+import { RouterLink } from "@angular/router";
 
-import { ActionItem, ActionMenu } from "../../../shared/action-menu/action-menu";
 import { EmptyState } from "../../../shared/empty-state/empty-state";
 import { Icon } from "../../../shared/icon/icon";
 import { Pagination, storedPageSize } from "../../../shared/pagination/pagination";
@@ -29,7 +29,7 @@ const VIEWS: { id: View; label: string }[] = [
     selector: "app-payments-list",
     imports: [
         FormsModule,
-        ActionMenu,
+        RouterLink,
         EmptyState,
         Icon,
         Pagination,
@@ -38,7 +38,7 @@ const VIEWS: { id: View; label: string }[] = [
         PasswordConfirm,
     ],
     templateUrl: "./payments-list.html",
-    styleUrls: ["../../../shared/dialog/dialog.css", "./payments-list.css"],
+    styleUrls: ["../../../shared/dialog/dialog.css", "../detail-sheet.css", "./payments-list.css"],
 })
 export class PaymentsList {
     private referral = inject(ReferralAdminService);
@@ -98,26 +98,32 @@ export class PaymentsList {
         return null;
     }
 
-    menuOf(payment: PaymentRow): ActionItem[] {
-        const items: ActionItem[] = [];
-        if (payment.shop_exists) {
-            items.push({
-                id: "open",
-                label: "Voir la boutique",
-                icon: "store",
-                link: `/owner/shops/${payment.shop_id}`,
-            });
-        }
-        if (!payment.refunded_at) {
-            items.push({
-                id: "refund",
-                label: "Rembourser",
-                icon: "undo",
-                danger: true,
-                separated: items.length > 0,
-            });
-        }
-        return items;
+    toneOf(payment: PaymentRow) {
+        if (payment.refunded_at) return "danger";
+        return payment.source === "saaspay" ? "success" : "neutral";
+    }
+
+    // --- petite fenêtre d'un paiement
+
+    private detailDialog = viewChild.required<ElementRef<HTMLDialogElement>>("detailDialog");
+    detail = signal<PaymentRow | null>(null);
+
+    openDetail(payment: PaymentRow) {
+        this.detail.set(payment);
+        this.detailDialog().nativeElement.showModal();
+    }
+
+    closeDetail() {
+        this.detailDialog().nativeElement.close();
+    }
+
+    startRefund(payment: PaymentRow) {
+        this.closeDetail();
+        this.refunding.set(payment);
+        this.reason.set("");
+        this.refundError.set(null);
+        this.password().reset();
+        this.refundDialog().nativeElement.showModal();
     }
 
     // --- remboursement
@@ -127,15 +133,6 @@ export class PaymentsList {
     confirmPassword = signal("");
     refundError = signal<string | null>(null);
     busy = signal(false);
-
-    onMenu(payment: PaymentRow, action: string) {
-        if (action !== "refund") return;
-        this.refunding.set(payment);
-        this.reason.set("");
-        this.refundError.set(null);
-        this.password().reset();
-        this.refundDialog().nativeElement.showModal();
-    }
 
     closeRefund() {
         if (!this.busy()) this.refundDialog().nativeElement.close();

@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from "@angular/core";
+import { Component, ElementRef, computed, inject, signal, viewChild } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
 import { ActivatedRoute, Router, RouterLink } from "@angular/router";
 
@@ -13,11 +13,15 @@ import { OwnerShopService } from "../owner-shop.service";
 import { PaymentsList } from "../payments-list/payments-list";
 import { PricingForm } from "../pricing-form/pricing-form";
 import { sameNameHints } from "../same-name";
-import { StateTone } from "../shop-state";
-import { SubscriptionView, inView, subscriptionRows } from "./subscription-rows";
+import { StateTone, stateText } from "../shop-state";
+import { SubscriptionRow, SubscriptionView, inView, subscriptionRows } from "./subscription-rows";
 
 type Tab = "abonnements" | "paiements" | "tarifs";
-const TABS: Tab[] = ["abonnements", "paiements", "tarifs"];
+const TABS: { id: Tab; label: string }[] = [
+    { id: "abonnements", label: "Abonnements" },
+    { id: "paiements", label: "Paiements" },
+    { id: "tarifs", label: "Tarifs" },
+];
 
 const VIEWS: { id: Exclude<SubscriptionView, "all">; label: string; tone: StateTone }[] = [
     { id: "soon", label: "Fin dans 7 jours", tone: "primary" },
@@ -45,18 +49,20 @@ const VIEWS: { id: Exclude<SubscriptionView, "all">; label: string; tone: StateT
         PricingForm,
     ],
     templateUrl: "./subscriptions.html",
-    styleUrl: "./subscriptions.css",
+    styleUrls: ["../../../shared/dialog/dialog.css", "../detail-sheet.css", "./subscriptions.css"],
 })
 export class Subscriptions {
     private owner = inject(OwnerShopService);
     private router = inject(Router);
     private route = inject(ActivatedRoute);
 
+    protected tabs = TABS;
+    protected stateText = stateText;
     tab = signal<Tab>(this.initialTab());
 
     private initialTab(): Tab {
         const wanted = this.route.snapshot.queryParamMap.get("onglet") as Tab;
-        return TABS.includes(wanted) ? wanted : "abonnements";
+        return TABS.some((item) => item.id === wanted) ? wanted : "abonnements";
     }
 
     setTab(tab: Tab) {
@@ -113,16 +119,42 @@ export class Subscriptions {
         () => this.search() + this.view(),
     );
 
-    // Les trois chiffres du haut
+    // Les chiffres du haut
     paidCount = computed(() => this.countOf("paid"));
-    followUpCount = computed(() => this.countOf("follow_up"));
-    soonCount = computed(() => this.countOf("soon"));
+    private followUpCount = computed(() => this.countOf("follow_up"));
+    toFollow = computed(() => this.followUpCount() + this.countOf("soon"));
+
+    // Le bouton « à relancer » ouvre la liste qui en a besoin d'abord
+    showFollowUps() {
+        this.setTab("abonnements");
+        this.search.set("");
+        this.view.set(this.followUpCount() > 0 ? "follow_up" : "soon");
+    }
+
+    // --- petite fenêtre d'une boutique
+
+    private shopDialog = viewChild.required<ElementRef<HTMLDialogElement>>("shopDialog");
+    opened = signal<SubscriptionRow | null>(null);
+
+    open(row: SubscriptionRow) {
+        this.opened.set(row);
+        this.shopDialog().nativeElement.showModal();
+    }
+
+    close() {
+        this.shopDialog().nativeElement.close();
+    }
 
     // Deux boutiques du même nom : la ville ou l'administrateur pour les distinguer
     private hints = computed(() => sameNameHints(this.rows().map((row) => row.shop)));
 
-    subtitle(shopId: number, adminName: string | null, city: string | null) {
-        return this.hints().get(shopId) ?? ([adminName, city].filter(Boolean).join(" · ") || "");
+    // La date est déjà à droite : sous le nom, seulement l'état, et les jours d'essai restants
+    rowState(row: SubscriptionRow) {
+        return row.state.state === "trial" ? stateText(row.state) : row.state.label;
+    }
+
+    hint(shopId: number) {
+        return this.hints().get(shopId) ?? null;
     }
 
     // Fin d'accès : le dernier jour où la boutique travaille, sans la grâce

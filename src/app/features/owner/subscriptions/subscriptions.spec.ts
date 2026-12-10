@@ -67,11 +67,22 @@ describe("Subscriptions", () => {
         const el = fixture.nativeElement as HTMLElement;
 
         // Les plus proches de la fin d'abord ; Beta finit dans 3 jours
-        const names = Array.from(el.querySelectorAll(".rows strong")).map((n) => n.textContent);
+        const names = Array.from(el.querySelectorAll(".rows strong")).map((n) =>
+            n.textContent?.trim(),
+        );
         expect(names).toEqual(["Beta", "Alpha"]);
-        expect(el.querySelector(".rows a")?.getAttribute("href")).toBe("/owner/shops/2");
+
+        // Un appui sur la ligne ouvre la petite fenêtre, qui mène à la fiche de la boutique
+        const dialog = el.querySelector("dialog") as HTMLDialogElement;
+        dialog.showModal ??= function (this: HTMLDialogElement) {
+            this.setAttribute("open", "");
+        };
+        (el.querySelector(".rows .row") as HTMLButtonElement).click();
+        fixture.detectChanges();
+        expect(dialog.querySelector("a.btn-primary")?.getAttribute("href")).toBe("/owner/shops/2");
         expect(el.textContent).toContain("28");
         expect(el.textContent).toContain("Fin dans 7 jours");
+        expect(el.querySelector(".follow")?.textContent).toContain("à relancer");
         // Les prix ne sont pas chargés tant que l'onglet Tarifs n'est pas ouvert
         expect(el.querySelector("app-pricing-form")).toBeNull();
         expect(el.querySelector(".off")).toBeNull();
