@@ -33,9 +33,21 @@ describe("Landing", () => {
         );
         // Se connecter reste dans la barre du haut
         expect(page.querySelector(".top .link-login")!.getAttribute("href")).toBe("/login");
-        expect(hero.querySelector("h1")!.textContent!.replace(/\s+/g, " ")).toContain(
-            "Fini les calculs à la main. Gérez facilement tout votre commerce.",
+        expect(hero.querySelector("h1")!.textContent!.replace(/\s+/g, " ").trim()).toBe(
+            "Fini les calculs à la main.",
         );
+    });
+
+    it("should have a single partner link, at the bottom, to the Partnership page", async () => {
+        const page = await render();
+        const links = [...page.querySelectorAll("a")].filter((a) =>
+            /partenaire|referrer/i.test(`${a.textContent} ${a.getAttribute("href")}`),
+        );
+
+        expect(links.length).toBe(1);
+        expect(links[0].closest("footer")).not.toBeNull();
+        expect(links[0].getAttribute("href")).toBe("/partenaires");
+        expect(links[0].textContent).toContain("Devenir partenaire");
     });
 
     it("should start the demo from the hero button, with the robot trap value", async () => {
@@ -156,7 +168,7 @@ describe("Landing", () => {
     it("should link to the legal pages in the footer", async () => {
         const page = await render();
 
-        expect(hrefs(page, ".legal a")).toEqual(["/privacy", "/terms", "/contact"]);
+        expect(hrefs(page, ".legal a")).toEqual(["/privacy", "/terms", "/contact", "/partenaires"]);
     });
 
     it("should scroll to a section when its link is used", async () => {

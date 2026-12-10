@@ -7,7 +7,6 @@ import { AuthService } from "../../../core/auth/auth.service";
 import { PRODUCT_NAME } from "../../../core/brand";
 import { Icon } from "../../../shared/icon/icon";
 import { GoogleButton } from "../google-button/google-button";
-import { ReferrerSignupStatus } from "../../referrer/referrer-signup-status.service";
 
 @Component({
     selector: "app-login",
@@ -18,7 +17,6 @@ import { ReferrerSignupStatus } from "../../referrer/referrer-signup-status.serv
 export class Login {
     private auth = inject(AuthService);
     private router = inject(Router);
-    protected partnerSignup = inject(ReferrerSignupStatus);
     private fb = inject(NonNullableFormBuilder);
 
     form = this.fb.group({

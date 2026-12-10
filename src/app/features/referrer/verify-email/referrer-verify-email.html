@@ -1,0 +1,45 @@
+@switch (state()) {
+    @case ("loading") {
+        <div class="heading" aria-busy="true">
+            <span class="status"><span class="spinner"></span></span>
+            <h1>Vérification…</h1>
+        </div>
+    }
+    @case ("done") {
+        <div class="heading">
+            <span class="status ok"><app-icon name="check" [size]="26" /></span>
+            <h1>Adresse vérifiée</h1>
+            <p>Votre espace partenaire est prêt. Connectez-vous avec votre mot de passe.</p>
+        </div>
+
+        <a
+            routerLink="/referrer/login"
+            [queryParams]="{ email: email() }"
+            class="btn btn-primary btn-block"
+            >Se connecter</a
+        >
+    }
+    @case ("expired") {
+        <div class="heading">
+            <span class="status warn"><app-icon name="clock" [size]="26" /></span>
+            <h1>Ce lien n'est plus valable</h1>
+            <p>
+                Il a déjà servi ou il a expiré. Connectez-vous : si l'adresse n'est pas encore
+                vérifiée, vous pourrez recevoir un nouveau lien.
+            </p>
+        </div>
+
+        <a routerLink="/referrer/login" class="btn btn-primary btn-block">Se connecter</a>
+    }
+    @default {
+        <div class="heading">
+            <span class="status warn"><app-icon name="alert" [size]="26" /></span>
+            <h1>Vérification impossible</h1>
+            <p role="alert">{{ error() }}</p>
+        </div>
+
+        <button type="button" class="btn btn-primary btn-block" (click)="verify()">
+            Réessayer
+        </button>
+    }
+}

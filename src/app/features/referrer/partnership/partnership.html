@@ -1,0 +1,166 @@
+<header class="top">
+    <div class="wrap top-inner">
+        <a class="brand" routerLink="/" aria-label="{{ productName }}, accueil">
+            <img src="/icons/icon-192.png" alt="" width="32" height="32" />
+            <span>{{ productName }}</span>
+        </a>
+    </div>
+</header>
+
+<main>
+    @let rate = status.rate();
+    @let rules = status.rules();
+
+    <section class="hero">
+        <div class="wrap hero-inner">
+            <div class="hero-text">
+                <span class="pill"><app-icon name="users" [size]="14" /> Programme partenaire</span>
+                <h1>Recommandez {{ productName }}, gagnez à chaque paiement.</h1>
+                <p class="lead">
+                    Partagez votre code aux commerçants. Vous touchez une part de chaque abonnement
+                    qu'ils paient, tant que votre compte est actif.
+                </p>
+            </div>
+
+            <!-- Le chiffre qui compte, mis en avant comme sur les pages d'affiliation connues -->
+            <div class="rate-card" aria-live="polite">
+                @if (rate !== null) {
+                    <span class="rate">{{ rate }}&nbsp;%</span>
+                    <span class="rate-label">de chaque paiement d'abonnement</span>
+                    @if (rules) {
+                        <span class="rate-note">
+                            <app-icon name="zap" [size]="14" />
+                            {{ rules.trialBonusDays }} jours d'essai offerts à vos boutiques
+                        </span>
+                    }
+                } @else if (status.failed()) {
+                    <span class="rate-label">Le programme n'a pas pu être chargé.</span>
+                    <button type="button" class="retry" (click)="retry()">
+                        <app-icon name="refresh" [size]="16" /> Réessayer
+                    </button>
+                } @else {
+                    <span class="rate skeleton" aria-busy="true"></span>
+                    <span class="rate-label">de chaque paiement d'abonnement</span>
+                }
+            </div>
+        </div>
+    </section>
+
+    <section class="details">
+        <div class="wrap details-inner">
+            <div class="block">
+                <h2>Comment ça marche</h2>
+                <ol class="steps">
+                    <li>
+                        <span class="step-num" aria-hidden="true">1</span>
+                        <div>
+                            <strong>Inscrivez-vous</strong>
+                            <span>Choisissez votre code promo, par exemple MARIE25.</span>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="step-num" aria-hidden="true">2</span>
+                        <div>
+                            <strong>Partagez votre code</strong>
+                            <span>Les commerçants le tapent en créant leur boutique.</span>
+                        </div>
+                    </li>
+                    <li>
+                        <span class="step-num" aria-hidden="true">3</span>
+                        <div>
+                            <strong>Touchez votre part</strong>
+                            <span>
+                                @if (rate !== null) {
+                                    {{ rate }} % de chacun de leurs paiements, retirés par Orange
+                                    Money ou Moov Money.
+                                } @else {
+                                    Une part de chacun de leurs paiements, retirée par Orange Money
+                                    ou Moov Money.
+                                }
+                            </span>
+                        </div>
+                    </li>
+                </ol>
+            </div>
+
+            <div class="block">
+                <h2>Conditions</h2>
+                <ul class="terms">
+                    @if (rules) {
+                        <li>
+                            <span class="tone-icon" data-tone="primary"
+                                ><app-icon name="clock" [size]="16"
+                            /></span>
+                            <span
+                                >Chaque gain est disponible après
+                                {{ rules.pendingDays }} jours.</span
+                            >
+                        </li>
+                        <li>
+                            <span class="tone-icon" data-tone="success"
+                                ><app-icon name="wallet" [size]="16"
+                            /></span>
+                            <span
+                                >Retrait dès {{ rules.minPayout | fcfa }}, versé sous 3 jours
+                                ouvrés, sans frais.</span
+                            >
+                        </li>
+                    }
+                    <li>
+                        <span class="tone-icon" data-tone="warning"
+                            ><app-icon name="undo" [size]="16"
+                        /></span>
+                        <span>Un paiement remboursé retire votre part.</span>
+                    </li>
+                    <li>
+                        <span class="tone-icon" data-tone="danger"
+                            ><app-icon name="shield" [size]="16"
+                        /></span>
+                        <span
+                            >Votre propre boutique ou de fausses boutiques : compte suspendu.</span
+                        >
+                    </li>
+                </ul>
+
+                <p class="needs">
+                    <app-icon name="check" [size]="16" />
+                    Il vous faut une adresse e-mail et un numéro Orange Money ou Moov Money.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section class="final">
+        <div class="wrap final-inner">
+            @if (status.state() === false && !status.failed()) {
+                <h2>Inscriptions fermées</h2>
+                <p class="final-text">
+                    Les inscriptions de partenaires ne sont pas ouvertes pour le moment.
+                </p>
+                <div class="cta">
+                    <a routerLink="/referrer/login" class="cta-main">J'ai déjà un compte</a>
+                </div>
+            } @else {
+                <h2>Prêt à commencer ?</h2>
+                <div class="cta">
+                    <a routerLink="/referrer/signup" class="cta-main">
+                        Devenir partenaire
+                        <app-icon name="chevron-right" [size]="18" />
+                    </a>
+                    <a routerLink="/referrer/login" class="cta-second">J'ai déjà un compte</a>
+                </div>
+            }
+        </div>
+    </section>
+</main>
+
+<footer class="foot">
+    <div class="wrap foot-inner">
+        <span>© {{ year }} {{ productName }} · {{ companyName }}</span>
+        <nav class="legal" aria-label="Informations légales">
+            <a routerLink="/">Accueil</a>
+            <a routerLink="/terms">Conditions</a>
+            <a routerLink="/contact">Contact</a>
+        </nav>
+    </div>
+</footer>

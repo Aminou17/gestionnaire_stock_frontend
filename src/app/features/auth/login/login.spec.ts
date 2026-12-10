@@ -58,6 +58,15 @@ describe("Login", () => {
         await fixture.whenStable();
     }
 
+    it("should stay light: no link to the partner space", () => {
+        const links = [...el.querySelectorAll("a")].map((a) => a.getAttribute("href") ?? "");
+
+        expect(
+            links.some((href) => href.includes("referrer") || href.includes("partenaires")),
+        ).toBe(false);
+        expect(el.textContent).not.toContain("partenaire");
+    });
+
     it("should create", () => {
         expect(component).toBeTruthy();
     });

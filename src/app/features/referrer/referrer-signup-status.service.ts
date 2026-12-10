@@ -3,7 +3,20 @@ import { Injectable, inject, signal } from "@angular/core";
 
 import { API_URL } from "../../core/api.config";
 
-// Inscription libre des partenaires : lue une fois, les boutons « Devenir partenaire » s'affichent seulement si elle est ouverte
+// Règles essentielles montrées sur la page Partenariat, avant toute inscription
+export interface PublicReferralRules {
+    pendingDays: number;
+    minPayout: number;
+    trialBonusDays: number;
+}
+
+interface SignupStatusResponse {
+    open: boolean;
+    rate?: number;
+    rules?: PublicReferralRules;
+}
+
+// Inscription libre des partenaires : lue une fois, la page Partenariat propose l'inscription seulement si elle est ouverte
 @Injectable({ providedIn: "root" })
 export class ReferrerSignupStatus {
     private http = inject(HttpClient);
@@ -14,6 +27,9 @@ export class ReferrerSignupStatus {
 
     // Part de chaque paiement promise aux nouveaux inscrits, choisie par le propriétaire
     readonly rate = signal<number | null>(null);
+    readonly rules = signal<PublicReferralRules | null>(null);
+    // Serveur injoignable : la page Partenariat propose de réessayer
+    readonly failed = signal(false);
 
     open() {
         return this.state() === true;
@@ -26,12 +42,17 @@ export class ReferrerSignupStatus {
 
     reload() {
         this.loaded = true;
-        this.http.get<{ open: boolean; rate?: number }>(`${API_URL}/referrer/signup`).subscribe({
+        this.http.get<SignupStatusResponse>(`${API_URL}/referrer/signup`).subscribe({
             next: (res) => {
                 this.rate.set(typeof res.rate === "number" ? res.rate : null);
+                this.rules.set(res.rules ?? null);
+                this.failed.set(false);
                 this._open.set(res.open === true);
             },
-            error: () => this._open.set(false),
+            error: () => {
+                this._open.set(false);
+                this.failed.set(true);
+            },
         });
     }
 }

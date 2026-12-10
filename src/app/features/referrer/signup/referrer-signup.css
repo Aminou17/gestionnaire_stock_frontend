@@ -1,0 +1,44 @@
+/* Prénom et nom sur une ligne : le formulaire reste court, même sur téléphone */
+.pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.email {
+    color: var(--text);
+    overflow-wrap: anywhere;
+}
+
+.input.code {
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: var(--fw-semibold);
+}
+
+.input.code::placeholder {
+    text-transform: none;
+    letter-spacing: normal;
+    font-weight: var(--fw-regular);
+}
+
+.code-spinner {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    width: 16px;
+    height: 16px;
+    margin-top: -8px;
+}
+
+/* Le lien est long : il passe à la ligne plutôt que de déborder */
+.code-ok {
+    color: var(--success);
+    font-size: 13px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.code-ok strong {
+    font-weight: var(--fw-semibold);
+}

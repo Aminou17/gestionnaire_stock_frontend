@@ -53,6 +53,13 @@ export const routes: Routes = [
         loadComponent: () => import("./features/legal/privacy/privacy").then((m) => m.Privacy),
     },
     {
+        // Présentation du programme partenaire, avant l'inscription
+        path: "partenaires",
+        title: "Partenariat",
+        loadComponent: () =>
+            import("./features/referrer/partnership/partnership").then((m) => m.Partnership),
+    },
+    {
         path: "terms",
         title: "Conditions d'utilisation",
         loadComponent: () => import("./features/legal/terms/terms").then((m) => m.Terms),
@@ -190,6 +197,15 @@ export const routes: Routes = [
                 loadComponent: () =>
                     import("./features/referrer/set-password/referrer-set-password").then(
                         (m) => m.ReferrerSetPassword,
+                    ),
+            },
+            {
+                // Lien reçu après l'inscription : il s'ouvre même si une session est ouverte
+                path: "verify-email",
+                title: "Vérification de l'adresse",
+                loadComponent: () =>
+                    import("./features/referrer/verify-email/referrer-verify-email").then(
+                        (m) => m.ReferrerVerifyEmail,
                     ),
             },
             {

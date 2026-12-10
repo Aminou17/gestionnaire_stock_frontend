@@ -46,8 +46,31 @@ export class ReferrerAuthService {
             .pipe(tap((res) => this.saveToken(res.token)));
     }
 
-    signup(body: { firstName: string; lastName: string; email: string; phone: string }) {
+    signup(body: {
+        firstName: string;
+        lastName: string;
+        email: string;
+        phone: string;
+        code: string;
+        password: string;
+    }) {
         return this.http.post<{ message: string }>(`${BASE}/auth/signup`, body);
+    }
+
+    // Code tapé à l'inscription : libre ou déjà pris
+    codeAvailable(code: string) {
+        return this.http.get<{ code: string | null; available: boolean }>(
+            `${BASE}/code-available`,
+            { params: { code } },
+        );
+    }
+
+    verifyEmail(token: string) {
+        return this.http.post<{ email: string }>(`${BASE}/auth/verify-email`, { token });
+    }
+
+    resendVerification(email: string) {
+        return this.http.post<{ message: string }>(`${BASE}/auth/resend-verification`, { email });
     }
 
     forgotPassword(email: string) {

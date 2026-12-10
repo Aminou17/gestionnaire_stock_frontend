@@ -1,14 +1,18 @@
 @if (sentTo(); as email) {
     <div class="heading">
         <span class="status ok"><app-icon name="mail" [size]="26" /></span>
-        <h1>Vérifiez votre boîte mail</h1>
+        <h1>Vérifiez votre adresse</h1>
         <p>
-            Un lien vient de partir à <strong>{{ email }}</strong>. Ouvrez-le pour choisir votre
-            mot de passe et votre code de parrainage.
+            Un e-mail vient de partir à <strong class="email">{{ email }}</strong
+            >. Cliquez sur « Vérifier mon adresse » pour ouvrir votre espace.
         </p>
     </div>
 
-    <a routerLink="/referrer/login" class="btn btn-primary btn-block">Aller à la connexion</a>
+    <a routerLink="/referrer/login" [queryParams]="{ email }" class="btn btn-primary btn-block"
+        >Aller à la connexion</a
+    >
+
+    <app-resend-verification [email]="email" [startWaiting]="true" />
 } @else if (status.state() === null && !closed()) {
     <div class="heading" aria-busy="true">
         <span class="spinner"></span>
@@ -20,18 +24,18 @@
         <p>Les inscriptions de partenaires ne sont pas ouvertes pour le moment.</p>
     </div>
 
-    <a routerLink="/referrer/login" class="btn btn-outline btn-block">J'ai déjà un espace</a>
+    <a routerLink="/referrer/login" class="btn btn-outline btn-block">J'ai déjà un compte</a>
 } @else {
+    <a routerLink="/partenaires" class="back">
+        <app-icon name="chevron-left" [size]="16" />
+        Partenariat
+    </a>
+
     <div class="heading">
-        <span class="mark" aria-hidden="true"><app-icon name="users" [size]="22" /></span>
         <h1>Devenir partenaire</h1>
-        <p>Recommandez {{ productName }} aux commerçants et touchez
-            @if (status.rate(); as rate) {
-                {{ rate }} %
-            } @else {
-                une part
-            }
-            de chacun de leurs paiements d'abonnement.</p>
+        @if (status.rate(); as rate) {
+            <p>{{ rate }} % de chaque paiement des boutiques que vous amenez.</p>
+        }
     </div>
 
     <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
@@ -39,44 +43,44 @@
             <div class="alert alert-error" role="alert">{{ error() }}</div>
         }
 
-        <div class="group">
-            <div class="float">
-                <app-icon name="user" [size]="18" />
-                <input
-                    id="signup-first-name"
-                    class="input"
-                    formControlName="firstName"
-                    autocomplete="given-name"
-                    placeholder="Prénom"
-                    maxlength="50"
-                    [class.invalid]="isInvalid('firstName')"
-                    [attr.aria-invalid]="isInvalid('firstName')"
-                />
-                <label for="signup-first-name">Prénom</label>
+        <div class="pair">
+            <div class="group">
+                <div class="float">
+                    <input
+                        id="signup-first-name"
+                        class="input"
+                        formControlName="firstName"
+                        autocomplete="given-name"
+                        placeholder="Prénom"
+                        maxlength="50"
+                        [class.invalid]="isInvalid('firstName')"
+                        [attr.aria-invalid]="isInvalid('firstName')"
+                    />
+                    <label for="signup-first-name">Prénom</label>
+                </div>
+                @if (isInvalid("firstName")) {
+                    <small class="field-error" role="alert">Obligatoire.</small>
+                }
             </div>
-            @if (isInvalid("firstName")) {
-                <small class="field-error" role="alert">Le prénom est obligatoire.</small>
-            }
-        </div>
 
-        <div class="group">
-            <div class="float">
-                <app-icon name="user" [size]="18" />
-                <input
-                    id="signup-last-name"
-                    class="input"
-                    formControlName="lastName"
-                    autocomplete="family-name"
-                    placeholder="Nom"
-                    maxlength="50"
-                    [class.invalid]="isInvalid('lastName')"
-                    [attr.aria-invalid]="isInvalid('lastName')"
-                />
-                <label for="signup-last-name">Nom</label>
+            <div class="group">
+                <div class="float">
+                    <input
+                        id="signup-last-name"
+                        class="input"
+                        formControlName="lastName"
+                        autocomplete="family-name"
+                        placeholder="Nom"
+                        maxlength="50"
+                        [class.invalid]="isInvalid('lastName')"
+                        [attr.aria-invalid]="isInvalid('lastName')"
+                    />
+                    <label for="signup-last-name">Nom</label>
+                </div>
+                @if (isInvalid("lastName")) {
+                    <small class="field-error" role="alert">Obligatoire.</small>
+                }
             </div>
-            @if (isInvalid("lastName")) {
-                <small class="field-error" role="alert">Le nom est obligatoire.</small>
-            }
         </div>
 
         <div class="group">
@@ -120,11 +124,92 @@
             }
         </div>
 
+        <!-- Le code promo : mis en avant, c'est ce que le partenaire partagera -->
+        <div class="group code-group">
+            <div class="float has-status">
+                <app-icon name="tag" [size]="18" />
+                <input
+                    id="signup-code"
+                    class="input code"
+                    formControlName="code"
+                    placeholder="Code promo, ex. MARIE25"
+                    maxlength="12"
+                    autocomplete="off"
+                    autocapitalize="characters"
+                    spellcheck="false"
+                    aria-describedby="signup-code-help"
+                    [class.invalid]="codeInvalid()"
+                    [attr.aria-invalid]="codeInvalid()"
+                />
+                <label for="signup-code">Votre code promo</label>
+                @if (codeState() === "free") {
+                    <span class="valid-mark" aria-hidden="true">
+                        <app-icon name="check" [size]="12" />
+                    </span>
+                } @else if (codeState() === "checking") {
+                    <span class="code-spinner spinner" aria-hidden="true"></span>
+                }
+            </div>
+            <span id="signup-code-help" aria-live="polite">
+                @if (codeState() === "taken") {
+                    <small class="field-error" role="alert">
+                        Ce code est déjà pris. Essayez-en un autre.
+                    </small>
+                } @else if (isInvalid("code")) {
+                    <small class="field-error" role="alert">
+                        4 à 12 lettres ou chiffres, sans espace ni accent.
+                    </small>
+                } @else if (codeState() === "free") {
+                    <small class="code-ok">
+                        Libre. Votre lien : {{ linkBase
+                        }}<strong>{{ form.controls.code.value }}</strong>
+                    </small>
+                } @else {
+                    <small class="hint"
+                        >4 à 12 lettres ou chiffres. Il ne pourra plus changer.</small
+                    >
+                }
+            </span>
+        </div>
+
+        <div class="group">
+            <div class="float has-toggle">
+                <app-icon name="key" [size]="18" />
+                <input
+                    id="signup-password"
+                    class="input"
+                    [type]="showPassword() ? 'text' : 'password'"
+                    formControlName="password"
+                    autocomplete="new-password"
+                    placeholder="Mot de passe"
+                    [class.invalid]="isInvalid('password')"
+                    [attr.aria-invalid]="isInvalid('password')"
+                />
+                <label for="signup-password">Mot de passe</label>
+                <button
+                    type="button"
+                    class="toggle"
+                    [attr.aria-pressed]="showPassword()"
+                    [attr.aria-label]="
+                        showPassword() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'
+                    "
+                    (click)="showPassword.set(!showPassword())"
+                >
+                    <app-icon [name]="showPassword() ? 'eye-off' : 'eye'" [size]="18" />
+                </button>
+            </div>
+            @if (isInvalid("password")) {
+                <small class="field-error" role="alert">Entre 8 et 72 caractères.</small>
+            } @else {
+                <app-password-hint [password]="form.controls.password.value" />
+            }
+        </div>
+
         <button type="submit" class="btn btn-primary btn-block" [disabled]="loading()">
             @if (loading()) {
                 <span class="spinner"></span> Création…
             } @else {
-                Créer mon espace partenaire
+                Créer mon compte partenaire
             }
         </button>
     </form>

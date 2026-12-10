@@ -9,6 +9,16 @@
         <div class="alert alert-error" role="alert">{{ error() }}</div>
     }
 
+    @if (unverified(); as email) {
+        <div class="verify-note" role="alert">
+            <app-icon name="mail" [size]="18" />
+            <div>
+                <strong>Vérifiez votre adresse</strong>
+                <span>Cliquez sur le lien reçu à {{ email }}, puis reconnectez-vous.</span>
+            </div>
+        </div>
+    }
+
     <div class="group">
         <div class="float">
             <app-icon name="mail" [size]="18" />
@@ -73,10 +83,14 @@
     </button>
 </form>
 
+@if (unverified(); as email) {
+    <app-resend-verification [email]="email" />
+}
+
 @if (signup.open()) {
     <p class="switch">
         Pas encore partenaire ?
-        <a routerLink="/referrer/signup">Créer mon espace</a>
+        <a routerLink="/partenaires">Devenir partenaire</a>
     </p>
 }
 
