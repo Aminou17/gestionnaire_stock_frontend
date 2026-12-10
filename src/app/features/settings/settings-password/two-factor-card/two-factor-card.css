@@ -2,6 +2,12 @@
     margin-left: auto;
 }
 
+/* Le bouton suit directement l'en-tête : un seul trait entre les deux */
+.section-head + .actions {
+    padding-top: 0;
+    border-top: 0;
+}
+
 /* Deux étapes numérotées, lisibles d'un coup d'oeil */
 .steps {
     display: grid;

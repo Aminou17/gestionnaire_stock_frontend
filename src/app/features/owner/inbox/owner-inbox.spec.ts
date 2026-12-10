@@ -123,8 +123,11 @@ describe("OwnerInbox", () => {
 
     beforeEach(() => {
         // Ordinateur par défaut : la liste et le détail côte à côte
+        // Les écouteurs aussi, car ce faux matchMedia reste en place pour les tests suivants
         window.matchMedia = vi.fn(() => ({
             matches: false,
+            addEventListener: () => {},
+            removeEventListener: () => {},
         })) as unknown as typeof window.matchMedia;
     });
 

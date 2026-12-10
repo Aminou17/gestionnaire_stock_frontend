@@ -47,10 +47,12 @@
                 @let device = deviceInfo(shop.device);
                 <li>
                     <a [routerLink]="['/owner/shops', shop.shop_id]" class="row">
-                        <span class="avatar" aria-hidden="true">
-                            {{ shop.name.charAt(0) }}
-                            <span [class]="'dot ring tone-' + tones[shop.health]"></span>
-                        </span>
+                        <span
+                            class="avatar tone-icon"
+                            [attr.data-tone]="tones[shop.health]"
+                            aria-hidden="true"
+                            >{{ shop.name.charAt(0).toUpperCase() }}</span
+                        >
 
                         <span class="main">
                             <span class="name">

@@ -136,27 +136,14 @@ h2 {
     background: var(--surface-hover);
 }
 
+/* Initiale sur une teinte pâle de la couleur de santé, comme les listes Boutiques et Abonnements */
 .avatar {
-    position: relative;
     width: 38px;
     height: 38px;
-    flex: none;
-    display: grid;
-    place-items: center;
     border-radius: 12px;
-    background: var(--avatar-bg);
-    color: var(--avatar-text);
+    background: color-mix(in srgb, var(--tone) 12%, var(--surface));
+    color: var(--tone);
     font-weight: var(--fw-semibold);
-}
-
-/* Pastille de santé posée sur l'avatar, comme un indicateur de présence */
-.dot.ring {
-    position: absolute;
-    right: -3px;
-    bottom: -3px;
-    width: 12px;
-    height: 12px;
-    box-shadow: 0 0 0 2px var(--surface);
 }
 
 .main {

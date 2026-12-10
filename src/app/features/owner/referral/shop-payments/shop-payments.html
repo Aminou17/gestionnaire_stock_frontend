@@ -47,7 +47,7 @@
                                 · jusqu'au {{ p.paid_until | date: "d MMM y" }}
                             }
                             @if (p.external_ref) {
-                                · réf. {{ p.external_ref }}
+                                · <span class="ref">réf. {{ p.external_ref }}</span>
                             }
                             @if (p.source === "saaspay") {
                                 · en ligne

@@ -2,9 +2,8 @@
     <h2 id="usage-title">Activité des boutiques</h2>
 
     <p class="muted note">
-        Pages ouvertes par les administrateurs et les vendeurs,
-        {{ weekly() ? "semaine par semaine" : "jour par jour" }}. Seul le nom de la page est compté,
-        jamais ce qui est saisi.
+        Pages ouvertes par l'équipe de chaque boutique,
+        {{ weekly() ? "semaine par semaine" : "jour par jour" }}.
     </p>
 
     @if (report.isLoading() && !report.hasValue()) {

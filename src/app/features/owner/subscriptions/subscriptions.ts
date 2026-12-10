@@ -24,8 +24,8 @@ const VIEWS: { id: Exclude<SubscriptionView, "all">; label: string; tone: StateT
     { id: "follow_up", label: "À relancer", tone: "warning" },
     { id: "paid", label: "Payantes", tone: "success" },
     { id: "trial", label: "En essai", tone: "primary" },
-    { id: "free", label: "Accès libre", tone: "neutral" },
-    { id: "suspended", label: "Suspendues", tone: "neutral" },
+    { id: "free", label: "Accès libre", tone: "success" },
+    { id: "suspended", label: "Suspendues", tone: "danger" },
 ];
 
 // Abonnements des boutiques, comme Stripe Billing : qui paie et quand ça finit, l'argent reçu, et les prix.

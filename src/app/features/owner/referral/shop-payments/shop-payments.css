@@ -140,3 +140,8 @@
 .field small {
     font-size: var(--fs-small);
 }
+
+/* La référence ne se coupe jamais en deux */
+.ref {
+    white-space: nowrap;
+}
