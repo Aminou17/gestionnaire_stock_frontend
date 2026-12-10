@@ -1,0 +1,146 @@
+<div class="settings">
+    <section class="group" aria-labelledby="signup-title">
+        <h2 id="signup-title">Inscription</h2>
+
+        @if (signup.error() && !signup.hasValue()) {
+            <p class="failed" role="alert">
+                Impossible de lire ce réglage.
+                <button type="button" class="btn btn-outline btn-sm" (click)="signup.reload()">
+                    Réessayer
+                </button>
+            </p>
+        } @else {
+            <div class="list">
+                <button
+                    type="button"
+                    class="item"
+                    role="switch"
+                    [attr.aria-checked]="open()"
+                    [disabled]="!signup.hasValue()"
+                    (click)="toggleSignup()"
+                >
+                    <span class="tone-icon" [attr.data-tone]="open() ? 'success' : 'neutral'"
+                        ><app-icon name="users" [size]="18"
+                    /></span>
+                    <span class="item-text">
+                        <span class="item-title">Inscription libre sur le site</span>
+                        <small class="muted">
+                            @if (!signup.hasValue()) {
+                                Chargement
+                            } @else if (open()) {
+                                Ouverte
+                                @if (signup.value().changedAt) {
+                                    depuis le {{ signup.value().changedAt | date: "d MMMM" }}
+                                }
+                            } @else {
+                                Fermée : vous seul créez les partenaires
+                            }
+                        </small>
+                    </span>
+                    <span class="switch" [class.on]="open()" aria-hidden="true"></span>
+                </button>
+
+                <button
+                    type="button"
+                    class="item"
+                    [disabled]="!signup.hasValue()"
+                    (click)="changeSignupRate()"
+                >
+                    <span class="tone-icon" data-tone="violet"
+                        ><app-icon name="tag" [size]="18"
+                    /></span>
+                    <span class="item-text">
+                        <span class="item-title">Part des nouveaux inscrits</span>
+                        <small class="muted">De chaque paiement de leurs boutiques</small>
+                    </span>
+                    <strong class="value">{{
+                        signup.hasValue() ? signup.value().rate + " %" : ""
+                    }}</strong>
+                    <app-icon class="chevron" name="chevron-right" [size]="18" />
+                </button>
+            </div>
+        }
+    </section>
+
+    <section class="group" aria-labelledby="payout-title">
+        <h2 id="payout-title">Retraits</h2>
+
+        @if (payoutSettingsFailed()) {
+            <p class="failed" role="alert">
+                Impossible de lire ce réglage.
+                <button
+                    type="button"
+                    class="btn btn-outline btn-sm"
+                    (click)="retryPayoutSettings.emit()"
+                >
+                    Réessayer
+                </button>
+            </p>
+        } @else if (payoutSettings(); as s) {
+            <div class="list">
+                @if (connected()) {
+                    <button
+                        type="button"
+                        class="item"
+                        role="switch"
+                        [attr.aria-checked]="auto()"
+                        (click)="toggleAuto()"
+                    >
+                        <span class="tone-icon" [attr.data-tone]="auto() ? 'success' : 'neutral'"
+                            ><app-icon name="zap" [size]="18"
+                        /></span>
+                        <span class="item-text">
+                            <span class="item-title">Envoi automatique</span>
+                            <small class="muted">{{
+                                auto()
+                                    ? "Chaque demande part dès qu'elle arrive"
+                                    : "Vous cliquez sur Envoyer pour chaque demande"
+                            }}</small>
+                        </span>
+                        <span class="switch" [class.on]="auto()" aria-hidden="true"></span>
+                    </button>
+
+                    <div class="item static">
+                        <span class="tone-icon" data-tone="primary"
+                            ><app-icon name="wallet" [size]="18"
+                        /></span>
+                        <span class="item-text">
+                            <span class="item-title">Solde du prestataire</span>
+                            <small class="muted">{{ s.provider }}</small>
+                        </span>
+                        @for (b of s.balances ?? []; track b.country) {
+                            <span class="balance">
+                                <strong class="value">{{ b.available | fcfa }}</strong>
+                                @if (b.frozen) {
+                                    <span class="badge badge-warning">Bloqué</span>
+                                } @else if ((s.balances ?? []).length > 1) {
+                                    <small class="muted">{{ b.country }}</small>
+                                }
+                            </span>
+                        } @empty {
+                            <small class="muted">Illisible pour l'instant</small>
+                        }
+                    </div>
+                } @else {
+                    <div class="item static">
+                        <span class="tone-icon" data-tone="neutral"
+                            ><app-icon name="wallet" [size]="18"
+                        /></span>
+                        <span class="item-text">
+                            <span class="item-title">Versement à la main</span>
+                            <small class="muted"
+                                >Le paiement en ligne n'est pas branché : versez par mobile money,
+                                puis notez la référence.</small
+                            >
+                        </span>
+                    </div>
+                }
+            </div>
+        } @else {
+            <div class="skeleton item-skeleton"></div>
+        }
+    </section>
+</div>
+
+<app-rate-dialog />
+<app-secure-confirm />

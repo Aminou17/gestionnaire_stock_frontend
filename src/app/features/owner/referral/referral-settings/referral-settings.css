@@ -1,0 +1,117 @@
+:host {
+    display: block;
+}
+
+.settings {
+    display: grid;
+    gap: 24px;
+    padding: 16px;
+}
+
+.group {
+    display: grid;
+    gap: 8px;
+}
+
+.group h2 {
+    margin: 0 4px;
+    color: var(--text-muted);
+    font-size: var(--fs-caption);
+    font-weight: var(--fw-semibold);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+/* Les réglages en lignes, dans un cadre fin comme une carte de réglages */
+.list {
+    display: grid;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+.item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 64px;
+    padding: 12px 16px;
+    border: 0;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.item + .item {
+    border-top: 1px solid var(--border);
+}
+
+button.item:hover {
+    background: var(--surface-hover);
+}
+
+button.item:disabled {
+    cursor: default;
+}
+
+.item:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: -2px;
+}
+
+.item.static {
+    cursor: default;
+}
+
+.item-text {
+    flex: 1;
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+}
+
+.item-title {
+    font-weight: var(--fw-medium);
+}
+
+small {
+    font-size: var(--fs-small);
+}
+
+.value {
+    font-weight: var(--fw-semibold);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.balance {
+    display: grid;
+    justify-items: end;
+    gap: 2px;
+}
+
+.chevron {
+    color: var(--text-muted);
+}
+
+.failed {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+}
+
+.item-skeleton {
+    height: 64px;
+}
+
+@media (max-width: 767px) {
+    .settings {
+        padding: 12px;
+    }
+}

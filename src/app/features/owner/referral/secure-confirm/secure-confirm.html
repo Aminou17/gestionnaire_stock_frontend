@@ -1,0 +1,30 @@
+<dialog #dialog aria-labelledby="secure-title" (cancel)="onCancel($event)">
+    <form (submit)="$event.preventDefault(); submit()">
+        <h2 id="secure-title">{{ question()?.title }}</h2>
+        <p class="muted">{{ question()?.text }}</p>
+
+        <app-password-confirm [(value)]="password" />
+
+        @if (error(); as message) {
+            <div class="alert alert-error" role="alert">{{ message }}</div>
+        }
+
+        <div class="actions">
+            <button type="button" class="btn btn-outline" [disabled]="busy()" (click)="close()">
+                Annuler
+            </button>
+            <button
+                type="submit"
+                class="btn"
+                [class.btn-primary]="!question()?.danger"
+                [class.btn-danger]="question()?.danger"
+                [disabled]="busy()"
+            >
+                @if (busy()) {
+                    <span class="spinner"></span>
+                }
+                {{ question()?.confirmLabel }}
+            </button>
+        </div>
+    </form>
+</dialog>

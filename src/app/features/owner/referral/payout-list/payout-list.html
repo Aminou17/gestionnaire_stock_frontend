@@ -1,0 +1,168 @@
+@if (loading()) {
+    <div class="loading">
+        <div class="skeleton row-skeleton"></div>
+        <div class="skeleton row-skeleton"></div>
+    </div>
+} @else if (failed()) {
+    <app-empty-state
+        icon="alert"
+        tone="danger"
+        title="Impossible de charger les retraits"
+        text="Vérifiez la connexion puis réessayez."
+    >
+        <button type="button" class="btn btn-outline" (click)="retry.emit()">Réessayer</button>
+    </app-empty-state>
+} @else {
+    <div class="toolbar">
+        <div class="chips" role="group" aria-label="Afficher">
+            <button
+                type="button"
+                class="chip"
+                [attr.aria-pressed]="view() === 'open'"
+                (click)="view.set('open')"
+            >
+                À verser <span class="count">{{ open().length }}</span>
+            </button>
+            <button
+                type="button"
+                class="chip"
+                [attr.aria-pressed]="view() === 'history'"
+                (click)="view.set('history')"
+            >
+                Historique <span class="count">{{ history().length }}</span>
+            </button>
+        </div>
+
+        <!-- Comment partent les retraits, en une ligne : le réglage est dans l'onglet Réglages -->
+        @if (settings(); as s) {
+            <button type="button" class="sending" (click)="openSettings.emit()">
+                <i class="dot" [class.on]="connected()"></i>
+                @if (!connected()) {
+                    Versement à la main
+                } @else {
+                    {{ s.auto ? "Envoi automatique" : "Envoi d'un clic" }}
+                    @if (s.balances?.length) {
+                        · solde {{ s.balances![0].available | fcfa }}
+                    }
+                }
+            </button>
+        }
+    </div>
+
+    @if (view() === "open") {
+        @if (open().length === 0) {
+            <app-empty-state
+                icon="check"
+                title="Aucun retrait à verser"
+                text="Les demandes des partenaires arrivent ici. Elles se versent sous 3 jours ouvrés."
+            />
+        } @else {
+            <ul class="rows">
+                @for (p of open(); track p.id) {
+                    <li class="row">
+                        <span class="avatar" aria-hidden="true">{{
+                            p.referrer ? initials(p.referrer) : "?"
+                        }}</span>
+
+                        <div class="who">
+                            @if (p.referrer) {
+                                <a [routerLink]="['/owner/referrers', p.referrer.id]"
+                                    ><strong>{{ fullName(p.referrer) }}</strong></a
+                                >
+                            }
+                            <small class="muted"
+                                >{{ methodLabels[p.method] }} · {{ p.phone }}</small
+                            >
+                            @if (p.status === "REQUESTED" && p.sendError) {
+                                <small class="send-error" role="alert"
+                                    >Envoi refusé : {{ p.sendError }}</small
+                                >
+                            }
+                        </div>
+
+                        <div class="when">
+                            <small class="muted">{{ p.requestedAt | date: "d MMM à HH:mm" }}</small>
+                            @if (late(p)) {
+                                <span class="badge badge-warning">Plus de 3 jours</span>
+                            }
+                        </div>
+
+                        <strong class="amount">{{ p.amount | fcfa }}</strong>
+
+                        <div class="actions">
+                            @if (p.status === "SENDING") {
+                                <span class="badge badge-violet">Envoi en cours</span>
+                            } @else {
+                                <button
+                                    type="button"
+                                    class="btn btn-primary btn-sm"
+                                    (click)="act(p, connected() ? 'send' : 'paid')"
+                                >
+                                    {{ connected() ? "Envoyer" : "Verser" }}
+                                </button>
+                                <app-action-menu
+                                    [items]="menu()"
+                                    [label]="'Autres actions sur ce retrait'"
+                                    (picked)="act(p, $event)"
+                                />
+                            }
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+    } @else {
+        @if (history().length === 0) {
+            <app-empty-state
+                icon="history"
+                title="Aucun retrait versé"
+                text="Les retraits versés ou refusés restent ici."
+            />
+        } @else {
+            <ul class="rows">
+                @for (p of history(); track p.id) {
+                    <li class="row">
+                        <span class="avatar" aria-hidden="true">{{
+                            p.referrer ? initials(p.referrer) : "?"
+                        }}</span>
+
+                        <div class="who">
+                            @if (p.referrer) {
+                                <a [routerLink]="['/owner/referrers', p.referrer.id]"
+                                    ><strong>{{ fullName(p.referrer) }}</strong></a
+                                >
+                            }
+                            <small class="muted">
+                                @if (p.status === "PAID") {
+                                    {{ p.online ? "Envoyé en ligne" : "Versé à la main" }} · réf.
+                                    {{ p.reference }}
+                                } @else {
+                                    Refusé · {{ p.rejectReason }}
+                                }
+                            </small>
+                        </div>
+
+                        <div class="when">
+                            <small class="muted">{{ p.processedAt | date: "d MMM y" }}</small>
+                        </div>
+
+                        <strong class="amount" [class.struck]="p.status === 'REJECTED'">{{
+                            p.amount | fcfa
+                        }}</strong>
+
+                        <div class="actions">
+                            <span
+                                class="badge"
+                                [class.badge-success]="p.status === 'PAID'"
+                                [class.badge-neutral]="p.status === 'REJECTED'"
+                                >{{ p.status === "PAID" ? "Versé" : "Refusé" }}</span
+                            >
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+    }
+}
+
+<app-payout-dialog (done)="onDone($event)" />

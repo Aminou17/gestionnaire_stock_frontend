@@ -1,0 +1,140 @@
+@if (loading()) {
+    <div class="loading">
+        @for (i of [1, 2, 3]; track i) {
+            <div class="skeleton row-skeleton"></div>
+        }
+    </div>
+} @else if (failed()) {
+    <app-empty-state
+        icon="alert"
+        tone="danger"
+        title="Impossible de charger les partenaires"
+        text="Vérifiez la connexion puis réessayez."
+    >
+        <button type="button" class="btn btn-outline" (click)="retry.emit()">Réessayer</button>
+    </app-empty-state>
+} @else if (rows().length === 0) {
+    <app-empty-state
+        icon="users"
+        title="Aucun partenaire"
+        text="Un partenaire reçoit un code et touche une part de chaque paiement des boutiques qu'il amène."
+    >
+        <button type="button" class="btn btn-primary" (click)="create.emit()">
+            <app-icon name="plus" [size]="18" /> Nouveau partenaire
+        </button>
+    </app-empty-state>
+} @else {
+    <div class="toolbar">
+        <label class="search">
+            <app-icon name="search" [size]="18" />
+            <input
+                class="input"
+                type="search"
+                placeholder="Rechercher"
+                aria-label="Rechercher un partenaire"
+                [value]="search()"
+                (input)="search.set($any($event.target).value)"
+            />
+        </label>
+
+        <select
+            class="chip view-select"
+            aria-label="Afficher"
+            (change)="setView($any($event.target).value)"
+        >
+            <option value="all" [selected]="view() === 'all'">Tous ({{ rows().length }})</option>
+            @for (item of views(); track item.id) {
+                <option [value]="item.id" [selected]="view() === item.id">
+                    {{ item.label }} ({{ item.count }})
+                </option>
+            }
+        </select>
+    </div>
+
+    <div class="chips" role="group" aria-label="Afficher">
+        <button
+            type="button"
+            class="chip"
+            [attr.aria-pressed]="view() === 'all'"
+            (click)="view.set('all')"
+        >
+            Tous <span class="count">{{ rows().length }}</span>
+        </button>
+        @for (item of views(); track item.id) {
+            <button
+                type="button"
+                class="chip"
+                [attr.aria-pressed]="view() === item.id"
+                (click)="view.set(item.id)"
+            >
+                <i class="dot" [attr.data-tone]="item.tone"></i>{{ item.label }}
+                <span class="count">{{ item.count }}</span>
+            </button>
+        }
+    </div>
+
+    @if (list().length === 0) {
+        <app-empty-state
+            icon="search"
+            title="Aucun partenaire trouvé"
+            [text]="
+                search()
+                    ? 'Rien ne correspond à « ' + search() + ' ».'
+                    : 'Choisissez une autre puce pour voir les autres partenaires.'
+            "
+        />
+    } @else {
+        <div class="rows-head" aria-hidden="true">
+            <span class="head-name">Partenaire</span>
+            <span>État</span>
+            <span class="num">Boutiques</span>
+            <span class="num">Taux</span>
+            <span class="num">Disponible</span>
+            <span></span>
+        </div>
+
+        <ul class="rows">
+            @for (row of list(); track row.id) {
+                @let s = state(row);
+                <li class="row" [class.off]="row.status === 'SUSPENDED'">
+                    <span class="avatar" [attr.data-tone]="s.tone" aria-hidden="true">{{
+                        initials(row)
+                    }}</span>
+
+                    <div class="who">
+                        <a class="row-link" [routerLink]="['/owner/referrers', row.id]"
+                            ><strong>{{ fullName(row) }}</strong></a
+                        >
+                        <small class="muted"
+                            ><span class="code">{{ row.code }}</span> · {{ row.email }}</small
+                        >
+                        <small class="muted phone-only"
+                            ><span class="code">{{ row.code }}</span> ·
+                            {{ row.shopsCount }} boutique{{ row.shopsCount > 1 ? "s" : "" }}</small
+                        >
+                    </div>
+
+                    <div class="state">
+                        <span [class]="'badge badge-' + s.tone">{{ s.label }}</span>
+                    </div>
+
+                    <span class="num shops">{{ row.shopsCount }}</span>
+                    <span class="num rate">{{ row.commissionRate }} %</span>
+
+                    <div class="money">
+                        <strong [class.minus]="row.balance.available < 0">{{
+                            row.balance.available | fcfa
+                        }}</strong>
+                        @if (row.balance.requested > 0) {
+                            <small class="requested"
+                                >{{ row.balance.requested | fcfa }} demandé</small
+                            >
+                        }
+                    </div>
+
+                    <app-icon class="chevron" name="chevron-right" [size]="18" />
+                </li>
+            }
+        </ul>
+    }
+}

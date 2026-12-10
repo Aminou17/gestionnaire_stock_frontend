@@ -1,0 +1,21 @@
+.rate-input {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 140px;
+}
+
+/* Le résultat du taux, visible avant de valider */
+.example {
+    margin: -4px 0 0;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--primary-soft);
+    color: var(--text);
+    font-size: var(--fs-small);
+}
+
+.example strong {
+    color: var(--primary-text);
+    font-weight: var(--fw-semibold);
+}

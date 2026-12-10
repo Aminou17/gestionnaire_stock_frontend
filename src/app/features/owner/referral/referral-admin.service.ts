@@ -33,8 +33,11 @@ export class ReferralAdminService {
         return this.http.get<ReferrerRow[]>(`${API_URL}/platform/referrers`);
     }
 
-    purgeReferrer(id: number) {
-        return this.http.delete<void>(`${API_URL}/platform/referrers/${id}`);
+    // Effacer, suspendre, changer un taux et tout ce qui touche aux retraits redemandent le mot de passe
+    purgeReferrer(id: number, confirmPassword: string) {
+        return this.http.delete<void>(`${API_URL}/platform/referrers/${id}`, {
+            body: { confirmPassword },
+        });
     }
 
     getReferrer(id: number) {
@@ -56,18 +59,20 @@ export class ReferralAdminService {
     setStatus(
         id: number,
         status: ReferrerStatus,
+        confirmPassword: string,
         cancelUnpaid = false,
         reason: string | null = null,
     ) {
         return this.http.patch<{ referrer: Referrer; cancelledAmount: number }>(
             `${API_URL}/platform/referrers/${id}/status`,
-            { status, cancelUnpaid, reason },
+            { status, cancelUnpaid, reason, confirmPassword },
         );
     }
 
-    setRate(id: number, commissionRate: number) {
+    setRate(id: number, commissionRate: number, confirmPassword: string) {
         return this.http.patch<Referrer>(`${API_URL}/platform/referrers/${id}/rate`, {
             commissionRate,
+            confirmPassword,
         });
     }
 
@@ -91,15 +96,17 @@ export class ReferralAdminService {
         return this.http.get<ReferrerSignupSettings>(`${API_URL}/platform/referrer-signup`);
     }
 
-    setSignupOpen(open: boolean) {
+    setSignupOpen(open: boolean, confirmPassword: string) {
         return this.http.put<ReferrerSignupSettings>(`${API_URL}/platform/referrer-signup`, {
             open,
+            confirmPassword,
         });
     }
 
-    setSignupRate(rate: number) {
+    setSignupRate(rate: number, confirmPassword: string) {
         return this.http.put<ReferrerSignupSettings>(`${API_URL}/platform/referrer-signup`, {
             rate,
+            confirmPassword,
         });
     }
 
@@ -107,29 +114,34 @@ export class ReferralAdminService {
         return this.http.get<PayoutSettings>(`${API_URL}/platform/payouts/settings`);
     }
 
-    setPayoutAuto(auto: boolean) {
-        return this.http.put<PayoutSettings>(`${API_URL}/platform/payouts/settings`, { auto });
+    setPayoutAuto(auto: boolean, confirmPassword: string) {
+        return this.http.put<PayoutSettings>(`${API_URL}/platform/payouts/settings`, {
+            auto,
+            confirmPassword,
+        });
     }
 
     // Envoi par le prestataire : la demande revient PAID, SENDING, ou REQUESTED avec la raison du refus
-    sendPayout(id: number) {
-        return this.http.post<Payout>(`${API_URL}/platform/payouts/${id}/send`, {}).pipe(
-            tap((payout) => {
-                if (payout.status !== "REQUESTED")
-                    this.openPayouts.update((n) => Math.max(0, n - 1));
-            }),
-        );
+    sendPayout(id: number, confirmPassword: string) {
+        return this.http
+            .post<Payout>(`${API_URL}/platform/payouts/${id}/send`, { confirmPassword })
+            .pipe(
+                tap((payout) => {
+                    if (payout.status !== "REQUESTED")
+                        this.openPayouts.update((n) => Math.max(0, n - 1));
+                }),
+            );
     }
 
-    markPaid(id: number, reference: string) {
+    markPaid(id: number, reference: string, confirmPassword: string) {
         return this.http
-            .post<Payout>(`${API_URL}/platform/payouts/${id}/paid`, { reference })
+            .post<Payout>(`${API_URL}/platform/payouts/${id}/paid`, { reference, confirmPassword })
             .pipe(tap(() => this.openPayouts.update((n) => Math.max(0, n - 1))));
     }
 
-    reject(id: number, reason: string) {
+    reject(id: number, reason: string, confirmPassword: string) {
         return this.http
-            .post<Payout>(`${API_URL}/platform/payouts/${id}/reject`, { reason })
+            .post<Payout>(`${API_URL}/platform/payouts/${id}/reject`, { reason, confirmPassword })
             .pipe(tap(() => this.openPayouts.update((n) => Math.max(0, n - 1))));
     }
 

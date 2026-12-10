@@ -1,79 +1,101 @@
 <dialog #dialog aria-labelledby="payout-title" (cancel)="onCancel($event)">
-    @if (payout(); as p) {
-        <form (submit)="$event.preventDefault(); submit()">
-            @if (mode() === "paid") {
-                <h2 id="payout-title">Verser {{ p.amount | fcfa }}</h2>
+    <form (submit)="$event.preventDefault(); submit()">
+        @let p = payout();
+        @let who = p?.referrer ? fullName(p!.referrer!) : "le partenaire";
+
+        @switch (mode()) {
+            @case ("send") {
+                <h2 id="payout-title">Envoyer {{ p?.amount | fcfa }} ?</h2>
+                <p class="muted">L'argent part tout de suite sur le numéro de {{ who }}.</p>
+            }
+            @case ("paid") {
+                <h2 id="payout-title">Verser {{ p?.amount | fcfa }}</h2>
                 <p class="muted">
-                    Envoyez le montant par {{ methodLabels[p.method] }}, puis notez la référence du
-                    transfert. {{ p.referrer ? fullName(p.referrer) : "Le partenaire" }} reçoit un
-                    e-mail.
+                    Envoyez le montant par mobile money, puis notez la référence du transfert.
                 </p>
-
-                <div class="target">
-                    <span class="target-text">
-                        <small class="muted">{{ methodLabels[p.method] }}</small>
-                        <strong>{{ p.phone }}</strong>
-                    </span>
-                    <button type="button" class="btn btn-outline btn-sm" (click)="copyPhone()">
-                        <app-icon [name]="copied() ? 'check' : 'copy'" [size]="16" />
-                        {{ copied() ? "Copié" : "Copier" }}
-                    </button>
-                </div>
-
-                <label class="field">
-                    <span>Référence du transfert</span>
-                    <input
-                        class="input"
-                        name="reference"
-                        maxlength="120"
-                        autocomplete="off"
-                        placeholder="Ex: PP251205.1432.A12345"
-                        [ngModel]="text()"
-                        (ngModelChange)="text.set($event)"
-                    />
-                </label>
-            } @else {
+            }
+            @default {
                 <h2 id="payout-title">Refuser ce retrait ?</h2>
                 <p class="muted">
-                    Les {{ p.amount | fcfa }} redeviennent disponibles pour une prochaine demande.
-                    Le motif est envoyé par e-mail.
+                    Les {{ p?.amount | fcfa }} redeviennent disponibles pour {{ who }}. Le motif lui
+                    est envoyé par e-mail.
                 </p>
-
-                <label class="field">
-                    <span>Motif</span>
-                    <textarea
-                        class="input"
-                        name="reason"
-                        rows="3"
-                        maxlength="300"
-                        placeholder="Ex: Numéro de retrait injoignable"
-                        [ngModel]="text()"
-                        (ngModelChange)="text.set($event)"
-                    ></textarea>
-                </label>
             }
+        }
 
-            @if (error(); as message) {
-                <div class="alert alert-error" role="alert">{{ message }}</div>
-            }
-
-            <div class="actions">
-                <button type="button" class="btn btn-outline" [disabled]="busy()" (click)="close()">
-                    Annuler
-                </button>
-                <button
-                    type="submit"
-                    class="btn"
-                    [class.btn-primary]="mode() === 'paid'"
-                    [class.btn-danger]="mode() === 'reject'"
-                    [disabled]="busy()"
-                >
-                    @if (busy()) {
-                        <span class="spinner"></span>
-                    }
-                    {{ mode() === "paid" ? "C'est versé" : "Refuser" }}
+        @if (p && mode() !== "reject") {
+            <div class="target">
+                <span class="target-text">
+                    <small class="muted">{{ methodLabels[p.method] }}</small>
+                    <strong>{{ p.phone }}</strong>
+                </span>
+                <button type="button" class="btn btn-outline btn-sm" (click)="copyPhone()">
+                    <app-icon [name]="copied() ? 'check' : 'copy'" [size]="16" />
+                    {{ copied() ? "Copié" : "Copier" }}
                 </button>
             </div>
-        </form>
-    }
+        }
+
+        @if (mode() === "paid") {
+            <label class="field">
+                <span>Référence du transfert</span>
+                <input
+                    class="input"
+                    name="reference"
+                    maxlength="120"
+                    autocomplete="off"
+                    placeholder="Ex : PP251205.1432.A12345"
+                    [ngModel]="text()"
+                    (ngModelChange)="text.set($event)"
+                />
+            </label>
+        } @else if (mode() === "reject") {
+            <label class="field">
+                <span>Motif</span>
+                <textarea
+                    class="input"
+                    name="reason"
+                    rows="3"
+                    maxlength="300"
+                    placeholder="Ex : Numéro de retrait injoignable"
+                    [ngModel]="text()"
+                    (ngModelChange)="text.set($event)"
+                ></textarea>
+            </label>
+        }
+
+        <app-password-confirm [(value)]="password" />
+
+        @if (error(); as message) {
+            <div class="alert alert-error" role="alert">{{ message }}</div>
+        }
+
+        <div class="actions">
+            <button type="button" class="btn btn-outline" [disabled]="busy()" (click)="close()">
+                Annuler
+            </button>
+            <button
+                type="submit"
+                class="btn"
+                [class.btn-primary]="mode() !== 'reject'"
+                [class.btn-danger]="mode() === 'reject'"
+                [disabled]="busy()"
+            >
+                @if (busy()) {
+                    <span class="spinner"></span>
+                }
+                @switch (mode()) {
+                    @case ("send") {
+                        Envoyer {{ p?.amount | fcfa }}
+                    }
+                    @case ("paid") {
+                        C'est versé
+                    }
+                    @default {
+                        Refuser
+                    }
+                }
+            </button>
+        </div>
+    </form>
 </dialog>

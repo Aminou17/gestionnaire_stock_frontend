@@ -3,20 +3,27 @@
     section="Administration"
     [back]="back.link"
     [backLabel]="back.label"
-/>
-
-@if (error(); as text) {
-    <div class="alert alert-error" role="alert">{{ text }}</div>
-}
+>
+    @if (detail.hasValue()) {
+        <app-action-menu
+            [items]="menuItems()"
+            [label]="'Actions pour ' + fullName(detail.value().referrer)"
+            [title]="fullName(detail.value().referrer)"
+            [disabled]="busy()"
+            (picked)="onMenu($event)"
+        />
+    }
+</app-page-header>
 
 @if (detail.isLoading() && !detail.hasValue()) {
-    <div class="card block">
-        <div class="skeleton line"></div>
+    <div class="card profile">
+        <div class="skeleton avatar-skeleton"></div>
         <div class="skeleton line"></div>
     </div>
+    <div class="skeleton stats-skeleton"></div>
 } @else if (detail.error() && !detail.hasValue()) {
-    <div class="card block empty" role="alert">
-        Impossible de charger le partenaire.
+    <div class="card failed" role="alert">
+        <span>Impossible de charger le partenaire.</span>
         <button type="button" class="btn btn-outline btn-sm" (click)="detail.reload()">
             Réessayer
         </button>
@@ -24,438 +31,425 @@
 } @else if (detail.hasValue()) {
     @let d = detail.value();
     @let r = d.referrer;
+    @let s = state()!;
 
-    <section class="card hero" aria-label="Résumé">
-        <div class="hero-top">
-            <span class="hero-icon" [class.off]="r.status === 'SUSPENDED'" aria-hidden="true">{{
-                initials()
-            }}</span>
-            <div class="hero-text">
-                <span class="badges">
-                    @if (r.status === "SUSPENDED") {
-                        <span class="badge badge-neutral">Suspendu</span>
-                    } @else if (!r.hasPassword) {
-                        <span class="badge badge-warning">Lien d'accueil non ouvert</span>
-                    } @else {
-                        <span class="badge badge-success">Actif</span>
-                    }
-                    <span class="badge badge-primary"
-                        >{{ r.commissionRate }} % de chaque paiement</span
-                    >
-                </span>
+    <!-- Identité : qui, son état, son taux, et son code à partager -->
+    <section class="card profile" aria-label="Partenaire">
+        <span class="avatar" [attr.data-tone]="s.tone" aria-hidden="true">{{ initials(r) }}</span>
+
+        <div class="identity">
+            <div class="badges">
+                <span [class]="'badge badge-' + s.tone">{{ s.label }}</span>
+                <button
+                    type="button"
+                    class="rate"
+                    [attr.aria-label]="'Changer le taux, ' + r.commissionRate + ' %'"
+                    (click)="changeRate()"
+                >
+                    {{ r.commissionRate }} % de chaque paiement
+                    <app-icon name="edit" [size]="14" />
+                </button>
             </div>
-            <app-action-menu
-                [items]="menuItems()"
-                [label]="'Actions pour ' + fullName(r)"
-                [title]="fullName(r)"
-                [disabled]="busy()"
-                (picked)="onMenu($event)"
-            />
+            <div class="contact">
+                <a [href]="'mailto:' + r.email"
+                    ><app-icon name="mail" [size]="14" />{{ r.email }}</a
+                >
+                <a [href]="'tel:' + r.phone"><app-icon name="phone" [size]="14" />{{ r.phone }}</a>
+            </div>
         </div>
 
-        <div class="code-row">
+        <div class="code-box">
             <span class="code-text">
-                <small class="muted">Code de parrainage</small>
+                <small class="muted">Code</small>
                 <strong class="code">{{ r.code }}</strong>
             </span>
-            <span class="code-actions">
-                <button type="button" class="btn btn-outline btn-sm" (click)="copy('code')">
-                    <app-icon [name]="copied() === 'code' ? 'check' : 'copy'" [size]="16" />
-                    Code
-                </button>
-                <button type="button" class="btn btn-outline btn-sm" (click)="copy('link')">
-                    <app-icon [name]="copied() === 'link' ? 'check' : 'copy'" [size]="16" />
-                    Lien d'inscription
-                </button>
-            </span>
-        </div>
-
-        <ul class="facts">
-            <li>
-                <app-icon name="mail" [size]="16" />
-                <a [href]="'mailto:' + r.email">{{ r.email }}</a>
-            </li>
-            <li>
-                <app-icon name="phone" [size]="16" />
-                <a [href]="'tel:' + r.phone">{{ r.phone }}</a>
-            </li>
-        </ul>
-    </section>
-
-    <section class="balance" aria-label="Gains">
-        <div class="card stat">
-            <small class="muted">En attente</small>
-            <strong>{{ d.balance.pending | fcfa }}</strong>
-        </div>
-        <div class="card stat">
-            <small class="muted">{{ d.balance.available < 0 ? "À déduire" : "Disponible" }}</small>
-            <strong>{{ d.balance.available | fcfa }}</strong>
-        </div>
-        <div class="card stat">
-            <small class="muted">Demandé</small>
-            <strong>{{ d.balance.requested | fcfa }}</strong>
-        </div>
-        <div class="card stat">
-            <small class="muted">Versé</small>
-            <strong>{{ d.balance.paid | fcfa }}</strong>
+            <button
+                type="button"
+                class="icon-btn"
+                aria-label="Copier le code"
+                title="Copier le code"
+                (click)="copy('code')"
+            >
+                <app-icon [name]="copied() === 'code' ? 'check' : 'copy'" [size]="16" />
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" (click)="copy('link')">
+                <app-icon [name]="copied() === 'link' ? 'check' : 'copy'" [size]="16" />
+                Lien
+            </button>
         </div>
     </section>
 
-    <div class="info-grid">
-        <section class="card block" aria-labelledby="results-title">
-            <h2 id="results-title">Résultats</h2>
-            <dl class="facts-list">
-                <div>
-                    <dt>Boutiques amenées</dt>
-                    <dd>
-                        <strong>{{ d.stats.shops }}</strong>
-                        @if (d.stats.shops > 0) {
-                            <small class="muted">
-                                {{ d.stats.shopsPaid }} payante{{
-                                    d.stats.shopsPaid > 1 ? "s" : ""
-                                }}
-                                · {{ d.stats.shopsTrial }} en essai
-                                @if (d.stats.shopsLate) {
-                                    · {{ d.stats.shopsLate }} en retard
-                                }
-                                @if (d.stats.shopsStopped) {
-                                    · {{ d.stats.shopsStopped }} arrêtée{{
-                                        d.stats.shopsStopped > 1 ? "s" : ""
-                                    }}
-                                }
-                            </small>
-                        }
-                    </dd>
-                </div>
-                <div>
-                    <dt>Payé par ses boutiques</dt>
-                    <dd>
-                        <strong>{{ d.stats.paid | fcfa }}</strong>
-                        <small class="muted"
-                            >{{ d.stats.payments }} paiement{{
-                                d.stats.payments > 1 ? "s" : ""
-                            }}</small
-                        >
-                    </dd>
-                </div>
-                <div>
-                    <dt>Gagné en tout</dt>
-                    <dd>
-                        <strong>{{ totalEarned() | fcfa }}</strong>
-                        <small class="muted">dont {{ d.balance.paid | fcfa }} déjà versés</small>
-                    </dd>
-                </div>
-                <div>
-                    <dt>Taux</dt>
-                    <dd>
-                        <strong>{{ r.commissionRate }} %</strong>
-                        <small class="muted">de chaque paiement de ses boutiques</small>
-                    </dd>
-                </div>
-            </dl>
+    <!-- La demande de retrait en cours passe avant tout le reste -->
+    @if (openPayout(); as p) {
+        <section class="card tinted payout-now" data-tone="primary" aria-label="Retrait demandé">
+            <span class="tone-icon" data-tone="primary"
+                ><app-icon name="wallet" [size]="18"
+            /></span>
+            <div class="payout-text">
+                <strong>Retrait demandé · {{ p.amount | fcfa }}</strong>
+                <small class="muted"
+                    >{{ methodLabels[p.method] }} {{ p.phone }} · le
+                    {{ p.requestedAt | date: "d MMMM à HH:mm" }}</small
+                >
+                @if (p.status === "REQUESTED" && p.sendError) {
+                    <small class="send-error" role="alert">Envoi refusé : {{ p.sendError }}</small>
+                }
+            </div>
+            <div class="payout-actions">
+                @if (late(p)) {
+                    <span class="badge badge-warning">Plus de 3 jours</span>
+                }
+                @if (p.status === "SENDING") {
+                    <span class="badge badge-violet">Envoi en cours</span>
+                } @else {
+                    <button
+                        type="button"
+                        class="btn btn-primary btn-sm"
+                        (click)="actOnPayout(p, connected() ? 'send' : 'paid')"
+                    >
+                        {{ connected() ? "Envoyer" : "Verser" }}
+                    </button>
+                    <app-action-menu
+                        [items]="payoutMenu()"
+                        label="Autres actions sur ce retrait"
+                        (picked)="actOnPayout(p, $event)"
+                    />
+                }
+            </div>
         </section>
+    }
 
-        <section class="card block" aria-labelledby="account-title">
-            <h2 id="account-title">Compte</h2>
-            <dl class="facts-list">
-                <div>
-                    <dt>Créé le</dt>
-                    <dd>{{ r.createdAt | date: "d MMM y" }}</dd>
-                </div>
-                <div>
-                    <dt>Mot de passe</dt>
-                    <dd>
-                        @if (!r.hasPassword) {
-                            <span class="warn">Pas encore choisi : lien d'accueil non ouvert</span>
-                        } @else if (d.account.passwordChangedAt) {
-                            Choisi le {{ d.account.passwordChangedAt | date: "d MMM y" }}
-                        } @else {
-                            Choisi
-                        }
-                    </dd>
-                </div>
-                <div>
-                    <dt>Règles</dt>
-                    <dd>
-                        @if (r.rulesAcceptedAt) {
-                            Acceptées le {{ r.rulesAcceptedAt | date: "d MMM y" }}
-                            <small class="muted">version du {{ r.rulesVersion }}</small>
-                        } @else {
-                            <span class="warn">Pas encore acceptées</span>
-                        }
-                    </dd>
-                </div>
-                <div>
-                    <dt>Dernière connexion</dt>
-                    <dd>
-                        @if (r.lastLoginAt) {
-                            {{ r.lastLoginAt | date: "d MMM y à HH:mm" }}
-                        } @else {
-                            Jamais connecté
-                        }
-                    </dd>
-                </div>
-                @if (d.account.lockedUntil) {
-                    <div>
-                        <dt>Connexion</dt>
-                        <dd>
-                            <span class="warn"
-                                >Bloquée jusqu'à {{ d.account.lockedUntil | date: "HH:mm" }}</span
-                            >
-                            <small class="muted">trop d'essais de mot de passe</small>
-                        </dd>
+    <section class="stats" aria-label="Chiffres">
+        <app-stat-card
+            class="shops-stat"
+            tone="primary"
+            label="Boutiques amenées"
+            icon="store"
+            [value]="'' + d.stats.shops"
+            [hint]="shopsHint()"
+        />
+        <app-stat-card
+            tone="success"
+            label="Payé par ses boutiques"
+            icon="banknote"
+            [value]="d.stats.paid | fcfa"
+            [hint]="'Net pour vous : ' + (netForOwner() | fcfa)"
+        />
+        <app-stat-card
+            tone="violet"
+            label="Gagné en tout"
+            icon="wallet"
+            [value]="totalEarned() | fcfa"
+            [hint]="(d.balance.paid | fcfa) + ' déjà versés'"
+        />
+    </section>
+
+    <section class="card detail-card">
+        <div class="tabs" role="tablist" aria-label="Détail">
+            <button
+                type="button"
+                role="tab"
+                class="tab"
+                [class.selected]="tab() === 'boutiques'"
+                [attr.aria-selected]="tab() === 'boutiques'"
+                (click)="setTab('boutiques')"
+            >
+                Boutiques<span>{{ d.shops.length }}</span>
+            </button>
+            <button
+                type="button"
+                role="tab"
+                class="tab"
+                [class.selected]="tab() === 'gains'"
+                [attr.aria-selected]="tab() === 'gains'"
+                (click)="setTab('gains')"
+            >
+                Gains<span>{{ d.earnings.length }}</span>
+            </button>
+            <button
+                type="button"
+                role="tab"
+                class="tab"
+                [class.selected]="tab() === 'retraits'"
+                [attr.aria-selected]="tab() === 'retraits'"
+                (click)="setTab('retraits')"
+            >
+                Retraits<span>{{ d.payouts.length }}</span>
+            </button>
+            <button
+                type="button"
+                role="tab"
+                class="tab"
+                [class.selected]="tab() === 'compte'"
+                [attr.aria-selected]="tab() === 'compte'"
+                (click)="setTab('compte')"
+            >
+                Compte
+            </button>
+        </div>
+
+        @switch (tab()) {
+            @case ("gains") {
+                @if (split().length > 0) {
+                    <div class="split">
+                        <div class="split-bar" aria-hidden="true">
+                            @for (part of split(); track part.label) {
+                                @if (part.amount > 0) {
+                                    <span
+                                        [attr.data-tone]="part.tone"
+                                        [style.width.%]="part.share"
+                                    ></span>
+                                }
+                            }
+                        </div>
+                        <ul class="legend">
+                            @for (part of split(); track part.label) {
+                                <li>
+                                    <i [attr.data-tone]="part.tone"></i>
+                                    <span class="muted">{{ part.label }}</span>
+                                    <strong>{{ part.amount | fcfa }}</strong>
+                                </li>
+                            }
+                        </ul>
                     </div>
                 }
-                <div>
-                    <dt>Numéro de retrait</dt>
-                    <dd>
-                        @if (r.payoutPhone && r.payoutMethod) {
-                            {{ methodLabels[r.payoutMethod] }}
-                            <span class="nowrap">{{ r.payoutPhone }}</span>
-                            @if (payoutLockedUntil(); as until) {
-                                <small class="warn"
-                                    >Nouveau numéro : retraits possibles le
-                                    {{ until | date: "d MMM à HH:mm" }}</small
-                                >
-                            } @else if (r.payoutPhoneChangedAt) {
-                                <small class="muted"
-                                    >depuis le {{ r.payoutPhoneChangedAt | date: "d MMM y" }}</small
-                                >
-                            }
-                        } @else {
-                            <span class="muted">Pas encore donné</span>
-                        }
-                    </dd>
-                </div>
-            </dl>
-        </section>
-    </div>
 
-    <section class="card block" aria-labelledby="payouts-title">
-        <div class="block-head">
-            <h2 id="payouts-title">Retraits</h2>
-            <span class="muted">{{ d.payouts.length }}</span>
-        </div>
-        <ul class="lines">
-            @for (p of d.payouts; track p.id) {
-                <li class="line">
-                    <span class="line-text">
-                        <strong>{{ p.amount | fcfa }}</strong>
-                        <small class="muted">
-                            @switch (p.status) {
-                                @case ("REQUESTED") {
-                                    Demandé le {{ p.requestedAt | date: "d MMM à HH:mm" }} ·
-                                    {{ methodLabels[p.method] }} {{ p.phone }}
+                <ul class="lines">
+                    @for (e of earnings(); track e.id) {
+                        <li class="line">
+                            <div class="line-text">
+                                <strong>{{ e.shopName }}</strong>
+                                <small class="muted">
+                                    @if (e.kind === "CLAWBACK") {
+                                        Reprise, paiement remboursé ·
+                                        {{ e.createdAt | date: "d MMM y" }}
+                                    } @else {
+                                        {{ e.rate }} % de {{ e.baseAmount | fcfa }} ·
+                                        {{ e.createdAt | date: "d MMM y" }}
+                                        @if (e.state === "PENDING") {
+                                            · disponible le {{ e.availableAt | date: "d MMM" }}
+                                        }
+                                    }
+                                </small>
+                            </div>
+                            <div class="line-side">
+                                @if (e.kind === "CLAWBACK" && e.state === "AVAILABLE") {
+                                    <span class="badge badge-warning">À déduire</span>
+                                } @else {
+                                    <span [class]="'badge badge-' + earningStates[e.state].tone">{{
+                                        earningStates[e.state].label
+                                    }}</span>
                                 }
-                                @case ("SENDING") {
-                                    Envoi en cours sur {{ methodLabels[p.method] }} {{ p.phone }}
-                                }
-                                @case ("PAID") {
-                                    Versé le {{ p.processedAt | date: "d MMM y" }}
-                                    {{ p.online ? "par paiement en ligne" : "à la main" }} · réf.
-                                    {{ p.reference }}
-                                }
-                                @default {
-                                    Refusé le {{ p.processedAt | date: "d MMM y" }} ·
-                                    {{ p.rejectReason }}
-                                }
-                            }
-                        </small>
-                        @if (p.status === "REQUESTED" && p.sendError) {
-                            <small class="send-error">Envoi refusé : {{ p.sendError }}</small>
-                        }
-                    </span>
-                    @if (p.status === "REQUESTED") {
-                        <span class="line-actions">
-                            <button
-                                type="button"
-                                class="btn btn-outline btn-sm"
-                                (click)="refuse(p)"
-                            >
-                                Refuser
-                            </button>
-                            <button type="button" class="btn btn-primary btn-sm" (click)="pay(p)">
-                                Verser
-                            </button>
-                        </span>
-                    } @else if (p.status === "SENDING") {
-                        <span class="badge badge-violet">En cours d'envoi</span>
-                    } @else {
-                        <span
-                            class="badge"
-                            [class.badge-success]="p.status === 'PAID'"
-                            [class.badge-neutral]="p.status === 'REJECTED'"
-                            >{{ p.status === "PAID" ? "Versé" : "Refusé" }}</span
-                        >
+                                <strong class="num" [class.minus]="e.amount < 0">{{
+                                    e.amount | fcfa
+                                }}</strong>
+                            </div>
+                        </li>
+                    } @empty {
+                        <li class="none">
+                            <app-icon name="wallet" [size]="20" />
+                            Aucun gain pour le moment. Il touche sa part dès qu'une de ses boutiques
+                            paie.
+                        </li>
                     }
-                </li>
-            } @empty {
-                <li class="muted none">Aucune demande de retrait.</li>
+                </ul>
+                @if (d.earnings.length > 10 && !showAllEarnings()) {
+                    <button type="button" class="more" (click)="showAllEarnings.set(true)">
+                        Voir les {{ d.earnings.length }} gains
+                        <app-icon name="chevron-down" [size]="16" />
+                    </button>
+                }
             }
-        </ul>
-    </section>
 
-    <section class="card block" aria-labelledby="shops-title">
-        <div class="block-head">
-            <h2 id="shops-title">Boutiques amenées</h2>
-            <span class="muted">{{ d.shops.length }}</span>
-        </div>
-        <ul class="lines">
-            @for (shop of d.shops; track shop.id) {
-                <li class="line">
-                    <span class="line-text">
-                        <a class="line-link" [routerLink]="['/owner/shops', shop.id]">
-                            <strong>{{ shop.name }}</strong>
-                        </a>
-                        <small class="muted">
-                            Inscrite le {{ shop.referredAt | date: "d MMM y" }}
-                            @if (shop.paymentsCount) {
-                                · {{ shop.paymentsCount }} paiement{{
-                                    shop.paymentsCount > 1 ? "s" : ""
-                                }}, {{ shop.paidTotal | fcfa }}
-                            } @else {
-                                · aucun paiement
-                            }
-                        </small>
-                        <small class="muted">
-                            @if (shop.lastPaymentAt) {
-                                Dernier paiement le {{ shop.lastPaymentAt | date: "d MMM y" }} ·
-                            }
-                            @if (shop.accessEndsAt) {
-                                {{ shop.state === "STOPPED" ? "accès fini le" : "accès jusqu'au" }}
-                                {{ shop.accessEndsAt | date: "d MMM y" }}
-                            } @else if (shop.state !== "STOPPED") {
-                                accès sans limite
-                            }
-                        </small>
-                    </span>
-                    <span class="line-side">
-                        <span [class]="'badge badge-' + shopStates[shop.state].tone">{{
-                            shopStates[shop.state].label
-                        }}</span>
-                        <strong class="num">{{ shop.earned | fcfa }}</strong>
-                    </span>
-                </li>
-            } @empty {
-                <li class="muted none">Aucune boutique inscrite avec ce code.</li>
-            }
-        </ul>
-    </section>
-
-    <section class="card block" aria-labelledby="earnings-title">
-        <div class="block-head">
-            <h2 id="earnings-title">Gains</h2>
-            <span class="muted">{{ d.earnings.length }}</span>
-        </div>
-        <ul class="lines">
-            @for (e of earnings(); track e.id) {
-                <li class="line">
-                    <span class="line-text">
-                        <strong>{{ e.shopName }}</strong>
-                        <small class="muted">
-                            @if (e.kind === "CLAWBACK") {
-                                Reprise, paiement remboursé · {{ e.createdAt | date: "d MMM y" }}
-                            } @else {
-                                {{ e.rate }} % de {{ e.baseAmount | fcfa }} ·
-                                {{ e.createdAt | date: "d MMM y" }}
-                                @if (e.state === "PENDING") {
-                                    · disponible le {{ e.availableAt | date: "d MMM" }}
+            @case ("retraits") {
+                <ul class="lines">
+                    @for (p of d.payouts; track p.id) {
+                        <li class="line">
+                            <div class="line-text">
+                                <strong>{{ p.amount | fcfa }}</strong>
+                                <small class="muted">
+                                    @switch (p.status) {
+                                        @case ("PAID") {
+                                            {{ p.online ? "Envoyé en ligne" : "Versé à la main" }}
+                                            le {{ p.processedAt | date: "d MMM y" }} · réf.
+                                            {{ p.reference }}
+                                        }
+                                        @case ("REJECTED") {
+                                            Refusé le {{ p.processedAt | date: "d MMM y" }} ·
+                                            {{ p.rejectReason }}
+                                        }
+                                        @default {
+                                            Demandé le {{ p.requestedAt | date: "d MMM à HH:mm" }} ·
+                                            {{ methodLabels[p.method] }} {{ p.phone }}
+                                        }
+                                    }
+                                </small>
+                            </div>
+                            <div class="line-side">
+                                @switch (p.status) {
+                                    @case ("PAID") {
+                                        <span class="badge badge-success">Versé</span>
+                                    }
+                                    @case ("REJECTED") {
+                                        <span class="badge badge-neutral">Refusé</span>
+                                    }
+                                    @case ("SENDING") {
+                                        <span class="badge badge-violet">Envoi en cours</span>
+                                    }
+                                    @default {
+                                        <span class="badge badge-primary">À verser</span>
+                                    }
                                 }
-                            }
-                        </small>
-                    </span>
-                    <span class="line-side">
-                        @if (e.kind === "CLAWBACK" && e.state === "AVAILABLE") {
-                            <span class="badge badge-warning">À déduire</span>
-                        } @else {
-                            <span [class]="'badge badge-' + earningStates[e.state].tone">{{
-                                earningStates[e.state].label
-                            }}</span>
-                        }
-                        <strong class="num" [class.minus]="e.amount < 0">{{
-                            e.amount | fcfa
-                        }}</strong>
-                    </span>
-                </li>
-            } @empty {
-                <li class="muted none">Aucun gain pour le moment.</li>
+                            </div>
+                        </li>
+                    } @empty {
+                        <li class="none">
+                            <app-icon name="history" [size]="20" />
+                            Aucune demande de retrait.
+                        </li>
+                    }
+                </ul>
             }
-        </ul>
-        @if (d.earnings.length > 10 && !showAllEarnings()) {
-            <button type="button" class="more-link" (click)="showAllEarnings.set(true)">
-                Voir les {{ d.earnings.length }} gains
-                <app-icon name="chevron-down" [size]="16" />
-            </button>
-        }
-    </section>
 
-    <section class="card block" aria-labelledby="history-title">
-        <div class="block-head">
-            <h2 id="history-title">Historique</h2>
-            <span class="muted">{{ d.history.length }}</span>
-        </div>
-        <ul class="lines">
-            @for (event of d.history; track event.id) {
-                <li class="line">
-                    <span class="line-text">
-                        <span class="history-text">{{ historyLabel(event) }}</span>
-                        <small class="muted">{{ event.createdAt | date: "d MMM y à HH:mm" }}</small>
-                    </span>
-                </li>
-            } @empty {
-                <li class="muted none">Rien de noté pour le moment.</li>
+            @case ("compte") {
+                <dl class="facts">
+                    <div>
+                        <dt>Inscription</dt>
+                        <dd>
+                            {{ selfSignedUp() ? "Inscrit seul sur le site" : "Créé par vous" }} le
+                            {{ r.createdAt | date: "d MMMM y" }}
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>Mot de passe</dt>
+                        <dd>
+                            @if (!r.hasPassword) {
+                                <span class="warn">Pas encore choisi, invitation non ouverte</span>
+                            } @else if (d.account.passwordChangedAt) {
+                                Choisi le {{ d.account.passwordChangedAt | date: "d MMMM y" }}
+                            } @else {
+                                Choisi
+                            }
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>Règles du programme</dt>
+                        <dd>
+                            @if (r.rulesAcceptedAt) {
+                                Acceptées le {{ r.rulesAcceptedAt | date: "d MMMM y" }}
+                            } @else {
+                                <span class="warn">Pas encore acceptées</span>
+                            }
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>Dernière connexion</dt>
+                        <dd>
+                            @if (r.lastLoginAt) {
+                                {{ r.lastLoginAt | date: "d MMMM à HH:mm" }}
+                            } @else {
+                                <span class="muted">Jamais connecté</span>
+                            }
+                            @if (d.account.lockedUntil) {
+                                <small class="warn"
+                                    >Bloquée jusqu'à
+                                    {{ d.account.lockedUntil | date: "HH:mm" }} après trop
+                                    d'essais</small
+                                >
+                            }
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>Numéro de retrait</dt>
+                        <dd>
+                            @if (r.payoutPhone && r.payoutMethod) {
+                                {{ methodLabels[r.payoutMethod] }} {{ r.payoutPhone }}
+                                @if (payoutLockedUntil(); as until) {
+                                    <small class="warn"
+                                        >Nouveau numéro : retraits possibles le
+                                        {{ until | date: "d MMMM à HH:mm" }}</small
+                                    >
+                                }
+                            } @else {
+                                <span class="muted">Pas encore donné</span>
+                            }
+                        </dd>
+                    </div>
+                </dl>
+
+                <h3 class="journal-title">Journal</h3>
+                <ol class="journal">
+                    @for (event of d.history; track event.id) {
+                        <li>
+                            <span class="journal-dot" aria-hidden="true"></span>
+                            <span class="journal-text">{{ historyLabel(event) }}</span>
+                            <small class="muted">{{
+                                event.createdAt | date: "d MMMM y à HH:mm"
+                            }}</small>
+                        </li>
+                    } @empty {
+                        <li class="muted none-inline">Rien de noté pour le moment.</li>
+                    }
+                </ol>
             }
-        </ul>
+
+            @default {
+                <ul class="lines">
+                    @for (shop of d.shops; track shop.id) {
+                        <li class="line shop">
+                            <span
+                                class="shop-icon"
+                                [attr.data-tone]="shopStates[shop.state].tone"
+                                aria-hidden="true"
+                                >{{ shop.name.charAt(0) }}</span
+                            >
+                            <div class="line-text">
+                                <a class="line-link" [routerLink]="['/owner/shops', shop.id]"
+                                    ><strong>{{ shop.name }}</strong></a
+                                >
+                                <small class="muted">
+                                    Depuis le {{ shop.referredAt | date: "d MMM y" }} ·
+                                    @if (shop.paymentsCount) {
+                                        {{ shop.paymentsCount }} paiement{{
+                                            shop.paymentsCount > 1 ? "s" : ""
+                                        }}, {{ shop.paidTotal | fcfa }}
+                                    } @else {
+                                        aucun paiement
+                                    }
+                                </small>
+                            </div>
+                            <div class="line-side">
+                                <span [class]="'badge badge-' + shopStates[shop.state].tone">{{
+                                    shopStates[shop.state].label
+                                }}</span>
+                                <span class="earned">
+                                    <strong class="num">{{ shop.earned | fcfa }}</strong>
+                                    <small class="muted">pour lui</small>
+                                </span>
+                            </div>
+                        </li>
+                    } @empty {
+                        <li class="none">
+                            <app-icon name="store" [size]="20" />
+                            Aucune boutique inscrite avec le code {{ r.code }}.
+                        </li>
+                    }
+                </ul>
+            }
+        }
     </section>
 }
 
-<dialog #rateDialog aria-labelledby="rate-title">
-    <form (submit)="$event.preventDefault(); saveRate()">
-        <h2 id="rate-title">Changer le taux</h2>
-        <p class="muted">
-            Le nouveau taux compte pour les prochains paiements seulement. Prévenez le partenaire 30
-            jours avant une baisse.
-        </p>
-        <label class="field">
-            <span>Part de chaque paiement</span>
-            <span class="rate-input">
-                <input
-                    class="input"
-                    type="number"
-                    inputmode="decimal"
-                    min="0"
-                    max="100"
-                    step="0.5"
-                    name="rate"
-                    [ngModel]="rate()"
-                    (ngModelChange)="rate.set($event)"
-                />
-                <span aria-hidden="true">%</span>
-            </span>
-        </label>
-        @if (rateError(); as message) {
-            <div class="alert alert-error" role="alert">{{ message }}</div>
-        }
-        <div class="actions">
-            <button type="button" class="btn btn-outline" [disabled]="busy()" (click)="closeRate()">
-                Annuler
-            </button>
-            <button type="submit" class="btn btn-primary" [disabled]="busy()">
-                @if (busy()) {
-                    <span class="spinner"></span>
-                }
-                Enregistrer
-            </button>
-        </div>
-    </form>
-</dialog>
-
-<dialog #suspendDialog aria-labelledby="suspend-title">
+<dialog
+    #suspendDialog
+    aria-labelledby="suspend-title"
+    (cancel)="$event.preventDefault(); closeSuspend()"
+>
     <form (submit)="$event.preventDefault(); suspend()">
         <h2 id="suspend-title">Suspendre ce partenaire ?</h2>
         <p class="muted">
-            Il ne touche plus rien sur les prochains paiements et son code ne marche plus à
-            l'inscription. Ses gains déjà acquis restent retirables.
+            Il ne touche plus rien sur les prochains paiements et son code ne marche plus. Ses gains
+            déjà acquis restent retirables.
         </p>
 
         <label class="check">
@@ -475,11 +469,13 @@
                 name="reason"
                 rows="2"
                 maxlength="300"
-                placeholder="Ex: Fausses inscriptions"
+                placeholder="Ex : Fausses inscriptions"
                 [ngModel]="reason()"
                 (ngModelChange)="reason.set($event)"
             ></textarea>
         </label>
+
+        <app-password-confirm [(value)]="suspendPasswordValue" />
 
         @if (suspendError(); as message) {
             <div class="alert alert-error" role="alert">{{ message }}</div>
@@ -504,71 +500,46 @@
     </form>
 </dialog>
 
-<dialog #purgeDialog aria-labelledby="purge-title" (cancel)="$event.preventDefault(); closePurge()">
+<dialog #purgeDialog aria-labelledby="purge-title">
     @if (detail.hasValue()) {
         @let r = detail.value().referrer;
-        <form class="purge-form" (submit)="$event.preventDefault(); confirmPurge()">
-            <span class="purge-step muted">Confirmation {{ purgeStep() }} sur 3</span>
+        <form (submit)="$event.preventDefault(); nextPurgeStep()">
+            <span class="purge-step muted">Étape {{ purgeStep() }} sur 3</span>
 
-            @switch (purgeStep()) {
-                @case (1) {
-                    <h2 id="purge-title">Effacer {{ fullName(r) }} définitivement ?</h2>
-                    <p class="muted">
-                        Le partenaire, ses gains et ses retraits sont effacés tout de suite. Les
-                        boutiques qu'il a amenées restent, sans partenaire. Son e-mail et son code
-                        redeviennent libres.
-                    </p>
-                    <div class="actions">
-                        <button type="button" class="btn btn-outline" (click)="closePurge()">
-                            Annuler
-                        </button>
-                        <button type="submit" class="btn btn-outline danger-text">Continuer</button>
-                    </div>
-                }
-                @case (2) {
-                    <h2 id="purge-title">Ces données seront libérées</h2>
-                    <ul class="purge-list">
-                        <li>{{ r.email }}</li>
-                        @if (r.phone) {
-                            <li>{{ r.phone }}</li>
-                        }
-                        <li>Code {{ r.code }}</li>
-                    </ul>
-                    <div class="actions">
-                        <button type="submit" class="btn btn-outline danger-text">
-                            Oui, c'est lui
-                        </button>
-                        <button type="button" class="btn btn-primary" (click)="closePurge()">
-                            Non, le garder
-                        </button>
-                    </div>
-                }
-                @default {
-                    <h2 id="purge-title">Dernière confirmation</h2>
-                    <p class="muted">
-                        Rien ne pourra être récupéré, ni restauré. Effacer {{ fullName(r) }}
-                        maintenant ?
-                    </p>
-                    <div class="actions">
-                        <button
-                            type="button"
-                            class="btn btn-outline"
-                            [disabled]="busy()"
-                            (click)="closePurge()"
-                        >
-                            Annuler
-                        </button>
-                        <button type="submit" class="btn btn-danger" [disabled]="busy()">
-                            @if (busy()) {
-                                <span class="spinner"></span>
-                            }
-                            Effacer pour toujours
-                        </button>
-                    </div>
-                }
+            @if (purgeStep() === 1) {
+                <h2 id="purge-title">Effacer {{ fullName(r) }} définitivement ?</h2>
+                <p class="muted">
+                    Le partenaire, ses gains et ses retraits sont effacés. Les boutiques qu'il a
+                    amenées restent, sans partenaire. Son e-mail et son code redeviennent libres.
+                </p>
+                <div class="actions">
+                    <button type="button" class="btn btn-outline" (click)="closePurge()">
+                        Annuler
+                    </button>
+                    <button type="submit" class="btn btn-outline danger-text">Continuer</button>
+                </div>
+            } @else {
+                <h2 id="purge-title">Ces données seront libérées</h2>
+                <ul class="purge-list">
+                    <li>{{ r.email }}</li>
+                    @if (r.phone) {
+                        <li>{{ r.phone }}</li>
+                    }
+                    <li>Code {{ r.code }}</li>
+                </ul>
+                <div class="actions">
+                    <button type="submit" class="btn btn-outline danger-text">
+                        Oui, c'est lui
+                    </button>
+                    <button type="button" class="btn btn-primary" (click)="closePurge()">
+                        Non, le garder
+                    </button>
+                </div>
             }
         </form>
     }
 </dialog>
 
 <app-payout-dialog (done)="onPayoutDone($event)" />
+<app-rate-dialog />
+<app-secure-confirm />

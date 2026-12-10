@@ -10,60 +10,44 @@ import { ActionItem, ActionMenu } from "../../../../shared/action-menu/action-me
 import { copyText } from "../../../../shared/copy-text";
 import { Icon } from "../../../../shared/icon/icon";
 import { FcfaPipe } from "../../../../shared/pipes/fcfa.pipe";
+import { ShopDatePipe } from "../../../../shared/pipes/shop-date.pipe";
 import { ToastService } from "../../../../shared/toast/toast.service";
-import { PayoutDialog } from "../payout-dialog/payout-dialog";
+import { StatCard } from "../../../dashboard/stat-card/stat-card";
+import { PasswordConfirm } from "../../password-confirm/password-confirm";
+import { PayoutAction, PayoutDialog } from "../payout-dialog/payout-dialog";
+import { RateDialog } from "../rate-dialog/rate-dialog";
+import { ReferralAdminService } from "../referral-admin.service";
 import {
     EARNING_STATES,
     PAYOUT_METHOD_LABELS,
     Payout,
-    ReferrerHistoryEvent,
     SHOP_STATES,
     fullName,
 } from "../referral.model";
-import { ReferralAdminService } from "../referral-admin.service";
-import { ShopDatePipe } from "../../../../shared/pipes/shop-date.pipe";
+import { PAYOUT_DELAY_DAYS, businessDaysSince, initials, referrerState } from "../referrer-state";
+import { SecureConfirm } from "../secure-confirm/secure-confirm";
+import { historyLabel } from "./history-label";
 
-// Ce que le propriétaire a fait sur ce partenaire, en une phrase
-const historyLabel = (event: ReferrerHistoryEvent): string => {
-    const d = event.details ?? {};
-    const reason = typeof d["reason"] === "string" && d["reason"] ? ` · ${d["reason"]}` : "";
+type Tab = "boutiques" | "gains" | "retraits" | "compte";
+const TABS: Tab[] = ["boutiques", "gains", "retraits", "compte"];
 
-    switch (event.action) {
-        case "REFERRER_CREATED":
-            return `Compte créé, code ${d["code"] ?? ""}, taux ${d["rate"] ?? ""} %`;
-        case "REFERRER_SIGNED_UP":
-            return `Inscrit lui-même sur le site, code ${d["code"] ?? ""}`;
-        case "REFERRER_INVITE_SENT":
-            return "Lien de mot de passe envoyé";
-        case "REFERRER_RATE_CHANGED":
-            return `Taux changé à ${d["rate"]} %`;
-        case "REFERRER_SUSPENDED": {
-            const cancelled = Number(d["cancelledAmount"] ?? 0);
-            return (
-                "Suspendu" +
-                (cancelled > 0 ? `, ${cancelled.toLocaleString("fr-FR")} F de gains annulés` : "") +
-                reason
-            );
-        }
-        case "REFERRER_REACTIVATED":
-            return "Réactivé";
-        default:
-            return event.action;
-    }
-};
-
-// Fiche d'un partenaire : son code, ce qu'on lui doit, ses boutiques, ses gains et ses retraits
+// Fiche d'un partenaire, comme un compte Stripe Connect : son identité et son code en haut,
+// le retrait à traiter s'il y en a un, trois chiffres, puis le détail en onglets.
 @Component({
     selector: "app-referrer-page",
     imports: [
-        ShopDatePipe,
         FormsModule,
         RouterLink,
         PageHeader,
         ActionMenu,
         Icon,
         FcfaPipe,
+        ShopDatePipe,
+        StatCard,
+        PasswordConfirm,
         PayoutDialog,
+        RateDialog,
+        SecureConfirm,
     ],
     templateUrl: "./referrer-page.html",
     styleUrls: ["../../../../shared/dialog/dialog.css", "./referrer-page.css"],
@@ -73,23 +57,91 @@ export class ReferrerPage {
     private referral = inject(ReferralAdminService);
     private toast = inject(ToastService);
     private router = inject(Router);
-    private id = Number(inject(ActivatedRoute).snapshot.paramMap.get("id"));
+    private route = inject(ActivatedRoute);
+    private id = Number(this.route.snapshot.paramMap.get("id"));
 
     private payoutDialog = viewChild.required(PayoutDialog);
-    private rateDialog = viewChild.required<ElementRef<HTMLDialogElement>>("rateDialog");
-    private purgeDialog = viewChild.required<ElementRef<HTMLDialogElement>>("purgeDialog");
+    private rateDialog = viewChild.required(RateDialog);
+    private confirm = viewChild.required(SecureConfirm);
     private suspendDialog = viewChild.required<ElementRef<HTMLDialogElement>>("suspendDialog");
+    private purgeDialog = viewChild.required<ElementRef<HTMLDialogElement>>("purgeDialog");
+    private suspendPassword = viewChild.required(PasswordConfirm);
 
     detail = rxResource({ stream: () => this.referral.getReferrer(this.id) });
+    payoutSettings = rxResource({ stream: () => this.referral.getPayoutSettings() });
 
     protected fullName = fullName;
+    protected initials = initials;
     protected methodLabels = PAYOUT_METHOD_LABELS;
     protected shopStates = SHOP_STATES;
     protected earningStates = EARNING_STATES;
+    protected historyLabel = historyLabel;
 
     busy = signal(false);
-    error = signal<string | null>(null);
     copied = signal<"code" | "link" | null>(null);
+
+    // --- onglets, gardés dans l'adresse (?onglet=gains)
+
+    tab = signal<Tab>(this.initialTab());
+
+    private initialTab(): Tab {
+        const wanted = this.route.snapshot.queryParamMap.get("onglet") as Tab;
+        return TABS.includes(wanted) ? wanted : "boutiques";
+    }
+
+    setTab(tab: Tab) {
+        this.tab.set(tab);
+        void this.router.navigate([], {
+            relativeTo: this.route,
+            queryParams: { onglet: tab === "boutiques" ? null : tab },
+            replaceUrl: true,
+        });
+    }
+
+    // --- chiffres
+
+    state = computed(() =>
+        this.detail.hasValue() ? referrerState(this.detail.value().referrer) : null,
+    );
+
+    // Tout ce qu'il a gagné, versé ou non (les gains annulés ne comptent pas)
+    totalEarned = computed(() => {
+        if (!this.detail.hasValue()) return 0;
+        const b = this.detail.value().balance;
+        return b.pending + b.available + b.requested + b.paid;
+    });
+
+    // Ce qui reste au propriétaire sur les paiements de ses boutiques
+    netForOwner = computed(() =>
+        this.detail.hasValue() ? this.detail.value().stats.paid - this.totalEarned() : 0,
+    );
+
+    shopsHint = computed(() => {
+        if (!this.detail.hasValue()) return "";
+        const s = this.detail.value().stats;
+        if (s.shops === 0) return "Aucune pour le moment";
+        const parts = [`${s.shopsPaid} payante${s.shopsPaid > 1 ? "s" : ""}`];
+        if (s.shopsTrial) parts.push(`${s.shopsTrial} en essai`);
+        if (s.shopsLate) parts.push(`${s.shopsLate} en retard`);
+        return parts.join(" · ");
+    });
+
+    // Répartition de ses gains en barre : versé, demandé, disponible, en attente
+    split = computed(() => {
+        if (!this.detail.hasValue()) return [];
+        const b = this.detail.value().balance;
+        const parts = [
+            { label: "Versé", amount: b.paid, tone: "success" },
+            { label: "Demandé", amount: b.requested, tone: "violet" },
+            { label: "Disponible", amount: Math.max(0, b.available), tone: "primary" },
+            { label: "En attente", amount: b.pending, tone: "warning" },
+        ];
+        const total = parts.reduce((sum, part) => sum + part.amount, 0);
+
+        return total > 0
+            ? parts.map((part) => ({ ...part, share: (part.amount / total) * 100 }))
+            : [];
+    });
 
     // Les gains sont nombreux : les 10 derniers, le reste sur demande
     showAllEarnings = signal(false);
@@ -98,14 +150,26 @@ export class ReferrerPage {
         return this.showAllEarnings() ? all : all.slice(0, 10);
     });
 
-    protected historyLabel = historyLabel;
-
-    // Tout ce qu'il a gagné, versé ou non (les gains annulés ne comptent pas)
-    totalEarned = computed(() => {
-        if (!this.detail.hasValue()) return 0;
-        const b = this.detail.value().balance;
-        return b.pending + b.available + b.requested + b.paid;
+    // La demande en cours, mise en avant en haut de la fiche
+    openPayout = computed(() => {
+        if (!this.detail.hasValue()) return null;
+        return (
+            this.detail
+                .value()
+                .payouts.find((p) => p.status === "REQUESTED" || p.status === "SENDING") ?? null
+        );
     });
+
+    connected = computed(
+        () => this.payoutSettings.hasValue() && !!this.payoutSettings.value().provider,
+    );
+
+    late(payout: Payout) {
+        return (
+            payout.status === "REQUESTED" &&
+            businessDaysSince(payout.requestedAt) > PAYOUT_DELAY_DAYS
+        );
+    }
 
     // Un nouveau numéro de retrait bloque les retraits 48 heures
     payoutLockedUntil = computed(() => {
@@ -116,11 +180,14 @@ export class ReferrerPage {
         return until > new Date() ? until : null;
     });
 
-    initials = computed(() => {
-        if (!this.detail.hasValue()) return "";
-        const r = this.detail.value().referrer;
-        return ((r.firstName[0] ?? "") + (r.lastName[0] ?? "")).toUpperCase();
-    });
+    // Inscrit seul sur le site, ou créé par le propriétaire
+    selfSignedUp = computed(
+        () =>
+            this.detail.hasValue() &&
+            this.detail.value().history.some((event) => event.action === "REFERRER_SIGNED_UP"),
+    );
+
+    // --- menu de la fiche
 
     menuItems = computed<ActionItem[]>(() => {
         if (!this.detail.hasValue()) return [];
@@ -129,12 +196,10 @@ export class ReferrerPage {
         return [
             {
                 id: "invite",
-                label: r.hasPassword
-                    ? "Envoyer un lien de mot de passe"
-                    : "Renvoyer le lien d'accueil",
+                label: r.hasPassword ? "Envoyer un lien de mot de passe" : "Renvoyer l'invitation",
                 icon: "mail",
             },
-            { id: "rate", label: "Changer le taux", icon: "edit" },
+            { id: "rate", label: "Changer le taux", icon: "tag" },
             r.status === "SUSPENDED"
                 ? { id: "reactivate", label: "Réactiver", icon: "undo", separated: true }
                 : { id: "suspend", label: "Suspendre", icon: "ban", danger: true, separated: true },
@@ -144,7 +209,7 @@ export class ReferrerPage {
 
     onMenu(action: string) {
         if (action === "invite") this.resendInvite();
-        else if (action === "rate") this.openRate();
+        else if (action === "rate") this.changeRate();
         else if (action === "suspend") this.openSuspend();
         else if (action === "reactivate") this.reactivate();
         else if (action === "purge") this.askPurge();
@@ -154,73 +219,54 @@ export class ReferrerPage {
         if (!this.detail.hasValue()) return;
         const value =
             what === "code" ? this.detail.value().referrer.code : this.detail.value().link;
-        if (await copyText(value)) this.copied.set(what);
-    }
-
-    private fail(err: HttpErrorResponse, fallback: string) {
-        this.busy.set(false);
-        this.error.set(err.error?.message ?? fallback);
+        if (await copyText(value)) {
+            this.copied.set(what);
+            this.toast.show(what === "code" ? "Code copié" : "Lien d'inscription copié");
+        }
     }
 
     resendInvite() {
         this.busy.set(true);
-        this.error.set(null);
         this.referral.resendInvite(this.id).subscribe({
             next: (res) => {
                 this.busy.set(false);
                 this.toast.show(res.message);
             },
-            error: (err: HttpErrorResponse) => this.fail(err, "Impossible d'envoyer le lien."),
-        });
-    }
-
-    // --- taux
-
-    rate = signal<number | null>(null);
-    rateError = signal<string | null>(null);
-
-    openRate() {
-        this.rate.set(this.detail.hasValue() ? this.detail.value().referrer.commissionRate : 25);
-        this.rateError.set(null);
-        this.rateDialog().nativeElement.showModal();
-    }
-
-    closeRate() {
-        if (!this.busy()) this.rateDialog().nativeElement.close();
-    }
-
-    saveRate() {
-        const rate = Number(this.rate());
-        if (!Number.isFinite(rate) || rate < 0 || rate > 100 || this.rate() === null) {
-            this.rateError.set("Indiquez un taux entre 0 et 100.");
-            return;
-        }
-
-        this.busy.set(true);
-        this.referral.setRate(this.id, rate).subscribe({
-            next: () => {
-                this.busy.set(false);
-                this.rateDialog().nativeElement.close();
-                this.toast.show(`Taux : ${rate} % sur les prochains paiements`);
-                this.detail.reload();
-            },
             error: (err: HttpErrorResponse) => {
                 this.busy.set(false);
-                this.rateError.set(err.error?.message ?? "Impossible d'enregistrer le taux.");
+                this.toast.show(err.error?.message ?? "Impossible d'envoyer le lien.");
             },
         });
+    }
+
+    async changeRate() {
+        if (!this.detail.hasValue()) return;
+        const r = this.detail.value().referrer;
+
+        const saved = await this.rateDialog().open({
+            title: "Changer le taux",
+            text: "Le nouveau taux compte pour les prochains paiements seulement. Prévenez le partenaire 30 jours avant une baisse.",
+            rate: r.commissionRate,
+            save: (rate, password) => this.referral.setRate(this.id, rate, password),
+        });
+        if (!saved) return;
+
+        this.toast.show(`Taux : ${saved.commissionRate} % sur les prochains paiements`);
+        this.detail.reload();
     }
 
     // --- suspension
 
     fraud = signal(false);
     reason = signal("");
+    suspendPasswordValue = signal("");
     suspendError = signal<string | null>(null);
 
     openSuspend() {
         this.fraud.set(false);
         this.reason.set("");
         this.suspendError.set(null);
+        this.suspendPassword().reset();
         this.suspendDialog().nativeElement.showModal();
     }
 
@@ -234,97 +280,121 @@ export class ReferrerPage {
             this.suspendError.set("Indiquez le motif : il est gardé dans le journal.");
             return;
         }
+        if (!this.suspendPasswordValue()) {
+            this.suspendError.set("Entrez votre mot de passe.");
+            return;
+        }
 
         this.busy.set(true);
-        this.referral.setStatus(this.id, "SUSPENDED", this.fraud(), reason || null).subscribe({
-            next: (res) => {
-                this.busy.set(false);
-                this.suspendDialog().nativeElement.close();
-                this.toast.show(
-                    res.cancelledAmount > 0
-                        ? `Suspendu, ${res.cancelledAmount.toLocaleString("fr-FR")} F de gains annulés`
-                        : "Partenaire suspendu",
-                );
-                this.detail.reload();
-                this.referral.refreshOpenPayouts();
-            },
-            error: (err: HttpErrorResponse) => {
-                this.busy.set(false);
-                this.suspendError.set(err.error?.message ?? "Impossible de suspendre.");
-            },
-        });
+        this.suspendError.set(null);
+
+        this.referral
+            .setStatus(
+                this.id,
+                "SUSPENDED",
+                this.suspendPasswordValue(),
+                this.fraud(),
+                reason || null,
+            )
+            .subscribe({
+                next: (res) => {
+                    this.busy.set(false);
+                    this.suspendDialog().nativeElement.close();
+                    this.toast.show(
+                        res.cancelledAmount > 0
+                            ? `Suspendu, ${res.cancelledAmount.toLocaleString("fr-FR")} F de gains annulés`
+                            : "Partenaire suspendu",
+                    );
+                    this.detail.reload();
+                    this.referral.refreshOpenPayouts();
+                },
+                error: (err: HttpErrorResponse) => {
+                    this.busy.set(false);
+                    this.suspendError.set(err.error?.message ?? "Impossible de suspendre.");
+                },
+            });
     }
 
-    // --- effacement définitif : trois confirmations, chacune avec un bouton différent
+    async reactivate() {
+        if (!this.detail.hasValue()) return;
+
+        const done = await this.confirm().ask({
+            title: `Réactiver ${fullName(this.detail.value().referrer)} ?`,
+            text: "Son code remarche à l'inscription et il touche de nouveau sa part des prochains paiements.",
+            confirmLabel: "Réactiver",
+            run: (password) => this.referral.setStatus(this.id, "ACTIVE", password),
+        });
+        if (!done) return;
+
+        this.toast.show("Partenaire réactivé");
+        this.detail.reload();
+    }
+
+    // --- effacement définitif : deux étapes de vérification, puis le mot de passe
 
     purgeStep = signal(1);
 
     askPurge() {
-        this.error.set(null);
         this.purgeStep.set(1);
         this.purgeDialog().nativeElement.showModal();
     }
 
     closePurge() {
-        if (this.busy()) return;
         this.purgeDialog().nativeElement.close();
     }
 
-    confirmPurge() {
-        if (this.purgeStep() < 3) {
+    async nextPurgeStep() {
+        if (this.purgeStep() < 2) {
             this.purgeStep.update((step) => step + 1);
             return;
         }
 
-        this.busy.set(true);
+        this.purgeDialog().nativeElement.close();
+        const r = this.detail.value()!.referrer;
 
-        this.referral.purgeReferrer(this.id).subscribe({
-            next: () => {
-                this.busy.set(false);
-                this.purgeDialog().nativeElement.close();
-                this.toast.show("Partenaire effacé définitivement");
-                this.router.navigate(["/owner/referrers"]);
-            },
-            error: (err: HttpErrorResponse) => {
-                this.fail(err, "Impossible d'effacer le partenaire.");
-                this.purgeDialog().nativeElement.close();
-            },
+        const done = await this.confirm().ask({
+            title: "Dernière confirmation",
+            text: `Rien ne pourra être récupéré. Effacer ${fullName(r)} maintenant ?`,
+            confirmLabel: "Effacer pour toujours",
+            danger: true,
+            run: (password) => this.referral.purgeReferrer(this.id, password),
         });
-    }
+        if (!done) return;
 
-    reactivate() {
-        this.busy.set(true);
-        this.error.set(null);
-        this.referral.setStatus(this.id, "ACTIVE").subscribe({
-            next: () => {
-                this.busy.set(false);
-                this.toast.show("Partenaire réactivé");
-                this.detail.reload();
-            },
-            error: (err: HttpErrorResponse) => this.fail(err, "Impossible de réactiver."),
-        });
+        this.toast.show("Partenaire effacé définitivement");
+        void this.router.navigate(["/owner/referrers"]);
     }
 
     // --- retraits
 
-    pay(payout: Payout) {
-        this.payoutDialog().open(this.withReferrer(payout), "paid");
-    }
-
-    refuse(payout: Payout) {
-        this.payoutDialog().open(this.withReferrer(payout), "reject");
-    }
-
-    private withReferrer(payout: Payout): Payout {
+    actOnPayout(payout: Payout, action: string) {
         const r = this.detail.value()!.referrer;
-        return {
-            ...payout,
-            referrer: { id: r.id, code: r.code, firstName: r.firstName, lastName: r.lastName },
-        };
+        this.payoutDialog().open(
+            {
+                ...payout,
+                referrer: { id: r.id, code: r.code, firstName: r.firstName, lastName: r.lastName },
+            },
+            action as PayoutAction,
+        );
+    }
+
+    payoutMenu(): ActionItem[] {
+        const items: ActionItem[] = [];
+        if (this.connected())
+            items.push({ id: "paid", label: "Noter versé à la main", icon: "edit" });
+        items.push({ id: "reject", label: "Refuser", icon: "ban", danger: true });
+        return items;
     }
 
     onPayoutDone(payout: Payout) {
-        this.toast.show(payout.status === "PAID" ? "Retrait noté comme versé" : "Retrait refusé");
+        const messages: Record<string, string> = {
+            PAID: "Retrait versé",
+            SENDING: "Envoi en cours, la confirmation arrive dans quelques minutes",
+            REJECTED: "Retrait refusé",
+            REQUESTED: "Envoi refusé, la raison est sous la demande",
+        };
+        this.toast.show(messages[payout.status]);
         this.detail.reload();
+        this.payoutSettings.reload();
     }
 }

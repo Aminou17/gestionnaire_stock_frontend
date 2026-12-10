@@ -1,32 +1,49 @@
 <app-page-header title="Partenaires" section="Administration">
-    <button type="button" class="btn btn-primary btn-sm new-btn" (click)="openNew()">
+    <button
+        type="button"
+        class="btn btn-primary btn-sm new-btn"
+        aria-label="Nouveau partenaire"
+        (click)="openNew()"
+    >
         <app-icon name="plus" [size]="18" />
-        <span>Nouveau partenaire</span>
+        <span class="new-label">Nouveau partenaire</span>
     </button>
 </app-page-header>
 
-<section class="totals" aria-label="Montants">
-    <div class="card total">
-        <span class="total-icon tone-blue"><app-icon name="wallet" [size]="18" /></span>
-        <span class="total-text">
-            <strong>{{ totals().requested | fcfa }}</strong>
-            <small class="muted">À verser maintenant</small>
-        </span>
-    </div>
-    <div class="card total">
-        <span class="total-icon tone-orange"><app-icon name="clock" [size]="18" /></span>
-        <span class="total-text">
-            <strong>{{ totals().owed | fcfa }}</strong>
-            <small class="muted">Gagnés, pas encore demandés</small>
-        </span>
-    </div>
-    <div class="card total">
-        <span class="total-icon tone-green"><app-icon name="check" [size]="18" /></span>
-        <span class="total-text">
-            <strong>{{ totals().paid | fcfa }}</strong>
-            <small class="muted">Déjà versés</small>
-        </span>
-    </div>
+<section class="stats" aria-label="Chiffres">
+    <app-stat-card
+        class="s-hero"
+        [hero]="true"
+        tone="primary"
+        label="À verser"
+        icon="wallet"
+        link="/owner/referrers"
+        [linkParams]="{ onglet: 'retraits' }"
+        [loading]="payouts.isLoading() && !payouts.hasValue()"
+        [error]="!!payouts.error() && !payouts.hasValue()"
+        [value]="toPay() | fcfa"
+        [hint]="toPayHint()"
+    />
+
+    <app-stat-card
+        tone="warning"
+        label="À venir"
+        icon="clock"
+        [loading]="referrers.isLoading() && !referrers.hasValue()"
+        [error]="!!referrers.error() && !referrers.hasValue()"
+        [value]="owed() | fcfa"
+        hint="Gagné, pas encore demandé"
+    />
+
+    <app-stat-card
+        tone="success"
+        label="Déjà versé"
+        icon="check"
+        [loading]="referrers.isLoading() && !referrers.hasValue()"
+        [error]="!!referrers.error() && !referrers.hasValue()"
+        [value]="paid() | fcfa"
+        hint="Depuis le début"
+    />
 </section>
 
 <section class="card list-card">
@@ -35,207 +52,67 @@
             type="button"
             role="tab"
             class="tab"
-            [class.selected]="tab() === 'referrers'"
-            [attr.aria-selected]="tab() === 'referrers'"
-            (click)="setTab('referrers')"
+            [class.selected]="tab() === 'partenaires'"
+            [attr.aria-selected]="tab() === 'partenaires'"
+            (click)="setTab('partenaires')"
         >
-            Partenaires<span>{{ referrers.hasValue() ? referrers.value().length : "" }}</span>
+            Partenaires
         </button>
         <button
             type="button"
             role="tab"
             class="tab"
-            [class.selected]="tab() === 'payouts'"
-            [attr.aria-selected]="tab() === 'payouts'"
-            (click)="setTab('payouts')"
+            [class.selected]="tab() === 'retraits'"
+            [attr.aria-selected]="tab() === 'retraits'"
+            (click)="setTab('retraits')"
         >
             Retraits
             @if (openPayouts().length > 0) {
                 <span class="pill">{{ openPayouts().length }}</span>
             }
         </button>
+        <button
+            type="button"
+            role="tab"
+            class="tab"
+            [class.selected]="tab() === 'reglages'"
+            [attr.aria-selected]="tab() === 'reglages'"
+            (click)="setTab('reglages')"
+        >
+            Réglages
+        </button>
     </div>
 
-    @if (tab() === "referrers") {
-        <app-signup-setting />
-
-        @if (referrers.isLoading() && !referrers.hasValue()) {
-            <div class="loading">
-                @for (i of [1, 2, 3]; track i) {
-                    <div class="skeleton row-skeleton"></div>
-                }
-            </div>
-        } @else if (referrers.error() && !referrers.hasValue()) {
-            <div class="empty" role="alert">
-                Impossible de charger les partenaires.
-                <button type="button" class="btn btn-outline btn-sm" (click)="referrers.reload()">
-                    Réessayer
-                </button>
-            </div>
-        } @else if (referrers.value()?.length === 0) {
-            <app-empty-state
-                icon="users"
-                title="Aucun partenaire"
-                text="Créez un partenaire : il reçoit son code et touche une part de chaque paiement des boutiques qu'il amène."
+    @switch (tab()) {
+        @case ("retraits") {
+            <app-payout-list
+                [payouts]="payouts.hasValue() ? payouts.value() : []"
+                [loading]="payouts.isLoading() && !payouts.hasValue()"
+                [failed]="!!payouts.error() && !payouts.hasValue()"
+                [settings]="payoutSettings.hasValue() ? payoutSettings.value() : null"
+                (retry)="payouts.reload()"
+                (changed)="onPayoutsChanged()"
+                (openSettings)="setTab('reglages')"
             />
-        } @else {
-            <ul class="rows">
-                @for (row of referrers.value(); track row.id) {
-                    <li class="row" [class.off]="row.status === 'SUSPENDED'">
-                        <span class="avatar" aria-hidden="true">{{ initials(row) }}</span>
-                        <span class="row-text">
-                            <a class="row-link" [routerLink]="['/owner/referrers', row.id]">
-                                <strong>{{ fullName(row) }}</strong>
-                            </a>
-                            <small class="muted">{{ subtitle(row) }}</small>
-                        </span>
-                        <span class="row-side">
-                            @if (badge(row); as b) {
-                                <span [class]="'badge badge-' + b.tone">{{ b.label }}</span>
-                            }
-                            <span class="amount">
-                                <strong>{{ row.balance.available | fcfa }}</strong>
-                                <small class="muted">{{
-                                    row.balance.available < 0 ? "à déduire" : "disponible"
-                                }}</small>
-                            </span>
-                            <app-icon class="chevron" name="chevron-right" [size]="18" />
-                        </span>
-                    </li>
-                }
-            </ul>
         }
-    } @else {
-        @if (payouts.isLoading() && !payouts.hasValue()) {
-            <div class="loading">
-                <div class="skeleton row-skeleton"></div>
-                <div class="skeleton row-skeleton"></div>
-            </div>
-        } @else if (payouts.error() && !payouts.hasValue()) {
-            <div class="empty" role="alert">
-                Impossible de charger les retraits.
-                <button type="button" class="btn btn-outline btn-sm" (click)="payouts.reload()">
-                    Réessayer
-                </button>
-            </div>
-        } @else {
-            <app-payout-sending />
-
-            @if (openPayouts().length === 0) {
-                <app-empty-state
-                    icon="check"
-                    title="Aucun retrait à verser"
-                    text="Les demandes des partenaires apparaissent ici. À verser sous 3 jours ouvrés."
-                />
-            } @else {
-                <h2 class="group-title">À verser</h2>
-                <ul class="rows">
-                    @for (p of openPayouts(); track p.id) {
-                        <li class="row payout">
-                            <span class="avatar" aria-hidden="true">{{
-                                p.referrer ? initials(p.referrer) : "?"
-                            }}</span>
-                            <span class="row-text">
-                                <strong
-                                    >{{ p.amount | fcfa }} ·
-                                    {{ p.referrer ? fullName(p.referrer) : "" }}</strong
-                                >
-                                <small class="muted"
-                                    >{{ methodLabels[p.method] }} {{ p.phone }} · demandé le
-                                    {{ p.requestedAt | date: "d MMM à HH:mm" }}</small
-                                >
-                                @if (p.status === "REQUESTED" && p.sendError) {
-                                    <small class="send-error"
-                                        >Envoi refusé : {{ p.sendError }}</small
-                                    >
-                                }
-                            </span>
-                            <span class="row-side">
-                                @if (p.status === "SENDING") {
-                                    <span class="badge badge-violet">En cours d'envoi</span>
-                                } @else {
-                                    <button
-                                        type="button"
-                                        class="btn btn-outline btn-sm"
-                                        (click)="refuse(p)"
-                                    >
-                                        Refuser
-                                    </button>
-                                    @if (canSend()) {
-                                        <button
-                                            type="button"
-                                            class="btn btn-outline btn-sm"
-                                            (click)="pay(p)"
-                                        >
-                                            À la main
-                                        </button>
-                                        <button
-                                            type="button"
-                                            class="btn btn-primary btn-sm"
-                                            [disabled]="sendingId() !== null"
-                                            (click)="send(p)"
-                                        >
-                                            @if (sendingId() === p.id) {
-                                                <span class="spinner"></span>
-                                            }
-                                            Envoyer
-                                        </button>
-                                    } @else {
-                                        <button
-                                            type="button"
-                                            class="btn btn-primary btn-sm"
-                                            (click)="pay(p)"
-                                        >
-                                            Verser
-                                        </button>
-                                    }
-                                }
-                            </span>
-                        </li>
-                    }
-                </ul>
-            }
-
-            @if (pastPayouts().length > 0) {
-                <h2 class="group-title">Historique</h2>
-                <ul class="rows">
-                    @for (p of pastPayouts(); track p.id) {
-                        <li class="row">
-                            <span class="avatar" aria-hidden="true">{{
-                                p.referrer ? initials(p.referrer) : "?"
-                            }}</span>
-                            <span class="row-text">
-                                <strong
-                                    >{{ p.amount | fcfa }} ·
-                                    {{ p.referrer ? fullName(p.referrer) : "" }}</strong
-                                >
-                                <small class="muted">
-                                    @if (p.status === "PAID") {
-                                        Versé le {{ p.processedAt | date: "d MMM y" }}
-                                        {{ p.online ? "en ligne" : "à la main" }} · réf.
-                                        {{ p.reference }}
-                                    } @else {
-                                        Refusé le {{ p.processedAt | date: "d MMM y" }} ·
-                                        {{ p.rejectReason }}
-                                    }
-                                </small>
-                            </span>
-                            <span class="row-side">
-                                <span
-                                    class="badge"
-                                    [class.badge-success]="p.status === 'PAID'"
-                                    [class.badge-neutral]="p.status === 'REJECTED'"
-                                    >{{ p.status === "PAID" ? "Versé" : "Refusé" }}</span
-                                >
-                            </span>
-                        </li>
-                    }
-                </ul>
-            }
+        @case ("reglages") {
+            <app-referral-settings
+                [payoutSettings]="payoutSettings.hasValue() ? payoutSettings.value() : null"
+                [payoutSettingsFailed]="!!payoutSettings.error() && !payoutSettings.hasValue()"
+                (payoutSettingsChanged)="payoutSettings.set($event)"
+                (retryPayoutSettings)="payoutSettings.reload()"
+            />
+        }
+        @default {
+            <app-referrer-list
+                [rows]="referrers.hasValue() ? referrers.value() : []"
+                [loading]="referrers.isLoading() && !referrers.hasValue()"
+                [failed]="!!referrers.error() && !referrers.hasValue()"
+                (retry)="referrers.reload()"
+                (create)="openNew()"
+            />
         }
     }
 </section>
 
 <app-new-referrer-dialog (created)="onCreated($event)" />
-<app-payout-dialog (done)="onPayoutDone($event)" />
-<app-confirm-dialog />

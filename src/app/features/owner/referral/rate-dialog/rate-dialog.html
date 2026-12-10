@@ -1,0 +1,51 @@
+<dialog #dialog aria-labelledby="rate-title" (cancel)="onCancel($event)">
+    <form (submit)="$event.preventDefault(); submit()">
+        <h2 id="rate-title">{{ question()?.title }}</h2>
+        <p class="muted">{{ question()?.text }}</p>
+
+        <label class="field">
+            <span>Part de chaque paiement</span>
+            <span class="rate-input">
+                <input
+                    class="input"
+                    type="number"
+                    inputmode="decimal"
+                    min="0"
+                    max="100"
+                    step="0.5"
+                    name="rate"
+                    [ngModel]="rate()"
+                    (ngModelChange)="rate.set($event)"
+                    [class.invalid]="!valid()"
+                    [attr.aria-invalid]="!valid()"
+                />
+                <span aria-hidden="true">%</span>
+            </span>
+        </label>
+
+        @if (valid()) {
+            <p class="example" role="status">
+                Sur un paiement de {{ example | fcfa }}, il touche
+                <strong>{{ share() | fcfa }}</strong>
+            </p>
+        }
+
+        <app-password-confirm [(value)]="password" />
+
+        @if (error(); as message) {
+            <div class="alert alert-error" role="alert">{{ message }}</div>
+        }
+
+        <div class="actions">
+            <button type="button" class="btn btn-outline" [disabled]="busy()" (click)="close()">
+                Annuler
+            </button>
+            <button type="submit" class="btn btn-primary" [disabled]="busy() || !changed()">
+                @if (busy()) {
+                    <span class="spinner"></span>
+                }
+                {{ changed() ? "Passer à " + rate() + " %" : "Enregistrer" }}
+            </button>
+        </div>
+    </form>
+</dialog>
