@@ -6,6 +6,7 @@ import { guardNumberInputs } from "./core/number-inputs";
 import { AppUpdateService } from "./core/pwa/app-update.service";
 import { ThemeService } from "./core/theme/theme.service";
 import { PageViewService } from "./core/usage/page-view.service";
+import { VisitorTracker } from "./core/visitor/visitor-tracker.service";
 
 @Component({
     selector: "app-root",
@@ -23,5 +24,7 @@ export class App {
         inject(AppUpdateService).start();
         // Pages ouvertes par la boutique, comptées pour le propriétaire du logiciel
         inject(PageViewService).start();
+        // Visiteurs du site public, pour la page Statistiques du propriétaire
+        inject(VisitorTracker).start();
     }
 }

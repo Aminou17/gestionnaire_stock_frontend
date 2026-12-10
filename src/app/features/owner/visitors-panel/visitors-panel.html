@@ -1,0 +1,212 @@
+<!-- L'entonnoir en une bande : de la visite à la boutique créée -->
+<section class="card funnel" aria-label="Du visiteur à la boutique">
+    @for (item of funnel(); track item.label; let last = $last) {
+        <div class="funnel-step" [attr.data-tone]="item.tone">
+            <small>{{ item.label }}</small>
+            <strong>{{ item.value }}</strong>
+            @if (item.share) {
+                <span class="share">{{ item.share }}</span>
+            }
+        </div>
+        @if (!last) {
+            <app-icon class="funnel-arrow" name="chevron-right" [size]="18" />
+        }
+    } @empty {
+        @for (i of [1, 2, 3, 4]; track i) {
+            <div class="skeleton funnel-skeleton"></div>
+        }
+    }
+</section>
+
+<section class="card list-card">
+    <div class="toolbar">
+        <select
+            class="chip view-select"
+            aria-label="Afficher"
+            (change)="setStage($any($event.target).value)"
+        >
+            @for (item of stages; track item.id) {
+                <option [value]="item.id" [selected]="stage() === item.id">{{ item.label }}</option>
+            }
+        </select>
+
+        <div class="chips" role="group" aria-label="Afficher">
+            @for (item of stages; track item.id) {
+                <button
+                    type="button"
+                    class="chip"
+                    [attr.aria-pressed]="stage() === item.id"
+                    (click)="setStage(item.id)"
+                >
+                    {{ item.label }}
+                </button>
+            }
+        </div>
+    </div>
+
+    @if (visitors.isLoading() && !visitors.hasValue()) {
+        <div class="loading">
+            @for (i of [1, 2, 3, 4]; track i) {
+                <div class="skeleton row-skeleton"></div>
+            }
+        </div>
+    } @else if (visitors.error() && !visitors.hasValue()) {
+        <app-empty-state
+            icon="alert"
+            tone="danger"
+            title="Impossible de charger les visiteurs"
+            text="Vérifiez la connexion puis réessayez."
+        >
+            <button type="button" class="btn btn-outline" (click)="visitors.reload()">
+                Réessayer
+            </button>
+        </app-empty-state>
+    } @else if (visitors.hasValue() && visitors.value().rows.length === 0) {
+        <app-empty-state
+            icon="users"
+            title="Aucun visiteur sur cette période"
+            text="Chaque personne qui ouvre le site apparaîtra ici, avec sa ville et son parcours."
+        />
+    } @else if (visitors.hasValue()) {
+        <ul class="rows" [class.reloading]="visitors.isLoading()">
+            @for (v of visitors.value().rows; track v.id) {
+                <li>
+                    <button type="button" class="row" (click)="open(v)">
+                        <span class="place-icon" aria-hidden="true">
+                            @if (flag(v.country); as src) {
+                                <img [src]="src" alt="" width="24" height="18" />
+                            } @else {
+                                <app-icon name="map-pin" [size]="18" />
+                            }
+                        </span>
+
+                        <span class="who">
+                            <strong>{{ place(v) }}</strong>
+                            <small>{{ summary(v) }}</small>
+                        </span>
+
+                        <span class="side">
+                            <span class="reach" [attr.data-tone]="reach[v.stage].tone">{{
+                                reach[v.stage].label
+                            }}</span>
+                            <small class="when">{{ ago(v.last_seen_at) }}</small>
+                        </span>
+
+                        <app-icon class="chevron" name="chevron-right" [size]="18" />
+                    </button>
+                </li>
+            }
+        </ul>
+
+        <app-pagination
+            [total]="visitors.value().total"
+            [page]="pageNumber()"
+            (pageChange)="pageNumber.set($event)"
+            [pageSize]="pageSize()"
+            (pageSizeChange)="setPageSize($event)"
+            [attached]="true"
+        />
+    }
+</section>
+
+<!-- Petite fenêtre d'un visiteur : où, avec quoi, d'où il vient, et tout son parcours -->
+<dialog #visitorDialog class="sheet" aria-labelledby="visitor-title" (close)="openedId.set(null)">
+    <div class="sheet-body">
+        @if (detail.value(); as v) {
+            <header class="sheet-head">
+                <span class="place-icon big" aria-hidden="true">
+                    @if (flag(v.country); as src) {
+                        <img [src]="src" alt="" width="28" height="21" />
+                    } @else {
+                        <app-icon name="map-pin" [size]="20" />
+                    }
+                </span>
+                <div class="sheet-title">
+                    <h2 id="visitor-title">{{ place(v) }}</h2>
+                    <span class="reach" [attr.data-tone]="reach[v.stage].tone">{{
+                        reach[v.stage].label
+                    }}</span>
+                </div>
+                <button type="button" class="close" aria-label="Fermer" (click)="close()">
+                    <app-icon name="close" [size]="18" />
+                </button>
+            </header>
+
+            <dl class="facts">
+                <div>
+                    <dt>Première visite</dt>
+                    <dd>{{ v.first_seen_at | date: "d MMM y 'à' HH:mm" }}</dd>
+                </div>
+                <div>
+                    <dt>Dernière venue</dt>
+                    <dd>{{ v.last_seen_at | date: "d MMM y 'à' HH:mm" }}</dd>
+                </div>
+                <div>
+                    <dt>Visites · pages</dt>
+                    <dd>{{ v.visits }} · {{ v.page_views }}</dd>
+                </div>
+                <div>
+                    <dt>Appareil</dt>
+                    <dd class="with-icon">
+                        @if (v.device) {
+                            <app-icon [name]="deviceIcons[v.device]" [size]="15" />
+                        }
+                        {{ v.device_label ?? "Inconnu" }}
+                        @if (v.screen) {
+                            <span class="muted">· {{ v.screen }}</span>
+                        }
+                    </dd>
+                </div>
+                @if (v.region && v.city) {
+                    <div>
+                        <dt>Région</dt>
+                        <dd>{{ v.region }}</dd>
+                    </div>
+                }
+                <div>
+                    <dt>Arrivé par</dt>
+                    <dd>{{ v.source ?? "Adresse tapée ou favori" }}</dd>
+                </div>
+                @if (campaign(v); as c) {
+                    <div>
+                        <dt>Campagne</dt>
+                        <dd>{{ c }}</dd>
+                    </div>
+                }
+                @if (v.language) {
+                    <div>
+                        <dt>Langue</dt>
+                        <dd>{{ v.language }}</dd>
+                    </div>
+                }
+                @if (v.shop_id) {
+                    <div>
+                        <dt>Boutique</dt>
+                        <dd>
+                            <a [routerLink]="['/owner/shops', v.shop_id]" (click)="close()">{{
+                                v.shop_name ?? "Ouvrir"
+                            }}</a>
+                        </dd>
+                    </div>
+                }
+            </dl>
+
+            <section class="journey" aria-labelledby="journey-title">
+                <h3 id="journey-title">Parcours</h3>
+                <ol>
+                    @for (e of v.events; track $index) {
+                        @let s = step(e);
+                        <li [attr.data-tone]="s.tone" [class.milestone]="e.kind !== 'page'">
+                            <span class="journey-label">{{ s.label }}</span>
+                            <small>{{ e.at | date: "d MMM, HH:mm" }}</small>
+                        </li>
+                    }
+                </ol>
+            </section>
+        } @else if (detail.error()) {
+            <p class="failed" role="alert">Impossible de charger ce visiteur.</p>
+        } @else {
+            <div class="skeleton sheet-skeleton"></div>
+        }
+    </div>
+</dialog>

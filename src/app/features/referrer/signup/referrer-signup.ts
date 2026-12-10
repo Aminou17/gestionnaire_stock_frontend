@@ -10,6 +10,7 @@ import {
 import { RouterLink } from "@angular/router";
 import { catchError, debounceTime, distinctUntilChanged, filter, of, switchMap, tap } from "rxjs";
 
+import { VisitorTracker } from "../../../core/visitor/visitor-tracker.service";
 import { Icon } from "../../../shared/icon/icon";
 import { PhoneField } from "../../../shared/phone-field/phone-field";
 import { PasswordHint } from "../../auth/password-hint/password-hint";
@@ -39,6 +40,7 @@ type CodeState = "idle" | "checking" | "free" | "taken";
     styleUrls: ["../../auth/auth-form.css", "../referrer-auth.css", "./referrer-signup.css"],
 })
 export class ReferrerSignup {
+    private tracker = inject(VisitorTracker);
     private auth = inject(ReferrerAuthService);
     protected status = inject(ReferrerSignupStatus);
 
@@ -128,6 +130,7 @@ export class ReferrerSignup {
                 next: () => {
                     this.loading.set(false);
                     this.sentTo.set(email);
+                    this.tracker.event("partner_signup");
                 },
                 error: (err: HttpErrorResponse) => {
                     this.loading.set(false);

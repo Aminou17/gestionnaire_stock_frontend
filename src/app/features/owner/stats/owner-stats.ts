@@ -9,17 +9,26 @@ import { lastPeriod } from "../period";
 import { PeriodPicker } from "../period-picker/period-picker";
 import { UsagePanel } from "../usage-panel/usage-panel";
 import { ValuePanel } from "../value-panel/value-panel";
+import { VisitorsPanel } from "../visitors-panel/visitors-panel";
 import { StatsOverview } from "./stats-overview/stats-overview";
 
-type Tab = "ensemble" | "sante" | "boutiques";
-const TABS: Tab[] = ["ensemble", "sante", "boutiques"];
+type Tab = "ensemble" | "visiteurs" | "sante" | "boutiques";
+const TABS: Tab[] = ["ensemble", "visiteurs", "sante", "boutiques"];
 
 // Statistiques de la plateforme en trois onglets : la vue d'ensemble (chiffres clés, graphique, classements),
 // la santé des boutiques sur 14 jours, puis le détail par boutique (valeur, formules proposées, activité).
 // L'onglet choisi est gardé dans l'adresse (?onglet=sante) ; une seule période pour les deux onglets qui en ont une.
 @Component({
     selector: "app-owner-stats",
-    imports: [PageHeader, HealthPanel, PeriodPicker, UsagePanel, ValuePanel, StatsOverview],
+    imports: [
+        PageHeader,
+        HealthPanel,
+        PeriodPicker,
+        UsagePanel,
+        ValuePanel,
+        StatsOverview,
+        VisitorsPanel,
+    ],
     templateUrl: "./owner-stats.html",
     styleUrl: "./owner-stats.css",
 })

@@ -15,6 +15,16 @@
         type="button"
         role="tab"
         class="tab"
+        [class.selected]="tab() === 'visiteurs'"
+        [attr.aria-selected]="tab() === 'visiteurs'"
+        (click)="setTab('visiteurs')"
+    >
+        Visiteurs
+    </button>
+    <button
+        type="button"
+        role="tab"
+        class="tab"
         [class.selected]="tab() === 'sante'"
         [attr.aria-selected]="tab() === 'sante'"
         (click)="setTab('sante')"
@@ -39,6 +49,9 @@
 }
 
 @switch (tab()) {
+    @case ("visiteurs") {
+        <app-visitors-panel [period]="period()" />
+    }
     @case ("sante") {
         <app-health-panel [shops]="all()" />
     }

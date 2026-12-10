@@ -102,6 +102,9 @@ export interface GoogleRegisterData {
     referralCode?: string | null;
 }
 
+// Pourquoi une session s'ouvre : connexion, boutique tout juste créée, ou démonstration
+export type SessionKind = "login" | "shop_created" | "demo";
+
 @Injectable({ providedIn: "root" })
 export class AuthService {
     private http = inject(HttpClient);
@@ -251,7 +254,7 @@ export class AuthService {
             })
             .pipe(
                 tap((res) => {
-                    this.openSession(res, true);
+                    this.openSession(res, true, "shop_created");
                     this.googleSignup.set(null);
                 }),
             );
@@ -303,7 +306,7 @@ export class AuthService {
     verifyEmail(email: string, code: string) {
         return this.http
             .post<LoginResponse>(`${API_URL}/auth/verify-email`, { email, code })
-            .pipe(tap((res) => this.openSession(res, true)));
+            .pipe(tap((res) => this.openSession(res, true, "shop_created")));
     }
 
     resendCode(email: string) {
@@ -338,7 +341,7 @@ export class AuthService {
 
     // Démonstration créée : le visiteur entre comme admin de sa boutique d'essai, sur cet appareil
     openDemoSession(res: LoginResponse) {
-        this.openSession(res, true);
+        this.openSession(res, true, "demo");
     }
 
     // Démonstration effacée (24 h passées) : retour à l'accueil, avec un mot pour expliquer
@@ -352,7 +355,10 @@ export class AuthService {
         this.closeSession("/register");
     }
 
-    private openSession(res: LoginResponse, remember: boolean) {
+    // Dernière session ouverte et sa raison, pour la mesure d'audience du site public
+    readonly sessionOpened = signal<{ kind: SessionKind; at: number } | null>(null);
+
+    private openSession(res: LoginResponse, remember: boolean, kind: SessionKind = "login") {
         this.clearSession();
         this.storage = remember ? localStorage : sessionStorage;
         this.storage.setItem("token", res.token);
@@ -361,6 +367,7 @@ export class AuthService {
         this._token.set(res.token);
         this._user.set(res.user);
         this.saveAccess(res.access ?? null);
+        this.sessionOpened.set({ kind, at: Date.now() });
     }
 
     // Le nom, le rôle ou l'accès de la boutique ont pu changer depuis la connexion

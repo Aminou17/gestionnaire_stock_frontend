@@ -112,6 +112,13 @@ const FLAG_CODES: Record<string, string> = {
     "971": "ae",
 };
 
+// Drapeau d'un pays donné par son code à deux lettres ("BF"), seulement s'il est dans /flags
+const FLAG_FILES = new Set(Object.values(FLAG_CODES));
+export const isoFlagUrl = (iso: string | null) => {
+    const code = iso?.toLowerCase();
+    return code && FLAG_FILES.has(code) ? `/flags/${code}.svg` : null;
+};
+
 export const flagUrl = (code: string) =>
     FLAG_CODES[code] ? `/flags/${FLAG_CODES[code]}.svg` : null;
 

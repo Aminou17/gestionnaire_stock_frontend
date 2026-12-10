@@ -1,0 +1,421 @@
+:host {
+    display: grid;
+    gap: 16px;
+}
+
+/* L'entonnoir : quatre chiffres reliés par une flèche, chacun de sa couleur */
+.funnel {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    padding: 16px;
+}
+
+.funnel-step {
+    flex: 1;
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--neutral-soft);
+}
+
+.funnel-step small {
+    overflow: hidden;
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.funnel-step strong {
+    font-size: var(--fs-kpi);
+    font-weight: var(--fw-bold);
+    font-variant-numeric: tabular-nums;
+}
+
+.share {
+    justify-self: start;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--surface);
+    font-size: var(--fs-caption);
+    font-weight: var(--fw-semibold);
+}
+
+.funnel-step[data-tone="primary"] {
+    background: var(--primary-soft);
+}
+
+.funnel-step[data-tone="primary"] strong {
+    color: var(--primary-text);
+}
+
+.funnel-step[data-tone="violet"] {
+    background: var(--violet-soft);
+}
+
+.funnel-step[data-tone="violet"] strong,
+.funnel-step[data-tone="violet"] .share {
+    color: var(--violet);
+}
+
+.funnel-step[data-tone="warning"] {
+    background: var(--warning-soft);
+}
+
+.funnel-step[data-tone="warning"] strong,
+.funnel-step[data-tone="warning"] .share {
+    color: var(--warning);
+}
+
+.funnel-step[data-tone="success"] {
+    background: var(--success-soft);
+}
+
+.funnel-step[data-tone="success"] strong,
+.funnel-step[data-tone="success"] .share {
+    color: var(--success);
+}
+
+.funnel-arrow {
+    flex: none;
+    align-self: center;
+    color: var(--text-muted);
+}
+
+.funnel-skeleton {
+    flex: 1;
+    height: 76px;
+    border-radius: 12px;
+}
+
+.list-card {
+    min-width: 0;
+    overflow: hidden;
+}
+
+.toolbar {
+    padding: 16px 16px 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+.view-select {
+    display: none;
+}
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.chips .chip {
+    padding: 0 12px;
+}
+
+.loading {
+    display: grid;
+    gap: 10px;
+    padding: 16px;
+}
+
+.row-skeleton {
+    height: 56px;
+}
+
+.rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    transition: opacity 0.15s;
+}
+
+.rows.reloading {
+    opacity: 0.6;
+}
+
+.rows li + li .row {
+    border-top: 1px solid var(--border);
+}
+
+/* Une ligne par visiteur : tout le rang s'appuie et ouvre la petite fenêtre */
+.row {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) auto 18px;
+    align-items: center;
+    column-gap: 14px;
+    width: 100%;
+    min-height: 64px;
+    padding: 12px 16px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+.row:hover {
+    background: var(--surface-hover);
+}
+
+.row:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: -2px;
+}
+
+.place-icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--neutral-soft);
+    color: var(--text-muted);
+}
+
+.place-icon img {
+    border-radius: 3px;
+    box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.08);
+}
+
+.place-icon.big {
+    flex: none;
+    width: 46px;
+    height: 46px;
+}
+
+.who {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+}
+
+.who strong,
+.who small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.who strong {
+    font-weight: var(--fw-semibold);
+}
+
+.who small,
+.when {
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+}
+
+.side {
+    display: grid;
+    justify-items: end;
+    gap: 4px;
+}
+
+.when {
+    white-space: nowrap;
+}
+
+/* L'étape atteinte : un mot coloré, sans cadre */
+.reach {
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+    white-space: nowrap;
+}
+
+.reach[data-tone="success"] {
+    color: var(--success);
+}
+
+.reach[data-tone="primary"] {
+    color: var(--primary-text);
+}
+
+.reach[data-tone="warning"] {
+    color: var(--warning);
+}
+
+.reach[data-tone="violet"] {
+    color: var(--violet);
+}
+
+.reach[data-tone="neutral"] {
+    color: var(--text-muted);
+    font-weight: var(--fw-medium);
+}
+
+.chevron {
+    color: var(--text-muted);
+}
+
+/* --- fenêtre d'un visiteur */
+
+dialog.sheet {
+    width: min(480px, calc(100% - 32px));
+    max-height: min(760px, calc(100% - 32px));
+}
+
+.with-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.facts a {
+    color: var(--primary-text);
+}
+
+.journey {
+    display: grid;
+    gap: 10px;
+}
+
+.journey h3 {
+    margin: 0;
+    font-size: var(--fs-body);
+    font-weight: var(--fw-semibold);
+}
+
+/* Le parcours en ligne de temps : un fil, une puce par page, les étapes en couleur */
+.journey ol {
+    position: relative;
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 0 0 0 22px;
+    list-style: none;
+}
+
+.journey ol::before {
+    content: "";
+    position: absolute;
+    top: 6px;
+    bottom: 6px;
+    left: 5px;
+    width: 2px;
+    border-radius: 2px;
+    background: var(--border);
+}
+
+.journey li {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    font-size: var(--fs-small);
+}
+
+.journey li::before {
+    content: "";
+    position: absolute;
+    top: 4px;
+    left: -21px;
+    width: 10px;
+    height: 10px;
+    border: 2px solid var(--surface);
+    border-radius: 50%;
+    background: var(--text-muted);
+}
+
+.journey li small {
+    flex: none;
+    color: var(--text-muted);
+    font-size: var(--fs-caption);
+}
+
+.journey li.milestone .journey-label {
+    font-weight: var(--fw-semibold);
+}
+
+.journey li[data-tone="success"]::before {
+    background: var(--success);
+}
+
+.journey li[data-tone="success"] .journey-label {
+    color: var(--success);
+}
+
+.journey li[data-tone="primary"]::before {
+    background: var(--primary);
+}
+
+.journey li[data-tone="primary"] .journey-label {
+    color: var(--primary-text);
+}
+
+.journey li[data-tone="warning"]::before {
+    background: var(--warning);
+}
+
+.journey li[data-tone="warning"] .journey-label {
+    color: var(--warning);
+    font-weight: var(--fw-semibold);
+}
+
+.journey li[data-tone="violet"]::before {
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+}
+
+.journey li[data-tone="violet"] .journey-label {
+    color: var(--violet);
+}
+
+.sheet-skeleton {
+    height: 320px;
+    border-radius: var(--radius);
+}
+
+.failed {
+    margin: 0;
+    color: var(--danger);
+}
+
+@media (max-width: 767px) {
+    /* Sur téléphone, l'entonnoir tient en deux par deux, sans flèches */
+    .funnel {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 12px;
+    }
+
+    .funnel-arrow {
+        display: none;
+    }
+
+    .toolbar {
+        padding: 12px;
+    }
+
+    .view-select {
+        display: inline-flex;
+        width: 100%;
+    }
+
+    .chips {
+        display: none;
+    }
+
+    .row {
+        grid-template-columns: 40px minmax(0, 1fr) auto;
+        column-gap: 12px;
+        padding: 12px;
+    }
+
+    .chevron {
+        display: none;
+    }
+
+    dialog.sheet {
+        width: 100%;
+        max-height: 88vh;
+    }
+}

@@ -20,6 +20,7 @@ import {
     ValueReport,
 } from "./owned-shop.model";
 import { Period } from "./period";
+import { VisitorDetail, VisitorList, VisitorStage } from "./visitors-panel/visitor.model";
 
 // Paramètres d'adresse d'une période : deux dates, ou un nombre de jours
 const periodQuery = (period: Period | number): Record<string, string | number> =>
@@ -104,6 +105,18 @@ export class OwnerShopService {
         return this.http.get<PlatformOverview>(`${API_URL}/shops/stats/overview`, {
             params: { ...period },
         });
+    }
+
+    // Visiteurs du site public sur la période, filtrés par étape
+    getVisitors(period: Period, stage: VisitorStage, page: number, pageSize: number) {
+        return this.http.get<VisitorList>(`${API_URL}/shops/stats/visitors`, {
+            params: { ...period, stage, page, pageSize },
+        });
+    }
+
+    // Un visiteur et son parcours sur le site
+    getVisitor(id: string) {
+        return this.http.get<VisitorDetail>(`${API_URL}/shops/stats/visitors/${id}`);
     }
 
     // Démonstrations sans compte : ouvertes en ce moment
