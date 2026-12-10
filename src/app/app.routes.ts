@@ -164,6 +164,7 @@ export const routes: Routes = [
         // Connexion et mots de passe du partenaire. Après l'espace : sinon /referrer tomberait ici, sur une page vide
         path: "referrer",
         component: AuthLayout,
+        data: { audience: "partner" },
         children: [
             {
                 path: "login",

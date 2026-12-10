@@ -1,8 +1,9 @@
-import { Component } from "@angular/core";
-import { RouterLink, RouterOutlet } from "@angular/router";
+import { Component, inject } from "@angular/core";
+import { ActivatedRoute, RouterLink, RouterOutlet } from "@angular/router";
 
 import { COMPANY_NAME, PRODUCT_NAME } from "../../../core/brand";
 import { Icon } from "../../../shared/icon/icon";
+import { ReferrerSignupStatus } from "../../referrer/referrer-signup-status.service";
 import { ThemeToggle } from "../../../shared/theme-toggle/theme-toggle";
 
 @Component({
@@ -15,4 +16,15 @@ export class AuthLayout {
     year = new Date().getFullYear();
     productName = PRODUCT_NAME;
     companyName = COMPANY_NAME;
+
+    // Pages du partenaire : la colonne de gauche parle du partenariat, pas de la boutique
+    readonly partner = inject(ActivatedRoute).snapshot.data["audience"] === "partner";
+    private signupStatus = inject(ReferrerSignupStatus);
+
+    // Taux choisi par le propriétaire, lu seulement sur les pages du partenaire
+    rate() {
+        if (!this.partner) return null;
+        this.signupStatus.state();
+        return this.signupStatus.rate();
+    }
 }

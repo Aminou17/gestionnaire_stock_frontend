@@ -25,7 +25,7 @@ export class ReferrerSignupStatus {
     // null tant que la réponse n'est pas arrivée
     private _open = signal<boolean | null>(null);
 
-    // Part de chaque paiement promise aux nouveaux inscrits, choisie par le propriétaire
+    // Part de chaque paiement des partenaires, choisie par le propriétaire
     readonly rate = signal<number | null>(null);
     readonly rules = signal<PublicReferralRules | null>(null);
     // Serveur injoignable : la page Partenariat propose de réessayer

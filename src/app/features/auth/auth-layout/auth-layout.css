@@ -310,6 +310,46 @@ footer {
         backdrop-filter: blur(6px);
     }
 
+    /* Pages du partenaire : pas de captures, le texte se centre dans la hauteur */
+    .showcase.partner {
+        justify-content: center;
+        padding-top: 72px;
+    }
+
+    .rate-highlight {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        max-width: 520px;
+        margin: 0 0 32px;
+        padding: 18px 22px;
+        border: 1px solid rgba(147, 197, 253, 0.25);
+        border-radius: 18px;
+        background: linear-gradient(135deg, rgba(59, 130, 246, 0.22), rgba(139, 92, 246, 0.16));
+        color: rgba(226, 232, 240, 0.85);
+        line-height: 1.4;
+    }
+
+    .rate-highlight strong {
+        flex: none;
+        color: #fff;
+        font-size: 40px;
+        font-weight: var(--fw-bold);
+        letter-spacing: -0.03em;
+    }
+
+    .perk-icon[data-tone="violet"] {
+        color: #c4b5fd;
+    }
+
+    .perk-icon[data-tone="green"] {
+        color: #86efac;
+    }
+
+    .perk-icon[data-tone="amber"] {
+        color: #fcd34d;
+    }
+
     /* Les captures prennent la place qui reste sous les arguments et rétrécissent avec elle, sans être coupées.
        Pas de rotation 3D : elle rend le texte des captures flou. */
     .devices {

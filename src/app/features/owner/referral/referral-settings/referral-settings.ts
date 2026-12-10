@@ -11,7 +11,7 @@ import { ReferralAdminService } from "../referral-admin.service";
 import { PayoutSettings } from "../referral.model";
 import { SecureConfirm } from "../secure-confirm/secure-confirm";
 
-// Onglet Réglages : l'inscription libre, le taux des nouveaux inscrits et l'envoi des retraits,
+// Onglet Réglages : l'inscription libre, le taux des partenaires et l'envoi des retraits,
 // en lignes comme les réglages de Stripe. Chaque changement redemande le mot de passe.
 @Component({
     selector: "app-referral-settings",
@@ -62,8 +62,8 @@ export class ReferralSettings {
         if (!this.signup.hasValue()) return;
 
         const saved = await this.rateDialog().open({
-            title: "Part des nouveaux inscrits",
-            text: "Donnée aux partenaires qui s'inscrivent seuls, et affichée sur la page d'inscription. Les partenaires déjà inscrits gardent leur taux.",
+            title: "Part des partenaires",
+            text: "Pour tous les partenaires, déjà inscrits ou nouveaux, dès le prochain paiement. Les gains déjà comptés ne changent pas.",
             rate: this.signup.value().rate,
             save: (rate, password) => this.referral.setSignupRate(rate, password),
         });
@@ -71,7 +71,7 @@ export class ReferralSettings {
 
         this.signup.set(saved);
         this.publicStatus.reload();
-        this.toast.show(`Nouveaux inscrits : ${saved.rate} %`);
+        this.toast.show(`Tous les partenaires : ${saved.rate} %`);
     }
 
     async toggleAuto() {
