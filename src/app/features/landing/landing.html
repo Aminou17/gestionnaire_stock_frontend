@@ -112,35 +112,7 @@
         </ul>
     </section>
 
-    <section id="credits" class="section band">
-        <div class="wrap feature">
-            <div class="feature-text reveal">
-                <span class="kicker">Clients et crédits</span>
-                <h2>Suivez chaque crédit client</h2>
-                <p>Chaque client a sa propre fiche. Vous y retrouvez notamment :</p>
-                <ul class="access">
-                    @for (item of customerItems; track item) {
-                        <li><app-icon name="check" [size]="16" /> {{ item }}</li>
-                    }
-                </ul>
-                <img
-                    class="zoom"
-                    src="/landing/zoom-credit.webp"
-                    width="972"
-                    height="567"
-                    loading="lazy"
-                    alt="Crédit d'une cliente avec les boutons Encaisser et Relancer sur WhatsApp"
-                />
-            </div>
-            <app-screen-show
-                class="reveal"
-                name="credits"
-                label="Crédits clients : le total à récupérer et le montant dû par client"
-            />
-        </div>
-    </section>
-
-    <section id="apercu" class="section">
+    <section id="apercu" class="section band">
         <div class="wrap">
             <div class="head reveal">
                 <span class="kicker">Aperçu</span>
@@ -170,6 +142,34 @@
             <app-screen-show
                 [name]="tabs[tabIndex()].screen"
                 [label]="tabs[tabIndex()].label + ' : ' + tabs[tabIndex()].text"
+            />
+        </div>
+    </section>
+
+    <section id="credits" class="section">
+        <div class="wrap feature">
+            <div class="feature-text reveal">
+                <span class="kicker">Clients et crédits</span>
+                <h2>Suivez chaque crédit client</h2>
+                <p>Chaque client a sa propre fiche. Vous y retrouvez notamment :</p>
+                <ul class="access">
+                    @for (item of customerItems; track item) {
+                        <li><app-icon name="check" [size]="16" /> {{ item }}</li>
+                    }
+                </ul>
+                <img
+                    class="zoom"
+                    src="/landing/zoom-credit.webp"
+                    width="972"
+                    height="567"
+                    loading="lazy"
+                    alt="Crédit d'une cliente avec les boutons Encaisser et Relancer sur WhatsApp"
+                />
+            </div>
+            <app-screen-show
+                class="reveal"
+                name="credits"
+                label="Crédits clients : le total à récupérer et le montant dû par client"
             />
         </div>
     </section>
