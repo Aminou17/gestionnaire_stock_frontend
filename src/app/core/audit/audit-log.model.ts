@@ -31,7 +31,8 @@ export interface AuditLogFilters {
 }
 
 // Sécurité : connexions, mots de passe, accès refusés. Activité : tout le reste.
-export type AuditCategory = "activity" | "security";
+// alert : seulement ce qui mérite la cloche (mot de passe ou code deviné)
+export type AuditCategory = "activity" | "security" | "alert";
 
 // Même liste que le backend (auditLog.model.js)
 export const SECURITY_ACTIONS = [

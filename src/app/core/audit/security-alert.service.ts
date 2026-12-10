@@ -5,7 +5,7 @@ import { rxResource } from "@angular/core/rxjs-interop";
 import { AuthService } from "../auth/auth.service";
 import { AuditLogService } from "./audit-log.service";
 
-// Échecs du jour (connexions ratées, accès refusés) pour la cloche de l'administrateur
+// Échecs importants du jour pour la cloche de l'administrateur ; les connexions ratées restent dans le journal
 @Injectable({ providedIn: "root" })
 export class SecurityAlertService {
     private auditService = inject(AuditLogService);
@@ -22,6 +22,7 @@ export class SecurityAlertService {
                 userId: null,
                 action: null,
                 result: "FAILURE",
+                category: "alert",
                 page: 1,
                 limit: 3,
             }),

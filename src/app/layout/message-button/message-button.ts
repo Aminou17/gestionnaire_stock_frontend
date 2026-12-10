@@ -13,7 +13,7 @@ import { Icon } from "../../shared/icon/icon";
         @if (unread()) {
             <a [routerLink]="link()" [attr.aria-label]="'Messages, ' + unread() + ' non lus'">
                 <app-icon name="message" [size]="20" />
-                <span class="dot" aria-hidden="true">{{ unread() }}</span>
+                <span class="dot" aria-hidden="true">{{ unread() > 9 ? "9+" : unread() }}</span>
             </a>
         }
     `,

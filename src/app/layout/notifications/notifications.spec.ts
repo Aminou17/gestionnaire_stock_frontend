@@ -84,6 +84,12 @@ describe("Notifications", () => {
         expect(el.querySelector(".dot")?.textContent).toBe("4");
     });
 
+    it("should cap the bell badge at 9+", async () => {
+        await render(78, [failedLogin]);
+
+        expect(el.querySelector(".dot")?.textContent).toBe("9+");
+    });
+
     it("should show no badge when all is fine", async () => {
         await render(0, []);
 

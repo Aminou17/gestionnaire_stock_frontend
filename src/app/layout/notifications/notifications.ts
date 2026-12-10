@@ -60,6 +60,8 @@ export class Notifications {
     });
 
     total = computed(() => this.stock.count() + this.security.count());
+    // Au-delà de 9, la pastille dit seulement « 9+ » : le détail est dans le panneau
+    badge = computed(() => (this.total() > 9 ? "9+" : String(this.total())));
 
     // Les produits les plus urgents d'abord : ruptures, puis stock faible
     products = computed(() =>
