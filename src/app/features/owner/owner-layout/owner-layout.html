@@ -112,8 +112,13 @@
                 ariaCurrentWhenActive="page"
                 (click)="closeMore()"
             >
-                <span class="sheet-icon"><app-icon [name]="link.icon" [size]="18" /></span>
+                <span class="sheet-icon tone-icon" [attr.data-tone]="link.tone"
+                    ><app-icon [name]="link.icon" [size]="18"
+                /></span>
                 {{ link.label }}
+                @if (link.path === "/owner/referrers" && referral.openPayouts() > 0) {
+                    <span class="sheet-count">{{ referral.openPayouts() }} à verser</span>
+                }
                 <app-icon class="chevron" name="chevron-right" [size]="18" />
             </a>
         }

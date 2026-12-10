@@ -25,6 +25,8 @@ interface OwnerLink {
     inMore?: boolean;
     // Sur ordinateur, l'entrée est rangée en bas du menu
     bottom?: boolean;
+    // Couleur de l'icône dans la feuille "Plus" du téléphone
+    tone?: "primary" | "success" | "violet" | "warning" | "neutral";
 }
 
 // Le propriétaire n'a pas de boutique : ni menu de la caisse, ni alertes de stock.
@@ -55,15 +57,35 @@ export class OwnerLayout {
         { path: "/owner/shops", label: "Boutiques", icon: "store" },
         { path: "/owner/subscriptions", label: "Abonnements", icon: "card" },
         { path: "/owner/support", label: "Messages", icon: "message" },
-        { path: "/owner/referrers", label: "Partenaires", icon: "users", inMore: true },
-        { path: "/owner/stats", label: "Statistiques", icon: "trending-up", inMore: true },
-        { path: "/owner/security", label: "Sécurité", icon: "shield", inMore: true, bottom: true },
+        {
+            path: "/owner/referrers",
+            label: "Partenaires",
+            icon: "users",
+            inMore: true,
+            tone: "violet",
+        },
+        {
+            path: "/owner/stats",
+            label: "Statistiques",
+            icon: "trending-up",
+            inMore: true,
+            tone: "primary",
+        },
+        {
+            path: "/owner/security",
+            label: "Sécurité",
+            icon: "shield",
+            inMore: true,
+            bottom: true,
+            tone: "success",
+        },
         {
             path: "/owner/settings",
             label: "Réglages",
             icon: "settings",
             inMore: true,
             bottom: true,
+            tone: "neutral",
         },
     ];
 

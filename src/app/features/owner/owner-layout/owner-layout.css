@@ -415,9 +415,25 @@
     color: var(--text-muted);
 }
 
-.sheet-item.active .sheet-icon {
-    background: var(--primary-soft);
-    color: var(--primary-text);
+/* Icônes colorées comme sur la page Réglages ; la teinte vient de .tone-icon */
+.sheet-icon.tone-icon {
+    border-radius: 9px;
+    background: color-mix(in srgb, var(--tone, var(--primary)) 12%, var(--surface));
+    color: var(--tone, var(--primary));
+}
+
+.sheet-count {
+    margin-left: auto;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--warning-soft);
+    color: var(--warning);
+    font-size: var(--fs-caption);
+    font-weight: var(--fw-semibold);
+}
+
+.sheet-count + .chevron {
+    margin-left: 0;
 }
 
 .sheet-item.danger {

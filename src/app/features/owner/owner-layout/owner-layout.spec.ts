@@ -59,6 +59,11 @@ describe("OwnerLayout", () => {
         );
 
         expect(labels).toEqual(["Partenaires", "Statistiques", "Sécurité", "Réglages"]);
+        // Chaque entrée garde sa couleur, comme sur la page Réglages
+        const tones = Array.from(sheet.querySelectorAll("a.sheet-item .tone-icon")).map((icon) =>
+            icon.getAttribute("data-tone"),
+        );
+        expect(tones).toEqual(["violet", "primary", "success", "neutral"]);
         expect(sheet.textContent).toContain("Mode sombre");
         (sheet.querySelector(".sheet-item.danger") as HTMLButtonElement).click();
         expect(logoutAsked()).toBe(true);

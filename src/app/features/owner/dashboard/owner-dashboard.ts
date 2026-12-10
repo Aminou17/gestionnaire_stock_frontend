@@ -20,7 +20,7 @@ interface TodoItem {
     label: string;
     detail: string;
     icon: IconName;
-    tone: "warning" | "primary" | "danger";
+    tone: "warning" | "primary" | "danger" | "violet" | "neutral";
     link: string;
     query?: Params;
 }
@@ -212,8 +212,8 @@ export class OwnerDashboard {
             items.push({
                 label: plural(helpOpen, "demande d'aide à traiter", "demandes d'aide à traiter"),
                 detail: "Envoyées sans compte, depuis le site",
-                icon: "message",
-                tone: "primary",
+                icon: "help",
+                tone: "violet",
                 link: "/owner/support",
                 query: { onglet: "sans-compte" },
             });
@@ -225,7 +225,7 @@ export class OwnerDashboard {
                     " dans les 7 jours",
                 detail: "Bon moment pour proposer l'abonnement",
                 icon: "clock",
-                tone: "primary",
+                tone: "warning",
                 link: "/owner/shops",
                 query: { vue: "trial" },
             });
@@ -250,7 +250,7 @@ export class OwnerDashboard {
                 ),
                 detail: "Sur les 14 derniers jours",
                 icon: "trending-down",
-                tone: "primary",
+                tone: "neutral",
                 link: "/owner/stats",
                 query: { onglet: "sante" },
             });

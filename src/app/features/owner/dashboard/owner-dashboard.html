@@ -1,18 +1,25 @@
 <app-page-header title="Accueil" [subtitle]="today" [home]="true" />
 
-<!-- Ce qui demande une action, en bandeaux comme « Caisse pas comptée » chez les boutiques -->
-@for (item of todo(); track item.label) {
-    <section class="notice card tinted" [attr.data-tone]="item.tone">
-        <span class="tone-icon" [attr.data-tone]="item.tone"
-            ><app-icon [name]="item.icon" [size]="18"
-        /></span>
-        <div class="notice-text">
-            <strong>{{ item.label }}</strong>
-            <small class="muted">{{ item.detail }}</small>
-        </div>
-        <a class="btn btn-outline btn-sm" [routerLink]="item.link" [queryParams]="item.query"
-            >Voir</a
-        >
+<!-- Ce qui demande une action : une seule carte, une ligne par sujet, la ligne entière est cliquable -->
+@if (todo().length > 0) {
+    <section class="card todo" aria-labelledby="todo-title">
+        <h2 id="todo-title" class="todo-title">À faire</h2>
+        <ul>
+            @for (item of todo(); track item.label) {
+                <li>
+                    <a class="notice" [routerLink]="item.link" [queryParams]="item.query">
+                        <span class="tone-icon" [attr.data-tone]="item.tone"
+                            ><app-icon [name]="item.icon" [size]="18"
+                        /></span>
+                        <span class="notice-text">
+                            <strong>{{ item.label }}</strong>
+                            <small class="muted">{{ item.detail }}</small>
+                        </span>
+                        <app-icon class="chevron" name="chevron-right" [size]="18" />
+                    </a>
+                </li>
+            }
+        </ul>
     </section>
 }
 
