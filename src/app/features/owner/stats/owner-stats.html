@@ -1,34 +1,56 @@
 <app-page-header title="Statistiques" section="Administration" />
 
-<!-- La santé se lit toujours sur 14 jours : elle passe avant le choix de la période -->
-<app-health-panel [shops]="all()" />
+<div class="tabs" role="tablist" aria-label="Afficher">
+    <button
+        type="button"
+        role="tab"
+        class="tab"
+        [class.selected]="tab() === 'ensemble'"
+        [attr.aria-selected]="tab() === 'ensemble'"
+        (click)="setTab('ensemble')"
+    >
+        Vue d'ensemble
+    </button>
+    <button
+        type="button"
+        role="tab"
+        class="tab"
+        [class.selected]="tab() === 'sante'"
+        [attr.aria-selected]="tab() === 'sante'"
+        (click)="setTab('sante')"
+    >
+        Santé
+    </button>
+    <button
+        type="button"
+        role="tab"
+        class="tab"
+        [class.selected]="tab() === 'boutiques'"
+        [attr.aria-selected]="tab() === 'boutiques'"
+        (click)="setTab('boutiques')"
+    >
+        Par boutique
+    </button>
+</div>
 
-<!-- Une seule période pour toute la suite : taille, valeur et activité se lisent ensemble -->
-<app-period-picker [(period)]="period" />
+<!-- La santé se lit toujours sur 14 jours : pas de choix de période dans cet onglet -->
+@if (tab() !== "sante") {
+    <app-period-picker [compact]="true" [(period)]="period" />
+}
 
-<app-value-panel [period]="period()" [shops]="all()" />
-
-<app-usage-panel [shops]="all()" [period]="period()" />
-
-@if (demos.error() && !demos.hasValue()) {
-    <p class="demos card" role="alert">
-        <span class="demos-icon" aria-hidden="true"><app-icon name="zap" [size]="16" /></span>
-        <span>
-            <strong>Essai sans compte</strong>
-            <span class="muted">Impossible de charger les démos.</span>
-        </span>
-        <button type="button" class="btn btn-outline btn-sm retry" (click)="demos.reload()">
-            Réessayer
-        </button>
-    </p>
-} @else if (demos.value(); as demos) {
-    <p class="demos card">
-        <span class="demos-icon" aria-hidden="true"><app-icon name="zap" [size]="16" /></span>
-        <span>
-            <strong>Essai sans compte</strong>
-            <span class="muted">
-                {{ demos.active }} démo{{ demos.active > 1 ? "s" : "" }} en cours
-            </span>
-        </span>
-    </p>
+@switch (tab()) {
+    @case ("sante") {
+        <app-health-panel [shops]="all()" />
+    }
+    @case ("boutiques") {
+        <app-value-panel [period]="period()" [shops]="all()" />
+        <app-usage-panel [shops]="all()" [period]="period()" />
+    }
+    @default {
+        <app-stats-overview
+            [period]="period()"
+            [shops]="all()"
+            [shopsLoading]="shops.isLoading()"
+        />
+    }
 }

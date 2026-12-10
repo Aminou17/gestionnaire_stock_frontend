@@ -219,3 +219,39 @@ export interface ShopHealth {
     device: "phone" | "tablet" | "desktop" | null;
     pending: { sales: number; since: string | null; too_long: boolean };
 }
+
+// Chiffres clés de la plateforme sur une période, pour la page Statistiques.
+// Les démonstrations et les boutiques supprimées ne comptent pas ; un paiement remboursé non plus.
+export interface PlatformDay {
+    // AAAA-MM-JJ
+    day: string;
+    revenue: number;
+    signups: number;
+}
+
+export interface TopPayingShop {
+    shop_id: number;
+    name: string;
+    amount: number;
+    payments: number;
+}
+
+export interface PlatformOverview {
+    from: string | null;
+    to: string | null;
+    days: number;
+    revenue: number;
+    // Même nombre de jours, juste avant la période
+    previous_revenue: number;
+    signups: number;
+    previous_signups: number;
+    // Boutiques qui ont payé pour la première fois pendant la période
+    new_paying: number;
+    // Essais finis pendant la période, et ceux de ces boutiques qui ont payé au moins une fois
+    trials_ended: number;
+    trials_converted: number;
+    // Abonnements payés finis pendant la période sans être prolongés
+    churned: number;
+    daily: PlatformDay[];
+    top_paying: TopPayingShop[];
+}

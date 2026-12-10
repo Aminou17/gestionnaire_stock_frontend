@@ -1,0 +1,90 @@
+<section class="card chart-card" aria-labelledby="trend-title">
+    <header class="chart-head">
+        <h2 id="trend-title">Évolution</h2>
+
+        <div class="switch" role="group" aria-label="Afficher">
+            <button
+                type="button"
+                [attr.aria-pressed]="metric() === 'revenue'"
+                (click)="choose('revenue')"
+            >
+                Encaissé
+            </button>
+            <button
+                type="button"
+                [attr.aria-pressed]="metric() === 'signups'"
+                (click)="choose('signups')"
+            >
+                Inscriptions
+            </button>
+        </div>
+    </header>
+
+    <div class="plot-area">
+        <!-- Deux repères : le haut de l'échelle et zéro -->
+        <div class="scale" aria-hidden="true">
+            <span>{{ topLabel() }}</span>
+            <span>0</span>
+        </div>
+
+        <div class="plot" role="img" [attr.aria-label]="summary()" (mouseleave)="active.set(null)">
+            <span class="grid-line top" aria-hidden="true"></span>
+            <span class="grid-line middle" aria-hidden="true"></span>
+
+            @if (isEmpty()) {
+                <p class="no-data">
+                    {{
+                        metric() === "revenue"
+                            ? "Aucun paiement sur cette période."
+                            : "Aucune inscription sur cette période."
+                    }}
+                </p>
+            }
+
+            @for (bucket of buckets(); track bucket.start.getTime(); let i = $index) {
+                <div
+                    class="col"
+                    [class.on]="active() === i"
+                    (mouseenter)="active.set(i)"
+                    (click)="toggle(i)"
+                >
+                    <span
+                        class="bar"
+                        [class.zero]="bucket[metric()] === 0"
+                        [style.height.%]="bucket[metric()] > 0 ? height(bucket) : null"
+                    ></span>
+
+                    @if (active() === i) {
+                        <div class="tooltip" [class.left]="i > buckets().length / 2" role="status">
+                            <span class="tip-date">
+                                @if (size() === "day") {
+                                    {{ bucket.start | date: "EEEE d MMMM" }}
+                                } @else if (size() === "week") {
+                                    Du {{ bucket.start | date: "d MMM" }} au
+                                    {{ bucket.end | date: "d MMM" }}
+                                } @else {
+                                    {{ bucket.start | date: "MMMM y" }}
+                                }
+                            </span>
+                            <strong>
+                                @if (metric() === "revenue") {
+                                    {{ bucket.revenue | fcfa }}
+                                } @else {
+                                    {{ bucket.signups }} inscription{{
+                                        bucket.signups > 1 ? "s" : ""
+                                    }}
+                                }
+                            </strong>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="axis" aria-hidden="true">
+            @for (tick of ticks(); track $index) {
+                <span>{{ tick.start | date: (size() === "month" ? "MMM y" : "d MMM") }}</span>
+            }
+        </div>
+    </div>
+</section>

@@ -1,0 +1,155 @@
+@if (overview.error() && !overview.hasValue()) {
+    <section class="card">
+        <app-load-error message="Impossible de charger les statistiques." (retry)="reload()" />
+    </section>
+} @else {
+    <!-- Les chiffres clés : l'argent dans la grande carte, les boutiques autour -->
+    <section class="kpis" aria-label="Chiffres clés">
+        <app-stat-card
+            class="k-hero"
+            [hero]="true"
+            tone="primary"
+            label="Encaissé sur la période"
+            icon="banknote"
+            [money]="true"
+            link="/owner/subscriptions"
+            [linkParams]="{ onglet: 'paiements' }"
+            [loading]="overview.isLoading()"
+            [value]="(overview.hasValue() ? overview.value().revenue : 0) | fcfa"
+            [hint]="revenueHint().text"
+            [hintTone]="revenueHint().tone"
+        />
+
+        <app-stat-card
+            tone="success"
+            label="Payantes"
+            icon="store"
+            link="/owner/shops"
+            [linkParams]="{ vue: 'paid' }"
+            [loading]="shopsLoading() || overview.isLoading()"
+            [value]="'' + paid()"
+            [hint]="paidHint()"
+        />
+
+        <app-stat-card
+            tone="primary"
+            label="Essais devenus payants"
+            icon="trending-up"
+            [loading]="overview.isLoading()"
+            [value]="conversion().value"
+            [hint]="conversion().hint"
+        />
+
+        <app-stat-card
+            [tone]="(overview.value()?.churned ?? 0) > 0 ? 'warning' : 'success'"
+            label="Non renouvelés"
+            icon="trending-down"
+            link="/owner/shops"
+            [linkParams]="{ vue: 'follow_up' }"
+            [loading]="overview.isLoading()"
+            [value]="'' + (overview.value()?.churned ?? 0)"
+            hint="Abonnements finis sans paiement"
+        />
+
+        <app-stat-card
+            tone="violet"
+            label="Inscriptions"
+            icon="plus"
+            link="/owner/shops"
+            [loading]="overview.isLoading()"
+            [value]="'' + (overview.value()?.signups ?? 0)"
+            [hint]="signupsHint().text"
+            [hintTone]="signupsHint().tone"
+        />
+    </section>
+
+    @if (overview.hasValue()) {
+        <app-trend-chart [daily]="overview.value().daily" />
+    } @else {
+        <div class="card skeleton chart-skeleton" aria-hidden="true"></div>
+    }
+
+    <!-- Deux classements courts : qui travaille le plus, qui paie le plus -->
+    <div class="ranks">
+        <section class="card rank" aria-labelledby="active-title">
+            <h2 id="active-title">Les plus actives</h2>
+
+            @if (usage.isLoading() && !usage.hasValue()) {
+                <div class="skeleton row-skeleton"></div>
+                <div class="skeleton row-skeleton"></div>
+            } @else if (mostActive().length === 0) {
+                <p class="muted empty">Aucune boutique utilisée sur cette période.</p>
+            } @else {
+                <ol class="rows">
+                    @for (row of mostActive(); track row.shop.id) {
+                        <li>
+                            <a class="row" [routerLink]="['/owner/shops', row.shop.id]">
+                                <app-avatar class="avatar" [name]="row.shop.name" />
+                                <span class="who">
+                                    <strong>{{ row.shop.name }}</strong>
+                                    <small class="muted">
+                                        @if (hints().get(row.shop.id); as hint) {
+                                            {{ hint }} ·
+                                        }
+                                        {{ row.days }} jour{{ row.days > 1 ? "s" : "" }} d'activité
+                                    </small>
+                                </span>
+                                <span class="figure">
+                                    <span class="amount">{{ formatViews(row.views) }}</span>
+                                    <span class="gauge" aria-hidden="true"
+                                        ><span [style.width.%]="row.width"></span
+                                    ></span>
+                                </span>
+                            </a>
+                        </li>
+                    }
+                </ol>
+            }
+        </section>
+
+        <section class="card rank" aria-labelledby="paying-title">
+            <h2 id="paying-title">Ce qui a été payé</h2>
+
+            @if (overview.isLoading() && !overview.hasValue()) {
+                <div class="skeleton row-skeleton"></div>
+                <div class="skeleton row-skeleton"></div>
+            } @else if (topPaying().length === 0) {
+                <p class="muted empty">Aucun paiement sur cette période.</p>
+            } @else {
+                <ol class="rows">
+                    @for (row of topPaying(); track row.shop_id) {
+                        <li>
+                            <a class="row" [routerLink]="['/owner/shops', row.shop_id]">
+                                <app-avatar class="avatar paying" [name]="row.name" />
+                                <span class="who">
+                                    <strong>{{ row.name }}</strong>
+                                    <small class="muted">
+                                        @if (hints().get(row.shop_id); as hint) {
+                                            {{ hint }} ·
+                                        }
+                                        {{ row.payments }} paiement{{ row.payments > 1 ? "s" : "" }}
+                                    </small>
+                                </span>
+                                <span class="figure">
+                                    <span class="amount">{{ row.amount | fcfa }}</span>
+                                    <span class="gauge success" aria-hidden="true"
+                                        ><span [style.width.%]="row.width"></span
+                                    ></span>
+                                </span>
+                            </a>
+                        </li>
+                    }
+                </ol>
+            }
+        </section>
+    </div>
+
+    <!-- Les démos ne comptent dans aucun chiffre : un simple rappel en bas -->
+    @if (demos.value(); as demos) {
+        <p class="demos muted">
+            <app-icon name="zap" [size]="14" />
+            Essai sans compte : {{ demos.active }} démo{{ demos.active > 1 ? "s" : "" }} en cours,
+            hors chiffres
+        </p>
+    }
+}

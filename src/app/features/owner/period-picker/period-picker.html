@@ -1,23 +1,38 @@
-<div class="periods" role="group" aria-label="Période">
-    @for (preset of presets; track preset.key) {
+<!-- Version courte : une liste déroulante, comme le choix de période de Stripe -->
+@if (compact()) {
+    <label class="period-select">
+        <span class="sr-only">Période</span>
+        <select class="input" (change)="pick(select.value)" #select>
+            @for (preset of presets; track preset.key) {
+                <option [value]="preset.key" [selected]="selected() === preset.key">
+                    {{ preset.long }}
+                </option>
+            }
+            <option value="custom" [selected]="selected() === 'custom'">Dates précises</option>
+        </select>
+    </label>
+} @else {
+    <div class="periods" role="group" aria-label="Période">
+        @for (preset of presets; track preset.key) {
+            <button
+                type="button"
+                class="period"
+                [attr.aria-pressed]="selected() === preset.key"
+                (click)="choose(preset)"
+            >
+                {{ preset.label }}
+            </button>
+        }
         <button
             type="button"
             class="period"
-            [attr.aria-pressed]="selected() === preset.key"
-            (click)="choose(preset)"
+            [attr.aria-pressed]="selected() === 'custom'"
+            (click)="openCustom()"
         >
-            {{ preset.label }}
+            Dates précises
         </button>
-    }
-    <button
-        type="button"
-        class="period"
-        [attr.aria-pressed]="selected() === 'custom'"
-        (click)="openCustom()"
-    >
-        Dates précises
-    </button>
-</div>
+    </div>
+}
 
 @if (custom()) {
     <div class="range" role="group" aria-label="Dates précises">
@@ -57,6 +72,8 @@
 
 <!-- Rappel des dates exactes, pour savoir ce que disent les chiffres -->
 <p class="muted summary">
-    Du {{ period().from | date: "d MMMM y" }} au {{ period().to | date: "d MMMM y" }} ·
-    {{ days() }} jour{{ days() > 1 ? "s" : "" }}
+    Du {{ period().from | date: (compact() ? "d MMM y" : "d MMMM y") }} au
+    {{ period().to | date: (compact() ? "d MMM y" : "d MMMM y") }} · {{ days() }} jour{{
+        days() > 1 ? "s" : ""
+    }}
 </p>

@@ -1,0 +1,205 @@
+.chart-card {
+    display: grid;
+    gap: 16px;
+    padding: 16px;
+}
+
+.chart-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.chart-head h2 {
+    margin: 0;
+    font-size: var(--fs-heading);
+    font-weight: var(--fw-semibold);
+}
+
+/* Deux boutons en segments, comme le choix de la période */
+.switch {
+    display: flex;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 10px;
+    background: var(--neutral-soft);
+}
+
+.switch button {
+    min-height: 32px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: var(--fs-small);
+    font-weight: var(--fw-medium);
+    cursor: pointer;
+}
+
+.switch button[aria-pressed="true"] {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
+}
+
+.switch button:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 1px;
+}
+
+/* Échelle à gauche, barres à droite, dates en dessous */
+.plot-area {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+        "scale plot"
+        ". axis";
+    column-gap: 8px;
+}
+
+.scale {
+    grid-area: scale;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    margin: -7px 0;
+    color: var(--text-muted);
+    font-size: var(--fs-caption);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+.plot {
+    grid-area: plot;
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 200px;
+    border-bottom: 1px solid var(--border);
+}
+
+.grid-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    border-top: 1px dashed var(--border);
+    pointer-events: none;
+}
+
+.grid-line.top {
+    top: 0;
+}
+
+.grid-line.middle {
+    top: 50%;
+}
+
+.no-data {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+    pointer-events: none;
+}
+
+.col {
+    position: relative;
+    display: flex;
+    flex: 1;
+    align-items: flex-end;
+    justify-content: center;
+    height: 100%;
+    min-width: 0;
+    border-radius: 6px 6px 0 0;
+    cursor: pointer;
+}
+
+.col.on {
+    background: var(--surface-hover);
+}
+
+.bar {
+    width: 100%;
+    max-width: 40px;
+    border-radius: 4px 4px 0 0;
+    background: var(--chart-bar);
+    transition: height 0.3s ease;
+}
+
+.col.on .bar {
+    background: color-mix(in srgb, var(--chart-bar) 80%, #000);
+}
+
+/* Un petit trait pour les jours sans rien : la période reste visible en entier */
+.bar.zero {
+    height: 2px;
+    border-radius: 1px;
+    background: var(--border);
+}
+
+.tooltip {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    z-index: 5;
+    display: grid;
+    gap: 2px;
+    width: max-content;
+    max-width: 200px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--text);
+    color: var(--surface);
+    font-size: var(--fs-caption);
+    box-shadow: var(--shadow-tooltip);
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
+/* Barres de droite : la bulle s'ouvre vers la gauche pour rester dans la carte */
+.tooltip.left {
+    left: auto;
+    right: 0;
+    transform: none;
+}
+
+/* Barres de gauche : la bulle part du bord pour ne pas sortir de l'écran */
+.col:first-child .tooltip,
+.col:nth-child(2) .tooltip,
+.col:nth-child(3) .tooltip {
+    left: 0;
+    transform: none;
+}
+
+.tip-date::first-letter {
+    text-transform: uppercase;
+}
+
+.tooltip strong {
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+    font-variant-numeric: tabular-nums;
+}
+
+.axis {
+    grid-area: axis;
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    color: var(--text-muted);
+    font-size: var(--fs-caption);
+}
+
+@media (max-width: 599px) {
+    .plot {
+        gap: 2px;
+        height: 160px;
+    }
+}

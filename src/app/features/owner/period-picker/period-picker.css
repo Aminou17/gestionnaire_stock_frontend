@@ -72,6 +72,28 @@
     font-size: var(--fs-small);
 }
 
+/* Version courte : la liste et le rappel des dates sur une ligne, les deux champs en dessous */
+:host(.compact) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+}
+
+:host(.compact) .range {
+    flex-basis: 100%;
+    order: 3;
+}
+
+.period-select .input {
+    width: auto;
+    min-height: 40px;
+    padding-right: 36px;
+    font-size: var(--fs-small);
+    font-weight: var(--fw-medium);
+    cursor: pointer;
+}
+
 @media (max-width: 600px) {
     :host,
     .periods {

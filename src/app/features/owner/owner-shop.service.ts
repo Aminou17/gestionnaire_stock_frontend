@@ -9,6 +9,7 @@ import {
     NewShopInput,
     OwnedShop,
     OwnedShopDetail,
+    PlatformOverview,
     ShopHealth,
     ShopModules,
     ShopStatus,
@@ -96,6 +97,13 @@ export class OwnerShopService {
     // Activité d'une boutique : pages ouvertes par jour et pages les plus utilisées
     getShopUsage(id: number, period: Period) {
         return this.http.get<ShopUsage>(`${API_URL}/shops/${id}/usage`, { params: { ...period } });
+    }
+
+    // Chiffres clés de la page Statistiques : encaissé, inscriptions, essais, un point par jour
+    getOverview(period: Period) {
+        return this.http.get<PlatformOverview>(`${API_URL}/shops/stats/overview`, {
+            params: { ...period },
+        });
     }
 
     // Démonstrations sans compte : ouvertes en ce moment

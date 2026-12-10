@@ -252,6 +252,7 @@ export class OwnerDashboard {
                 icon: "trending-down",
                 tone: "primary",
                 link: "/owner/stats",
+                query: { onglet: "sante" },
             });
         }
         if (alerts.length > 0) {

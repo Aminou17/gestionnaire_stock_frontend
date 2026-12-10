@@ -1,5 +1,5 @@
 import { DatePipe } from "@angular/common";
-import { Component, computed, model, signal } from "@angular/core";
+import { Component, computed, input, model, signal } from "@angular/core";
 
 import { isoDay } from "../usage-days";
 import {
@@ -13,12 +13,13 @@ import {
 } from "../period";
 
 // Périodes toutes faites ; « Dates précises » ouvre deux champs de date
-const PRESETS: { key: string; label: string; make: () => Period }[] = [
-    { key: "7", label: "7 jours", make: () => lastPeriod(7) },
-    { key: "30", label: "30 jours", make: () => lastPeriod(30) },
-    { key: "month", label: "Ce mois", make: () => thisMonth() },
-    { key: "last-month", label: "Mois dernier", make: () => lastMonth() },
-    { key: "90", label: "90 jours", make: () => lastPeriod(90) },
+// (long : le libellé de la liste déroulante de la version courte)
+const PRESETS: { key: string; label: string; long: string; make: () => Period }[] = [
+    { key: "7", label: "7 jours", long: "7 derniers jours", make: () => lastPeriod(7) },
+    { key: "30", label: "30 jours", long: "30 derniers jours", make: () => lastPeriod(30) },
+    { key: "month", label: "Ce mois", long: "Ce mois-ci", make: () => thisMonth() },
+    { key: "last-month", label: "Mois dernier", long: "Mois dernier", make: () => lastMonth() },
+    { key: "90", label: "90 jours", long: "90 derniers jours", make: () => lastPeriod(90) },
 ];
 
 // Choix de la période des statistiques du propriétaire : quelques boutons, ou deux dates exactes
@@ -27,9 +28,12 @@ const PRESETS: { key: string; label: string; make: () => Period }[] = [
     imports: [DatePipe],
     templateUrl: "./period-picker.html",
     styleUrl: "./period-picker.css",
+    host: { "[class.compact]": "compact()" },
 })
 export class PeriodPicker {
     period = model.required<Period>();
+    // Une liste déroulante au lieu des boutons, pour un en-tête de page léger
+    compact = input(false);
 
     protected presets = PRESETS;
     protected today = isoDay(new Date());
@@ -53,6 +57,13 @@ export class PeriodPicker {
         this.custom.set(false);
         this.problem.set(null);
         this.period.set(preset.make());
+    }
+
+    // Choix dans la liste déroulante de la version courte
+    pick(key: string) {
+        const preset = PRESETS.find((p) => p.key === key);
+        if (preset) this.choose(preset);
+        else this.openCustom();
     }
 
     openCustom() {

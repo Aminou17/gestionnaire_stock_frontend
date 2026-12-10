@@ -1,0 +1,181 @@
+:host {
+    display: grid;
+    gap: 16px;
+}
+
+/* Même grille que l'accueil : la grande carte sur toute la largeur, puis les autres deux par deux */
+.kpis {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.k-hero {
+    grid-column: 1 / -1;
+}
+
+/* Ordinateur large : la grande carte à gauche, les quatre autres en carré à droite */
+@media (min-width: 1200px) {
+    .kpis {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .k-hero {
+        grid-column: 1 / 3;
+        grid-row: 1 / 3;
+    }
+}
+
+.chart-skeleton {
+    height: 290px;
+}
+
+.ranks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+@media (max-width: 1023px) {
+    .ranks {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.rank {
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    padding: 16px;
+}
+
+.rank h2 {
+    margin: 0 0 4px;
+    font-size: var(--fs-heading);
+    font-weight: var(--fw-semibold);
+}
+
+.rows {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.rows li + li {
+    border-top: 1px solid var(--border);
+}
+
+.row {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    min-height: 60px;
+    padding: 8px 4px;
+    color: var(--text);
+    text-decoration: none;
+}
+
+.row:hover strong {
+    color: var(--primary-text);
+}
+
+.row:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+    border-radius: 8px;
+}
+
+.avatar {
+    width: 36px;
+    height: 36px;
+    background: var(--primary-soft);
+    color: var(--primary-text);
+}
+
+.avatar.paying {
+    background: var(--success-soft);
+    color: var(--success);
+}
+
+.who {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+}
+
+.who strong {
+    overflow: hidden;
+    font-size: var(--fs-body);
+    font-weight: var(--fw-semibold);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.who small {
+    overflow: hidden;
+    font-size: var(--fs-small);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Le chiffre au-dessus d'une jauge fine, rapportée à la première du classement */
+.figure {
+    display: grid;
+    justify-items: end;
+    gap: 6px;
+    width: 120px;
+}
+
+.amount {
+    font-size: var(--fs-body);
+    font-weight: var(--fw-semibold);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.gauge {
+    width: 100%;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--neutral-soft);
+    overflow: hidden;
+}
+
+.gauge > span {
+    display: block;
+    height: 100%;
+    border-radius: 2px;
+    background: var(--primary);
+}
+
+.gauge.success > span {
+    background: var(--success);
+}
+
+.empty {
+    margin: 0;
+    padding: 16px 0;
+    font-size: var(--fs-small);
+    text-align: left;
+}
+
+.row-skeleton {
+    height: 52px;
+}
+
+.demos {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: var(--fs-caption);
+}
+
+@media (max-width: 599px) {
+    .figure {
+        width: 96px;
+    }
+}
