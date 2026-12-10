@@ -1,90 +1,99 @@
-import { COMPANY_NAME, PRODUCT_NAME } from "../../../core/brand";
+import { COMPANY_NAME, PRODUCT_NAME, PUBLISHER_NAME } from "../../../core/brand";
 import { LegalSection } from "../legal-page/legal-section";
 
-export const PRIVACY_UPDATED = "Dernière mise à jour : 20 novembre 2026";
+export const PRIVACY_UPDATED = "Dernière mise à jour : 10 décembre 2026";
 
-export const PRIVACY_INTRO = `Vos données sont celles de votre commerce. Cette page explique simplement lesquelles nous conservons, pourquoi, et comment vous gardez la main dessus.`;
+export const PRIVACY_INTRO = `Quelles données ${PRODUCT_NAME} garde, pourquoi, avec qui elles sont partagées et comment vous gardez la main dessus.`;
+
+// Les points à retenir, affichés en haut de la page
+export const PRIVACY_SUMMARY = [
+    "Nous ne vendons pas vos données et n'affichons aucune publicité.",
+    "Les données de vos clients sont les vôtres : nous les traitons seulement pour vous.",
+    "Aucun code Mobile Money ni aucune donnée de carte n'est gardé chez nous.",
+    "Vous pouvez consulter, corriger, exporter ou faire effacer vos données.",
+];
 
 export const PRIVACY_SECTIONS: LegalSection[] = [
     {
-        id: "qui-sommes-nous",
-        title: "Qui sommes-nous",
+        id: "responsable",
+        title: "Qui est responsable",
         body: [
-            `${PRODUCT_NAME} est un logiciel de gestion de boutique (ventes, caisse, stock, clients) édité par ${COMPANY_NAME}. Dans cette politique, « nous » désigne ${COMPANY_NAME}, et « vous » la personne ou l'entreprise qui utilise ${PRODUCT_NAME}.`,
+            `${PRODUCT_NAME} est édité par ${PUBLISHER_NAME}, sous la marque ${COMPANY_NAME}, au Burkina Faso. L'éditeur est responsable des données de votre compte, des paiements d'abonnement et des journaux de sécurité.`,
+            `${PRODUCT_NAME} s'adresse aux commerçants et à leurs équipes, pas aux enfants.`,
         ],
     },
     {
-        id: "donnees-collectees",
-        title: "Données que nous collectons",
+        id: "donnees",
+        title: "Les données traitées",
         body: [
-            "Nous traitons uniquement les données nécessaires au fonctionnement du service.",
             [
-                "Votre compte : nom, prénom, adresse e-mail et mot de passe (conservé sous forme chiffrée, jamais en clair).",
-                "Votre boutique : nom, logo, coordonnées et informations légales (adresse, téléphone, numéro IFU, RCCM).",
-                "Les données que vous saisissez : produits, stocks, ventes, caisse, fournisseurs, ainsi que vos clients et leurs numéros de téléphone.",
-                "Des données techniques : journaux de connexion, adresse IP et type d'appareil ou de navigateur.",
-                "Votre abonnement : dates d'essai et de paiement.",
-                "Des statistiques d'usage : le nom des pages que votre équipe ouvre chaque jour (jamais ce qui y est saisi) et les totaux de vos ventes et de votre marge, sans le détail de vos ventes ni de vos clients. Elles servent à améliorer le service et à fixer un tarif juste.",
+                "Votre compte : nom, prénom, adresse e-mail et mot de passe (gardé sous une forme illisible, jamais en clair). Avec la connexion Google, Google nous transmet votre nom et votre adresse e-mail.",
+                "Votre boutique : nom, logo, adresse, téléphone et, si vous les donnez, IFU et RCCM.",
+                "Ce que vous saisissez : produits, stock, ventes, caisse, fournisseurs, employés, ainsi que vos clients, leur téléphone et leurs dettes.",
+                "La sécurité : connexions, actions importantes et adresse IP.",
+                "L'abonnement : dates d'essai, durée choisie, montant et référence de chaque paiement.",
+                "Pour les partenaires : nom, adresse e-mail, numéro de retrait Mobile Money, gains et retraits.",
+                "Les messages envoyés au support, avec le nom et l'e-mail donnés dans le formulaire.",
+                "Des statistiques d'usage : le nom des pages ouvertes et les totaux de la boutique, jamais le détail d'une vente ou d'un client. Elles servent à améliorer le service.",
             ],
         ],
     },
     {
         id: "roles",
-        title: "Rôles : qui est responsable de quoi",
+        title: "Les données de vos clients",
         body: [
-            `Les données de vos propres clients vous appartiennent. Vous en êtes le responsable : vous décidez de les collecter et de les utiliser, et vous informez vos clients si nécessaire.`,
-            `${COMPANY_NAME} agit comme sous-traitant : nous hébergeons et traitons ces données uniquement pour faire fonctionner ${PRODUCT_NAME} pour vous, selon vos instructions. Pour les données de votre compte et les données techniques, nous sommes responsables du traitement.`,
+            "Le commerçant est responsable des données de ses propres clients qu'il saisit (nom, téléphone, achats, dettes). C'est à lui de les collecter loyalement et d'informer ses clients.",
+            `Pour ces données, ${PRODUCT_NAME} agit pour le compte du commerçant : nous les hébergeons et les traitons uniquement pour faire fonctionner le service. Si vous êtes client d'une boutique, adressez-vous d'abord à elle.`,
         ],
     },
     {
         id: "finalites",
-        title: "Pourquoi nous utilisons vos données",
+        title: "Pourquoi nous les utilisons",
         body: [
             [
-                "Fournir le service : créer votre compte, afficher votre boutique, enregistrer vos ventes et votre stock.",
-                "Assurer la sécurité : repérer les connexions anormales, prévenir les abus et protéger les comptes.",
-                "Vous aider : répondre à vos demandes de support.",
-                "Améliorer le produit : comprendre ce qui est utile et corriger les erreurs.",
-                "Respecter nos obligations légales.",
+                "faire fonctionner le service : compte, ventes, stock, caisse, tickets ;",
+                "protéger les comptes : repérer les connexions anormales et freiner les abus ;",
+                "gérer l'abonnement, les rappels et les paiements ;",
+                "répondre à vos messages ;",
+                "améliorer le logiciel et corriger les erreurs ;",
+                "respecter nos obligations légales.",
             ],
+            "Ces traitements reposent sur l'exécution du service que vous avez demandé, sur notre intérêt à garder le service sûr, ou sur une obligation légale.",
         ],
     },
     {
-        id: "base-legale",
-        title: "Base légale",
+        id: "prestataires",
+        title: "Nos prestataires",
         body: [
-            "Nous traitons vos données parce que c'est nécessaire pour exécuter le service que vous avez demandé, parce que nous avons un intérêt légitime à garder le service sûr et à l'améliorer, ou parce que la réglementation applicable nous l'impose. Lorsque votre accord est nécessaire, vous pouvez le retirer à tout moment.",
-        ],
-    },
-    {
-        id: "partage",
-        title: "Partage et sous-traitants",
-        body: [
-            "Nous ne vendons jamais vos données et nous n'affichons aucune publicité. Nous faisons appel à quelques prestataires techniques, uniquement pour faire fonctionner le service :",
+            "Nous ne vendons ni ne louons vos données. Seuls quelques prestataires y accèdent, pour leur rôle et rien d'autre :",
             [
-                "Render, pour héberger l'application.",
-                "Neon, pour la base de données.",
-                "Cloudflare, pour la sécurité et la diffusion du site.",
-                "Brevo, pour envoyer les e-mails du service (code de confirmation, mot de passe oublié, alertes de stock, rappels d'abonnement).",
+                "Cloudflare : diffusion et protection du site caissoro.com ;",
+                "Render : serveurs de l'application ;",
+                "Neon : base de données ;",
+                "Brevo : envoi des e-mails (code de confirmation, mot de passe oublié, rappels, alertes de stock) ;",
+                "SaaS Pay : paiements d'abonnement par Mobile Money ;",
+                "Google : seulement si vous choisissez de vous connecter avec Google.",
             ],
-            "Ces prestataires n'accèdent à vos données que pour rendre ce service. Nous pouvons aussi communiquer des données si une autorité compétente l'exige légalement.",
+            "La base de données est aussi copiée chaque jour dans une sauvegarde chiffrée, gardée par l'éditeur. Nous pouvons enfin communiquer des données si une autorité compétente l'exige légalement.",
         ],
     },
     {
         id: "transferts",
-        title: "Transferts hors du pays",
+        title: "Données hors du Burkina Faso",
         body: [
-            "Nos prestataires peuvent héberger les données dans d'autres pays que le vôtre. Dans ce cas, nous veillons à ce qu'un niveau de protection approprié s'applique, conformément à la réglementation applicable en matière de protection des données personnelles.",
+            "Nos prestataires peuvent héberger les données hors du Burkina Faso. Nous choisissons des prestataires reconnus, qui protègent les données par le chiffrement et des accès limités.",
         ],
     },
     {
         id: "conservation",
         title: "Durée de conservation",
         body: [
-            "Nous conservons vos données tant que votre compte est actif, afin que votre historique de ventes et de stock reste disponible.",
-            "Après la fin de l'essai ou de l'abonnement, elles sont gardées au moins 90 jours pour que vous puissiez revenir ou les exporter, puis elles peuvent être supprimées après un e-mail de prévenance.",
-            "Les codes de confirmation expirent après 15 minutes et les sessions après 30 jours sans utilisation.",
-            "Si vous fermez votre boutique ou demandez la suppression de vos données, nous les supprimons ou les anonymisons dans un délai raisonnable. Certaines informations peuvent être gardées plus longtemps lorsque la loi l'impose ou pour nous protéger en cas de litige. Les sauvegardes sont renouvelées régulièrement et s'effacent de façon progressive.",
+            [
+                "Les données du compte et de la boutique sont gardées tant que le compte existe, même après la fin de l'abonnement, pour que vous puissiez revenir.",
+                "Une boutique supprimée reste récupérable 90 jours, puis elle est effacée définitivement. Des copies peuvent rester un temps dans les sauvegardes chiffrées.",
+                "Les codes de confirmation expirent après 15 minutes, les liens de mot de passe oublié après 30 minutes, et une session sans activité après 30 jours.",
+                "Les paiements peuvent être gardés plus longtemps lorsque la loi l'impose.",
+            ],
         ],
     },
     {
@@ -93,12 +102,10 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
         body: [
             [
                 "Connexion chiffrée (HTTPS) entre votre appareil et nos serveurs.",
-                "Mots de passe hachés : personne, pas même nous, ne peut les lire.",
-                "Adresse e-mail confirmée par un code à l'inscription, et compte bloqué 15 minutes après 5 mots de passe faux.",
-                "Limites sur le nombre de tentatives, pour freiner les robots.",
-                "Isolation des données par boutique : une boutique ne voit jamais les données d'une autre.",
-                "Sauvegardes régulières de la base de données.",
-                "Rôles et droits d'accès : un employé ne voit que ce que l'administrateur lui autorise.",
+                "Mots de passe hachés : personne ne peut les lire, pas même nous.",
+                "Compte bloqué 15 minutes après 5 mots de passe faux.",
+                "Chaque boutique est isolée : elle ne voit jamais les données d'une autre.",
+                "Chaque employé ne voit que ce que l'administrateur lui autorise.",
             ],
             "Aucun système n'est infaillible. Si un incident touchait vos données, nous vous préviendrions dans les meilleurs délais.",
         ],
@@ -107,49 +114,34 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
         id: "droits",
         title: "Vos droits",
         body: [
-            "Conformément à la réglementation applicable en matière de protection des données personnelles, vous pouvez :",
+            "Vous pouvez à tout moment :",
             [
-                "accéder à vos données ;",
-                "les faire rectifier ;",
-                "demander leur suppression ;",
-                "vous opposer à certains traitements ;",
-                "récupérer vos données dans un format réutilisable (portabilité).",
+                "accéder à vos données et les corriger, directement dans l'application ;",
+                "les récupérer : l'administrateur de la boutique exporte produits et ventes depuis les paramètres ;",
+                "demander leur effacement, ou vous opposer à un traitement.",
             ],
-            `Pour exercer un droit, écrivez-nous depuis la page Contact de l'application. Nous pouvons vous demander de confirmer votre identité. Si vous êtes client d'une boutique, adressez-vous d'abord au commerçant, responsable de vos données.`,
+            "Pour toute demande, écrivez-nous par notre formulaire de contact. Nous pouvons vous demander de confirmer votre identité.",
+            "Nous nous efforçons de respecter la loi burkinabè n° 001-2021/AN du 30 mars 2021 sur la protection des données personnelles. Si vous estimez que vos droits ne sont pas respectés, vous pouvez saisir la Commission de l'informatique et des libertés (CIL).",
         ],
     },
     {
-        id: "cookies",
-        title: "Stockage local et cookies",
+        id: "appareil",
+        title: "Sur votre appareil",
         body: [
             [
-                "Un jeton de session, gardé dans votre navigateur, vous maintient connecté jusqu'à 30 jours.",
-                "Vos préférences (thème clair ou sombre, affichage des listes) sont mémorisées sur votre appareil.",
-                "Pour vendre sans internet, le catalogue (produits, prix, stock), l'état de votre caisse et les ventes pas encore envoyées sont gardés sur l'appareil. Ils s'effacent avec les données du navigateur.",
+                "Un jeton de session garde votre connexion ouverte jusqu'à votre déconnexion ou 30 jours sans activité.",
+                "Vos préférences (thème clair ou sombre, affichage des listes) restent sur l'appareil.",
+                "Pour travailler sans internet, le catalogue, l'état de la caisse, les pages déjà consultées et les ventes pas encore envoyées sont gardés sur l'appareil. Ils s'effacent avec les données du navigateur ou de l'application.",
             ],
-            "La caméra ne sert qu'à lire les codes-barres, quand vous la lancez : aucune image n'est enregistrée ni envoyée.",
-            "Nous n'utilisons aucun cookie publicitaire ni outil de suivi à but commercial.",
-        ],
-    },
-    {
-        id: "mineurs",
-        title: "Mineurs",
-        body: [
-            `${PRODUCT_NAME} s'adresse aux commerçants et à leurs équipes. Il n'est pas destiné aux enfants et nous ne collectons pas sciemment de données auprès de mineurs. Si vous pensez qu'un mineur nous a transmis des données, contactez-nous pour que nous les supprimions.`,
+            "La caméra sert seulement à lire les codes-barres, quand vous la lancez : aucune image n'est gardée ni envoyée.",
+            "Nous n'utilisons aucun cookie publicitaire ni aucun outil de suivi.",
         ],
     },
     {
         id: "modifications",
-        title: "Modifications de la politique",
+        title: "Modifications",
         body: [
-            "Nous pouvons mettre à jour cette politique, par exemple lorsque le service évolue. La date de dernière mise à jour figure en haut de la page. En cas de changement important, nous vous en informerons dans l'application ou par e-mail.",
-        ],
-    },
-    {
-        id: "contact",
-        title: "Contact",
-        body: [
-            `Une question sur vos données ? Écrivez-nous depuis la page Contact de l'application.`,
+            "Cette politique peut évoluer avec le service. La date en haut de la page indique la dernière version, et un changement important vous est annoncé dans l'application ou par e-mail.",
         ],
     },
 ];

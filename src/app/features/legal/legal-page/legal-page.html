@@ -64,27 +64,56 @@
                 </nav>
             </aside>
 
-            <article class="card doc">
-                @for (section of sections(); track section.id) {
-                    <section [id]="section.id" [attr.aria-labelledby]="section.id + '-title'">
-                        <h2 [id]="section.id + '-title'">
-                            <span class="num">{{ $index + 1 }}</span>
-                            {{ section.title }}
-                        </h2>
-                        @for (block of section.body; track $index) {
-                            @if (isList(block)) {
-                                <ul>
-                                    @for (item of block; track $index) {
-                                        <li>{{ item }}</li>
-                                    }
-                                </ul>
-                            } @else {
-                                <p>{{ block }}</p>
+            <div class="doc-col">
+                @if (summary().length) {
+                    <section class="card summary" aria-labelledby="summary-title">
+                        <h2 id="summary-title">L'essentiel</h2>
+                        <ul>
+                            @for (point of summary(); track point) {
+                                <li>
+                                    <span class="check" aria-hidden="true">
+                                        <app-icon name="check" [size]="14" />
+                                    </span>
+                                    {{ point }}
+                                </li>
                             }
-                        }
+                        </ul>
                     </section>
                 }
-            </article>
+
+                <article class="card doc">
+                    @for (section of sections(); track section.id) {
+                        <section [id]="section.id" [attr.aria-labelledby]="section.id + '-title'">
+                            <h2 [id]="section.id + '-title'">
+                                <span class="num">{{ $index + 1 }}</span>
+                                {{ section.title }}
+                            </h2>
+                            @for (block of section.body; track $index) {
+                                @if (isList(block)) {
+                                    <ul>
+                                        @for (item of block; track $index) {
+                                            <li>{{ item }}</li>
+                                        }
+                                    </ul>
+                                } @else {
+                                    <p>{{ block }}</p>
+                                }
+                            }
+                        </section>
+                    }
+                </article>
+
+                <aside class="card ask">
+                    <span class="ask-icon" aria-hidden="true"
+                        ><app-icon name="message" [size]="18"
+                    /></span>
+                    <div class="ask-text">
+                        <p class="ask-title">Une question sur ce texte ?</p>
+                        <p class="ask-sub">Écrivez-nous, nous vous répondrons.</p>
+                    </div>
+                    <a routerLink="/help" class="btn btn-outline btn-sm">Nous écrire</a>
+                </aside>
+            </div>
         </div>
     } @else {
         <ng-content />

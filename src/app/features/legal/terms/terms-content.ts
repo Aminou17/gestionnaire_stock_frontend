@@ -1,144 +1,142 @@
-import { COMPANY_NAME, PRODUCT_NAME } from "../../../core/brand";
+import { COMPANY_NAME, PRODUCT_NAME, PUBLISHER_NAME } from "../../../core/brand";
 import { LegalSection } from "../legal-page/legal-section";
 
-export const TERMS_UPDATED = "Dernière mise à jour : 20 novembre 2026";
+export const TERMS_UPDATED = "Dernière mise à jour : 10 décembre 2026";
 
-export const TERMS_INTRO = `Les règles du jeu, en clair : ce que ${PRODUCT_NAME} vous offre, ce que nous attendons de vous, et comment nous nous quittons si besoin.`;
+export const TERMS_INTRO = `Les règles d'utilisation de ${PRODUCT_NAME}, sur le site comme dans l'application Android.`;
+
+// Les points à retenir, affichés en haut de la page
+export const TERMS_SUMMARY = [
+    "Un essai gratuit pour commencer, puis un abonnement payé à l'avance.",
+    "Aucun paiement automatique : vous payez seulement quand vous le décidez.",
+    "Vos données restent les vôtres et s'exportent à tout moment.",
+    "Vous pouvez arrêter quand vous voulez, sans frais.",
+];
 
 export const TERMS_SECTIONS: LegalSection[] = [
     {
         id: "objet",
-        title: "Objet",
+        title: "Objet et éditeur",
         body: [
-            `Ces conditions encadrent l'utilisation de ${PRODUCT_NAME}, logiciel de gestion de boutique (ventes, caisse, stock, clients) édité par ${COMPANY_NAME}. En créant un compte ou en utilisant le service, vous les acceptez.`,
+            `${PRODUCT_NAME} est un logiciel de gestion de boutique en ligne : ventes, caisse, stock, clients et employés. Il est édité par ${PUBLISHER_NAME}, sous la marque ${COMPANY_NAME}, au Burkina Faso.`,
+            `En créant un compte ou en utilisant ${PRODUCT_NAME}, vous acceptez ces conditions. Dans ce texte, « nous » désigne l'éditeur et « vous » le commerçant qui utilise le service.`,
         ],
     },
     {
         id: "compte",
-        title: "Compte et accès",
+        title: "Votre compte",
         body: [
             [
-                "Vous devez fournir des informations exactes lors de la création de votre boutique.",
-                "Vous êtes responsable de la confidentialité de votre mot de passe et de l'activité de votre compte.",
-                "L'administrateur d'une boutique peut créer des comptes pour ses employés et en choisir les droits ; il reste responsable de leur usage.",
-            ],
-            "Prévenez-nous rapidement si vous pensez que votre compte a été utilisé sans votre accord.",
-            [
-                "À l'inscription, un code envoyé par e-mail confirme que l'adresse vous appartient.",
-                "Après 5 mots de passe faux d'affilée, le compte est bloqué 15 minutes pour le protéger.",
-                "Une session reste ouverte 30 jours sur un appareil, puis il faut se reconnecter. La déconnexion la ferme tout de suite.",
+                "Les informations données à l'inscription doivent être exactes.",
+                "Votre mot de passe est personnel : vous êtes responsable de ce qui se fait avec votre compte.",
+                "Vous pouvez créer des comptes pour vos employés et choisir ce qu'ils voient. Vous restez responsable de leur usage.",
+                "Prévenez-nous vite si vous pensez que quelqu'un utilise votre compte sans votre accord.",
             ],
         ],
     },
     {
-        id: "essai",
-        title: "Période d'essai",
+        id: "essai-abonnement",
+        title: "Essai et abonnement",
         body: [
-            `${PRODUCT_NAME} est proposé avec une période d'essai, pendant laquelle toutes les fonctionnalités sont disponibles. Sa durée est indiquée dans la page Abonnement de l'application.`,
+            "Chaque nouvelle boutique commence par un essai gratuit, avec toutes les fonctions. Sa durée est indiquée dans la page Abonnement.",
             [
-                "Nous vous prévenons 7 jours puis 1 jour avant la fin, par e-mail et dans l'application.",
-                "Après la fin, vous gardez 3 jours de grâce pendant lesquels tout fonctionne encore.",
-                "Ensuite, l'accès à la boutique est mis en pause : vous pouvez toujours vous connecter, exporter vos données et nous écrire, mais plus vendre ni modifier.",
-                "Aucun montant ne vous est demandé sans votre accord explicite, et il n'y a aucun prélèvement automatique.",
+                "Ensuite, l'accès se poursuit avec un abonnement payé à l'avance, pour 1 mois, 3 mois ou 1 an.",
+                "Le prix est affiché dans l'application avant tout paiement. Un changement de prix ne touche pas une période déjà payée.",
+                "Il n'y a aucun renouvellement automatique : chaque période se paie par une action de votre part.",
             ],
         ],
     },
     {
-        id: "abonnement",
-        title: "Abonnement et paiement",
+        id: "fin-acces",
+        title: "Fin de l'essai ou de l'abonnement",
         body: [
-            "Les formules et les tarifs ne sont pas encore publiés : aucune facturation n'a lieu pour le moment. Ils vous seront communiqués par écrit avant toute demande de paiement.",
-            "Lorsque l'abonnement sera payant :",
             [
-                "il se paie à l'avance, pour une période choisie (un mois, trois mois, un an…) ;",
-                "le paiement ouvre l'accès jusqu'à une date précise, visible dans la page Abonnement ;",
-                "il n'y a pas de renouvellement automatique : sans nouveau paiement, l'accès suit les mêmes étapes qu'à la fin de l'essai (rappels, 3 jours de grâce, puis pause) ;",
-                "un changement de tarif ne s'applique qu'à la période suivante, et vous en êtes informé au moins 30 jours à l'avance.",
+                "Un rappel vous est envoyé par e-mail et dans l'application 3 jours avant la fin.",
+                "Pendant les 3 jours qui suivent la fin, la boutique reste ouverte en lecture : vous pouvez tout consulter et exporter, mais plus vendre ni modifier.",
+                "Ensuite, l'accès à la boutique est fermé. Vous pouvez toujours vous connecter, payer, exporter vos données et nous écrire.",
+                "Vos données sont conservées : un paiement rouvre l'accès là où vous l'aviez laissé.",
             ],
         ],
     },
     {
-        id: "remboursement",
-        title: "Remboursement",
+        id: "paiement",
+        title: "Paiement et remboursement",
         body: [
-            "Si vous changez d'avis, vous pouvez demander le remboursement d'un premier paiement dans les 7 jours qui le suivent. Au-delà, une période commencée n'est pas remboursée.",
-            `Si le service est indisponible plus de 3 jours de suite par la faute de ${COMPANY_NAME}, la durée perdue est ajoutée à votre période, ou remboursée si vous le préférez.`,
+            "Le paiement se fait par Mobile Money (Orange Money, Moov Money) chez notre prestataire de paiement, SaaS Pay. Nous ne recevons ni ne gardons aucun code secret ni aucune donnée de carte.",
+            "Une demande de remboursement (paiement en double, erreur, problème venant de notre service) se fait par notre formulaire de contact. Elle est étudiée au cas par cas.",
+        ],
+    },
+    {
+        id: "partenaires",
+        title: "Programme partenaire",
+        body: [
+            `Un partenaire recommande ${PRODUCT_NAME} avec son code. Il reçoit une part des paiements d'abonnement des boutiques inscrites avec ce code, versée par Mobile Money à sa demande.`,
+            "Le taux, le délai d'attente des gains, le retrait minimum et les cas d'annulation sont précisés dans les règles acceptées dans l'espace partenaire. Inscrire sa propre boutique ou de fausses boutiques entraîne la suspension du compte et l'annulation des gains non versés.",
+        ],
+    },
+    {
+        id: "donnees",
+        title: "Vos données",
+        body: [
+            `Les données que vous saisissez (produits, ventes, clients, caisse) restent les vôtres. Nous les traitons uniquement pour faire fonctionner ${PRODUCT_NAME}. L'administrateur de la boutique peut les exporter depuis les paramètres, même quand l'accès est fermé. Le détail figure dans la politique de confidentialité.`,
+        ],
+    },
+    {
+        id: "hors-ligne",
+        title: "Sans internet",
+        body: [
+            "Sans connexion, vous pouvez continuer à vendre et relire les pages déjà ouvertes. Ces données sont gardées sur l'appareil, puis les ventes sont envoyées automatiquement au retour du réseau.",
+            "Tant qu'une vente n'est pas envoyée, elle n'existe que sur cet appareil : si vous effacez les données du navigateur ou perdez l'appareil avant l'envoi, elle est perdue. Les prix et le stock affichés sont ceux du dernier passage en ligne.",
         ],
     },
     {
         id: "usage",
-        title: "Usage acceptable",
+        title: "Ce qui est interdit",
         body: [
-            "Vous vous engagez à utiliser le service de façon loyale. Il est interdit de :",
+            "Il est interdit de :",
             [
                 "utiliser le service pour une activité illégale ou frauduleuse ;",
                 "tenter d'accéder aux données d'une autre boutique ou de contourner les protections ;",
-                "perturber le fonctionnement du service ou le surcharger volontairement ;",
+                "perturber ou surcharger volontairement le service ;",
                 "copier, revendre ou redistribuer le logiciel sans autorisation.",
             ],
         ],
     },
     {
-        id: "donnees",
-        title: "Données du commerçant",
-        body: [
-            `Les données que vous saisissez (produits, ventes, clients, caisse) restent les vôtres. Vous nous autorisez à les héberger et à les traiter uniquement pour faire fonctionner ${PRODUCT_NAME}. Vous pouvez les exporter à tout moment depuis les paramètres, même quand l'accès est en pause. Notre traitement des données est détaillé dans la politique de confidentialité.`,
-        ],
-    },
-    {
-        id: "hors-ligne",
-        title: "Vente sans internet",
-        body: [
-            "Sans connexion, la vente continue : le catalogue et les ventes sont gardés sur l'appareil, puis envoyés automatiquement au retour d'internet, sans jamais être comptés deux fois.",
-            [
-                "Tant qu'elles ne sont pas envoyées, ces ventes n'existent que sur cet appareil : si vous effacez les données du navigateur ou perdez l'appareil avant l'envoi, elles sont perdues.",
-                "Le stock et les prix affichés sont ceux du dernier passage en ligne ; le stock peut donc devenir négatif, à corriger par un inventaire.",
-                "Une vente refusée à l'envoi (produit retiré, caisse fermée) reste dans « Ventes en attente » pour que vous la vérifiiez.",
-            ],
-        ],
-    },
-    {
         id: "disponibilite",
-        title: "Disponibilité du service",
+        title: "Disponibilité et sauvegardes",
         body: [
-            "Nous faisons de notre mieux pour que le service soit disponible en continu, mais nous ne pouvons pas garantir l'absence d'interruptions : maintenance, incident technique ou panne d'un prestataire. La base de données est sauvegardée chaque jour. Nous vous recommandons tout de même d'exporter régulièrement vos données.",
+            "Nous faisons notre possible pour que le service fonctionne en continu, sans pouvoir garantir l'absence de coupure (maintenance, incident, panne d'un prestataire). La base de données est sauvegardée chaque jour. Nous vous conseillons d'exporter aussi vos données de temps en temps.",
         ],
     },
     {
         id: "propriete",
         title: "Propriété intellectuelle",
         body: [
-            `${PRODUCT_NAME}, son code, son design et sa marque appartiennent à ${COMPANY_NAME}. Votre abonnement ou votre essai vous donne un droit d'usage personnel, non exclusif et non transférable. Votre nom, votre logo et vos contenus restent votre propriété.`,
+            `${PRODUCT_NAME}, son code, son design et sa marque appartiennent à l'éditeur. Vous recevez un droit d'usage personnel et non transférable le temps de votre essai ou de votre abonnement. Votre nom, votre logo et vos contenus restent à vous.`,
         ],
     },
     {
         id: "responsabilite",
         title: "Responsabilité",
         body: [
-            `${PRODUCT_NAME} est un outil d'aide à la gestion : vous restez responsable de vos décisions commerciales, de votre comptabilité et de vos obligations légales. Dans les limites permises par la loi, ${COMPANY_NAME} ne répond pas des dommages indirects (perte de chiffre d'affaires, perte de clientèle) liés à l'utilisation du service.`,
+            `${PRODUCT_NAME} est un outil d'aide à la gestion : vous restez responsable de vos décisions, de votre comptabilité et de vos obligations légales. Dans les limites permises par la loi, nous ne répondons pas des pertes indirectes (chiffre d'affaires, clientèle) liées à l'utilisation du service.`,
         ],
     },
     {
-        id: "resiliation",
-        title: "Résiliation",
+        id: "fermeture",
+        title: "Arrêt et fermeture du compte",
         body: [
-            `Vous pouvez arrêter d'utiliser ${PRODUCT_NAME} quand vous le souhaitez, sans frais ni préavis : il suffit de ne pas renouveler, ou de nous demander la fermeture de votre boutique.`,
-            "Nous pouvons suspendre ou fermer un compte en cas de non-respect de ces conditions, en vous prévenant lorsque c'est possible.",
-            "Après la fin de l'accès, vos données sont conservées au moins 90 jours pour que vous puissiez revenir ou les exporter. Passé ce délai, nous pouvons les supprimer, après vous avoir prévenu par e-mail.",
+            "Vous pouvez arrêter quand vous voulez, sans frais : il suffit de ne pas renouveler. Pour supprimer votre boutique, faites-en la demande par notre formulaire de contact. Elle reste récupérable 90 jours, puis elle est effacée définitivement.",
+            "Nous pouvons suspendre ou fermer un compte qui ne respecte pas ces conditions, en vous prévenant lorsque c'est possible.",
         ],
     },
     {
-        id: "droit-applicable",
-        title: "Droit applicable",
+        id: "droit",
+        title: "Modifications et droit applicable",
         body: [
-            "Ces conditions sont régies par le droit applicable au lieu d'établissement de l'éditeur. En cas de désaccord, nous cherchons d'abord une solution à l'amiable avant toute autre démarche. Nous pouvons modifier ces conditions ; en cas de changement important, nous vous en informerons.",
-        ],
-    },
-    {
-        id: "contact",
-        title: "Contact",
-        body: [
-            `Une question sur ces conditions ? Écrivez-nous depuis la page Contact de l'application.`,
+            "Nous pouvons faire évoluer ces conditions. La date en haut de la page indique la dernière version, et un changement important vous est annoncé dans l'application ou par e-mail.",
+            "Ces conditions sont soumises au droit du Burkina Faso. En cas de désaccord, nous cherchons d'abord une solution à l'amiable.",
         ],
     },
 ];

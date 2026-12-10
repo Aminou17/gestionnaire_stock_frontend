@@ -17,10 +17,12 @@ const SECTIONS: LegalSection[] = [
         title="Ma page"
         updated="Dernière mise à jour : test"
         [sections]="sections"
+        [summary]="summary"
     />`,
 })
 class Host {
     sections = SECTIONS;
+    summary = ["Point clé"];
 }
 
 describe("LegalPage", () => {
@@ -42,7 +44,7 @@ describe("LegalPage", () => {
         const el = await render(false);
 
         expect(el.querySelectorAll("h1").length).toBe(1);
-        expect(el.querySelectorAll("h2").length).toBe(2);
+        expect(el.querySelectorAll(".doc h2").length).toBe(2);
         expect(el.querySelectorAll(".toc li a").length).toBe(2);
         expect(el.querySelector("h2 .num")?.textContent?.trim()).toBe("1");
     });
@@ -65,5 +67,12 @@ describe("LegalPage", () => {
         const links = Array.from(el.querySelectorAll(".foot a")).map((a) => a.getAttribute("href"));
 
         expect(links).toEqual(["/privacy", "/terms", "/contact"]);
+    });
+
+    it("montre l'essentiel en tête et renvoie au formulaire de contact", async () => {
+        const el = await render(false);
+
+        expect(el.querySelector(".summary")?.textContent).toContain("Point clé");
+        expect(el.querySelector(".ask a")?.getAttribute("href")).toBe("/help");
     });
 });

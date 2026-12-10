@@ -34,6 +34,8 @@ export class LegalPage {
     // Date de dernière mise à jour
     updated = input<string>();
     sections = input<LegalSection[]>([]);
+    // Les points à retenir, montrés avant le texte complet
+    summary = input<string[]>([]);
 
     protected productName = PRODUCT_NAME;
     protected companyName = COMPANY_NAME;
