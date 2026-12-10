@@ -9,7 +9,7 @@ import {
 } from "@angular/core";
 import { ActivatedRoute, RouterLink } from "@angular/router";
 
-import { COMPANY_NAME, PRODUCT_NAME } from "../../core/brand";
+import { COMPANY_NAME, PRODUCT_NAME, TRIAL_DAYS } from "../../core/brand";
 import { DemoService } from "../../core/demo/demo.service";
 import { DemoOverlay } from "../../shared/demo-overlay/demo-overlay";
 import { Icon } from "../../shared/icon/icon";
@@ -195,7 +195,13 @@ export class Landing {
     ];
 
     // Réponses vérifiées dans le logiciel : les revoir si ces règles changent
+    protected trialDays = TRIAL_DAYS;
+
     questions: Question[] = [
+        {
+            question: "Combien de temps puis-je essayer ?",
+            answer: `${TRIAL_DAYS} jours, gratuitement et avec toutes les fonctions. Ensuite, l'abonnement se paie à l'avance par Mobile Money, pour 1 mois, 3 mois ou 1 an. Vos données restent gardées.`,
+        },
         {
             question: "Puis-je vendre sans connexion internet ?",
             answer: "Oui. Ouvrez la page de vente une fois avec internet : vous pouvez ensuite encaisser sans connexion. Les ventes sont enregistrées sur l'appareil et se synchronisent automatiquement dès que le réseau revient. Certaines actions, comme la modification d'un produit, nécessitent une connexion.",

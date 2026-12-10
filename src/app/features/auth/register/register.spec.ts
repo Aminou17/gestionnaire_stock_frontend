@@ -80,8 +80,9 @@ describe("Register", () => {
         expect(el.querySelector(".legal")?.textContent).toContain("conditions d'utilisation");
     });
 
-    it("should never say the software is free", () => {
-        expect(el.textContent).not.toMatch(/gratuit/i);
+    it("should announce the free trial, never a free software", () => {
+        expect(el.textContent).toContain("Essai gratuit de 30 jours");
+        expect(el.textContent).not.toMatch(/totalement gratuit|toujours gratuit|gratuit pour toujours/i);
     });
 
     it("should warn while typing when the phone number is already used", async () => {

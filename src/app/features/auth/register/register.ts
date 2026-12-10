@@ -11,6 +11,7 @@ import { ActivatedRoute, Router, RouterLink } from "@angular/router";
 import { catchError, debounceTime, distinctUntilChanged, filter, of, switchMap, tap } from "rxjs";
 
 import { AuthService } from "../../../core/auth/auth.service";
+import { TRIAL_DAYS } from "../../../core/brand";
 import { DemoService } from "../../../core/demo/demo.service";
 import { ReferrerService } from "../../referrer/referrer.service";
 import { DemoOverlay } from "../../../shared/demo-overlay/demo-overlay";
@@ -47,6 +48,8 @@ const REFERRAL_KEY = "referralCode";
     styleUrls: ["../auth-form.css", "./register.css"],
 })
 export class Register {
+    protected trialDays = TRIAL_DAYS;
+
     private auth = inject(AuthService);
     private router = inject(Router);
     private fb = inject(NonNullableFormBuilder);

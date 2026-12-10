@@ -291,6 +291,13 @@ h1 .accent {
     background: rgba(255, 255, 255, 0.14);
 }
 
+/* Durée de l'essai, discrète sous les boutons */
+.trial-note {
+    margin: 12px 0 0;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 14px;
+}
+
 /* Ordinateur et téléphone côte à côte */
 .hero-art {
     display: grid;

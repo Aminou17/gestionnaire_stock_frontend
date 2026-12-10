@@ -2,10 +2,10 @@
     <span class="mark" aria-hidden="true"><app-icon name="box" [size]="22" /></span>
     @if (google(); as account) {
         <h1>Bienvenue {{ account.firstName }}</h1>
-        <p>Il ne reste que votre numéro.</p>
+        <p>Il ne reste que votre numéro. Essai gratuit de {{ trialDays }} jours.</p>
     } @else {
         <h1>Créer ma boutique</h1>
-        <p>Prête en quelques minutes.</p>
+        <p>Prête en quelques minutes. Essai gratuit de {{ trialDays }} jours.</p>
     }
 </div>
 

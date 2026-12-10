@@ -71,10 +71,11 @@ describe("Landing", () => {
         expect(page.querySelector(".hero")!.textContent).toContain("Démonstration terminée");
     });
 
-    it("should show neither a price nor a free mention", async () => {
+    it("should announce the free trial but show no price", async () => {
         const page = await render();
 
-        expect(page.textContent).not.toMatch(/gratuit|par mois|abonnement/i);
+        expect(page.textContent).toContain("Essai gratuit de 30 jours");
+        expect(page.textContent).not.toMatch(/totalement gratuit|toujours gratuit|par mois|\d\s?F\b/i);
         expect(page.querySelector(".hero .pill")).toBeNull();
     });
 
@@ -158,7 +159,7 @@ describe("Landing", () => {
     it("should answer three questions and offer to contact us", async () => {
         const page = await render();
 
-        expect(page.querySelectorAll(".question").length).toBe(3);
+        expect(page.querySelectorAll(".question").length).toBe(4);
         for (const answer of Array.from(page.querySelectorAll(".question p"))) {
             expect(answer.textContent!.length).toBeGreaterThan(40);
         }
