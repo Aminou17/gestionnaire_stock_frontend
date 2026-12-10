@@ -71,11 +71,10 @@
                             <strong>Touchez votre part</strong>
                             <span>
                                 @if (rate !== null) {
-                                    {{ rate }} % de chacun de leurs paiements, retirés par Orange
-                                    Money ou Moov Money.
+                                    {{ rate }} % de chacun de leurs paiements, retirés par Mobile
+                                    Money.
                                 } @else {
-                                    Une part de chacun de leurs paiements, retirée par Orange Money
-                                    ou Moov Money.
+                                    Une part de chacun de leurs paiements, retirée par Mobile Money.
                                 }
                             </span>
                         </div>
@@ -86,45 +85,16 @@
             <div class="block">
                 <h2>Conditions</h2>
                 <ul class="terms">
+                    <li>Votre gain est disponible dès que le paiement de la boutique est confirmé.</li>
                     @if (rules) {
-                        <li>
-                            <span class="tone-icon" data-tone="primary"
-                                ><app-icon name="clock" [size]="16"
-                            /></span>
-                            <span
-                                >Chaque gain est disponible après
-                                {{ rules.pendingDays }} jours.</span
-                            >
-                        </li>
-                        <li>
-                            <span class="tone-icon" data-tone="success"
-                                ><app-icon name="wallet" [size]="16"
-                            /></span>
-                            <span
-                                >Retrait dès {{ rules.minPayout | fcfa }}, versé sous 3 jours
-                                ouvrés, sans frais.</span
-                            >
-                        </li>
+                        <li>Retrait dès {{ rules.minPayout | fcfa }}, versé sous 3 jours ouvrés.</li>
                     }
-                    <li>
-                        <span class="tone-icon" data-tone="warning"
-                            ><app-icon name="undo" [size]="16"
-                        /></span>
-                        <span>Un paiement remboursé retire votre part.</span>
-                    </li>
-                    <li>
-                        <span class="tone-icon" data-tone="danger"
-                            ><app-icon name="shield" [size]="16"
-                        /></span>
-                        <span
-                            >Votre propre boutique ou de fausses boutiques : compte suspendu.</span
-                        >
-                    </li>
+                    <li>Votre propre boutique ou de fausses boutiques : compte suspendu.</li>
                 </ul>
 
                 <p class="needs">
                     <app-icon name="check" [size]="16" />
-                    Il vous faut une adresse e-mail et un numéro Orange Money ou Moov Money.
+                    Il vous faut une adresse e-mail et un numéro Mobile Money.
                 </p>
             </div>
         </div>

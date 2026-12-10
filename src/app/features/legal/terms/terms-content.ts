@@ -62,7 +62,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
         id: "paiement",
         title: "Paiement et remboursement",
         body: [
-            "Le paiement se fait par Mobile Money (Orange Money, Moov Money) chez notre prestataire de paiement, SaaS Pay. Nous ne recevons ni ne gardons aucun code secret ni aucune donnée de carte.",
+            "Le paiement se fait par Mobile Money chez notre prestataire de paiement, SaaS Pay. Nous ne recevons ni ne gardons aucun code secret ni aucune donnée de carte.",
             "Une demande de remboursement (paiement en double, erreur, problème venant de notre service) se fait par notre formulaire de contact. Elle est étudiée au cas par cas.",
         ],
     },
@@ -71,7 +71,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
         title: "Programme partenaire",
         body: [
             `Un partenaire recommande ${PRODUCT_NAME} avec son code. Il reçoit une part des paiements d'abonnement des boutiques inscrites avec ce code, versée par Mobile Money à sa demande.`,
-            "Le taux, le délai d'attente des gains, le retrait minimum et les cas d'annulation sont précisés dans les règles acceptées dans l'espace partenaire. Inscrire sa propre boutique ou de fausses boutiques entraîne la suspension du compte et l'annulation des gains non versés.",
+            "Le taux, le retrait minimum et les cas d'annulation sont précisés dans les règles acceptées dans l'espace partenaire. Inscrire sa propre boutique ou de fausses boutiques entraîne la suspension du compte et l'annulation des gains non versés.",
         ],
     },
     {

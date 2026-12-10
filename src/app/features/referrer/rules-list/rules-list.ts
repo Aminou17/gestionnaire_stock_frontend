@@ -21,19 +21,13 @@ import { ReferralRules } from "../referrer-auth.service";
                 d'essai en plus.
             </li>
             <li>
-                <strong>{{ r.pendingDays }} jours d'attente</strong>
-                Chaque gain reste en attente {{ r.pendingDays }} jours, puis devient disponible.
+                <strong>Gain disponible tout de suite</strong>
+                Dès que le paiement de la boutique est confirmé, votre part est disponible.
             </li>
             <li>
                 <strong>Retrait à partir de {{ r.minPayout | fcfa }}</strong>
-                Une demande à la fois, versée par Orange Money ou Moov Money sous 3 jours ouvrés,
-                avec une référence. Les frais d'envoi sont à notre charge et votre solde n'expire
-                pas.
-            </li>
-            <li>
-                <strong>Remboursement</strong>
-                Si un paiement est remboursé à la boutique, votre part est retirée de vos gains
-                suivants.
+                Une demande à la fois, versée par Mobile Money sous 3 jours ouvrés, avec une
+                référence. Votre solde n'expire pas.
             </li>
             <li>
                 <strong>Numéro de retrait</strong>
@@ -42,8 +36,8 @@ import { ReferralRules } from "../referrer-auth.service";
             </li>
             <li>
                 <strong>Changement de taux</strong>
-                Un nouveau taux ne compte que pour les paiements suivants, et une baisse est
-                annoncée 30 jours avant.
+                Un nouveau taux compte pour les paiements suivants. Les gains déjà comptés ne
+                changent pas.
             </li>
             <li>
                 <strong>Fraude</strong>
@@ -53,19 +47,40 @@ import { ReferralRules } from "../referrer-auth.service";
         </ol>
     `,
     styles: `
+        /* Numéros dans une pastille en dégradé, à la place des puces grises */
         .rules {
             display: grid;
-            gap: 12px;
+            gap: 14px;
             margin: 0;
-            padding: 0 0 0 20px;
+            padding: 0;
+            list-style: none;
+            counter-reset: rule;
             color: var(--text-muted);
             font-size: 14px;
             line-height: 1.5;
         }
 
-        .rules li::marker {
-            color: var(--text-muted);
-            font-weight: var(--fw-semibold);
+        .rules li {
+            position: relative;
+            padding-left: 38px;
+            counter-increment: rule;
+        }
+
+        .rules li::before {
+            content: counter(rule);
+            position: absolute;
+            top: 0;
+            left: 0;
+            display: grid;
+            place-items: center;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            box-shadow: 0 4px 10px -4px rgba(99, 102, 241, 0.6);
+            color: #fff;
+            font-size: 12px;
+            font-weight: var(--fw-bold);
         }
 
         .rules strong {

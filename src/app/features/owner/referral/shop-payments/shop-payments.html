@@ -90,7 +90,7 @@
 <dialog #payDialog aria-labelledby="pay-title">
     <form (submit)="$event.preventDefault(); savePayment()">
         <h2 id="pay-title">Noter un paiement</h2>
-        <p class="muted">Un paiement reçu par Orange Money, Moov ou en espèces.</p>
+        <p class="muted">Un paiement reçu par Mobile Money ou en espèces.</p>
 
         <div class="durations" role="group" aria-label="Durée payée">
             @for (d of durations; track d.key) {
@@ -112,7 +112,7 @@
                 class="input"
                 appAmountInput
                 name="amount"
-                placeholder="Ex: 5 000"
+                placeholder="Ex : 5 000"
                 [ngModel]="amount()"
                 (ngModelChange)="amount.set($event)"
             />
@@ -141,7 +141,7 @@
                 name="reference"
                 maxlength="120"
                 autocomplete="off"
-                placeholder="Ex: PP251205.1432.A12345"
+                placeholder="Ex : PP251205.1432.A12345"
                 [ngModel]="reference()"
                 (ngModelChange)="reference.set($event)"
             />
@@ -194,7 +194,7 @@
                 name="reason"
                 maxlength="300"
                 autocomplete="off"
-                placeholder="Ex: Paiement en double"
+                placeholder="Ex : Paiement en double"
                 [ngModel]="refundReason()"
                 (ngModelChange)="refundReason.set($event)"
             />
@@ -253,7 +253,7 @@
                 name="reason"
                 maxlength="300"
                 autocomplete="off"
-                placeholder="Ex: Code oublié à l'inscription"
+                placeholder="Ex : Code oublié à l'inscription"
                 [ngModel]="referrerReason()"
                 (ngModelChange)="referrerReason.set($event)"
             />

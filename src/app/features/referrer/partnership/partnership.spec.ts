@@ -39,7 +39,7 @@ describe("Partnership", () => {
         const text = page.textContent!.replace(/\s+/g, " ");
 
         expect(page.querySelector(".rate")!.textContent).toContain("30");
-        expect(text).toContain("après 7 jours");
+        expect(text).toContain("dès que le paiement de la boutique est confirmé");
         expect(text).toContain("5 000 F");
         expect(text).toContain("7 jours d'essai offerts");
     });

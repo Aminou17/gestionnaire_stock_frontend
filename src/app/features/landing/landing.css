@@ -906,14 +906,12 @@ h1 .accent {
 
     .hero-inner {
         grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-        align-items: end;
+        align-items: center;
         gap: 48px;
     }
 
     .hero-art {
         justify-items: end;
-        align-self: center;
-        padding-bottom: 48px;
     }
 
     .browser {
