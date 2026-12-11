@@ -53,7 +53,12 @@
                             }}
                         </p>
                         <p class="hero-sub">
-                            Jusqu'au {{ status.lastDay | date: "d MMMM y" }} inclus
+                            @if (status.state === "paid") {
+                                Formule {{ planLabel(currentPlan()) }} ·
+                            } @else {
+                                Toutes les fonctions pendant l'essai ·
+                            }
+                            jusqu'au {{ status.lastDay | date: "d MMMM y" }} inclus
                         </p>
                     </div>
                 }
@@ -75,43 +80,33 @@
         } @else if (offer(); as offer) {
             <section class="card plan" aria-labelledby="plan-title">
                 <h2 id="plan-title">
-                    {{ status()?.state === "paid" ? "Prolonger" : "Choisir une durée" }}
+                    {{
+                        status()?.state === "paid"
+                            ? "Prolonger ou changer de formule"
+                            : "Choisir une formule"
+                    }}
                 </h2>
 
-                <div class="segments" role="radiogroup" aria-label="Durée">
-                    @for (duration of durations; track duration.key) {
-                        <button
-                            type="button"
-                            class="segment"
-                            role="radio"
-                            [attr.aria-checked]="chosen() === duration.key"
-                            (click)="chosen.set(duration.key)"
-                        >
-                            <span class="radio" aria-hidden="true"></span>
-                            <span class="segment-main">
-                                <span class="segment-label">
-                                    {{ duration.label }}
-                                    @if (badge(duration.key); as text) {
-                                        <small class="saving">{{ text }}</small>
-                                    }
-                                </span>
-                                @if (duration.months > 1) {
-                                    <small class="segment-month"
-                                        >{{ monthly(duration.key) | fcfa }} par mois</small
-                                    >
-                                }
-                            </span>
-                            <strong class="segment-price">{{
-                                pricing.value()!.prices[duration.key] | fcfa
-                            }}</strong>
-                        </button>
-                    }
-                </div>
+                <app-plan-picker
+                    [prices]="pricing.value()!.prices"
+                    [current]="status()?.state === 'paid' ? currentPlan() : null"
+                    [(plan)]="plan"
+                    [(duration)]="duration"
+                />
+
+                @if (switchDays(); as switching) {
+                    <p class="switch-note" role="status">
+                        La formule {{ offer.plan.label }} commence aujourd'hui. Vos
+                        {{ switching.remaining }} jours restants en {{ switching.from }} deviennent
+                        {{ switching.converted }} jours en {{ offer.plan.label }}, ajoutés à la fin.
+                    </p>
+                }
 
                 <div class="pay">
                     @if (online()) {
                         <app-pay-button
-                            [duration]="chosen()"
+                            [plan]="plan()"
+                            [duration]="duration()"
                             [price]="offer.price"
                             [label]="status()?.state === 'paid' ? 'Prolonger' : 'Payer'"
                         />
@@ -160,6 +155,9 @@
                                     payment.createdAt | date: "d MMM y"
                                 }}</span>
                                 <small>
+                                    @if (planLabel(payment.plan); as label) {
+                                        {{ label }} ·
+                                    }
                                     @if (payment.refunded) {
                                         Remboursé
                                     } @else if (payment.paidUntil) {

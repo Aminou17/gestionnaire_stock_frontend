@@ -8,6 +8,7 @@ import { Shops } from "./shops";
 
 const shop = (overrides: Partial<OwnedShop> = {}): OwnedShop => ({
     id: 1,
+    plan: "BOUTIQUE",
     name: "Adam Ouédraogo",
     status: "ACTIVE",
     created_at: "2026-11-01T10:00:00.000Z",

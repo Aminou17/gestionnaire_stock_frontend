@@ -200,7 +200,7 @@ export class Landing {
     questions: Question[] = [
         {
             question: "Combien de temps puis-je essayer ?",
-            answer: `${TRIAL_DAYS} jours, gratuitement et avec toutes les fonctions. Ensuite, l'abonnement se paie à l'avance par Mobile Money, pour 1 mois, 3 mois ou 1 an. Vos données restent gardées.`,
+            answer: `${TRIAL_DAYS} jours, gratuitement et avec toutes les fonctions. Ensuite, l'abonnement se paie à l'avance par Mobile Money, pour 1 mois ou 1 an, en formule Solo (un seul compte) ou Boutique (avec vos employés). Vos données restent gardées.`,
         },
         {
             question: "Puis-je vendre sans connexion internet ?",

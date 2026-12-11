@@ -42,6 +42,9 @@
                     <span class="line-text">
                         <strong>{{ p.amount | fcfa }}</strong>
                         <small class="muted">
+                            @if (planLabel(p.plan); as label) {
+                                {{ label }} ·
+                            }
                             {{ p.created_at | date: "d MMM y" }}
                             @if (p.paid_until) {
                                 · jusqu'au {{ p.paid_until | date: "d MMM y" }}
@@ -91,6 +94,20 @@
     <form (submit)="$event.preventDefault(); savePayment()">
         <h2 id="pay-title">Noter un paiement</h2>
         <p class="muted">Un paiement reçu par Mobile Money ou en espèces.</p>
+
+        <div class="durations plans" role="group" aria-label="Formule payée">
+            @for (item of plans; track item.key) {
+                <button
+                    type="button"
+                    class="duration"
+                    [class.selected]="payPlan() === item.key"
+                    [attr.aria-pressed]="payPlan() === item.key"
+                    (click)="pickPlan(item.key)"
+                >
+                    {{ item.label }}
+                </button>
+            }
+        </div>
 
         <div class="durations" role="group" aria-label="Durée payée">
             @for (d of durations; track d.key) {

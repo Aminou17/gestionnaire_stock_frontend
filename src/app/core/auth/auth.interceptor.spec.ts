@@ -19,6 +19,7 @@ describe("authInterceptor", () => {
         logout: ReturnType<typeof vi.fn>;
         requirePasswordChange: ReturnType<typeof vi.fn>;
         markAccessEnded: ReturnType<typeof vi.fn>;
+        markPlanTeamRequired: ReturnType<typeof vi.fn>;
     };
 
     const unauthorized = { status: 401, statusText: "Unauthorized" };
@@ -33,6 +34,7 @@ describe("authInterceptor", () => {
             logout: vi.fn(),
             requirePasswordChange: vi.fn(),
             markAccessEnded: vi.fn(),
+            markPlanTeamRequired: vi.fn(),
         };
 
         TestBed.configureTestingModule({
@@ -191,6 +193,20 @@ describe("authInterceptor", () => {
             );
 
         expect(auth.markAccessEnded).toHaveBeenCalled();
+        expect(auth.logout).not.toHaveBeenCalled();
+    });
+
+    it("should close the shop for an extra account on a 403 PLAN_TEAM_REQUIRED", () => {
+        http.get("/api/products").subscribe({ error: () => {} });
+
+        httpMock
+            .expectOne("/api/products")
+            .flush(
+                { code: "PLAN_TEAM_REQUIRED", message: "La boutique est en formule Solo." },
+                { status: 403, statusText: "Forbidden" },
+            );
+
+        expect(auth.markPlanTeamRequired).toHaveBeenCalled();
         expect(auth.logout).not.toHaveBeenCalled();
     });
 });

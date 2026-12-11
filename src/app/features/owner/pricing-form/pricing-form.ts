@@ -9,6 +9,8 @@ import {
     OwnerPricing,
     PRICE_MAX,
     PRICE_MIN,
+    PLANS,
+    PlanPrices,
     Prices,
     Saving,
     savingBadge,
@@ -29,15 +31,34 @@ const priceRules = (min: number) => [
     Validators.pattern(/^\d+$/),
 ];
 
-type PriceKey = keyof Prices;
+type PriceKey = "solo_month" | "solo_year" | "boutique_month" | "boutique_year";
 
-const LABELS: Record<PriceKey, string> = {
-    month: "1 mois",
-    quarter: "3 mois",
-    year: "1 an",
-};
+interface PriceRow {
+    key: PriceKey;
+    plan: keyof Prices;
+    duration: Duration;
+}
 
-// Les prix de la formule unique. Enregistrer montre ce qui change et redemande le mot de passe.
+// Une ligne par prix, rangées par formule
+const GROUPS = PLANS.map((plan) => {
+    const group = plan.key === "SOLO" ? "solo" : "boutique";
+    return {
+        label: plan.label,
+        pitch: plan.pitch,
+        rows: DURATIONS.map((duration): PriceRow => ({
+            key: `${group}_${duration.key}`,
+            plan: group,
+            duration,
+        })),
+    };
+});
+
+const ROWS = GROUPS.flatMap((group) => group.rows);
+
+const labelOf = (row: PriceRow) =>
+    `${row.plan === "solo" ? "Solo" : "Boutique"}, ${row.duration.label}`;
+
+// Les prix des deux formules, au mois et à l'année. Enregistrer montre ce qui change et redemande le mot de passe.
 @Component({
     selector: "app-pricing-form",
     imports: [ReactiveFormsModule, AmountInput, FcfaPipe, ShopDatePipe, PasswordConfirm],
@@ -52,16 +73,17 @@ export class PricingForm {
     private dialog = viewChild.required<ElementRef<HTMLDialogElement>>("dialog");
     private password = viewChild.required(PasswordConfirm);
 
-    protected durations = DURATIONS;
+    protected groups = GROUPS;
     protected priceMin = PRICE_MIN;
     protected priceMax = PRICE_MAX;
 
     pricing = rxResource({ stream: () => this.owner.getPricing() });
 
     form = this.fb.group({
-        month: [0, priceRules(PRICE_MIN)],
-        quarter: [0, priceRules(PRICE_MIN)],
-        year: [0, priceRules(PRICE_MIN)],
+        solo_month: [0, priceRules(PRICE_MIN)],
+        solo_year: [0, priceRules(PRICE_MIN)],
+        boutique_month: [0, priceRules(PRICE_MIN)],
+        boutique_year: [0, priceRules(PRICE_MIN)],
     });
 
     saving = signal(false);
@@ -74,10 +96,15 @@ export class PricingForm {
     private prices = computed<Prices>(() => {
         const v = this.values();
         return {
-            month: Number(v.month) || 0,
-            quarter: Number(v.quarter) || 0,
-            year: Number(v.year) || 0,
+            solo: { month: Number(v.solo_month) || 0, year: Number(v.solo_year) || 0 },
+            boutique: { month: Number(v.boutique_month) || 0, year: Number(v.boutique_year) || 0 },
         };
+    });
+
+    // Boutique coûte au moins autant que Solo, pour chaque durée (même règle que l'API)
+    cheaperBoutique = computed(() => {
+        const { solo, boutique } = this.prices();
+        return boutique.month < solo.month || boutique.year < solo.year;
     });
 
     // Ce qui change par rapport aux prix enregistrés, montré avant de confirmer
@@ -86,9 +113,13 @@ export class PricingForm {
         const before = this.pricing.value().prices;
         const after = this.prices();
 
-        return (Object.keys(LABELS) as PriceKey[])
-            .filter((key) => before[key] !== after[key])
-            .map((key) => ({ label: LABELS[key], before: before[key], after: after[key] }));
+        return ROWS.filter(
+            (row) => before[row.plan][row.duration.key] !== after[row.plan][row.duration.key],
+        ).map((row) => ({
+            label: labelOf(row),
+            before: before[row.plan][row.duration.key],
+            after: after[row.plan][row.duration.key],
+        }));
     });
 
     constructor() {
@@ -99,12 +130,19 @@ export class PricingForm {
     }
 
     private fill(pricing: OwnerPricing) {
-        this.form.reset({ ...pricing.prices });
+        const { solo, boutique } = pricing.prices;
+        this.form.reset({
+            solo_month: solo.month,
+            solo_year: solo.year,
+            boutique_month: boutique.month,
+            boutique_year: boutique.year,
+        });
     }
 
-    // Sous le prix de 3 mois et d'un an : le prix par mois et l'économie
-    savingFor(duration: Duration) {
-        return savingOf(this.prices(), duration);
+    // Sous le prix d'un an : le prix par mois et l'économie
+    savingFor(row: PriceRow) {
+        const prices: PlanPrices = this.prices()[row.plan];
+        return savingOf(prices, row.duration);
     }
 
     // "17 % de moins · 2 mois offerts"
@@ -125,7 +163,7 @@ export class PricingForm {
     }
 
     ask() {
-        if (this.form.invalid) {
+        if (this.form.invalid || this.cheaperBoutique()) {
             this.form.markAllAsTouched();
             return;
         }

@@ -17,6 +17,8 @@ export interface ReferralRules {
     minPayout: number;
     phoneLockHours: number;
     trialBonusDays: number;
+    // Mois pendant lesquels une boutique rapporte, comptés depuis son premier paiement
+    commissionMonths: number;
 }
 
 export interface ReferrerProfile {

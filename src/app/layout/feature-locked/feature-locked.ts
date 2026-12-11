@@ -17,7 +17,8 @@ export class FeatureLocked {
 
     protected feature = () => {
         const key = this.store.locked();
-        return key ? MODULE_INFO[key] : null;
+        // Fermée par la formule Solo : la formule Boutique l'ouvre
+        return key ? { ...MODULE_INFO[key], byPlan: this.store.planModules().includes(key) } : null;
     };
 
     // La page Abonnement existe seulement quand le propriétaire l'a ouverte

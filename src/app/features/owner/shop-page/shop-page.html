@@ -111,6 +111,7 @@
                     class="payments"
                     [shopId]="s.id"
                     [paidUntil]="s.paid_until"
+                    [plan]="s.plan"
                     (changed)="shop.reload()"
                 />
             }
@@ -226,6 +227,23 @@
                         <div class="sub-text">
                             <strong>{{ a.title }}</strong>
                             <small class="muted">{{ a.note }}</small>
+                        </div>
+                    </div>
+
+                    <div class="plan-row">
+                        <span class="muted">Formule</span>
+                        <div class="plan-switch" role="radiogroup" aria-label="Formule">
+                            @for (plan of plans; track plan.key) {
+                                <button
+                                    type="button"
+                                    role="radio"
+                                    [attr.aria-checked]="s.plan === plan.key"
+                                    [disabled]="busy()"
+                                    (click)="changePlan(plan.key)"
+                                >
+                                    {{ plan.label }}
+                                </button>
+                            }
                         </div>
                     </div>
 

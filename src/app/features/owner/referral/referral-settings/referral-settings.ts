@@ -46,7 +46,7 @@ export class ReferralSettings {
         const saved = await this.confirm().ask({
             title: next ? "Ouvrir l'inscription ?" : "Fermer l'inscription ?",
             text: next
-                ? `Les boutons Devenir partenaire apparaissent sur le site. Chacun pourra créer son espace, à ${this.signup.value().rate} % de chaque paiement.`
+                ? `Les boutons Devenir partenaire apparaissent sur le site. Chacun pourra créer son espace, à ${this.signup.value().rate} % des paiements des 12 premiers mois de chaque boutique.`
                 : "Les boutons disparaissent du site. Les partenaires déjà inscrits gardent leur espace.",
             confirmLabel: next ? "Ouvrir" : "Fermer",
             run: (password) => this.referral.setSignupOpen(next, password),

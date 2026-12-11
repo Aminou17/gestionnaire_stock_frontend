@@ -38,10 +38,23 @@ export interface Access {
     readOnly?: boolean;
     // Accès terminé : c'était un essai ou une période payée
     lastPeriod?: "trial" | "paid";
+    // Formule choisie et formule qui s'applique (Boutique pendant l'essai) ; allowed est faux pour
+    // un compte en trop quand la boutique est en Solo
+    plan?: AccessPlan;
     // Boutique de démonstration sans compte, effacée à demoEndsAt
     demo?: boolean;
     demoEndsAt?: string;
 }
+
+export interface AccessPlan {
+    chosen: "SOLO" | "BOUTIQUE";
+    current: "SOLO" | "BOUTIQUE";
+    allowed: boolean;
+}
+
+// Ce compte ne peut pas travailler : accès terminé, ou compte en trop en formule Solo
+export const isAccessClosed = (access: Access | null | undefined) =>
+    !!access && (access.blocked || access.plan?.allowed === false);
 
 export interface LoginResponse {
     message: string;
@@ -201,6 +214,18 @@ export class AuthService {
                 endsAt: access?.endsAt ?? null,
                 daysLeft: 0,
                 blocked: true,
+            });
+        }
+        this.router.navigate(["/access-ended"]);
+    }
+
+    // L'API a refusé ce compte : la boutique est en Solo et seul l'administrateur principal y travaille
+    markPlanTeamRequired() {
+        const access = this._access();
+        if (access && access.plan?.allowed !== false) {
+            this.saveAccess({
+                ...access,
+                plan: { chosen: "SOLO", current: "SOLO", ...access.plan, allowed: false },
             });
         }
         this.router.navigate(["/access-ended"]);

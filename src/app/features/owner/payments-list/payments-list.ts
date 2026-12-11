@@ -13,6 +13,7 @@ import { ToastService } from "../../../shared/toast/toast.service";
 import { PasswordConfirm } from "../password-confirm/password-confirm";
 import { PaymentRow, PaymentsQuery } from "../referral/referral.model";
 import { ReferralAdminService } from "../referral/referral-admin.service";
+import { planOf } from "../../../core/pricing/pricing";
 
 type View = "all" | "saaspay" | "manual" | "refunded";
 
@@ -92,10 +93,15 @@ export class PaymentsList {
         this.page.set(1);
     }
 
-    // "3 mois" pour un paiement en ligne, sinon la date de fin donnée
+    // « Boutique, 1 an » : la formule, et la durée d'un paiement en ligne
     whatFor(payment: PaymentRow) {
-        if (payment.months) return payment.months === 12 ? "1 an" : `${payment.months} mois`;
-        return null;
+        const plan = planOf(payment.plan)?.label ?? null;
+        const duration = payment.months
+            ? payment.months === 12
+                ? "1 an"
+                : `${payment.months} mois`
+            : null;
+        return [plan, duration].filter(Boolean).join(", ") || null;
     }
 
     toneOf(payment: PaymentRow) {

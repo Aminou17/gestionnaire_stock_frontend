@@ -5,22 +5,34 @@
 
             <div class="text">
                 <p class="kicker">{{ feature.label }}</p>
-                <h2 id="locked-title">Disponible avec l'abonnement</h2>
-                <p>
-                    {{ feature.description }}
-                    Cette fonction ne fait pas partie de votre formule actuelle.
-                </p>
-                <p class="help">
-                    Pour l'activer sur votre boutique, contactez-nous : nous vous répondons dans les
-                    meilleurs délais.
-                </p>
+                @if (feature.byPlan) {
+                    <h2 id="locked-title">Disponible avec la formule Boutique</h2>
+                    <p>
+                        {{ feature.description }}
+                        Votre boutique est en formule Solo.
+                    </p>
+                    <p class="help">
+                        Passez à la formule Boutique pour l'utiliser : vos jours déjà payés sont
+                        convertis, rien n'est perdu.
+                    </p>
+                } @else {
+                    <h2 id="locked-title">Disponible avec l'abonnement</h2>
+                    <p>
+                        {{ feature.description }}
+                        Cette fonction ne fait pas partie de votre formule actuelle.
+                    </p>
+                    <p class="help">
+                        Pour l'activer sur votre boutique, contactez-nous : nous vous répondons dans
+                        les meilleurs délais.
+                    </p>
+                }
             </div>
 
             <div class="actions">
                 <button type="button" class="btn btn-outline" (click)="close()">Fermer</button>
                 @if (subscriptions()) {
                     <a routerLink="/subscription" class="btn btn-primary" (click)="close()">
-                        Voir l'abonnement
+                        {{ feature.byPlan ? "Voir les formules" : "Voir l'abonnement" }}
                     </a>
                 } @else {
                     <a routerLink="/contact" class="btn btn-primary" (click)="close()">

@@ -2,7 +2,7 @@ import { Component, DestroyRef, inject, input, signal } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 
 import { CheckoutService } from "../../../core/pricing/checkout.service";
-import { DurationKey } from "../../../core/pricing/pricing";
+import { DurationKey, PlanKey } from "../../../core/pricing/pricing";
 import { Icon } from "../../../shared/icon/icon";
 import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
 
@@ -45,6 +45,7 @@ export class PayButton {
     private checkout = inject(CheckoutService);
     private destroyRef = inject(DestroyRef);
 
+    plan = input.required<PlanKey>();
     duration = input.required<DurationKey>();
     price = input.required<number>();
     // « Prolonger » quand l'accès est déjà payé
@@ -58,7 +59,7 @@ export class PayButton {
         this.error.set(null);
 
         this.checkout
-            .start(this.duration())
+            .start(this.plan(), this.duration())
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe({
                 next: ({ checkoutUrl }) => window.location.assign(checkoutUrl),

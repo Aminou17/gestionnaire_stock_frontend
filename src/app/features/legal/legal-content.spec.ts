@@ -13,7 +13,7 @@ describe("contenu légal", () => {
 
     it("indique la date de mise à jour", () => {
         expect(PRIVACY_UPDATED).toContain("10 décembre 2026");
-        expect(TERMS_UPDATED).toContain("10 décembre 2026");
+        expect(TERMS_UPDATED).toContain("11 décembre 2026");
     });
 
     it("a un résumé court en tête", () => {

@@ -11,9 +11,10 @@ import { ReferralRules } from "../referrer-auth.service";
         @let r = rules();
         <ol class="rules">
             <li>
-                <strong>{{ rate() }} % de chaque paiement</strong>
-                Vous touchez {{ rate() }} % de tous les paiements d'abonnement des boutiques
-                inscrites avec votre code, tant que votre compte est actif.
+                <strong>{{ rate() }} % pendant {{ r.commissionMonths }} mois</strong>
+                Vous touchez {{ rate() }} % des paiements d'abonnement des boutiques inscrites avec
+                votre code, pendant leurs {{ r.commissionMonths }} premiers mois comptés depuis leur
+                premier paiement, tant que votre compte est actif.
             </li>
             <li>
                 <strong>{{ r.trialBonusDays }} jours d'essai offerts</strong>

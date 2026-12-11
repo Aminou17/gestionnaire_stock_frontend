@@ -14,14 +14,18 @@ import { ExportService } from "../settings/settings-export/export.service";
 registerLocaleData(localeFr);
 
 describe("AccessEnded", () => {
-    const prices = { month: 5000, quarter: 13500, year: 50000 };
+    const prices = { solo: { month: 3000, year: 30000 }, boutique: { month: 5000, year: 50000 } };
 
     const noPayment = { orangeMoney: null, moov: null, payee: null, note: null };
     let pricingCalls = 0;
 
     async function render(
         payment: Pricing["payment"],
-        { admin = true, pricing }: { admin?: boolean; pricing?: Observable<Pricing> } = {},
+        {
+            admin = true,
+            pricing,
+            planAllowed = true,
+        }: { admin?: boolean; pricing?: Observable<Pricing>; planAllowed?: boolean } = {},
     ) {
         pricingCalls = 0;
         await TestBed.configureTestingModule({
@@ -32,12 +36,17 @@ describe("AccessEnded", () => {
                 {
                     provide: AuthService,
                     useValue: {
-                        access: signal({
-                            state: "ended",
-                            endsAt: null,
-                            daysLeft: 0,
-                            blocked: true,
-                        }),
+                        access: signal(
+                            planAllowed
+                                ? { state: "ended", endsAt: null, daysLeft: 0, blocked: true }
+                                : {
+                                      state: "paid",
+                                      endsAt: null,
+                                      daysLeft: 20,
+                                      blocked: false,
+                                      plan: { chosen: "SOLO", current: "SOLO", allowed: false },
+                                  },
+                        ),
                         isAdmin: () => admin,
                         refreshUser: () => of(null),
                         logout: () => {},
@@ -66,7 +75,7 @@ describe("AccessEnded", () => {
         return (fixture.nativeElement as HTMLElement).textContent!.replace(/ /g, " ");
     }
 
-    it("should show how to pay with the three prices and the payment numbers", async () => {
+    it("should show how to pay with the prices of both plans and the payment numbers", async () => {
         const text = await render({
             orangeMoney: "+226 70 00 11 22",
             moov: null,
@@ -75,8 +84,10 @@ describe("AccessEnded", () => {
         });
 
         expect(text).toContain("Comment payer");
-        expect(text).toContain("5 000 F");
-        expect(text).toContain("13 500 F");
+        expect(text).toContain("Solo · 1 mois");
+        expect(text).toContain("3 000 F");
+        expect(text).toContain("Boutique · 1 an");
+        expect(text).toContain("50 000 F");
         expect(text).toContain("Orange Money");
         expect(text).toContain("Prévenir le support");
     });
@@ -102,5 +113,14 @@ describe("AccessEnded", () => {
 
         expect(text).toContain("Comment payer");
         expect(text).not.toContain("Écrivez au support");
+    });
+
+    it("should tell an extra account of a Solo shop to ask the admin, without prices", async () => {
+        const text = await render(noPayment, { planAllowed: false });
+
+        expect(pricingCalls).toBe(0);
+        expect(text).toContain("Un seul compte en formule Solo");
+        expect(text).toContain("passer à la formule Boutique");
+        expect(text).not.toContain("Téléchargez-les");
     });
 });

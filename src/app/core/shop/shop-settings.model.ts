@@ -19,8 +19,13 @@ export interface ShopSettings {
     trial_ends_at?: string | null;
     // Le propriétaire a activé les abonnements : la page Abonnement existe
     subscriptions_enabled?: boolean;
-    // Accès retirés à cette boutique par le propriétaire (clés)
+    // Accès fermés à cette boutique (clés) : retirés par le propriétaire ou hors de sa formule
     disabled_modules?: string[];
+    // Formule choisie, et formule qui s'applique maintenant (Boutique pendant l'essai)
+    plan?: "SOLO" | "BOUTIQUE" | null;
+    current_plan?: "SOLO" | "BOUTIQUE" | null;
+    // Accès que la formule actuelle ferme
+    plan_modules?: string[];
 }
 
 export interface ShopSettingsInput {

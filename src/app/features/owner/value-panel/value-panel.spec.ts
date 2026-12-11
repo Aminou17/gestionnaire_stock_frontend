@@ -44,7 +44,13 @@ describe("ValuePanel", () => {
                                 hosting_cost: hostingCost,
                                 rows,
                             }),
-                        getPricing: () => of({ prices: { month: 5000 } }),
+                        getPricing: () =>
+                            of({
+                                prices: {
+                                    solo: { month: 3000, year: 30000 },
+                                    boutique: { month: 5000, year: 50000 },
+                                },
+                            }),
                         setHostingCost,
                     },
                 },
@@ -72,7 +78,7 @@ describe("ValuePanel", () => {
         expect(offers[0]).toContain("4 500 F");
         expect(offers[1]).toContain("Grande");
         expect(offers[1]).toContain("27 000 F");
-        expect(text(el)).toContain("Prix actuel : 5 000 F");
+        expect(text(el)).toContain("Solo 3 000 F, Boutique 5 000 F");
     });
 
     it("should list the shops by monthly margin and hide those without any activity", async () => {

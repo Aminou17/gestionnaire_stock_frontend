@@ -1,7 +1,7 @@
 import { COMPANY_NAME, PRODUCT_NAME, PUBLISHER_NAME } from "../../../core/brand";
 import { LegalSection } from "../legal-page/legal-section";
 
-export const TERMS_UPDATED = "Dernière mise à jour : 10 décembre 2026";
+export const TERMS_UPDATED = "Dernière mise à jour : 11 décembre 2026";
 
 export const TERMS_INTRO = `Les règles d'utilisation de ${PRODUCT_NAME}, sur le site comme dans l'application Android.`;
 
@@ -40,7 +40,8 @@ export const TERMS_SECTIONS: LegalSection[] = [
         body: [
             "Chaque nouvelle boutique commence par un essai gratuit, avec toutes les fonctions. Sa durée est indiquée dans la page Abonnement.",
             [
-                "Ensuite, l'accès se poursuit avec un abonnement payé à l'avance, pour 1 mois, 3 mois ou 1 an.",
+                "Ensuite, l'accès se poursuit avec un abonnement payé à l'avance, pour 1 mois ou 1 an, dans l'une des deux formules : Solo, pour un seul compte, ou Boutique, avec les employés et toutes les fonctions.",
+                "Changer de formule en cours de période est possible : la nouvelle formule commence tout de suite, et les jours déjà payés sont convertis à sa valeur.",
                 "Le prix est affiché dans l'application avant tout paiement. Un changement de prix ne touche pas une période déjà payée.",
                 "Il n'y a aucun renouvellement automatique : chaque période se paie par une action de votre part.",
             ],

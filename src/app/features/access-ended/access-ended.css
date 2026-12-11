@@ -17,10 +17,10 @@
     line-height: 1.5;
 }
 
-/* Les trois prix de la formule, avant les étapes du paiement */
+/* Les quatre prix (deux formules, deux durées), avant les étapes du paiement */
 .amounts {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
 }
 
@@ -36,26 +36,12 @@
     white-space: nowrap;
 }
 
-/* Paiement en ligne : la durée se choisit en touchant son prix */
-.amount.choice {
-    color: var(--text);
-    font: inherit;
-    font-weight: var(--fw-medium);
-    text-align: left;
-    cursor: pointer;
-}
-
-.amount.choice[aria-checked="true"] {
-    border-color: var(--primary);
-    box-shadow: 0 0 0 1px var(--primary);
-}
-
 .amount small {
     font-size: var(--fs-caption);
     font-weight: var(--fw-regular);
 }
 
-/* Petit téléphone : les trois prix passent en liste plutôt que de se couper */
+/* Petit téléphone : les prix passent en liste plutôt que de se couper */
 @media (max-width: 380px) {
     .amounts {
         grid-template-columns: 1fr;

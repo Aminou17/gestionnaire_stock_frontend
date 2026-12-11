@@ -85,9 +85,14 @@ export class ValuePanel {
     });
     silent = computed(() => this.all().length - this.rows().length);
 
-    // Prix actuel de l'abonnement au mois, pour comparer
+    // Prix actuels des deux formules au mois, pour comparer
     currentPrice = computed(() =>
-        this.pricing.hasValue() ? this.pricing.value().prices.month : null,
+        this.pricing.hasValue()
+            ? {
+                  solo: this.pricing.value().prices.solo.month,
+                  boutique: this.pricing.value().prices.boutique.month,
+              }
+            : null,
     );
 
     saveCost() {

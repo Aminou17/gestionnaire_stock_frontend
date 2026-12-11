@@ -3,20 +3,27 @@ import { rxResource, takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { Router, RouterLink } from "@angular/router";
 import { Observable, of } from "rxjs";
 
-import { AuthService } from "../../core/auth/auth.service";
+import { AuthService, isAccessClosed } from "../../core/auth/auth.service";
 import { PRODUCT_NAME } from "../../core/brand";
-import { DURATIONS, DurationKey, hasPaymentNumber } from "../../core/pricing/pricing";
+import {
+    DURATIONS,
+    DurationKey,
+    PlanKey,
+    hasPaymentNumber,
+    pricesOf,
+} from "../../core/pricing/pricing";
 import { ShopSettingsService } from "../../core/shop/shop-settings.service";
 import { Icon } from "../../shared/icon/icon";
 import { FcfaPipe } from "../../shared/pipes/fcfa.pipe";
 import { ExportService } from "../settings/settings-export/export.service";
 import { PaySteps } from "../subscription/pay-steps/pay-steps";
 import { PayButton } from "../subscription/pay-button/pay-button";
+import { PlanPicker } from "../subscription/plan-picker/plan-picker";
 import { ShopDatePipe } from "../../shared/pipes/shop-date.pipe";
 
 @Component({
     selector: "app-access-ended",
-    imports: [ShopDatePipe, RouterLink, Icon, PaySteps, PayButton, FcfaPipe],
+    imports: [ShopDatePipe, RouterLink, Icon, PaySteps, PayButton, PlanPicker, FcfaPipe],
     templateUrl: "./access-ended.html",
     styleUrls: ["../auth/auth-form.css", "./access-ended.css"],
 })
@@ -30,12 +37,16 @@ export class AccessEnded {
     protected access = this.auth.access;
     protected suspended = computed(() => this.access()?.state === "suspended");
     protected wasPaid = computed(() => this.access()?.lastPeriod === "paid");
+    // Compte en trop pendant que la boutique est en Solo : seul l'administrateur principal travaille
+    protected teamBlocked = computed(
+        () => !this.access()?.blocked && this.access()?.plan?.allowed === false,
+    );
 
     // Prix et numéros de paiement : l'API les donne encore quand l'accès est terminé, mais seulement
     // à l'admin. Un vendeur ne les demande pas : la route lui répondrait par un refus inutile.
     private shop = inject(ShopSettingsService);
     protected pricing = rxResource({
-        params: () => this.auth.isAdmin(),
+        params: () => this.auth.isAdmin() && !this.teamBlocked(),
         stream: ({ params: isAdmin }) => (isAdmin ? this.shop.getPricing() : of(null)),
     });
     // Le texte qui renvoie vers le support n'apparaît qu'une fois la réponse reçue, pas pendant le chargement
@@ -46,9 +57,15 @@ export class AccessEnded {
         return !!offer && hasPaymentNumber(offer.payment);
     });
 
-    // Paiement en ligne ouvert par le serveur ; 3 mois par défaut, comme la page Abonnement
+    // Paiement en ligne ouvert par le serveur ; la dernière formule de la boutique, au mois, par défaut
     protected online = computed(() => this.pricing.hasValue() && !!this.pricing.value()?.online);
-    protected chosen = signal<DurationKey>("quarter");
+    protected plan = signal<PlanKey>(this.access()?.plan?.chosen ?? "BOUTIQUE");
+    protected duration = signal<DurationKey>("month");
+    protected price = computed(() => {
+        const offer = this.pricing.hasValue() ? this.pricing.value() : null;
+        return offer ? pricesOf(offer.prices, this.plan())[this.duration()] : 0;
+    });
+    protected pricesOf = pricesOf;
 
     checking = signal(false);
     notice = signal<string | null>(null);
@@ -70,7 +87,7 @@ export class AccessEnded {
             .subscribe({
                 next: () => {
                     this.checking.set(false);
-                    if (!this.access()?.blocked) {
+                    if (!isAccessClosed(this.access())) {
                         this.router.navigate(["/dashboard"]);
                     } else if (manual) {
                         this.notice.set(

@@ -10,6 +10,9 @@ describe("module access", () => {
         expect(moduleOfPath("/alerts/rotation")).toBe("alerts_pro");
         expect(moduleOfPath("/alerts/supplier/4?x=1")).toBe("alerts_pro");
         expect(moduleOfPath("/settings/export")).toBe("exports");
+        // Les commandes fournisseur sont à part des achats : la formule Solo garde les achats
+        expect(moduleOfPath("/purchase-orders/3")).toBe("orders");
+        expect(moduleOfPath("/stock-entries")).toBe("purchases");
     });
 
     it("should leave the always included pages open", () => {

@@ -6,6 +6,7 @@ const inDays = (days: number) => new Date(NOW + days * 86_400_000).toISOString()
 
 const shop = (id: number, overrides: Partial<OwnedShop> = {}): OwnedShop => ({
     id,
+    plan: "BOUTIQUE",
     name: `Boutique ${id}`,
     status: "ACTIVE",
     created_at: "2026-11-01T10:00:00Z",

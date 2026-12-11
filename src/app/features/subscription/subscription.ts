@@ -8,16 +8,18 @@ import { PRODUCT_NAME } from "../../core/brand";
 import { AuthService } from "../../core/auth/auth.service";
 import { ModuleStore } from "../../core/modules/module-access";
 import {
-    DURATIONS,
     DurationKey,
+    PlanKey,
+    durationOf,
     hasPaymentNumber,
-    savingBadge,
-    savingOf,
+    planOf,
+    pricesOf,
 } from "../../core/pricing/pricing";
 import { ShopSettingsService } from "../../core/shop/shop-settings.service";
 import { PageHeader } from "../../layout/page-header/page-header";
 import { PaySteps } from "./pay-steps/pay-steps";
 import { PayButton } from "./pay-button/pay-button";
+import { PlanPicker } from "./plan-picker/plan-picker";
 import { CheckoutService } from "../../core/pricing/checkout.service";
 import { Icon } from "../../shared/icon/icon";
 import { FcfaPipe } from "../../shared/pipes/fcfa.pipe";
@@ -25,11 +27,20 @@ import { ShopDatePipe } from "../../shared/pipes/shop-date.pipe";
 
 const fcfa = new FcfaPipe();
 
+const addDays = (date: string, days: number) =>
+    new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+
+// Jours entre deux dates AAAA-MM-JJ
+const daysBetween = (from: string, to: string) =>
+    Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
+
 // Date (AAAA-MM-JJ) + N mois − 1 jour ; le 31 janvier + 1 mois donne fin février, comme PostgreSQL
 export const endAfter = (start: string, months: number) => {
     const [y, m, d] = start.split("-").map(Number);
     const target = new Date(Date.UTC(y, m - 1 + months, 1));
-    const lastOfMonth = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
+    const lastOfMonth = new Date(
+        Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0),
+    ).getUTCDate();
     target.setUTCDate(Math.min(d, lastOfMonth));
     target.setUTCDate(target.getUTCDate() - 1);
     return target.toISOString().slice(0, 10);
@@ -37,7 +48,16 @@ export const endAfter = (start: string, months: number) => {
 
 @Component({
     selector: "app-subscription",
-    imports: [PageHeader, Icon, RouterLink, ShopDatePipe, FcfaPipe, PaySteps, PayButton],
+    imports: [
+        PageHeader,
+        Icon,
+        RouterLink,
+        ShopDatePipe,
+        FcfaPipe,
+        PaySteps,
+        PayButton,
+        PlanPicker,
+    ],
     templateUrl: "./subscription.html",
     styleUrl: "./subscription.css",
 })
@@ -45,7 +65,6 @@ export class Subscription {
     // Ouverte depuis les Paramètres ou le bandeau de fin d'essai
     protected back = getBackLink("/settings", "Paramètres");
     protected productName = PRODUCT_NAME;
-    protected durations = DURATIONS;
 
     private auth = inject(AuthService);
     private shop = inject(ShopSettingsService);
@@ -55,39 +74,27 @@ export class Subscription {
 
     protected pricing = rxResource({ stream: () => this.shop.getPricing() });
 
-    // Durée choisie dans les segments ; 3 mois par défaut, le bon compromis
-    protected chosen = signal<DurationKey>("quarter");
+    // Formule déjà payée par la boutique (Boutique par défaut)
+    protected currentPlan = computed<PlanKey>(() => this.auth.access()?.plan?.chosen ?? "BOUTIQUE");
+
+    // Choix sur la page : la formule de la boutique, au mois
+    protected plan = signal<PlanKey>(this.currentPlan());
+    protected duration = signal<DurationKey>("month");
 
     protected offer = computed(() => {
         if (!this.pricing.hasValue()) return null;
 
-        const prices = this.pricing.value().prices;
-        const duration = DURATIONS.find((d) => d.key === this.chosen())!;
+        const duration = durationOf(this.duration());
+        const plan = planOf(this.plan())!;
 
         return {
+            plan,
             duration,
-            price: prices[duration.key],
-            saving: savingOf(prices, duration),
-            // Économie en francs par rapport aux mois payés un par un
-            saved: prices.month * duration.months - prices[duration.key],
+            price: pricesOf(this.pricing.value().prices, plan.key)[duration.key],
+            // « Boutique, 1 an »
+            label: `${plan.label}, ${duration.label}`,
         };
     });
-
-    // Pastille de chaque segment : "−10 %", "2 mois offerts"
-    badge(key: DurationKey) {
-        if (!this.pricing.hasValue()) return null;
-
-        const duration = DURATIONS.find((d) => d.key === key)!;
-        return savingBadge(savingOf(this.pricing.value().prices, duration));
-    }
-
-    // Prix ramené au mois, affiché sous chaque durée
-    monthly(key: DurationKey) {
-        if (!this.pricing.hasValue()) return 0;
-
-        const duration = DURATIONS.find((d) => d.key === key)!;
-        return Math.round(this.pricing.value().prices[key] / duration.months);
-    }
 
     // Paiement en ligne ouvert par le serveur
     protected online = computed(() => this.pricing.hasValue() && !!this.pricing.value().online);
@@ -107,11 +114,36 @@ export class Subscription {
         return this.allPayments() ? list : list.slice(0, this.historyLimit);
     });
 
-    // Fin de l'accès après ce paiement, comme le calcule le serveur :
-    // à partir du lendemain de la fin actuelle (ou d'aujourd'hui), plus la durée, moins un jour
-    protected newEnd = computed(() => {
-        const months = DURATIONS.find((d) => d.key === this.chosen())!.months;
+    // Changer de formule pendant une période payée : elle commence tout de suite, et les jours restants
+    // sont convertis à la valeur de la nouvelle (même calcul que le serveur)
+    protected switchDays = computed(() => {
+        const status = this.status();
+        if (!this.pricing.hasValue() || status?.state !== "paid") return null;
+        if (this.plan() === this.currentPlan()) return null;
+
         const today = new Date().toISOString().slice(0, 10);
+        const remaining = daysBetween(today, status.lastDay.slice(0, 10)) + 1;
+        if (remaining <= 0) return null;
+
+        const prices = this.pricing.value().prices;
+        const before = pricesOf(prices, this.currentPlan()).month;
+        const after = pricesOf(prices, this.plan()).month;
+
+        return {
+            remaining,
+            converted: Math.round((remaining * before) / after),
+            from: planOf(this.currentPlan())!.label,
+        };
+    });
+
+    // Fin de l'accès après ce paiement, comme le calcule le serveur : à la suite de la période en cours
+    // (ou d'aujourd'hui) pour la même formule, à partir d'aujourd'hui avec les jours convertis sinon
+    protected newEnd = computed(() => {
+        const months = durationOf(this.duration()).months;
+        const today = new Date().toISOString().slice(0, 10);
+        const switching = this.switchDays();
+        if (switching) return addDays(endAfter(today, months), switching.converted);
+
         const status = this.status();
         const nextDay = status
             ? new Date(new Date(status.lastDay).getTime() + 86_400_000).toISOString().slice(0, 10)
@@ -130,7 +162,7 @@ export class Subscription {
 
         return {
             sujet: "Paiement de l'abonnement",
-            message: `J'ai payé ${fcfa.transform(offer.price)} pour ${offer.duration.label}. Référence : `,
+            message: `J'ai payé ${fcfa.transform(offer.price)} pour la formule ${offer.label}. Référence : `,
         };
     });
 
@@ -141,9 +173,11 @@ export class Subscription {
 
         return {
             sujet: "Payer mon abonnement",
-            message: `Bonjour, je souhaite payer ${offer.duration.label} (${fcfa.transform(offer.price)}). Comment faire ?`,
+            message: `Bonjour, je souhaite payer la formule ${offer.label} (${fcfa.transform(offer.price)}). Comment faire ?`,
         };
     });
+
+    protected planLabel = (key: PlanKey | null) => planOf(key)?.label ?? null;
 
     // État de l'accès donné par le serveur : essai, payé, délai de grâce ; null sans date de fin
     protected status = computed(() => {

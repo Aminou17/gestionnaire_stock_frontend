@@ -30,7 +30,7 @@ const norm = (text?: string | null) => (text ?? "").replace(/\u00a0/g, " ");
 const noNumber: PaymentInfo = { orangeMoney: null, moov: null, payee: null, note: null };
 
 const pricing = (payment: Partial<PaymentInfo> = {}): Pricing => ({
-    prices: { month: 5000, quarter: 13500, year: 50000 },
+    prices: { solo: { month: 3000, year: 30000 }, boutique: { month: 5000, year: 50000 } },
     payment: { ...noNumber, ...payment },
 });
 
@@ -102,34 +102,39 @@ describe("Subscription", () => {
         blocked: false,
     });
 
-    it("montre une seule formule, sans boutique en plus", async () => {
+    const cards = (el: HTMLElement) => [...el.querySelectorAll<HTMLButtonElement>(".card-plan")];
+    const switchButton = (el: HTMLElement, text: string) =>
+        [...el.querySelectorAll<HTMLButtonElement>(".switch button")].find((b) =>
+            b.textContent?.includes(text),
+        )!;
+
+    it("montre les deux formules, Boutique choisie et au mois par défaut", async () => {
         const el = await render();
 
-        expect(el.querySelectorAll(".plan").length).toBe(1);
-        expect(norm(el.querySelector("#plan-title")?.textContent)).toContain("Choisir une durée");
-        // Un compte = une boutique : ni « Plusieurs boutiques » ni « Boutique en plus »
-        expect(norm(el.textContent)).not.toContain("Boutique en plus");
-        expect(norm(el.textContent)).not.toContain("Plusieurs boutiques");
+        expect(norm(el.querySelector("#plan-title")?.textContent)).toContain("Choisir une formule");
+        expect(cards(el).map((c) => c.getAttribute("aria-checked"))).toEqual(["false", "true"]);
+        expect(norm(cards(el)[0].textContent)).toContain("Solo");
+        expect(norm(cards(el)[0].textContent)).toContain("3 000 F");
+        expect(norm(cards(el)[1].textContent)).toContain("5 000 F");
+        expect(norm(cards(el)[1].textContent)).toContain("Employés");
+        expect(norm(el.textContent)).not.toContain("3 mois");
     });
 
-    it("propose 3 mois par défaut et donne le prix et l'économie de chaque durée", async () => {
+    it("passe à l'année avec les mois offerts, et à Solo", async () => {
         const el = await render();
-        const segments = Array.from(el.querySelectorAll<HTMLButtonElement>(".segment"));
 
-        expect(segments.map((s) => s.getAttribute("aria-checked"))).toEqual([
-            "false",
-            "true",
-            "false",
-        ]);
-        expect(norm(segments[1].textContent)).toContain("−10 %");
-        expect(norm(segments[2].textContent)).toContain("2 mois offerts");
-        expect(norm(segments[1].textContent)).toContain("13 500 F");
-        expect(norm(segments[2].textContent)).toContain("50 000 F");
-        expect(norm(segments[2].textContent)).toContain("4 167 F par mois");
-
-        segments[2].click();
+        expect(norm(switchButton(el, "Annuel").textContent)).toContain("2 mois offerts");
+        switchButton(el, "Annuel").click();
         fixture.detectChanges();
-        expect(el.querySelector("a.paid, .pay a")?.getAttribute("href")).toContain("1%20an");
+        expect(norm(cards(el)[1].textContent)).toContain("50 000 F");
+        expect(norm(cards(el)[1].textContent)).toContain("4 167 F par mois");
+
+        cards(el)[0].click();
+        fixture.detectChanges();
+        const link = el.querySelector("a.paid")!.getAttribute("href")!;
+        expect(norm(decodeURIComponent(link.replace(/\+/g, " ")))).toContain(
+            "formule Solo, 1 an (30 000 F)",
+        );
     });
 
     it("explique comment payer avec les numéros, le motif et le message prérempli", async () => {
@@ -139,7 +144,7 @@ describe("Subscription", () => {
         const pay = el.querySelector(".pay")!;
 
         expect(pay.querySelectorAll(".steps > li").length).toBe(3);
-        expect(norm(pay.textContent)).toContain("Envoyez 13 500 F");
+        expect(norm(pay.textContent)).toContain("Envoyez 5 000 F");
         expect(norm(pay.textContent)).toContain("70 12 34 56");
         expect(norm(pay.textContent)).toContain("Au nom de Awa Ouédraogo");
         expect(norm(pay.textContent)).toContain("66 09 90 60");
@@ -148,7 +153,9 @@ describe("Subscription", () => {
         const link = pay.querySelector<HTMLAnchorElement>("a.paid")!;
         const url = decodeURIComponent(link.getAttribute("href")!.replace(/\+/g, " "));
         expect(url).toContain("/support/new");
-        expect(norm(url)).toContain("J'ai payé 13 500 F pour 3 mois. Référence :");
+        expect(norm(url)).toContain(
+            "J'ai payé 5 000 F pour la formule Boutique, 1 mois. Référence :",
+        );
     });
 
     it("renvoie vers le support quand aucun numéro n'est réglé", async () => {
@@ -166,6 +173,7 @@ describe("Subscription", () => {
         expect(norm(el.textContent)).toContain("Aucun abonnement à régler");
         expect(el.querySelector(".plan")).toBeNull();
         expect(el.querySelector(".pay")).toBeNull();
+        expect(el.querySelector("app-plan-picker")).toBeNull();
     });
 
     it("affiche les jours restants donnés par le serveur", async () => {
@@ -179,6 +187,8 @@ describe("Subscription", () => {
         const el = await render({ access: { ...trial(40), state: "paid" } });
         expect(norm(el.querySelector(".badge-success")?.textContent)).toContain("Abonnement actif");
         expect(norm(el.querySelector("#plan-title")?.textContent)).toContain("Prolonger");
+        expect(norm(el.querySelector(".hero")?.textContent)).toContain("Formule Boutique");
+        expect(norm(cards(el)[1].textContent)).toContain("Votre formule");
     });
 
     it("signale les jours de grâce après l'échéance", async () => {
@@ -200,29 +210,63 @@ describe("Subscription", () => {
         expect(norm(el.textContent)).toContain("Sans limite");
     });
 
-    it("paiement en ligne ouvert : un bouton Payer au prix de la durée choisie, sans le support", async () => {
+    it("paiement en ligne ouvert : un bouton Payer au prix choisi, envoyé avec la formule", async () => {
         const el = await render({ pricing: { ...pricing(), online: true } });
 
-        expect(norm(el.querySelector("app-pay-button button")?.textContent)).toContain("Payer · 13 500 F");
+        expect(norm(el.querySelector("app-pay-button button")?.textContent)).toContain(
+            "Payer · 5 000 F",
+        );
         expect(norm(el.querySelector(".until")?.textContent)).toContain("Votre accès ira jusqu'au");
         expect(el.querySelector('a[href^="/support"]')).toBeNull();
 
-        const yearButton = [...el.querySelectorAll<HTMLButtonElement>(".segment")].find((b) =>
-            b.textContent?.includes("1 an"),
-        )!;
-        yearButton.click();
+        cards(el)[0].click();
+        switchButton(el, "Annuel").click();
         fixture.detectChanges();
-        expect(norm(el.querySelector("app-pay-button button")?.textContent)).toContain("Payer · 50 000 F");
+        expect(norm(el.querySelector("app-pay-button button")?.textContent)).toContain(
+            "Payer · 30 000 F",
+        );
+
+        el.querySelector<HTMLButtonElement>("app-pay-button button")!.click();
+        expect(start).toHaveBeenCalledWith("SOLO", "year");
     });
 
-    it("propose de prolonger un accès payé, à partir du lendemain de la fin", async () => {
+    it("propose de prolonger la même formule, à partir du lendemain de la fin", async () => {
         const el = await render({
-            access: { state: "paid", endsAt: "2027-05-07T00:00:00Z", daysLeft: 151, blocked: false },
+            access: {
+                state: "paid",
+                endsAt: "2027-05-07T00:00:00Z",
+                daysLeft: 151,
+                blocked: false,
+            },
             pricing: { ...pricing(), online: true },
         });
 
-        expect(norm(el.querySelector("app-pay-button button")?.textContent)).toContain("Prolonger · 13 500 F");
-        expect(norm(el.querySelector(".until")?.textContent)).toContain("6 août 2027");
+        expect(norm(el.querySelector("app-pay-button button")?.textContent)).toContain(
+            "Prolonger · 5 000 F",
+        );
+        expect(norm(el.querySelector(".until")?.textContent)).toContain("6 juin 2027");
+        expect(el.querySelector(".switch-note")).toBeNull();
+    });
+
+    it("changer de formule convertit les jours restants à la valeur de la nouvelle", async () => {
+        const el = await render({
+            access: {
+                state: "paid",
+                // Premier instant sans accès dans 19 jours, à minuit : 19 jours restants avec aujourd'hui
+                endsAt: `${new Date(Date.now() + 19 * 86_400_000).toISOString().slice(0, 10)}T00:00:00Z`,
+                daysLeft: 19,
+                blocked: false,
+                plan: { chosen: "BOUTIQUE", current: "BOUTIQUE", allowed: true },
+            },
+            pricing: { ...pricing(), online: true },
+        });
+
+        cards(el)[0].click();
+        fixture.detectChanges();
+        const note = norm(el.querySelector(".switch-note")?.textContent);
+        expect(note).toContain("La formule Solo commence aujourd'hui");
+        // 19 jours de Boutique à 5 000 F valent 32 jours de Solo à 3 000 F
+        expect(note).toMatch(/Vos 19 jours restants en Boutique deviennent 32 jours en Solo/);
     });
 
     it("calcule la fin comme le serveur, fins de mois comprises", () => {
@@ -233,8 +277,13 @@ describe("Subscription", () => {
 
     it("montre les 5 derniers paiements, puis tout sur demande", async () => {
         const payments = Array.from({ length: 7 }, (_, i) => ({
-            id: i + 1, amount: 5000, paidUntil: "2027-01-06", online: i % 2 === 0,
-            createdAt: "2026-12-07T10:00:00Z", refunded: false,
+            id: i + 1,
+            amount: 5000,
+            plan: null,
+            paidUntil: "2027-01-06",
+            online: i % 2 === 0,
+            createdAt: "2026-12-07T10:00:00Z",
+            refunded: false,
         }));
         const el = await render({ payments });
 
@@ -248,8 +297,24 @@ describe("Subscription", () => {
     it("liste les paiements déjà faits, le remboursé barré", async () => {
         const el = await render({
             payments: [
-                { id: 2, amount: 13500, paidUntil: "2027-03-06", online: true, createdAt: "2026-12-07T10:00:00Z", refunded: false },
-                { id: 1, amount: 5000, paidUntil: "2026-12-06", online: false, createdAt: "2026-11-06T10:00:00Z", refunded: true },
+                {
+                    id: 2,
+                    amount: 13500,
+                    plan: "SOLO",
+                    paidUntil: "2027-03-06",
+                    online: true,
+                    createdAt: "2026-12-07T10:00:00Z",
+                    refunded: false,
+                },
+                {
+                    id: 1,
+                    amount: 5000,
+                    plan: null,
+                    paidUntil: "2026-12-06",
+                    online: false,
+                    createdAt: "2026-11-06T10:00:00Z",
+                    refunded: true,
+                },
             ],
         });
 
@@ -257,6 +322,7 @@ describe("Subscription", () => {
         expect(rows.length).toBe(2);
         expect(norm(rows[0].textContent)).toContain("13 500 F");
         expect(norm(rows[0].textContent)).toContain("6 mars 2027");
+        expect(norm(rows[0].textContent)).toContain("Solo ·");
         expect(rows[1].classList.contains("refunded")).toBe(true);
         expect(norm(rows[1].textContent)).toContain("Remboursé");
     });

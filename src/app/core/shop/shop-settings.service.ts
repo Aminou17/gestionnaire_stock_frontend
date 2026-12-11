@@ -39,6 +39,7 @@ export class ShopSettingsService {
             if (this.current.hasValue()) {
                 const settings = this.current.value();
                 this.modules.disabled.set(settings.disabled_modules ?? []);
+                this.modules.planModules.set(settings.plan_modules ?? []);
                 this.modules.subscriptions.set(settings.subscriptions_enabled ?? false);
                 this.modules.ready.set(true);
                 setShopTimeZone(settings.time_zone ?? null);
@@ -46,6 +47,7 @@ export class ShopSettingsService {
                 this.modules.ready.set(true);
             } else if (this.current.status() === "idle") {
                 this.modules.disabled.set([]);
+                this.modules.planModules.set([]);
                 this.modules.subscriptions.set(false);
                 this.modules.ready.set(false);
                 setShopTimeZone(null);

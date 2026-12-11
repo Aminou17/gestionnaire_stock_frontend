@@ -83,7 +83,8 @@
 
         @if (currentPrice(); as price) {
             <p class="muted footnote">
-                Prix actuel : {{ price | fcfa }} par mois, le même pour toutes les boutiques.
+                Prix actuels par mois : Solo {{ price.solo | fcfa }}, Boutique
+                {{ price.boutique | fcfa }}.
             </p>
         }
     }

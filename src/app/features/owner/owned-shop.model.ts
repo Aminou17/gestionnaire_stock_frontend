@@ -11,6 +11,8 @@ export interface OwnedShop {
     trial_ends_at: string | null;
     // Dernier jour payé inclus (AAAA-MM-JJ)
     paid_until: string | null;
+    // Formule choisie par la boutique
+    plan: "SOLO" | "BOUTIQUE";
     // Premier instant sans accès, calculé par l'API
     access_ends_at: string | null;
     admin_name: string | null;
@@ -67,6 +69,7 @@ export interface OwnedShopDetail {
     deleted_at: string | null;
     trial_ends_at: string | null;
     paid_until: string | null;
+    plan: "SOLO" | "BOUTIQUE";
     access_ends_at: string | null;
     phone: string | null;
     address: string | null;

@@ -19,6 +19,7 @@ import { copyText } from "../../../shared/copy-text";
 import { ToastService } from "../../../shared/toast/toast.service";
 import { getBackLink } from "../../../core/back-link";
 import { extendedDate } from "../extend-date";
+import { PLANS, PlanKey, planOf } from "../../../core/pricing/pricing";
 import { ShopPayments } from "../referral/shop-payments/shop-payments";
 import { SecureConfirm } from "../referral/secure-confirm/secure-confirm";
 import { PasswordConfirm } from "../password-confirm/password-confirm";
@@ -256,12 +257,33 @@ export class ShopPage {
         return { title, note, tone: state.tone };
     });
 
-    // Les trois durées proposées, avec la nouvelle date affichée sur le bouton
+    protected plans = PLANS;
+
+    // Changer la formule sans paiement (un geste, une erreur à corriger) ; le mot de passe est redemandé
+    async changePlan(plan: PlanKey) {
+        if (!this.shop.hasValue() || this.shop.value().plan === plan) return;
+
+        const label = planOf(plan)!.label;
+        const done = await this.secure().ask({
+            title: `Passer en formule ${label} ?`,
+            text:
+                plan === "SOLO"
+                    ? "Seul l'administrateur principal pourra travailler, et les fonctions de la formule Boutique se ferment. La date payée ne change pas."
+                    : "Les employés et toutes les fonctions s'ouvrent. La date payée ne change pas.",
+            confirmLabel: `Passer en ${label}`,
+            run: (password) => this.owner.setPlan(this.id, plan, password),
+        });
+        if (!done) return;
+
+        this.toast.show(`Formule ${label}`);
+        this.shop.reload();
+    }
+
+    // Les deux durées proposées, avec la nouvelle date affichée sur le bouton
     extensions = computed(() => {
         const current = this.shop.hasValue() ? this.shop.value().paid_until : null;
         return [
             { months: 1, label: "+1 mois" },
-            { months: 3, label: "+3 mois" },
             { months: 12, label: "+1 an" },
         ].map((option) => {
             const date = this.extendedDate(current, option.months);

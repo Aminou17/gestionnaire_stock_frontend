@@ -1,10 +1,11 @@
 import { inject } from "@angular/core";
 import { CanActivateFn, Router } from "@angular/router";
 
-import { AuthService } from "./auth.service";
+import { AuthService, isAccessClosed } from "./auth.service";
 
-// Essai ou abonnement terminé : les pages de la boutique laissent place à l'écran qui explique la suite
+// Essai ou abonnement terminé, ou compte en trop en formule Solo : les pages de la boutique laissent place
+// à l'écran qui explique la suite
 export const accessGuard: CanActivateFn = () => {
     const access = inject(AuthService).access();
-    return access?.blocked ? inject(Router).createUrlTree(["/access-ended"]) : true;
+    return isAccessClosed(access) ? inject(Router).createUrlTree(["/access-ended"]) : true;
 };

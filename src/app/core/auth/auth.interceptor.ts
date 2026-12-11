@@ -81,6 +81,10 @@ function send(
                 auth.requireTwoFactorSetup();
             }
 
+            if (error.status === 403 && error.error?.code === "PLAN_TEAM_REQUIRED") {
+                auth.markPlanTeamRequired();
+            }
+
             if (error.status === 402 && error.error?.code === "ACCESS_ENDED") {
                 auth.markAccessEnded();
             }

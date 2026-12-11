@@ -14,51 +14,62 @@
 } @else {
     <form class="prices" [formGroup]="form" (ngSubmit)="ask()" novalidate>
         <p class="intro muted">
-            Une seule formule, tout compris. Un nouveau prix vaut pour les prochains paiements,
+            Deux formules, au mois ou à l'année. Un nouveau prix vaut pour les prochains paiements,
             jamais pour ceux déjà faits.
         </p>
 
-        <div class="rows">
-            @for (duration of durations; track duration.key) {
-                @let s = savingFor(duration);
-                <div class="price-row">
-                    <label class="price-label" [for]="'price-' + duration.key">
-                        {{ duration.label }}
-                        @if (duration.months > 1 && s.perMonth > 0) {
-                            <small class="muted">soit {{ s.perMonth | fcfa }} par mois</small>
-                        } @else {
-                            <small class="muted">payé chaque mois</small>
-                        }
-                    </label>
+        @for (group of groups; track group.label) {
+            <h3 class="group-title">
+                {{ group.label }} <small class="muted">{{ group.pitch }}</small>
+            </h3>
+            <div class="rows">
+                @for (row of group.rows; track row.key) {
+                    @let s = savingFor(row);
+                    <div class="price-row">
+                        <label class="price-label" [for]="'price-' + row.key">
+                            {{ row.duration.label }}
+                            @if (row.duration.months > 1 && s.perMonth > 0) {
+                                <small class="muted">soit {{ s.perMonth | fcfa }} par mois</small>
+                            } @else {
+                                <small class="muted">payé chaque mois</small>
+                            }
+                        </label>
 
-                    <span class="saving">
-                        @if (invalid(duration.key)) {
-                            <small class="field-error" role="alert"
-                                >Entre {{ priceMin | fcfa }} et {{ priceMax | fcfa }}</small
-                            >
-                        } @else if (s.moreExpensive) {
-                            <span class="pill warn"
-                                >Plus cher que {{ duration.months }} × 1 mois</span
-                            >
-                        } @else if (s.percent > 0) {
-                            <span class="pill good">{{ savingText(s) }}</span>
-                        }
-                    </span>
+                        <span class="saving">
+                            @if (invalid(row.key)) {
+                                <small class="field-error" role="alert"
+                                    >Entre {{ priceMin | fcfa }} et {{ priceMax | fcfa }}</small
+                                >
+                            } @else if (s.moreExpensive) {
+                                <span class="pill warn"
+                                    >Plus cher que {{ row.duration.months }} × 1 mois</span
+                                >
+                            } @else if (s.percent > 0) {
+                                <span class="pill good">{{ savingText(s) }}</span>
+                            }
+                        </span>
 
-                    <div class="amount">
-                        <input
-                            class="input"
-                            appAmountInput
-                            [id]="'price-' + duration.key"
-                            [formControlName]="duration.key"
-                            [class.invalid]="invalid(duration.key)"
-                            [attr.aria-invalid]="invalid(duration.key)"
-                        />
-                        <span class="unit" aria-hidden="true">F</span>
+                        <div class="amount">
+                            <input
+                                class="input"
+                                appAmountInput
+                                [id]="'price-' + row.key"
+                                [formControlName]="row.key"
+                                [class.invalid]="invalid(row.key)"
+                                [attr.aria-invalid]="invalid(row.key)"
+                            />
+                            <span class="unit" aria-hidden="true">F</span>
+                        </div>
                     </div>
-                </div>
-            }
-        </div>
+                }
+            </div>
+        }
+
+        @if (cheaperBoutique()) {
+            <p class="field-error cheaper" role="alert">
+                La formule Boutique ne peut pas coûter moins que Solo.
+            </p>
+        }
 
         <div class="footer">
             <small class="muted">

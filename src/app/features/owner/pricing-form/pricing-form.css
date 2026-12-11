@@ -31,6 +31,27 @@
     padding: 24px 16px;
 }
 
+.group-title {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: 0;
+    padding: 16px 16px 4px;
+    border-top: 1px solid var(--border);
+    font-size: var(--fs-body);
+    font-weight: var(--fw-semibold);
+}
+
+.group-title small {
+    font-size: var(--fs-small);
+    font-weight: var(--fw-regular);
+}
+
+.cheaper {
+    margin: 0;
+    padding: 0 16px 12px;
+}
+
 .rows {
     display: grid;
 }

@@ -7,6 +7,7 @@ export type ModuleKey =
     | "report"
     | "inventories"
     | "purchases"
+    | "orders"
     | "alerts_pro"
     | "team"
     | "audit"
@@ -28,8 +29,13 @@ export const MODULE_INFO: Record<ModuleKey, { label: string; description: string
         description: "Compter le stock réel et corriger les écarts.",
     },
     purchases: { label: "Achats", description: "Fournisseurs et entrées de stock." },
+    orders: {
+        label: "Commandes fournisseur",
+        description:
+            "Suivre une commande et ses frais jusqu'à la boutique, avec le prix de revient.",
+    },
     alerts_pro: {
-        label: "Commandes et vitesse de vente",
+        label: "Vitesse de vente et bons de commande",
         description:
             "Vitesse de vente, bons de commande par fournisseur et e-mail d'alerte chaque matin.",
     },
@@ -51,7 +57,7 @@ const ROUTE_MODULES: [string, ModuleKey][] = [
     ["/admin", "report"],
     ["/inventories", "inventories"],
     ["/suppliers", "purchases"],
-    ["/purchase-orders", "purchases"],
+    ["/purchase-orders", "orders"],
     ["/stock-entries", "purchases"],
     ["/alerts/rotation", "alerts_pro"],
     ["/alerts/supplier", "alerts_pro"],
@@ -74,8 +80,10 @@ export const moduleOfPath = (path: string): ModuleKey | null => {
 // Séparé du service des réglages pour que les écrans qui testent un accès n'aient rien à charger.
 @Injectable({ providedIn: "root" })
 export class ModuleStore {
-    // Accès retirés à la boutique
+    // Accès fermés à la boutique : retirés par le propriétaire ou hors de sa formule
     disabled = signal<string[]>([]);
+    // Parmi eux, ceux que la formule Solo ferme : on propose alors la formule Boutique
+    planModules = signal<string[]>([]);
     // La page Abonnement est ouverte
     subscriptions = signal(false);
     // Les réglages sont arrivés (ou ont échoué) : les gardes peuvent décider
@@ -84,7 +92,7 @@ export class ModuleStore {
     locked = signal<ModuleKey | null>(null);
 }
 
-// Ce que la boutique peut utiliser : tout, sauf ce que le propriétaire a retiré
+// Ce que la boutique peut utiliser : tout, sauf ce que le propriétaire a retiré et ce que sa formule ferme
 @Injectable({ providedIn: "root" })
 export class ModuleAccess {
     private store = inject(ModuleStore);

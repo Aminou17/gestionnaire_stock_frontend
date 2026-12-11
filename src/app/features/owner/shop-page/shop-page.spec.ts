@@ -11,6 +11,7 @@ import { ShopPage } from "./shop-page";
 
 const detail = (overrides: Partial<OwnedShopDetail> = {}): OwnedShopDetail => ({
     id: 5,
+    plan: "BOUTIQUE",
     name: "Chez Fatou",
     status: "ACTIVE",
     created_at: "2026-11-01T10:00:00.000Z",
@@ -76,6 +77,7 @@ describe("ShopPage", () => {
         purgeShop: ReturnType<typeof vi.fn>;
         getShopHealth: ReturnType<typeof vi.fn>;
         getPricing?: ReturnType<typeof vi.fn>;
+        setPlan: ReturnType<typeof vi.fn>;
     };
 
     const render = async (shop: OwnedShopDetail = detail()) => {
@@ -92,6 +94,7 @@ describe("ShopPage", () => {
             ),
             setTrial: vi.fn(() => of({})),
             setPaidUntil: vi.fn(() => of({})),
+            setPlan: vi.fn(() => of({ id: 5, plan: "SOLO" })),
             setStatus: vi.fn(() => of({})),
             deleteShop: vi.fn(() => of({})),
             restoreShop: vi.fn(() => of({})),
@@ -499,12 +502,22 @@ describe("ShopPage", () => {
         const fixture = await render();
         const el = fixture.nativeElement as HTMLElement;
         service.getPricing = vi.fn(() =>
-            of({ prices: { month: 5000, quarter: 13500, year: 50000 } }),
+            of({
+                prices: {
+                    solo: { month: 3000, year: 30000 },
+                    boutique: { month: 5000, year: 50000 },
+                },
+            }),
         );
 
         el.querySelector<HTMLButtonElement>(".extend-btn")!.click();
         await fixture.whenStable();
         fixture.detectChanges();
+
+        // La formule de la boutique est choisie d'avance, avec son prix d'un mois
+        const pressed = el.querySelector('.plans [aria-pressed="true"]');
+        expect(pressed?.textContent).toContain("Boutique");
+        expect(el.querySelector<HTMLInputElement>('input[name="amount"]')!.value).toContain("5");
 
         const expected = new Date();
         expected.setMonth(expected.getMonth() + 1);
@@ -514,6 +527,24 @@ describe("ShopPage", () => {
             expected.toISOString().slice(0, 7),
         );
         expect(service.setPaidUntil).not.toHaveBeenCalled();
+    });
+
+    it("should change the plan after asking the password", async () => {
+        const fixture = await render();
+        fixture.detectChanges();
+        const el = fixture.nativeElement as HTMLElement;
+
+        const solo = [...el.querySelectorAll<HTMLButtonElement>(".plan-switch button")].find((b) =>
+            b.textContent?.includes("Solo"),
+        )!;
+        solo.click();
+        fixture.detectChanges();
+        expect(el.querySelector("dialog[aria-labelledby=secure-title]")?.textContent).toContain(
+            "Passer en formule Solo",
+        );
+        await confirmSecure(fixture, el);
+
+        expect(service.setPlan).toHaveBeenCalledWith(5, "SOLO", "mdp");
     });
 
     it("should extend from the paid date when it is still to come", async () => {
@@ -530,7 +561,6 @@ describe("ShopPage", () => {
         );
         expect(fixture.componentInstance.extensions().map((o) => o.date)).toEqual([
             "2099-02-28",
-            "2099-04-30",
             "2100-01-31",
         ]);
     });

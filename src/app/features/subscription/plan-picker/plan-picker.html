@@ -1,0 +1,59 @@
+<div class="switch" role="radiogroup" aria-label="Durée">
+    <button
+        type="button"
+        role="radio"
+        [attr.aria-checked]="duration() === 'month'"
+        (click)="duration.set('month')"
+    >
+        Mensuel
+    </button>
+    <button
+        type="button"
+        role="radio"
+        [attr.aria-checked]="duration() === 'year'"
+        (click)="duration.set('year')"
+    >
+        Annuel
+        @if (yearBadge(); as badge) {
+            <small class="saving">{{ badge }}</small>
+        }
+    </button>
+</div>
+
+<div class="cards" role="radiogroup" aria-label="Formule">
+    @for (item of plans; track item.key) {
+        <button
+            type="button"
+            class="card-plan"
+            role="radio"
+            [attr.aria-checked]="plan() === item.key"
+            (click)="plan.set(item.key)"
+        >
+            <span class="top">
+                <span class="radio" aria-hidden="true"></span>
+                <span class="name">{{ item.label }}</span>
+                @if (current() === item.key) {
+                    <small class="mine">Votre formule</small>
+                }
+            </span>
+            <span class="pitch">{{ item.pitch }}</span>
+
+            <span class="price">
+                <strong>{{ price(item) | fcfa }}</strong>
+                <small>{{ duration() === "year" ? "par an" : "par mois" }}</small>
+            </span>
+            @if (duration() === "year") {
+                <small class="per-month">soit {{ perMonth(item) | fcfa }} par mois</small>
+            }
+
+            <ul class="features">
+                @for (feature of item.features; track feature) {
+                    <li>
+                        <app-icon name="check" [size]="16" />
+                        {{ feature }}
+                    </li>
+                }
+            </ul>
+        </button>
+    }
+</div>

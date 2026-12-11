@@ -27,6 +27,7 @@ const MODULE_ICONS: Record<string, IconName> = {
     report: "shield",
     inventories: "clipboard",
     purchases: "truck",
+    orders: "shopping-bag",
     alerts_pro: "trending-up",
     team: "users",
     audit: "audit",

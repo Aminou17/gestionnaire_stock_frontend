@@ -2,14 +2,16 @@ import { HttpClient } from "@angular/common/http";
 import { Injectable, inject } from "@angular/core";
 
 import { API_URL } from "../api.config";
-import { DurationKey } from "./pricing";
+import { DurationKey, PlanKey } from "./pricing";
 
 export type CheckoutStatus = "PENDING" | "PAID" | "FAILED";
 
 export interface Checkout {
     reference: string;
     status: CheckoutStatus;
-    duration: DurationKey;
+    plan: PlanKey;
+    // "quarter" pour les anciens paiements de 3 mois
+    duration: DurationKey | "quarter";
     amount: number;
     // Dernier jour d'accès donné par ce paiement, une fois confirmé
     paidUntil: string | null;
@@ -21,6 +23,8 @@ export interface Checkout {
 export interface ShopPayment {
     id: number;
     amount: number;
+    // Formule payée ; null pour les paiements d'avant les formules
+    plan: PlanKey | null;
     paidUntil: string | null;
     online: boolean;
     createdAt: string;
@@ -33,8 +37,9 @@ export class CheckoutService {
     private http = inject(HttpClient);
     private url = `${API_URL}/subscription`;
 
-    start(duration: DurationKey) {
+    start(plan: PlanKey, duration: DurationKey) {
         return this.http.post<{ reference: string; checkoutUrl: string }>(`${this.url}/checkouts`, {
+            plan,
             duration,
         });
     }

@@ -4,7 +4,7 @@ import { ActivatedRoute, Router } from "@angular/router";
 
 import { AuthService } from "../../../core/auth/auth.service";
 import { Checkout, CheckoutService } from "../../../core/pricing/checkout.service";
-import { DURATIONS } from "../../../core/pricing/pricing";
+import { DURATIONS, planOf } from "../../../core/pricing/pricing";
 import { Icon } from "../../../shared/icon/icon";
 import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
 import { ShopDatePipe } from "../../../shared/pipes/shop-date.pipe";
@@ -38,7 +38,10 @@ export class PaymentReturn implements OnDestroy {
 
     protected durationLabel = computed(() => {
         const checkout = this.checkout();
-        return DURATIONS.find((d) => d.key === checkout?.duration)?.label ?? "";
+        const duration = DURATIONS.find((d) => d.key === checkout?.duration)?.label ?? "";
+        const plan = planOf(checkout?.plan)?.label;
+        // « formule Boutique, 1 an »
+        return plan ? `formule ${plan}, ${duration}` : duration;
     });
 
     constructor() {

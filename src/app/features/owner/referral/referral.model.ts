@@ -148,6 +148,8 @@ export interface ShopPayment {
     id: number;
     shop_id: number;
     amount: number;
+    // Formule payée ; null pour les paiements d'avant les formules
+    plan: "SOLO" | "BOUTIQUE" | null;
     paid_until: string | null;
     source: "manual" | "saaspay";
     external_ref: string | null;
@@ -166,6 +168,8 @@ export interface PaymentRow {
     shop_id: number;
     shop_name: string;
     amount: number;
+    // Formule payée ; null pour les paiements d'avant les formules
+    plan: "SOLO" | "BOUTIQUE" | null;
     paid_until: string | null;
     source: "manual" | "saaspay";
     external_ref: string | null;
@@ -198,6 +202,8 @@ export interface PaymentsPage {
 
 export interface NewPaymentInput {
     amount: number;
+    // Formule payée : la boutique passe dans cette formule
+    plan: "SOLO" | "BOUTIQUE";
     paidUntil: string | null;
     reference: string | null;
     note: string | null;

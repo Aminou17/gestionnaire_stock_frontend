@@ -2,7 +2,7 @@
 .content {
     display: grid;
     gap: 16px;
-    max-width: 560px;
+    max-width: 720px;
 }
 
 h2 {
@@ -135,94 +135,13 @@ p {
     height: 320px;
 }
 
-/* Durées en lignes : un rond à gauche, le prix total à droite */
-.segments {
-    display: grid;
-    gap: 8px;
-}
-
-.segment {
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    align-items: center;
-    gap: 12px;
-    min-height: 60px;
-    padding: 12px 14px;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    background: var(--surface);
-    color: var(--text);
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
-    transition:
-        border-color 0.15s,
-        background 0.15s,
-        box-shadow 0.15s;
-}
-
-.segment:hover {
-    border-color: var(--text-muted);
-}
-
-.segment[aria-checked="true"] {
-    border-color: var(--primary);
+/* Changement de formule : ce que deviennent les jours restants */
+.switch-note {
+    padding: 10px 12px;
+    border-radius: 10px;
     background: var(--primary-soft);
-    box-shadow: 0 0 0 1px var(--primary);
-}
-
-.segment:focus-visible {
-    outline: 2px solid var(--primary);
-    outline-offset: 2px;
-}
-
-.radio {
-    width: 18px;
-    height: 18px;
-    border: 2px solid var(--border);
-    border-radius: 50%;
-    transition:
-        border-color 0.15s,
-        border-width 0.15s;
-}
-
-.segment[aria-checked="true"] .radio {
-    border: 5px solid var(--primary);
-    background: var(--surface);
-}
-
-.segment-main {
-    display: grid;
-    gap: 2px;
-}
-
-.segment-label {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    font-weight: var(--fw-semibold);
-}
-
-.segment-month {
-    color: var(--text-muted);
-    font-size: var(--fs-caption);
-    font-variant-numeric: tabular-nums;
-}
-
-.segment-price {
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-}
-
-.saving {
-    padding: 1px 8px;
-    border-radius: 999px;
-    background: var(--success-soft);
-    color: var(--success);
-    font-size: var(--fs-caption);
-    font-weight: var(--fw-medium);
-    white-space: nowrap;
+    color: var(--text);
+    font-size: var(--fs-small);
 }
 
 .pay {

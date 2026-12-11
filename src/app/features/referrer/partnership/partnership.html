@@ -15,10 +15,10 @@
         <div class="wrap hero-inner">
             <div class="hero-text">
                 <span class="pill"><app-icon name="users" [size]="14" /> Programme partenaire</span>
-                <h1>Recommandez {{ productName }}, gagnez à chaque paiement.</h1>
+                <h1>Recommandez {{ productName }}, gagnez sur leurs paiements.</h1>
                 <p class="lead">
-                    Partagez votre code aux commerçants. Vous touchez une part de chaque abonnement
-                    qu'ils paient, tant que votre compte est actif.
+                    Partagez votre code aux commerçants. Vous touchez une part des abonnements
+                    qu'ils paient pendant leur première année.
                 </p>
             </div>
 
@@ -26,7 +26,10 @@
             <div class="rate-card" aria-live="polite">
                 @if (rate !== null) {
                     <span class="rate">{{ rate }}&nbsp;%</span>
-                    <span class="rate-label">de chaque paiement d'abonnement</span>
+                    <span class="rate-label"
+                        >des paiements d'abonnement, pendant
+                        {{ rules?.commissionMonths ?? 12 }} mois</span
+                    >
                     @if (rules) {
                         <span class="rate-note">
                             <app-icon name="zap" [size]="14" />
@@ -40,7 +43,7 @@
                     </button>
                 } @else {
                     <span class="rate skeleton" aria-busy="true"></span>
-                    <span class="rate-label">de chaque paiement d'abonnement</span>
+                    <span class="rate-label">des paiements d'abonnement</span>
                 }
             </div>
         </div>
@@ -71,10 +74,12 @@
                             <strong>Touchez votre part</strong>
                             <span>
                                 @if (rate !== null) {
-                                    {{ rate }} % de chacun de leurs paiements, retirés par Mobile
-                                    Money.
+                                    {{ rate }} % de leurs paiements des
+                                    {{ rules?.commissionMonths ?? 12 }} premiers mois, retirés par
+                                    Mobile Money.
                                 } @else {
-                                    Une part de chacun de leurs paiements, retirée par Mobile Money.
+                                    Une part de leurs paiements de la première année, retirée par
+                                    Mobile Money.
                                 }
                             </span>
                         </div>
@@ -85,9 +90,13 @@
             <div class="block">
                 <h2>Conditions</h2>
                 <ul class="terms">
-                    <li>Votre gain est disponible dès que le paiement de la boutique est confirmé.</li>
+                    <li>
+                        Votre gain est disponible dès que le paiement de la boutique est confirmé.
+                    </li>
                     @if (rules) {
-                        <li>Retrait dès {{ rules.minPayout | fcfa }}, versé sous 3 jours ouvrés.</li>
+                        <li>
+                            Retrait dès {{ rules.minPayout | fcfa }}, versé sous 3 jours ouvrés.
+                        </li>
                     }
                     <li>Votre propre boutique ou de fausses boutiques : compte suspendu.</li>
                 </ul>

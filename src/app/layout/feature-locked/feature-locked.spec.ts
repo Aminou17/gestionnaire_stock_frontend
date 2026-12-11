@@ -27,7 +27,7 @@ describe("FeatureLocked", () => {
         const store = TestBed.inject(ModuleStore);
         const el = fixture.nativeElement as HTMLElement;
         const dialog = el.querySelector<HTMLDialogElement>("dialog")!;
-        const show = async (key: "customers" | "audit") => {
+        const show = async (key: "customers" | "audit" | "team") => {
             store.locked.set(key);
             fixture.detectChanges();
             await fixture.whenStable();
@@ -71,6 +71,20 @@ describe("FeatureLocked", () => {
 
         const link = el.querySelector<HTMLAnchorElement>(".actions a")!;
         expect(link.textContent).toContain("Voir l'abonnement");
+        expect(link.getAttribute("href")).toBe("/subscription");
+    });
+
+    it("should offer the Boutique plan for a function the Solo plan closes", async () => {
+        const { el, dialog, store, show } = await render();
+        store.subscriptions.set(true);
+        store.planModules.set(["team", "inventories", "orders", "alerts_pro", "audit"]);
+
+        await show("team");
+
+        expect(dialog.textContent).toContain("Disponible avec la formule Boutique");
+        expect(dialog.textContent).toContain("Votre boutique est en formule Solo");
+        const link = el.querySelector<HTMLAnchorElement>(".actions a")!;
+        expect(link.textContent).toContain("Voir les formules");
         expect(link.getAttribute("href")).toBe("/subscription");
     });
 

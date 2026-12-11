@@ -1,7 +1,7 @@
 import { HttpClient } from "@angular/common/http";
 import { Injectable, inject } from "@angular/core";
 
-import { OwnerPricing, Pricing } from "../../core/pricing/pricing";
+import { OwnerPricing, PlanKey, Pricing } from "../../core/pricing/pricing";
 import { API_URL } from "../../core/api.config";
 import {
     CreatedShop,
@@ -166,6 +166,14 @@ export class OwnerShopService {
     setPaidUntil(id: number, paidUntil: string | null, confirmPassword: string) {
         return this.http.patch<OwnedShop>(`${API_URL}/shops/${id}/paid-until`, {
             paidUntil,
+            confirmPassword,
+        });
+    }
+
+    // Formule de la boutique, sans paiement (un paiement noté change aussi la formule)
+    setPlan(id: number, plan: PlanKey, confirmPassword: string) {
+        return this.http.put<{ id: number; plan: PlanKey }>(`${API_URL}/shops/${id}/plan`, {
+            plan,
             confirmPassword,
         });
     }

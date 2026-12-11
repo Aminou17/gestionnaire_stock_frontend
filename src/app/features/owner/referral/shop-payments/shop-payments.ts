@@ -14,7 +14,15 @@ import { FormsModule } from "@angular/forms";
 import { RouterLink } from "@angular/router";
 import { forkJoin } from "rxjs";
 
-import { DURATIONS, Duration } from "../../../../core/pricing/pricing";
+import {
+    DURATIONS,
+    Duration,
+    PLANS,
+    PlanKey,
+    Prices,
+    planOf,
+    pricesOf,
+} from "../../../../core/pricing/pricing";
 import { ActionItem, ActionMenu } from "../../../../shared/action-menu/action-menu";
 import { AmountInput } from "../../../../shared/amount-input/amount-input";
 import { Icon } from "../../../../shared/icon/icon";
@@ -52,6 +60,8 @@ export class ShopPayments {
     shopId = input.required<number>();
     // Dernier jour payé de la boutique : la nouvelle date part de là
     paidUntil = input<string | null>(null);
+    // Formule actuelle de la boutique, choisie d'avance dans « Noter un paiement »
+    plan = input<PlanKey>("BOUTIQUE");
     // La date de fin d'abonnement a changé : la fiche se recharge
     changed = output<void>();
 
@@ -70,6 +80,8 @@ export class ShopPayments {
 
     protected fullName = fullName;
     protected durations = DURATIONS;
+    protected plans = PLANS;
+    protected planLabel = (key: PlanKey | null) => planOf(key)?.label ?? null;
 
     // Les 5 derniers paiements, le reste sur demande
     showAll = signal(false);
@@ -87,6 +99,7 @@ export class ShopPayments {
 
     // --- noter un paiement
 
+    payPlan = signal<PlanKey>("BOUTIQUE");
     duration = signal<Duration | null>(null);
     amount = signal<number | null>(null);
     until = signal("");
@@ -94,10 +107,16 @@ export class ShopPayments {
     note = signal("");
     payError = signal<string | null>(null);
     payPassword = signal("");
-    private prices: Record<string, number> = {};
+    private prices: Prices | null = null;
 
-    // months : durée choisie d'avance (boutons +1 mois, +3 mois, +1 an de la carte Abonnement)
+    // Prix de la formule et de la durée choisies, une fois les prix lus
+    private priceFor(duration: Duration | null) {
+        return this.prices && duration ? pricesOf(this.prices, this.payPlan())[duration.key] : null;
+    }
+
+    // months : durée choisie d'avance (boutons +1 mois, +1 an de la carte Abonnement)
     openPay(months: number | null = null) {
+        this.payPlan.set(this.plan());
         this.duration.set(null);
         this.amount.set(null);
         this.until.set("");
@@ -114,9 +133,8 @@ export class ShopPayments {
 
         this.owner.getPricing().subscribe({
             next: (pricing) => {
-                this.prices = { ...pricing.prices };
-                if (preset && this.amount() === null)
-                    this.amount.set(this.prices[preset.key] ?? null);
+                this.prices = pricing.prices;
+                if (preset && this.amount() === null) this.amount.set(this.priceFor(preset));
             },
             error: () => undefined,
         });
@@ -124,8 +142,13 @@ export class ShopPayments {
 
     pick(duration: Duration) {
         this.duration.set(duration);
-        this.amount.set(this.prices[duration.key] ?? this.amount());
+        this.amount.set(this.priceFor(duration) ?? this.amount());
         this.until.set(extendedDate(this.paidUntil(), duration.months));
+    }
+
+    pickPlan(plan: PlanKey) {
+        this.payPlan.set(plan);
+        this.amount.set(this.priceFor(this.duration()) ?? this.amount());
     }
 
     closePay() {
@@ -151,6 +174,7 @@ export class ShopPayments {
                 this.shopId(),
                 {
                     amount,
+                    plan: this.payPlan(),
                     paidUntil: this.until() || null,
                     reference: this.reference().trim() || null,
                     note: this.note().trim() || null,
