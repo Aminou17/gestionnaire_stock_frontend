@@ -4,6 +4,7 @@ import { ApplicationRef, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 
 import { AuthService, User } from "../auth/auth.service";
+import { ModuleStore } from "../modules/module-access";
 import { ShopSettingsService } from "./shop-settings.service";
 
 describe("ShopSettingsService", () => {
@@ -70,6 +71,30 @@ describe("ShopSettingsService", () => {
             .expectOne("/api/shop-settings/logo")
             .flush({ name: "Chez Fatou", logo: "data:image/png;base64,AAAA" });
         expect(service.shopLogo()).toBe("data:image/png;base64,AAAA");
+    });
+
+    it("should reload the shop access after a plan change", async () => {
+        const modules = TestBed.inject(ModuleStore);
+        user.set({ id: 3, name: "Fatou", email: "f@x.com", role: "admin" });
+        TestBed.tick();
+        httpMock.expectOne("/api/shop-settings").flush({
+            name: "Chez Fatou",
+            disabled_modules: ["team"],
+            plan_modules: ["team"],
+        });
+        await TestBed.inject(ApplicationRef).whenStable();
+        expect(modules.disabled()).toEqual(["team"]);
+
+        service.refresh();
+        TestBed.tick();
+        httpMock.expectOne("/api/shop-settings").flush({
+            name: "Chez Fatou",
+            disabled_modules: [],
+            plan_modules: [],
+        });
+        await TestBed.inject(ApplicationRef).whenStable();
+        expect(modules.disabled()).toEqual([]);
+        expect(modules.planModules()).toEqual([]);
     });
 
     it("should not load any shop for the owner", () => {

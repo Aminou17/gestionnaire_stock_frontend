@@ -4,6 +4,7 @@ import { ActivatedRoute, Router } from "@angular/router";
 
 import { AuthService } from "../../../core/auth/auth.service";
 import { Checkout, CheckoutService } from "../../../core/pricing/checkout.service";
+import { ShopSettingsService } from "../../../core/shop/shop-settings.service";
 import { DURATIONS, planOf } from "../../../core/pricing/pricing";
 import { Icon } from "../../../shared/icon/icon";
 import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
@@ -23,6 +24,7 @@ const POLL_MAX = 60;
 export class PaymentReturn implements OnDestroy {
     private checkouts = inject(CheckoutService);
     private auth = inject(AuthService);
+    private shop = inject(ShopSettingsService);
     private router = inject(Router);
     private destroyRef = inject(DestroyRef);
 
@@ -75,7 +77,12 @@ export class PaymentReturn implements OnDestroy {
 
         if (checkout.status === "PENDING") this.wait();
         // L'accès a changé : la boutique se rouvre sans se reconnecter
-        if (checkout.status === "PAID") this.auth.refreshUser().subscribe({ error: () => {} });
+        if (checkout.status === "PAID") {
+            this.auth.refreshUser().subscribe({
+                next: () => this.shop.refresh(),
+                error: () => {},
+            });
+        }
     }
 
     private wait() {

@@ -76,6 +76,11 @@ export class ShopSettingsService {
         return this.http.get<ShopSettings>(`${API_URL}/shop-settings`);
     }
 
+    // Après un changement de formule confirmé : les accès de la boutique ont pu changer.
+    refresh() {
+        this.current.reload();
+    }
+
     // Prix de la formule et façon de payer, pour la page Abonnement
     getPricing() {
         return this.http.get<Pricing>(`${API_URL}/shop-settings/pricing`);
