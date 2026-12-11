@@ -179,6 +179,18 @@ footer {
     text-decoration: underline;
 }
 
+@media (max-width: 639px) {
+    .shell:has(.card app-login, .card app-register) .bar-actions ::ng-deep app-theme-toggle {
+        position: absolute;
+        top: 8px;
+        left: 16px;
+    }
+
+    .shell:has(.card app-login, .card app-register) .brand {
+        margin-left: 48px;
+    }
+}
+
 /* Petit téléphone : l'air au-dessus de la carte passe après le formulaire */
 @media (max-width: 639px) and (max-height: 760px) {
     .card {
@@ -230,6 +242,48 @@ footer {
 
     .home {
         padding-right: 0;
+    }
+
+    /* Connexion et création de compte ordinaires : la carte se détache sur un bleu léger.
+       Le ciblage par composant laisse les autres pages d'authentification intactes. */
+    .shell:has(.card app-login, .card app-register) .panel {
+        background: linear-gradient(145deg, #f4f8ff 0%, #eaf2ff 100%);
+        color: #0f172a;
+    }
+
+    .shell:has(.card app-login, .card app-register) .home {
+        color: #334155;
+    }
+
+    .shell:has(.card app-login, .card app-register) .home:hover {
+        background: rgba(37, 99, 235, 0.08);
+        color: #0f172a;
+    }
+
+    .shell:has(.card app-login, .card app-register) .bar-actions ::ng-deep app-theme-toggle button {
+        border-color: rgba(30, 64, 175, 0.24);
+        background: rgba(255, 255, 255, 0.88);
+        color: #1d4ed8;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+    }
+
+    .shell:has(.card app-login, .card app-register) .bar-actions ::ng-deep app-theme-toggle {
+        position: absolute;
+        top: 12px;
+        right: 24px;
+    }
+
+    .shell:has(.card app-login, .card app-register) .bar-actions ::ng-deep app-theme-toggle button:hover {
+        background: #fff;
+        color: #1e40af;
+    }
+
+    .shell:has(.card app-login, .card app-register) footer {
+        color: rgba(51, 65, 85, 0.72);
+    }
+
+    .shell:has(.card app-login, .card app-register) .legal-links a:hover {
+        color: #0f172a;
     }
 
     .showcase {

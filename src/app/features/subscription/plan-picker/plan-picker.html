@@ -40,10 +40,10 @@
 
             <span class="price">
                 <strong>{{ price(item) | fcfa }}</strong>
-                <small>{{ duration() === "year" ? "par an" : "par mois" }}</small>
+                <small>{{ duration() === "year" ? "/ an" : "/ mois" }}</small>
             </span>
             @if (duration() === "year") {
-                <small class="per-month">soit {{ perMonth(item) | fcfa }} par mois</small>
+                <small class="per-month">soit {{ perMonth(item) | fcfa }} / mois</small>
             }
 
             <ul class="features">

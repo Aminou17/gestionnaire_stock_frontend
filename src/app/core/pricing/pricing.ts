@@ -59,7 +59,7 @@ export const PLANS: Plan[] = [
     {
         key: "SOLO",
         label: "Solo",
-        pitch: "Pour vendre seul",
+        pitch: "L'essentiel pour gérer seul, sans employé",
         features: [
             "Ventes, caisse et Mobile Money",
             "Produits, stock et alertes",
@@ -71,8 +71,8 @@ export const PLANS: Plan[] = [
     },
     {
         key: "BOUTIQUE",
-        label: "Boutique",
-        pitch: "Pour travailler en équipe",
+        label: "Pro",
+        pitch: "Gestion complète",
         features: [
             "Tout ce qu'il y a dans Solo",
             "Employés et caisse par personne",
@@ -80,6 +80,7 @@ export const PLANS: Plan[] = [
             "Commandes fournisseur",
             "Vitesse de vente et e-mail du matin",
             "Historique des actions",
+            "Tout pour gérer votre commerce",
         ],
     },
 ];

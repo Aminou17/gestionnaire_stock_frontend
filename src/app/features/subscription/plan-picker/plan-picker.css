@@ -3,15 +3,15 @@
     gap: 16px;
 }
 
-/* Mensuel / Annuel : deux boutons collés, celui choisi en blanc */
+/* Mensuel / Annuel : l'option active reprend le bleu principal */
 .switch {
     display: inline-flex;
     justify-self: center;
-    gap: 4px;
-    padding: 4px;
+    gap: 10px;
+    padding: 0;
     border-radius: 999px;
-    background: var(--bg);
-    border: 1px solid var(--border);
+    background: transparent;
+    border: 0;
 }
 
 .switch button {
@@ -20,9 +20,9 @@
     gap: 8px;
     min-height: 36px;
     padding: 6px 16px;
-    border: 0;
+    border: 1px solid color-mix(in srgb, var(--primary) 24%, var(--border));
     border-radius: 999px;
-    background: none;
+    background: var(--surface);
     color: var(--text-muted);
     font: inherit;
     font-size: var(--fs-small);
@@ -31,9 +31,16 @@
 }
 
 .switch button[aria-checked="true"] {
-    background: var(--surface);
-    color: var(--text);
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+    background: var(--primary);
+    color: var(--on-primary);
+    border-color: var(--primary);
+    box-shadow: 0 2px 6px color-mix(in srgb, var(--primary) 24%, transparent);
+}
+
+.switch button:not([aria-checked="true"]):hover {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary-text);
 }
 
 .switch button:focus-visible,
@@ -64,13 +71,14 @@
     align-content: start;
     gap: 6px;
     padding: 16px;
-    border: 1px solid var(--border);
+    border: 1px solid color-mix(in srgb, var(--primary) 14%, var(--border));
     border-radius: 14px;
-    background: var(--surface);
+    background: var(--surface-2, var(--surface));
     color: var(--text);
     font: inherit;
     text-align: left;
     cursor: pointer;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     transition:
         border-color 0.15s,
         background 0.15s,
@@ -84,7 +92,9 @@
 .card-plan[aria-checked="true"] {
     border-color: var(--primary);
     background: var(--primary-soft);
-    box-shadow: 0 0 0 1px var(--primary);
+    box-shadow:
+        0 0 0 1px var(--primary),
+        0 6px 18px color-mix(in srgb, var(--primary) 12%, transparent);
 }
 
 .top {
@@ -172,3 +182,4 @@
     margin-top: 2px;
     color: var(--success);
 }
+
