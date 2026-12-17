@@ -42,9 +42,8 @@
     align-items: stretch;
     gap: 16px;
     padding: 20px;
-    /* Carte blanche : la couleur de l'état reste dans la petite pastille */
-    border: 1px solid var(--border);
-    background: var(--surface);
+    border: 1px solid color-mix(in srgb, var(--tone) 22%, var(--border));
+    background: color-mix(in srgb, var(--tone) 13%, var(--surface));
     box-shadow: var(--shadow-card);
     overflow: visible;
 }

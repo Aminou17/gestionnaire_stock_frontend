@@ -201,7 +201,7 @@ export class Dashboard {
     countTarget(old: UncountedSession): CountTarget {
         return {
             expected: old.balance,
-            sessionId: old.sessionDate ? old.id : undefined,
+            sessionId: old.id,
             sessionDate: old.sessionDate ?? undefined,
             rules: this.summaryData()?.cashRules,
         };

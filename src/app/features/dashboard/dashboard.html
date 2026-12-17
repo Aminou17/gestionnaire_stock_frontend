@@ -240,7 +240,7 @@
                         type="button"
                         class="btn btn-outline btn-sm close-cash"
                         appNeedsNetwork
-                        (click)="countDialog.open({ expected: mine.balance, rules: summaryData()?.cashRules })"
+                        (click)="countDialog.open({ expected: mine.balance, sessionId: mine.id, rules: summaryData()?.cashRules })"
                     >
                         Compter la caisse
                     </button>

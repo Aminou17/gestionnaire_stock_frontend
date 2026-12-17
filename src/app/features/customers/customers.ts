@@ -10,7 +10,7 @@ import {
     viewChild,
 } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
-import { Router, RouterLink } from "@angular/router";
+import { ActivatedRoute, Router, RouterLink } from "@angular/router";
 import { map } from "rxjs";
 
 import { AuthService } from "../../core/auth/auth.service";
@@ -174,6 +174,21 @@ export class Customers {
     });
 
     constructor() {
+        const params = inject(ActivatedRoute).snapshot.queryParamMap;
+        const restoring = params.get("restore") === "1";
+        if (restoring) {
+            this.search.set(params.get("search") ?? "");
+            const status = params.get("status");
+            if (status === "active" || status === "inactive") this.status.set(status);
+            this.unpaid.set(params.get("unpaid") === "1");
+            const sort = params.get("sort");
+            if (SORTS.some((item) => item.value === sort)) this.sort.set(sort as CustomerSort);
+            else if (this.unpaid()) this.sort.set("due");
+            const page = Number(params.get("page"));
+            if (Number.isInteger(page) && page > 0) this.page.set(page);
+            this.ready.set(true);
+        }
+
         // La page ouvre sur les crédits dès qu'un client doit de l'argent
         effect(() => {
             if (this.ready()) return;
@@ -258,7 +273,20 @@ export class Customers {
     }
 
     // Le nouveau client s'ouvre tout de suite : on y ajoute ses ventes ou on le relance
+    customerBackState() {
+        const queryParams: Record<string, string> = { restore: "1" };
+        if (this.search()) queryParams["search"] = this.search();
+        if (this.status() !== "active") queryParams["status"] = this.status();
+        if (this.unpaid()) queryParams["unpaid"] = "1";
+        if (this.sort() !== this.defaultSort()) queryParams["sort"] = this.sort();
+        if (this.page() > 1) queryParams["page"] = String(this.page());
+        const backTo = this.router.serializeUrl(
+            this.router.createUrlTree(["/customers"], { queryParams }),
+        );
+        return { backTo, backLabel: "Clients" };
+    }
+
     onSaved(customer: Customer) {
-        this.router.navigate(["/customers", customer.id]);
+        this.router.navigate(["/customers", customer.id], { state: this.customerBackState() });
     }
 }

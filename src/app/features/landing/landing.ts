@@ -84,8 +84,8 @@ export class Landing {
         },
         {
             icon: "wifi-off",
-            title: "Ventes hors ligne",
-            text: "Enregistrées même sans internet",
+            title: "Fonctionne hors ligne",
+            text: "Sauf pour les modifications",
         },
         { icon: "message", title: "Ticket par WhatsApp", text: "Envoyé au client après la vente" },
         { icon: "shield", title: "Données sauvegardées", text: "Une copie chaque jour" },
@@ -184,7 +184,7 @@ export class Landing {
             label: "Plus d'outils",
             icon: "more",
             screen: "outils",
-            text: "Onze outils en plus : commandes fournisseur, inventaires, employés, historique des actions…",
+            text: "Commandes fournisseur, inventaires, employés et historique des actions.",
         },
     ];
 
@@ -199,12 +199,12 @@ export class Landing {
 
     questions: Question[] = [
         {
-            question: "Combien de temps puis-je essayer ?",
-            answer: `${TRIAL_DAYS} jours, gratuitement et avec toutes les fonctions. Ensuite, l'abonnement se paie à l'avance par Mobile Money, pour 1 mois ou 1 an, en formule Solo (un seul compte) ou Boutique (avec vos employés). Vos données restent gardées.`,
+            question: "Quelle est la durée de l'essai gratuit ?",
+            answer: `Caissoro propose un essai gratuit de ${TRIAL_DAYS} jours. Les paiements ne sont pas encore activés : l'utilisation est donc gratuite actuellement.`,
         },
         {
-            question: "Puis-je vendre sans connexion internet ?",
-            answer: "Oui. Ouvrez la page de vente une fois avec internet : vous pouvez ensuite encaisser sans connexion. Les ventes sont enregistrées sur l'appareil et se synchronisent automatiquement dès que le réseau revient. Certaines actions, comme la modification d'un produit, nécessitent une connexion.",
+            question: "Caissoro fonctionne-t-il hors ligne ?",
+            answer: "Oui. Caissoro fonctionne hors ligne, sauf pour les modifications. Les ventes réalisées hors ligne se synchronisent au retour de la connexion.",
         },
         {
             question: "Mes données sont-elles en sécurité ?",

@@ -143,6 +143,37 @@
                 [name]="tabs[tabIndex()].screen"
                 [label]="tabs[tabIndex()].label + ' : ' + tabs[tabIndex()].text"
             />
+
+            <div class="head reveal">
+                <h2>Un logiciel de caisse et de gestion pour votre commerce</h2>
+                <p>
+                    Caissoro réunit les outils essentiels pour gérer une boutique, sur téléphone et
+                    ordinateur :
+                </p>
+                <ul class="access">
+                    <li>
+                        Enregistrer les ventes en espèces ou par Mobile Money et partager les
+                        tickets par WhatsApp.
+                    </li>
+                    <li>
+                        Suivre les produits, les quantités en stock, les inventaires et les alertes
+                        de réapprovisionnement.
+                    </li>
+                    <li>
+                        Gérer les fournisseurs, les commandes d'achat et la réception des
+                        livraisons.
+                    </li>
+                    <li>
+                        Suivre les clients, leurs achats, les crédits et les remboursements
+                        partiels.
+                    </li>
+                    <li>
+                        Contrôler la caisse, les dépenses, les ventes et les résultats de la
+                        boutique.
+                    </li>
+                    <li>Utiliser Caissoro hors ligne, sauf pour les modifications.</li>
+                </ul>
+            </div>
         </div>
     </section>
 
@@ -209,7 +240,9 @@
                     Essayer sans compte
                 </button>
             </div>
-            <p class="trial-note">Essai gratuit de {{ trialDays }} jours.</p>
+            <p class="trial-note">
+                Essai gratuit de {{ trialDays }} jours. Aucun paiement n'est activé actuellement.
+            </p>
         </div>
     </section>
 </main>

@@ -310,15 +310,21 @@ export class Sales {
         const params = inject(ActivatedRoute).snapshot.queryParamMap;
         const period = params.get("period");
         const unpaid = params.get("filter") === "unpaid";
+        const status = params.get("status");
 
-        // Les ventes à solder viennent de toutes les dates : on ne les limite pas à aujourd'hui
-        if (unpaid) this.selectStatus("UNPAID");
-        else if (period === "week" || period === "month") this.selectPeriod(period);
+        if (period === "today" || period === "week" || period === "month" || period === "all") {
+            this.selectPeriod(period);
+        } else if (period === "custom") {
+            const from = params.get("from");
+            const to = params.get("to");
+            if (from && to) this.applyCustomRange(from, to);
+            else this.selectPeriod("custom");
+        }
         // Sans internet, la liste s'ouvre sur les dernières ventes gardées sur l'appareil
         else this.selectPeriod(this.offline() ? "all" : "today");
-        if (unpaid && (period === "today" || period === "week" || period === "month")) {
-            this.selectPeriod(period);
-        }
+
+        if (unpaid) this.selectStatus("UNPAID");
+        else if (status === "ACTIVE" || status === "CANCELLED") this.selectStatus(status);
 
         if (!this.offline()) this.keepLatestForOffline();
     }
@@ -341,8 +347,23 @@ export class Sales {
             .subscribe({ error: () => {} });
     }
 
+    saleBackState() {
+        const range = this.range();
+        const queryParams: Record<string, string | null> = { period: range.period };
+        if (range.period === "custom") {
+            queryParams["from"] = range.from;
+            queryParams["to"] = range.to;
+        }
+        if (this.unpaid()) queryParams["filter"] = "unpaid";
+        else if (this.status()) queryParams["status"] = this.status();
+        const backTo = this.router.serializeUrl(
+            this.router.createUrlTree(["/sales"], { queryParams }),
+        );
+        return { backTo, backLabel: "Ventes" };
+    }
+
     openSale(sale: Sale) {
-        this.router.navigate(["/sales", sale.id]);
+        this.router.navigate(["/sales", sale.id], { state: this.saleBackState() });
     }
 
     // Reste à payer sur une vente validée avec acompte

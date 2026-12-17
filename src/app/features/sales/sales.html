@@ -222,6 +222,7 @@
                                 <div class="sale-main">
                                     <a
                                         [routerLink]="['/sales', sale.id]"
+                                        [state]="saleBackState()"
                                         class="sale-link"
                                         (click)="$event.stopPropagation()"
                                         >Vente #{{ sale.number }}</a
