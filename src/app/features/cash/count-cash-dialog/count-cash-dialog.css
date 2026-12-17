@@ -13,6 +13,31 @@
     font-variant-numeric: tabular-nums;
 }
 
+.mobile-money-summary {
+    display: grid;
+    gap: 10px;
+}
+
+.mobile-money-toggle {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: fit-content;
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+    cursor: pointer;
+}
+
+.mobile-money-toggle input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--primary);
+}
+
+.mobile-money-total {
+    margin-top: 0;
+}
+
 .gap {
     display: grid;
     gap: 2px;

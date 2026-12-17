@@ -52,10 +52,16 @@ export class Cash {
     protected outbox = inject(SaleOutboxService);
 
     today = rxResource({ stream: () => this.cashService.getToday() });
+    mobileMoneyTotal = computed(() =>
+        this.today.hasValue() ? this.today.value().mobileMoneyTotal : 0,
+    );
 
-    // Détail de la session du jour : mouvements et montants du comptage
+    // Détail de la caisse affichée, du jour ou oubliée : mouvements et montants du comptage
     session = rxResource({
-        params: () => (this.today.hasValue() ? this.today.value().cash?.id : undefined),
+        params: () =>
+            this.today.hasValue()
+                ? (this.today.value().cash?.id ?? this.today.value().uncountedSession?.id)
+                : undefined,
         stream: ({ params }) => this.cashService.getSession(params),
     });
 
@@ -116,8 +122,15 @@ export class Cash {
     });
 
     movements = computed(() => (this.session.hasValue() ? this.session.value().movements : []));
+    // Mobile Money apparaît dans l'activité, mais reste exclu du calcul du tiroir.
+    activities = computed(() => {
+        if (!this.session.hasValue()) return [];
+        return [...this.movements(), ...(this.session.value().mobile_money_sales ?? [])].sort(
+            (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
+        );
+    });
     // Les plus récents en premier, comme un ticket de caisse qui défile
-    latest = computed(() => [...this.movements()].reverse());
+    latest = this.activities;
     summary = computed(() => summarizeMovements(this.movements()));
 
     // Sorti du tiroir sans être une dépense : remboursements et retraits

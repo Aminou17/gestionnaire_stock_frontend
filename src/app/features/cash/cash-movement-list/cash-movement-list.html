@@ -4,9 +4,13 @@
     <ul class="list">
         @for (movement of movements(); track movement.id) {
             <li class="row" [class.picked]="tone(movement)" [attr.data-tone]="tone(movement)">
-                <span class="icon" [class.in]="income(movement)">
+                <span
+                    class="icon"
+                    [class.in]="income(movement)"
+                    [class.mobile-money]="isMobileMoney(movement)"
+                >
                     <app-icon
-                        [name]="income(movement) ? 'arrow-down' : 'arrow-up-right'"
+                        [name]="isMobileMoney(movement) ? 'smartphone' : income(movement) ? 'arrow-down' : 'arrow-up-right'"
                         [size]="16"
                     />
                 </span>
@@ -32,9 +36,16 @@
                             · {{ movement.user_short_name }}
                         }
                     </small>
+                    @if (isMobileMoney(movement)) {
+                        <small class="mobile-note">Mobile Money · hors tiroir</small>
+                    }
                 </div>
-                <strong class="amount" [class.in]="income(movement)">
-                    {{ income(movement) ? "+" : "−" }}{{ movement.amount | fcfa }}
+                <strong
+                    class="amount"
+                    [class.in]="income(movement)"
+                    [class.mobile-money]="isMobileMoney(movement)"
+                >
+                    {{ isMobileMoney(movement) ? "" : income(movement) ? "+" : "−" }}{{ movement.amount | fcfa }}
                 </strong>
             </li>
         }

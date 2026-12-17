@@ -86,6 +86,10 @@ export class CountCashDialog {
     target = signal<CountTarget>({ expected: null });
     // La session renvoyée par le serveur : affichée comme résultat
     result = signal<CashSession | null>(null);
+    mobileMoneyTotal = signal<number | null>(null);
+    showMobileMoney = signal(false);
+    mobileMoneyError = signal(false);
+    private mobileMoneyRequest = 0;
     saving = signal(false);
     error = signal<string | null>(null);
     // Écart connu avant d'enregistrer : la raison est obligatoire
@@ -140,6 +144,10 @@ export class CountCashDialog {
     open(target: CountTarget) {
         this.target.set(target);
         this.result.set(null);
+        this.mobileMoneyRequest++;
+        this.mobileMoneyTotal.set(null);
+        this.showMobileMoney.set(false);
+        this.mobileMoneyError.set(false);
         this.reset();
         this.form.reset();
 
@@ -148,14 +156,44 @@ export class CountCashDialog {
             this.form.controls.actualAmount.setValue(target.previous);
             this.edited.set(true);
         }
-
         this.dialog().nativeElement.showModal();
+    }
+
+    toggleMobileMoney(visible: boolean) {
+        this.showMobileMoney.set(visible);
+        if (visible) this.loadMobileMoney();
+    }
+
+    retryMobileMoney() {
+        this.loadMobileMoney();
+    }
+
+    private loadMobileMoney() {
+        const sessionId = this.target().sessionId;
+        if (sessionId === undefined || this.mobileMoneyTotal() !== null) return;
+
+        const request = ++this.mobileMoneyRequest;
+        this.mobileMoneyError.set(false);
+        this.cash.getSession(sessionId).subscribe({
+            next: (session) => {
+                if (request === this.mobileMoneyRequest) {
+                    this.mobileMoneyTotal.set(session.mobile_money_total ?? 0);
+                }
+            },
+            error: () => {
+                if (request === this.mobileMoneyRequest) this.mobileMoneyError.set(true);
+            },
+        });
     }
 
     // Caisse déjà comptée avec un écart sans raison : la fenêtre s'ouvre sur la question
     openReason(session: CashSession) {
         this.target.set({ expected: session.theoretical_amount, sessionId: session.id });
         this.result.set(session);
+        this.mobileMoneyRequest++;
+        this.mobileMoneyTotal.set(session.mobile_money_total ?? null);
+        this.showMobileMoney.set(false);
+        this.mobileMoneyError.set(false);
         this.reset();
         this.dialog().nativeElement.showModal();
     }
@@ -214,6 +252,9 @@ export class CountCashDialog {
             next: (session) => {
                 this.saving.set(false);
                 this.result.set(session);
+                if (session.mobile_money_total !== undefined) {
+                    this.mobileMoneyTotal.set(session.mobile_money_total);
+                }
                 this.counted.emit();
             },
             error: (err: HttpErrorResponse) => {

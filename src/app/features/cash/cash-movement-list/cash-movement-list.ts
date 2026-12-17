@@ -60,9 +60,20 @@ export class CashMovementList {
         }
     }
 
-    label = getMovementLabel;
+    label(movement: CashMovement) {
+        return movement.payment_method === "MOBILE_MONEY"
+            ? `Vente #${movement.sale_number}`
+            : getMovementLabel(movement);
+    }
+
+    isMobileMoney(movement: CashMovement) {
+        return movement.payment_method === "MOBILE_MONEY";
+    }
+
     reasonLabel = getMovementReason;
-    income = isIncome;
+    income(movement: CashMovement) {
+        return !this.isMobileMoney(movement) && isIncome(movement);
+    }
 
     tone(movement: CashMovement) {
         const kind = getMovementKind(movement);

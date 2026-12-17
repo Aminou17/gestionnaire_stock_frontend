@@ -110,27 +110,23 @@
                         </p>
                     }
 
-                    @if (session.hasValue()) {
-                        <button
-                            type="button"
-                            class="calc-toggle"
-                            [attr.aria-expanded]="showCalc()"
-                            (click)="showCalc.set(!showCalc())"
-                        >
-                            {{
-                                showCalc()
-                                    ? "Cacher le calcul"
-                                    : cash.balance === null
-                                      ? "Voir le détail"
-                                      : "Voir le calcul"
-                            }}
-                            <app-icon name="chevron-down" [size]="14" [class.up]="showCalc()" />
-                        </button>
-                    }
+                    <button
+                        type="button"
+                        class="calc-toggle"
+                        [attr.aria-expanded]="showCalc()"
+                        (click)="showCalc.set(!showCalc())"
+                    >
+                        {{
+                            showCalc()
+                                ? "Cacher le calcul"
+                                : "Voir le calcul"
+                        }}
+                        <app-icon name="chevron-down" [size]="14" [class.up]="showCalc()" />
+                    </button>
 
                     @if (session.hasValue() && showCalc()) {
                         <ul class="lines">
-                            @if (cash.openingAmount) {
+                            @if (cash.openingAmount !== null) {
                                 <li>
                                     <span class="label">Au début de la journée</span>
                                     <span class="amount"
@@ -156,7 +152,6 @@
                                     }}</span></span
                                 >
                             </li>
-                            @if (summary().deposits > 0) {
                                 <li>
                                     <span class="label">
                                         <button
@@ -175,8 +170,6 @@
                                         }}</span></span
                                     >
                                 </li>
-                            }
-                            @if (summary().expenses > 0) {
                                 <li>
                                     <span class="label">
                                         <button
@@ -195,8 +188,6 @@
                                         ></span
                                     >
                                 </li>
-                            }
-                            @if (summary().orderCosts > 0) {
                                 <li>
                                     <span class="label">
                                         <button
@@ -215,8 +206,6 @@
                                         ></span
                                     >
                                 </li>
-                            }
-                            @if (withdrawn() > 0) {
                                 <li>
                                     <span class="label">
                                         <button
@@ -235,8 +224,6 @@
                                         ></span
                                     >
                                 </li>
-                            }
-                            @if (session.value().mobile_money_total) {
                                 <li>
                                     <span class="label">
                                         <a
@@ -251,11 +238,10 @@
                                     </span>
                                     <span class="amount"
                                         ><span appMoney>
-                                            {{ session.value().mobile_money_total | fcfa }}
+                                            {{ mobileMoneyTotal() | fcfa }}
                                         </span></span
                                     >
                                 </li>
-                            }
                             @if (isCounted()) {
                                 <li>
                                     <span class="label">Il devait y avoir</span>
@@ -288,7 +274,7 @@
                                 [class.btn-primary]="countingTime()"
                                 [class.btn-outline]="!countingTime()"
                                 [class.late]="countingTime()"
-                                (click)="countDialog.open({ expected: cash.balance, rules: rules() })"
+                                (click)="countDialog.open({ expected: cash.balance, sessionId: cash.id, rules: rules() })"
                             >
                                 Compter la caisse
                             </button>
@@ -348,6 +334,94 @@
                             <small>Il devrait y avoir dans le tiroir</small>
                             <strong appMoney>{{ (old.balance < 0 ? 0 : old.balance) | fcfa }}</strong>
                         </div>
+                    }
+                    <button
+                        type="button"
+                        class="calc-toggle"
+                        [attr.aria-expanded]="showCalc()"
+                        (click)="showCalc.set(!showCalc())"
+                    >
+                        {{
+                            showCalc()
+                                ? "Cacher le calcul"
+                                : "Voir le calcul"
+                        }}
+                        <app-icon name="chevron-down" [size]="14" [class.up]="showCalc()" />
+                    </button>
+                    @if (showCalc()) {
+                        @if (session.hasValue()) {
+                            <ul class="lines">
+                                @if (session.value().opening_amount !== null) {
+                                    <li>
+                                        <span class="label">Au début de la journée</span>
+                                        <span class="amount">
+                                            <span appMoney>{{ session.value().opening_amount | fcfa }}</span>
+                                        </span>
+                                    </li>
+                                }
+                                <li>
+                                    <span class="label">Ventes</span>
+                                    <span class="amount">
+                                        <span appMoney class="in">{{ summary().sales | fcfa }}</span>
+                                    </span>
+                                </li>
+                                @if (summary().deposits > 0) {
+                                    <li>
+                                        <span class="label">Argent mis</span>
+                                        <span class="amount">
+                                            <span appMoney class="in">{{ summary().deposits | fcfa: true }}</span>
+                                        </span>
+                                    </li>
+                                }
+                                @if (summary().expenses > 0) {
+                                    <li>
+                                        <span class="label">Dépenses</span>
+                                        <span class="amount">
+                                            <span appMoney class="out">−{{ summary().expenses | fcfa }}</span>
+                                        </span>
+                                    </li>
+                                }
+                                @if (summary().orderCosts > 0) {
+                                    <li>
+                                        <span class="label">Frais de commande</span>
+                                        <span class="amount">
+                                            <span appMoney class="out">−{{ summary().orderCosts | fcfa }}</span>
+                                        </span>
+                                    </li>
+                                }
+                                @if (withdrawn() > 0) {
+                                    <li>
+                                        <span class="label">Argent pris ou rendu</span>
+                                        <span class="amount">
+                                            <span appMoney class="out">−{{ withdrawn() | fcfa }}</span>
+                                        </span>
+                                    </li>
+                                }
+                                @if (session.value().mobile_money_total) {
+                                    <li>
+                                        <span class="label">Mobile Money, hors tiroir</span>
+                                        <span class="amount">
+                                            <span appMoney>{{ session.value().mobile_money_total | fcfa }}</span>
+                                        </span>
+                                    </li>
+                                }
+                                <li>
+                                    <span class="label">Il devait y avoir</span>
+                                    <span class="amount">
+                                        <span appMoney>{{ session.value().theoretical_amount | fcfa }}</span>
+                                    </span>
+                                </li>
+                            </ul>
+                        } @else if (session.error()) {
+                            <p class="note">
+                                Le calcul n’a pas pu être chargé.
+                                <button type="button" class="line-link" (click)="session.reload()">
+                                    Réessayer
+                                </button>
+                            </p>
+                        } @else {
+                            <p class="note">Chargement du calcul…</p>
+                        }
                     }
                     @if (online()) {
                         <div class="actions">
@@ -475,8 +549,8 @@
                                 (click)="showMoves.set(!showMoves())"
                             >
                                 Entrées et sorties du jour
-                                @if (movements().length > 0) {
-                                    <span class="count">{{ movements().length }}</span>
+                                @if (activities().length > 0) {
+                                    <span class="count">{{ activities().length }}</span>
                                 }
                                 <app-icon name="chevron-down" [size]="16" [class.up]="showMoves()" />
                             </button>

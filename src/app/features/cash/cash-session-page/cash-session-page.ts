@@ -98,7 +98,7 @@ export class CashSessionPage {
                 in: false,
             },
         ];
-        return lines.filter((line) => line.amount > 0);
+        return lines;
     });
 
     // Ligne du calcul touchée : la liste s'ouvre et colore les mouvements de ce groupe

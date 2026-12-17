@@ -110,7 +110,7 @@
 
                 @if (!cash.blind && showCalc()) {
                     <ul class="lines">
-                        @if (cash.opening_amount) {
+                        @if (cash.opening_amount !== null) {
                             <li>
                                 <span class="label">Au début de la journée</span>
                                 <span class="amount"
@@ -144,7 +144,7 @@
                                 >
                             </li>
                         }
-                        @if (cash.mobile_money_total) {
+                        @if (cash.mobile_money_total !== undefined) {
                             <li>
                                 <span class="label">Mobile Money, hors tiroir</span>
                                 <span class="amount"
@@ -273,31 +273,21 @@
             <p class="row">
                 <span>Ventes</span><span>{{ summary().sales | fcfa }}</span>
             </p>
-            @if (summary().deposits > 0) {
                 <p class="row">
                     <span>Argent mis</span><span>{{ summary().deposits | fcfa }}</span>
                 </p>
-            }
-            @if (summary().refunds > 0) {
                 <p class="row">
                     <span>Remboursements</span><span>-{{ summary().refunds | fcfa }}</span>
                 </p>
-            }
-            @if (summary().expenses > 0) {
                 <p class="row">
                     <span>Dépenses</span><span>-{{ summary().expenses | fcfa }}</span>
                 </p>
-            }
-            @if (summary().orderCosts > 0) {
                 <p class="row">
                     <span>Frais de commande</span><span>-{{ summary().orderCosts | fcfa }}</span>
                 </p>
-            }
-            @if (summary().withdrawals > 0) {
                 <p class="row">
                     <span>Argent pris</span><span>-{{ summary().withdrawals | fcfa }}</span>
                 </p>
-            }
             <hr />
             <p class="row strong">
                 <span>Attendu</span><span>{{ cash.theoretical_amount | fcfa }}</span>
@@ -311,7 +301,7 @@
             @if (cash.closing_note) {
                 <p>Raison : {{ cash.closing_note }}</p>
             }
-            @if (cash.mobile_money_total) {
+            @if (cash.mobile_money_total !== undefined) {
                 <hr />
                 <p class="row">
                     <span>Mobile Money (hors tiroir)</span

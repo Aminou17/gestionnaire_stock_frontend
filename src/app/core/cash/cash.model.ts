@@ -22,6 +22,7 @@ export interface CashMovement {
     reason: string | null;
     // Faux pour une dépense payée de la poche du propriétaire : elle ne touche pas le tiroir
     from_drawer?: boolean;
+    payment_method?: "CASH" | "MOBILE_MONEY";
     created_at: string;
 }
 
@@ -74,6 +75,8 @@ export interface CashSession {
     // Solde attendu : vide pour le gérant à l'aveugle, et tant que la caisse est ouverte
     theoretical_amount: number | null;
     actual_amount: number | null;
+    // Ventes Mobile Money depuis le dernier comptage (affichage, jamais comptées dans le tiroir)
+    mobile_money_total?: number;
     difference: number | null;
     opened_at: string;
     closed_at: string | null;
@@ -98,9 +101,8 @@ export interface CashSession {
 }
 
 export interface CashSessionDetail extends CashSession {
-    // Ventes payées en Mobile Money : elles ne passent pas par le tiroir
-    mobile_money_total?: number;
     movements: CashMovement[];
+    mobile_money_sales?: CashMovement[];
 }
 
 export interface CashSessionPage {
@@ -110,6 +112,8 @@ export interface CashSessionPage {
 
 // Partie caisse de /dashboard/summary
 export interface CashToday {
+    // Mobile Money reçu aujourd'hui, toujours hors du tiroir
+    mobileMoneyTotal: number;
     cash: CashSummary | null;
     uncountedSession: UncountedSession | null;
     expectedOpening: number | null;

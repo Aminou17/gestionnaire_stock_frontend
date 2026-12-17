@@ -39,6 +39,12 @@
                     <dt>{{ countedBy() }}</dt>
                     <dd>{{ done.actual_amount | fcfa }}</dd>
                 </div>
+                @if (showMobileMoney() && mobileMoneyTotal() !== null) {
+                    <div>
+                        <dt>Ventes Mobile Money depuis le dernier comptage</dt>
+                        <dd>{{ mobileMoneyTotal() | fcfa }}</dd>
+                    </div>
+                }
                 @if (done.handedOver) {
                     <div>
                         <dt>{{ isOwner() ? "Vous prenez" : "À remettre au propriétaire" }}</dt>
@@ -172,15 +178,51 @@
                     placeholder="Ex : 50 000 F"
                     (input)="edited.set(true)"
                     [class.invalid]="
-                        form.controls.actualAmount.touched && form.controls.actualAmount.invalid
+                        form.controls.actualAmount.touched &&
+                        form.controls.actualAmount.value !== null &&
+                        form.controls.actualAmount.invalid
                     "
                 />
-                @if (form.controls.actualAmount.touched && form.controls.actualAmount.invalid) {
+                @if (
+                    form.controls.actualAmount.touched &&
+                    form.controls.actualAmount.value !== null &&
+                    form.controls.actualAmount.invalid
+                ) {
                     <small class="field-error" role="alert">
-                        Saisissez un montant entier, positif ou nul.
+                        Saisissez le montant que vous avez compté.
                     </small>
                 }
             </label>
+
+            @if (target().sessionId !== undefined) {
+                <div class="mobile-money-summary">
+                    <label class="mobile-money-toggle">
+                        <input
+                            type="checkbox"
+                            [checked]="showMobileMoney()"
+                            (change)="toggleMobileMoney($any($event.target).checked)"
+                        />
+                        <span>Afficher les ventes Mobile Money</span>
+                    </label>
+                    @if (showMobileMoney()) {
+                        @if (mobileMoneyTotal() !== null) {
+                            <div class="expected mobile-money-total" aria-live="polite">
+                                <span>Depuis le dernier comptage</span>
+                                <strong>{{ mobileMoneyTotal() | fcfa }}</strong>
+                            </div>
+                        } @else if (mobileMoneyError()) {
+                            <p class="muted" role="status">
+                                Total indisponible.
+                                <button type="button" class="line-link" (click)="retryMobileMoney()">
+                                    Réessayer
+                                </button>
+                            </p>
+                        } @else {
+                            <p class="muted" role="status">Chargement du total…</p>
+                        }
+                    }
+                </div>
+            }
 
             @if (difference() !== null) {
                 <div
