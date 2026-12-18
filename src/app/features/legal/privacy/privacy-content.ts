@@ -69,7 +69,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
             "Nous ne vendons ni ne louons vos données. Seuls quelques prestataires y accèdent, pour leur rôle et rien d'autre :",
             [
                 "Cloudflare : diffusion et protection du site caissoro.com ;",
-                "Render : serveurs de l'application ;",
+                "Render : serveurs du logiciel ;",
                 "Neon : base de données ;",
                 "Brevo : envoi des e-mails (code de confirmation, mot de passe oublié, rappels, alertes de stock) ;",
                 "SaaS Pay : paiements d'abonnement par Mobile Money ;",
@@ -118,7 +118,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
         body: [
             "Vous pouvez à tout moment :",
             [
-                "accéder à vos données et les corriger, directement dans l'application ;",
+                "accéder à vos données et les corriger, directement dans le logiciel ;",
                 "les récupérer : l'administrateur du commerce exporte produits et ventes depuis les paramètres ;",
                 "demander leur effacement, ou vous opposer à un traitement.",
             ],
@@ -133,7 +133,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
             [
                 "Un jeton de session garde votre connexion ouverte jusqu'à votre déconnexion ou 30 jours sans activité.",
                 "Vos préférences (thème clair ou sombre, affichage des listes) restent sur l'appareil.",
-                "Pour travailler sans internet, le catalogue, l'état de la caisse, les pages déjà consultées et les ventes pas encore envoyées sont gardés sur l'appareil. Ils s'effacent avec les données du navigateur ou de l'application.",
+                "Pour travailler sans internet, le catalogue, l'état de la caisse, les pages déjà consultées et les ventes pas encore envoyées sont gardés sur l'appareil. Ils s'effacent avec les données du navigateur ou du logiciel.",
             ],
             "La caméra sert seulement à lire les codes-barres, quand vous la lancez : aucune image n'est gardée ni envoyée.",
             "Nous n'utilisons aucun cookie publicitaire. La mesure des visites est faite par nous seuls : votre parcours n'est jamais partagé avec un service de publicité.",
@@ -143,7 +143,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
         id: "modifications",
         title: "Modifications",
         body: [
-            "Cette politique peut évoluer avec le service. La date en haut de la page indique la dernière version, et un changement important vous est annoncé dans l'application ou par e-mail.",
+            "Cette politique peut évoluer avec le service. La date en haut de la page indique la dernière version, et un changement important vous est annoncé dans le logiciel ou par e-mail.",
         ],
     },
 ];

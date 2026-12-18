@@ -291,7 +291,7 @@ export class SettingsShop implements HasUnsavedChanges {
     async removeLogo() {
         const ok = await this.confirmDialog().ask({
             title: "Retirer le logo ?",
-            text: "Il n'apparaîtra plus sur les reçus ni dans l'application.",
+            text: "Il n'apparaîtra plus sur les reçus ni dans le logiciel.",
             confirmLabel: "Retirer",
         });
         if (!ok) return;
