@@ -6,13 +6,13 @@
             <div class="text">
                 <p class="kicker">{{ feature.label }}</p>
                 @if (feature.byPlan) {
-                    <h2 id="locked-title">Disponible avec la formule Boutique</h2>
+                    <h2 id="locked-title">Disponible avec la formule Pro</h2>
                     <p>
                         {{ feature.description }}
-                        Votre boutique est en formule Solo.
+                        Votre commerce est en formule Essentiel.
                     </p>
                     <p class="help">
-                        Passez à la formule Boutique pour l'utiliser : vos jours déjà payés sont
+                        Passez à la formule Pro pour l'utiliser : vos jours déjà payés sont
                         convertis, rien n'est perdu.
                     </p>
                 } @else {
@@ -22,7 +22,7 @@
                         Cette fonction ne fait pas partie de votre formule actuelle.
                     </p>
                     <p class="help">
-                        Pour l'activer sur votre boutique, contactez-nous : nous vous répondons dans
+                        Pour l'activer sur votre commerce, contactez-nous : nous vous répondons dans
                         les meilleurs délais.
                     </p>
                 }

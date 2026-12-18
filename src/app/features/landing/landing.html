@@ -5,205 +5,264 @@
             <span>{{ productName }}</span>
         </a>
 
-        <nav class="top-nav" aria-label="Sur cette page">
-            <button type="button" (click)="scrollTo('credits')">Crédits</button>
-            <button type="button" (click)="scrollTo('apercu')">Aperçu</button>
-            <button type="button" (click)="scrollTo('questions')">Questions</button>
+        <nav class="header-actions" aria-label="Compte">
+            @if (!auth.isLoggedIn()) {
+                <a routerLink="/login" class="header-login header-login-public">Se connecter</a>
+            } @else {
+                <a [routerLink]="auth.isOwner() ? '/owner' : '/dashboard'" class="header-login">
+                    Mon espace
+                </a>
+            }
         </nav>
 
-        <div class="top-actions">
-            <a routerLink="/login" class="link-login">Se connecter</a>
-            <a routerLink="/register" class="btn-top">Créer ma boutique</a>
+        <div #menuArea class="menu-area">
+            <button
+                #menuButton
+                type="button"
+                class="menu-toggle"
+                aria-controls="site-menu"
+                [attr.aria-expanded]="menuOpen()"
+                [attr.aria-label]="
+                    menuOpen() ? 'Fermer le menu principal' : 'Ouvrir le menu principal'
+                "
+                (click)="toggleMenu()"
+            >
+                <app-icon [name]="menuOpen() ? 'close' : 'menu'" [size]="20" />
+                <span>{{ menuOpen() ? "Fermer" : "Menu" }}</span>
+            </button>
+
+            <nav
+                id="site-menu"
+                class="site-menu"
+                aria-label="Navigation principale"
+                [hidden]="!menuOpen()"
+            >
+                <a routerLink="/" class="menu-link menu-home" (click)="closeMenu()">
+                    <app-icon name="dashboard" [size]="20" />
+                    Accueil
+                </a>
+                <button type="button" class="menu-link" (click)="tryDemo(); closeMenu()">
+                    <app-icon name="zap" [size]="20" />
+                    Voir la démo
+                </button>
+                @if (previewVisible()) {
+                    <button type="button" class="menu-link menu-preview" (click)="hidePreview()">
+                        <app-icon name="monitor" [size]="20" />
+                        Fermer l’aperçu
+                    </button>
+                } @else {
+                    <button type="button" class="menu-link menu-preview" (click)="openPreview()">
+                        <app-icon name="monitor" [size]="20" />
+                        Voir l’aperçu
+                    </button>
+                }
+                <a routerLink="/tarifs" class="menu-link menu-tariffs" (click)="closeMenu()">
+                    <app-icon name="card" [size]="20" />
+                    Tarifs
+                </a>
+                <span class="menu-heading menu-heading-help">Aide et contact</span>
+                <button
+                    type="button"
+                    class="menu-link menu-faq"
+                    (click)="scrollTo('questions'); closeMenu()"
+                >
+                    <app-icon name="help" [size]="20" />
+                    Questions fréquentes
+                </button>
+                <a
+                    class="menu-link menu-whatsapp"
+                    [href]="whatsappUrl()"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    (click)="closeMenu()"
+                >
+                    <app-whatsapp-icon [size]="20" />
+                    Nous écrire sur WhatsApp
+                </a>
+
+                <span class="menu-heading menu-heading-account">Votre compte</span>
+                <div class="menu-actions">
+                    @if (auth.isLoggedIn()) {
+                        <a
+                            [routerLink]="auth.isOwner() ? '/owner' : '/dashboard'"
+                            class="menu-create"
+                            (click)="closeMenu()"
+                        >
+                            <app-icon name="dashboard" [size]="18" />
+                            <span>Ouvrir mon espace</span>
+                        </a>
+                    } @else {
+                        <a routerLink="/login" class="menu-secondary" (click)="closeMenu()">
+                            <app-icon name="user" [size]="18" />
+                            Se connecter
+                        </a>
+                        <a routerLink="/register" class="menu-create" (click)="closeMenu()">
+                            <app-icon name="store" [size]="18" />
+                            <span>Commencer gratuitement</span>
+                        </a>
+                    }
+                </div>
+            </nav>
         </div>
     </div>
 </header>
 
+<button
+    type="button"
+    class="menu-backdrop"
+    aria-label="Fermer le menu"
+    [hidden]="!menuOpen()"
+    (click)="closeMenu()"
+></button>
+
 <main>
-    <section class="hero">
-        <div class="wrap hero-inner">
-            <div class="hero-text">
-                <h1 class="rise" style="--i: 1">Fini les calculs à&nbsp;la&nbsp;main.</h1>
-                <p class="lead rise" style="--i: 2">
-                    Suivez vos ventes, votre stock, votre caisse, les crédits de vos clients… (sur
-                    ordinateur comme sur téléphone)
-                </p>
-
-                @if (demoEnded()) {
-                    <p class="pill rise" style="--i: 2" role="status">
-                        <app-icon name="clock" [size]="14" /> Démonstration terminée : créez votre
-                        boutique pour continuer.
+    @if (!previewVisible()) {
+        <section class="hero">
+            <div class="wrap hero-inner">
+                <div class="hero-text">
+                    <h1 class="rise" style="--i: 1">Fini les calculs à&nbsp;la&nbsp;main.</h1>
+                    <p class="lead lead-mobile rise" style="--i: 2">
+                        Ventes, stock, caisse, dépenses, crédits clients… tout votre commerce dans
+                        une seule application.
                     </p>
-                }
+                    <p class="lead lead-desktop rise" style="--i: 2">
+                        Ventes, stock, caisse, dépenses, crédits clients, fournisseurs, employés :
+                        gérez toute votre boutique, sur ordinateur comme sur téléphone.
+                    </p>
 
-                <div class="cta rise" style="--i: 3">
-                    <a #heroCta routerLink="/register" class="cta-main">
-                        <app-icon name="store" [size]="20" />
-                        Créer ma boutique
-                    </a>
-                    <button type="button" class="cta-second" (click)="tryDemo()">
-                        <app-icon name="zap" [size]="18" />
-                        Essayer sans compte
-                    </button>
-                </div>
-                <p class="trial-note rise" style="--i: 3">
-                    Essai gratuit de {{ trialDays }} jours.
-                </p>
-                <!-- Piège à robots : invisible pour une personne -->
-                <input
-                    class="trap"
-                    type="text"
-                    tabindex="-1"
-                    autocomplete="off"
-                    aria-hidden="true"
-                    [value]="website()"
-                    (input)="website.set($any($event.target).value)"
-                />
-            </div>
-
-            <div class="hero-art rise" style="--i: 3">
-                <div class="hero-devices">
-                    <div class="browser">
-                        <div class="browser-bar" aria-hidden="true">
-                            <span></span><span></span><span></span>
-                        </div>
-                        <div class="stack slides slides-pc">
-                            @for (slide of heroPc; track slide.src; let i = $index) {
-                                <img
-                                    [src]="slide.src"
-                                    width="2000"
-                                    height="1250"
-                                    [alt]="slide.alt"
-                                    [style.--i]="i"
-                                    [attr.loading]="i === 0 ? null : 'lazy'"
-                                />
-                            }
-                        </div>
-                    </div>
-                    <div class="phone phone-hero">
-                        <div class="stack slides slides-tel">
-                            @for (slide of heroTel; track slide.src; let i = $index) {
-                                <img
-                                    [src]="slide.src"
-                                    width="900"
-                                    height="1948"
-                                    [alt]="slide.alt"
-                                    [style.--i]="i"
-                                    [attr.loading]="i === 0 ? null : 'lazy'"
-                                />
-                            }
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section class="atouts" aria-label="Les points forts">
-        <ul class="wrap atouts-list">
-            @for (atout of atouts; track atout.title; let i = $index) {
-                <li class="atout reveal" [style.--i]="i">
-                    <span class="atout-icon"><app-icon [name]="atout.icon" [size]="20" /></span>
-                    <span class="atout-text">
-                        <strong>{{ atout.title }}</strong>
-                        <span>{{ atout.text }}</span>
-                    </span>
-                </li>
-            }
-        </ul>
-    </section>
-
-    <section id="apercu" class="section band">
-        <div class="wrap">
-            <div class="head reveal">
-                <span class="kicker">Aperçu</span>
-                <h2>Une interface claire sur tous vos écrans</h2>
-                <p>
-                    Voici quelques pages du logiciel. Dépenses, inventaires, fournisseurs : le menu
-                    contient bien d'autres outils.
-                </p>
-            </div>
-
-            <div class="pages reveal" role="group" aria-label="Pages de l'application">
-                @for (tab of tabs; track tab.label; let i = $index) {
-                    <button
-                        type="button"
-                        class="page"
-                        [class.on]="i === tabIndex()"
-                        [attr.aria-pressed]="i === tabIndex()"
-                        (click)="tabIndex.set(i)"
-                    >
-                        <app-icon [name]="tab.icon" [size]="16" />
-                        {{ tab.label }}
-                    </button>
-                }
-            </div>
-            <p class="page-text" aria-live="polite">{{ tabs[tabIndex()].text }}</p>
-
-            <app-screen-show
-                [name]="tabs[tabIndex()].screen"
-                [label]="tabs[tabIndex()].label + ' : ' + tabs[tabIndex()].text"
-            />
-
-            <div class="head reveal">
-                <h2>Un logiciel de caisse et de gestion pour votre commerce</h2>
-                <p>
-                    Caissoro réunit les outils essentiels pour gérer une boutique, sur téléphone et
-                    ordinateur :
-                </p>
-                <ul class="access">
-                    <li>
-                        Enregistrer les ventes en espèces ou par Mobile Money et partager les
-                        tickets par WhatsApp.
-                    </li>
-                    <li>
-                        Suivre les produits, les quantités en stock, les inventaires et les alertes
-                        de réapprovisionnement.
-                    </li>
-                    <li>
-                        Gérer les fournisseurs, les commandes d'achat et la réception des
-                        livraisons.
-                    </li>
-                    <li>
-                        Suivre les clients, leurs achats, les crédits et les remboursements
-                        partiels.
-                    </li>
-                    <li>
-                        Contrôler la caisse, les dépenses, les ventes et les résultats de la
-                        boutique.
-                    </li>
-                    <li>Utiliser Caissoro hors ligne, sauf pour les modifications.</li>
-                </ul>
-            </div>
-        </div>
-    </section>
-
-    <section id="credits" class="section">
-        <div class="wrap feature">
-            <div class="feature-text reveal">
-                <span class="kicker">Clients et crédits</span>
-                <h2>Suivez chaque crédit client</h2>
-                <p>Chaque client a sa propre fiche. Vous y retrouvez notamment :</p>
-                <ul class="access">
-                    @for (item of customerItems; track item) {
-                        <li><app-icon name="check" [size]="16" /> {{ item }}</li>
+                    @if (demoEnded()) {
+                        <p class="pill rise" style="--i: 2" role="status">
+                            <app-icon name="clock" [size]="14" /> Démonstration terminée : créez
+                            votre commerce pour continuer.
+                        </p>
                     }
-                </ul>
-                <img
-                    class="zoom"
-                    src="/landing/zoom-credit.webp"
-                    width="972"
-                    height="567"
-                    loading="lazy"
-                    alt="Crédit d'une cliente avec les boutons Encaisser et Relancer sur WhatsApp"
-                />
+
+                    <div class="cta rise" style="--i: 3">
+                        <a #heroCta routerLink="/register" class="cta-main">
+                            <app-icon name="store" [size]="20" />
+                            Commencer gratuitement
+                        </a>
+                    </div>
+                    <p class="trial-note hero-trial-note rise" style="--i: 3">
+                        <app-icon name="check" [size]="14" />
+                        Essai gratuit de {{ trialDays }} jours
+                    </p>
+                    <!-- Piège à robots : invisible pour une personne -->
+                    <input
+                        class="trap"
+                        type="text"
+                        tabindex="-1"
+                        autocomplete="off"
+                        aria-hidden="true"
+                        [value]="website()"
+                        (input)="website.set($any($event.target).value)"
+                    />
+                </div>
+
+                <div class="hero-art rise" style="--i: 3">
+                    <div class="hero-devices">
+                        <div class="browser">
+                            <div class="browser-bar" aria-hidden="true">
+                                <span></span><span></span><span></span>
+                            </div>
+                            <div class="home-screen home-screen-pc">
+                                <img
+                                    src="/landing/ecran-accueil-ordi.webp"
+                                    srcset="/landing/ecran-accueil-ordi-1024.webp 1024w, /landing/ecran-accueil-ordi.webp 2048w"
+                                    sizes="(min-width: 1024px) 600px, 100vw"
+                                    width="2048"
+                                    height="1600"
+                                    alt="Accueil de Caissoro sur ordinateur : ventes du jour, caisse, crédits, bénéfice et valeur du stock"
+                                    fetchpriority="high"
+                                />
+                            </div>
+                        </div>
+                        <div class="phone phone-hero">
+                            <img
+                                src="/landing/ecran-accueil-tel.webp"
+                                srcset="/landing/ecran-accueil-tel-390.webp 390w, /landing/ecran-accueil-tel.webp 1170w"
+                                sizes="260px"
+                                width="1170"
+                                height="2532"
+                                alt="Accueil de Caissoro sur téléphone : ventes du jour, caisse, crédits et bénéfice"
+                                loading="lazy"
+                            />
+                        </div>
+                    </div>
+                </div>
             </div>
-            <app-screen-show
-                class="reveal"
-                name="credits"
-                label="Crédits clients : le total à récupérer et le montant dû par client"
-            />
-        </div>
-    </section>
+        </section>
+
+        <section class="atouts" aria-label="Les points forts">
+            <ul class="wrap atouts-list">
+                @for (atout of atouts; track atout.title; let i = $index) {
+                    <li class="atout reveal" [style.--i]="i">
+                        <span class="atout-icon"><app-icon [name]="atout.icon" [size]="20" /></span>
+                        <span class="atout-text">
+                            <strong>{{ atout.title }}</strong>
+                            <span>{{ atout.text }}</span>
+                        </span>
+                    </li>
+                }
+            </ul>
+        </section>
+    } @else {
+        <section id="apercu" class="section band">
+            <div class="wrap">
+                <div class="head">
+                    <span class="kicker">Aperçu</span>
+                    <h2>Une interface claire sur tous vos écrans</h2>
+                </div>
+
+                <div class="pages" role="group" aria-label="Pages de l'application">
+                    @for (tab of tabs; track tab.label; let i = $index) {
+                        <button
+                            type="button"
+                            class="page"
+                            [class.on]="i === tabIndex()"
+                            [attr.aria-pressed]="i === tabIndex()"
+                            (click)="tabIndex.set(i)"
+                        >
+                            <app-icon [name]="tab.icon" [size]="16" />
+                            {{ tab.label }}
+                        </button>
+                    }
+                </div>
+                <p class="page-text" aria-live="polite">{{ tabs[tabIndex()].text }}</p>
+
+                <app-screen-show
+                    [name]="tabs[tabIndex()].screen"
+                    [label]="tabs[tabIndex()].label + ' : ' + tabs[tabIndex()].text"
+                />
+
+                @if (tabs[tabIndex()].screen === "credits") {
+                    <section
+                        class="customer-preview feature"
+                        aria-labelledby="customer-preview-title"
+                    >
+                        <div class="feature-text">
+                            <h2 id="customer-preview-title">Clients et crédits</h2>
+                            <p>Retrouvez pour chaque client :</p>
+                            <ul class="access">
+                                @for (item of customerItems; track item) {
+                                    <li><app-icon name="check" [size]="16" /> {{ item }}</li>
+                                }
+                            </ul>
+                        </div>
+                        <img
+                            class="zoom"
+                            src="/landing/zoom-credit.webp"
+                            width="972"
+                            height="567"
+                            loading="lazy"
+                            alt="Détail d'un crédit client avec les boutons Encaisser et Relancer sur WhatsApp"
+                        />
+                    </section>
+                }
+
+            </div>
+        </section>
+    }
 
     <section id="questions" class="section band">
         <div class="wrap">
@@ -219,7 +278,13 @@
                             {{ item.question }}
                             <app-icon name="chevron-down" [size]="18" />
                         </summary>
-                        <p>{{ item.answer }}</p>
+                        <p>
+                            {{ item.answer }}
+                            @if (item.answerLink) {
+                                <a [routerLink]="item.answerLink">Tarifs</a>
+                                {{ item.answerAfterLink }}
+                            }
+                        </p>
                     </details>
                 }
             </div>
@@ -233,15 +298,12 @@
             <div #finalCta class="cta cta-center">
                 <a routerLink="/register" class="cta-main">
                     <app-icon name="store" [size]="20" />
-                    Créer ma boutique
+                    Commencer gratuitement
                 </a>
-                <button type="button" class="cta-second" (click)="tryDemo()">
-                    <app-icon name="zap" [size]="18" />
-                    Essayer sans compte
-                </button>
             </div>
-            <p class="trial-note">
-                Essai gratuit de {{ trialDays }} jours. Aucun paiement n'est activé actuellement.
+            <p class="trial-note hero-trial-note">
+                <app-icon name="check" [size]="14" />
+                Essai gratuit de {{ trialDays }} jours
             </p>
         </div>
     </section>
@@ -249,26 +311,24 @@
 
 <footer class="foot">
     <div class="wrap foot-inner">
-        <span>© {{ year }} {{ productName }} · {{ companyName }}</span>
+        <span>© {{ year }} {{ productName }}</span>
         <nav class="legal" aria-label="Informations légales">
             <a routerLink="/privacy">Confidentialité</a>
             <a routerLink="/terms">Conditions</a>
             <a routerLink="/contact">Contact</a>
+            <app-whatsapp-contact-link />
             <a routerLink="/partenaires">Devenir partenaire</a>
         </nav>
     </div>
 </footer>
 
 <!-- Bouton fixe sur téléphone, une fois le bouton du haut de page sorti de l'écran -->
-<a
-    routerLink="/register"
-    class="sticky-cta"
-    [class.visible]="showSticky()"
-    [attr.tabindex]="showSticky() ? null : -1"
-    [attr.aria-hidden]="showSticky() ? null : true"
->
-    <app-icon name="store" [size]="20" />
-    Créer ma boutique
-</a>
+<div class="sticky-cta-wrap" [class.visible]="showSticky()" [attr.aria-hidden]="!showSticky()">
+    <a routerLink="/register" class="sticky-cta" [attr.tabindex]="showSticky() ? null : -1">
+        <app-icon name="store" [size]="20" />
+        Commencer gratuitement
+    </a>
+    <p class="sticky-trial"><app-icon name="check" [size]="14" /> Essai gratuit de {{ trialDays }} jours</p>
+</div>
 
 <app-demo-overlay />

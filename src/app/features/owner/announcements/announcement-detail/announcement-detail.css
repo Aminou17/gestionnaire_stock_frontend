@@ -16,7 +16,7 @@
     overflow-wrap: anywhere;
 }
 
-/* Imitation du bouton que la boutique verra, sans action ici */
+/* Imitation du bouton que le commerce verra, sans action ici */
 .fake-button {
     justify-self: start;
     padding: 6px 12px;

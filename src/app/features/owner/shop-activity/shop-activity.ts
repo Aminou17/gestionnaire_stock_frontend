@@ -15,7 +15,7 @@ import { UsageBars } from "../usage-bars/usage-bars";
 import { lastDays } from "../usage-days";
 import { monthlyCosts } from "../value";
 
-// Page de collecte d'infos d'une boutique : ce que son équipe ouvre, jour après jour, et ce qu'elle n'utilise jamais
+// Page de collecte d'infos d'un commerce : ce que son équipe ouvre, jour après jour, et ce qu'elle n'utilise jamais
 @Component({
     selector: "app-shop-activity",
     imports: [DecimalPipe, FcfaPipe, Icon, PageHeader, PeriodPicker, ShopValueDetail, UsageBars],
@@ -44,7 +44,7 @@ export class ShopActivity {
         params: () => this.period(),
         stream: ({ params }) => this.owner.getMargins(params),
     });
-    // Taille, apport et coût : la liste de toutes les boutiques sert à calculer sa part de l'hébergement
+    // Taille, apport et coût : la liste de tous les commerces sert à calculer sa part de l'hébergement
     values = rxResource({
         params: () => (this.id > 0 ? this.period() : undefined),
         stream: ({ params }) => this.owner.getValues(params),

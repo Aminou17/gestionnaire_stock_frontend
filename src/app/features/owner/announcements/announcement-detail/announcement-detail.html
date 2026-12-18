@@ -17,7 +17,7 @@
             <small>
                 {{ a.scheduled ? "Partira le" : "Envoyée le" }}
                 {{ a.send_at | date: "d MMMM 'à' HH:mm" }} · {{ a.total }}
-                {{ a.total > 1 ? "boutiques" : "boutique" }}
+                {{ a.total > 1 ? "commerces" : "commerce" }}
             </small>
         </div>
         @if (a.scheduled && !confirming()) {
@@ -38,7 +38,7 @@
             <div class="alert alert-error" role="alert">{{ error() }}</div>
         }
 
-        <!-- Le message tel que la boutique le reçoit -->
+        <!-- Le message tel que le commerce le reçoit -->
         <article class="card message">
             <strong>{{ a.subject }}</strong>
             <p>{{ a.body }}</p>
@@ -106,7 +106,7 @@
         }
 
         <section class="card recipients" aria-labelledby="recipients-title">
-            <h3 id="recipients-title">Boutiques</h3>
+            <h3 id="recipients-title">Commerces</h3>
             <ul>
                 @for (shop of a.recipients; track shop.shop_id) {
                     @let state = status(shop, a.scheduled);

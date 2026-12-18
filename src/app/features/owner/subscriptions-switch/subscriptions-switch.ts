@@ -9,7 +9,7 @@ import { OwnerShopService } from "../owner-shop.service";
 import { PasswordConfirm } from "../password-confirm/password-confirm";
 
 // Interrupteur des paiements, dans Réglages > Paiement des abonnements : éteint, le logiciel est gratuit et la page Abonnement
-// n'existe pas pour les boutiques. Chaque changement redemande le mot de passe.
+// n'existe pas pour les commerces. Chaque changement redemande le mot de passe.
 @Component({
     selector: "app-subscriptions-switch",
     imports: [ShopDatePipe, Icon, PasswordConfirm],

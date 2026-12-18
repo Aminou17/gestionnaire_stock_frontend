@@ -34,8 +34,8 @@ const plural = (count: number, one: string, many: string) => `${count} ${count >
 
 const DAY = 86_400_000;
 
-// Accueil de l'administration, construit comme celui des boutiques : ce qui demande une action
-// en bandeaux, l'argent encaissé dans la grande carte, les boutiques par état, puis deux listes
+// Accueil de l'administration, construit comme celui des commerces : ce qui demande une action
+// en bandeaux, l'argent encaissé dans la grande carte, les commerces par état, puis deux listes
 // (échéances proches et dernières inscrites)
 @Component({
     selector: "app-owner-dashboard",
@@ -57,7 +57,7 @@ export class OwnerDashboard {
     revenue = rxResource({ stream: () => this.owner.getRevenue() });
     health = rxResource({ stream: () => this.owner.getHealth() });
 
-    // « Mercredi 9 décembre 2026 », comme sur l'accueil des boutiques
+    // « Mercredi 9 décembre 2026 », comme sur l'accueil des commerces
     protected today = (() => {
         const text = new Date().toLocaleDateString("fr-FR", {
             weekday: "long",
@@ -77,7 +77,7 @@ export class OwnerDashboard {
 
     private states = computed(() => this.rows().map((row) => row.state));
 
-    // Les mêmes nombres que les filtres de la page Boutiques
+    // Les mêmes nombres que les filtres de la page Commerces
     private count = (test: (state: ReturnType<typeof shopStateOf>) => boolean) =>
         this.states().filter(test).length;
 
@@ -178,7 +178,7 @@ export class OwnerDashboard {
 
         if (followUp > 0) {
             items.push({
-                label: plural(followUp, "boutique à relancer", "boutiques à relancer"),
+                label: plural(followUp, "commerce à relancer", "commerces à relancer"),
                 detail: "Essai terminé ou abonnement impayé",
                 icon: "alert",
                 tone: "warning",
@@ -202,7 +202,7 @@ export class OwnerDashboard {
         if (unread > 0) {
             items.push({
                 label: plural(unread, "message non lu", "messages non lus"),
-                detail: "Envoyés par les boutiques",
+                detail: "Envoyés par les commerces",
                 icon: "message",
                 tone: "primary",
                 link: "/owner/support",
@@ -245,8 +245,8 @@ export class OwnerDashboard {
             items.push({
                 label: plural(
                     unused,
-                    "boutique presque plus utilisée",
-                    "boutiques presque plus utilisées",
+                    "commerce presque inactive",
+                    "commerces presque inactifs",
                 ),
                 detail: "Sur les 14 derniers jours",
                 icon: "trending-down",

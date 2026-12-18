@@ -27,7 +27,7 @@ export interface NewSalePayment {
 
 export interface Sale {
     id: number;
-    // Numéro de la vente dans la boutique, celui affiché et imprimé ; id sert aux liens
+    // Numéro de la vente dans le commerce, celui affiché et imprimé ; id sert aux liens
     number: number;
     user_id: number;
     user_name: string | null;

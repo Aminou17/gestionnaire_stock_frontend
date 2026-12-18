@@ -290,6 +290,6 @@ describe("AuthService", () => {
 
         const req = httpMock.expectOne("/api/auth/register");
         expect(req.request.body.timeZone).toBe(zone);
-        req.flush({ message: "Boutique créée.", verificationRequired: true, email: "a@b.c" });
+        req.flush({ message: "Commerce créé.", verificationRequired: true, email: "a@b.c" });
     });
 });

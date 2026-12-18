@@ -15,7 +15,7 @@ import { Icon } from "../../../shared/icon/icon";
 
 type Device = "computer" | "phone";
 
-const DELAY_MS = 5000;
+const DELAY_MS = 10000;
 
 // Une même page du logiciel, une seule image à la fois, en alternance.
 // L'appareil du visiteur passe en premier : le téléphone sur un petit écran.

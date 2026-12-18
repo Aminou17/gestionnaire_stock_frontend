@@ -45,6 +45,6 @@ describe("sameNameHints", () => {
     it("should show the number when nothing else differs", () => {
         const hints = sameNameHints([shop(4, "Alpha"), shop(7, "Alpha")]);
 
-        expect(hints.get(7)).toBe("Boutique n° 7");
+        expect(hints.get(7)).toBe("Commerce n° 7");
     });
 });

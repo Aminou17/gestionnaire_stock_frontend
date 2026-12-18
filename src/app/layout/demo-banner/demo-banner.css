@@ -1,4 +1,4 @@
-/* Fine barre en haut de chaque page, comme le bandeau d'une boutique de test chez Shopify */
+/* Fine barre en haut de chaque page, comme le bandeau d'un commerce de test chez Shopify */
 .banner {
     --tone: var(--primary);
     display: flex;

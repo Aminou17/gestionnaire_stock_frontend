@@ -3,7 +3,7 @@ import { VisitEvent, Visitor, VisitorReach } from "./visitor.model";
 // Pages du site public, avec le nom que le propriétaire comprend tout de suite
 const PAGES: Record<string, string> = {
     "/": "Accueil",
-    "/register": "Créer sa boutique",
+    "/register": "Créer son commerce",
     "/login": "Connexion",
     "/forgot-password": "Mot de passe oublié",
     "/reset-password": "Nouveau mot de passe",
@@ -21,7 +21,7 @@ export const pageLabel = (path: string | null) => (path ? (PAGES[path] ?? path) 
 
 // L'étape la plus avancée, en un mot et une couleur
 export const REACH: Record<VisitorReach, { label: string; tone: string }> = {
-    shop: { label: "Boutique créée", tone: "success" },
+    shop: { label: "Commerce créé", tone: "success" },
     login: { label: "S'est connecté", tone: "primary" },
     signup: { label: "Inscription commencée", tone: "warning" },
     partner: { label: "Partenaire inscrit", tone: "violet" },
@@ -35,7 +35,7 @@ export const eventLabel = (event: VisitEvent) => {
         case "demo":
             return { label: "A lancé la démonstration", tone: "violet" };
         case "shop_created":
-            return { label: "A créé sa boutique", tone: "success" };
+            return { label: "A créé son commerce", tone: "success" };
         case "login":
             return { label: "S'est connecté", tone: "primary" };
         case "partner_signup":

@@ -105,7 +105,7 @@ describe("SupplierOrder", () => {
 
         expect(link.href).toContain("https://wa.me/242066123456?text=");
         expect(message).toContain("Bonjour Mireille Mavoungou,");
-        expect(message).toContain("Ici la boutique Adam Ouédraogo.");
+        expect(message).toContain("Ici le commerce Adam Ouédraogo.");
         expect(message).toContain("- Bazin riche bleu : 10");
         expect(message).toContain("- Foulard : 6");
     });

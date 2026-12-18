@@ -38,7 +38,15 @@ export class OwnerShopService {
         return this.http.get<SubscriptionsState>(`${API_URL}/platform/subscriptions`);
     }
 
-    // Active ou désactive la page Abonnement pour toutes les boutiques (mot de passe redemandé)
+    getWhatsapp() {
+        return this.http.get<{ whatsapp: string | null }>(`${API_URL}/platform/whatsapp`);
+    }
+
+    setWhatsapp(whatsapp: string) {
+        return this.http.put<{ whatsapp: string | null }>(`${API_URL}/platform/whatsapp`, { whatsapp });
+    }
+
+    // Active ou désactive la page Abonnement pour tous les commerces (mot de passe redemandé)
     setSubscriptions(enabled: boolean, confirmPassword: string) {
         return this.http.put<SubscriptionsState>(`${API_URL}/platform/subscriptions`, {
             enabled,
@@ -59,7 +67,7 @@ export class OwnerShopService {
         });
     }
 
-    // Les accès d'une boutique, chacun avec son état
+    // Les accès d'un commerce, chacun avec son état
     getShopModules(id: number) {
         return this.http.get<ShopModules>(`${API_URL}/shops/${id}/modules`);
     }
@@ -69,20 +77,20 @@ export class OwnerShopService {
         return this.http.put<ShopModules>(`${API_URL}/shops/${id}/modules`, { disabled });
     }
 
-    // Marge de chaque boutique : sur deux dates, ou sur les N derniers jours
+    // Marge de chaque commerce : sur deux dates, ou sur les N derniers jours
     getMargins(period: Period | number = 30) {
         const params = periodQuery(period);
         return this.http.get<MarginReport>(`${API_URL}/shops/stats/margins`, { params });
     }
 
-    // Pages ouvertes chaque jour dans chaque boutique
+    // Pages ouvertes chaque jour dans chaque commerce
     getUsage(period: Period) {
         return this.http.get<UsageReport>(`${API_URL}/shops/stats/usage`, {
             params: { ...period },
         });
     }
 
-    // Taille, apport et coût de chaque boutique : sur deux dates, ou sur les N derniers jours
+    // Taille, apport et coût de chaque commerce : sur deux dates, ou sur les N derniers jours
     getValues(period: Period | number) {
         const params = periodQuery(period);
         return this.http.get<ValueReport>(`${API_URL}/shops/stats/value`, { params });
@@ -95,7 +103,7 @@ export class OwnerShopService {
         });
     }
 
-    // Activité d'une boutique : pages ouvertes par jour et pages les plus utilisées
+    // Activité d'un commerce : pages ouvertes par jour et pages les plus utilisées
     getShopUsage(id: number, period: Period) {
         return this.http.get<ShopUsage>(`${API_URL}/shops/${id}/usage`, { params: { ...period } });
     }
@@ -124,7 +132,7 @@ export class OwnerShopService {
         return this.http.get<{ active: number }>(`${API_URL}/shops/stats/demos`);
     }
 
-    // Santé de toutes les boutiques, les plus en difficulté d'abord
+    // Santé de tous les commerces, les plus en difficulté d'abord
     // Abonnements encaissés ce mois-ci et le mois dernier
     getRevenue() {
         return this.http.get<{ this_month: number; last_month: number }>(
@@ -170,7 +178,7 @@ export class OwnerShopService {
         });
     }
 
-    // Formule de la boutique, sans paiement (un paiement noté change aussi la formule)
+    // Formule du commerce, sans paiement (un paiement noté change aussi la formule)
     setPlan(id: number, plan: PlanKey, confirmPassword: string) {
         return this.http.put<{ id: number; plan: PlanKey }>(`${API_URL}/shops/${id}/plan`, {
             plan,
@@ -190,7 +198,7 @@ export class OwnerShopService {
         return this.http.patch<OwnedShop>(`${API_URL}/shops/${id}/status`, { status });
     }
 
-    // La boutique est bloquée et gardée 90 jours avant d'être effacée
+    // Le commerce est bloquée et gardée 90 jours avant d'être effacée
     deleteShop(id: number) {
         return this.http.delete<OwnedShop>(`${API_URL}/shops/${id}`);
     }

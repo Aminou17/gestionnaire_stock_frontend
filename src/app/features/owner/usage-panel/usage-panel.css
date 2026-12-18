@@ -64,7 +64,7 @@ h2 {
     white-space: nowrap;
 }
 
-/* Précision quand deux boutiques ont le même nom */
+/* Précision quand deux Commerces ont le même nom */
 .who .hint {
     font-size: var(--fs-small);
 }

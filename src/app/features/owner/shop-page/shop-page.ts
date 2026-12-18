@@ -45,7 +45,7 @@ import { ShopDatePipe } from "../../../shared/pipes/shop-date.pipe";
     styleUrls: ["../../../shared/dialog/dialog.css", "./shop-page.css"],
 })
 export class ShopPage {
-    protected back = getBackLink("/owner/shops", "Retour aux boutiques");
+    protected back = getBackLink("/owner/shops", "Retour aux commerces");
     private owner = inject(OwnerShopService);
     private router = inject(Router);
     private toast = inject(ToastService);
@@ -55,7 +55,7 @@ export class ShopPage {
     private deleteDialog = viewChild.required<ElementRef<HTMLDialogElement>>("deleteDialog");
     private purgeDialog = viewChild.required<ElementRef<HTMLDialogElement>>("purgeDialog");
     private passwordDialog = viewChild.required<ElementRef<HTMLDialogElement>>("passwordDialog");
-    // Fenêtre qui redemande le mot de passe avant les actions sur l'accès d'une boutique
+    // Fenêtre qui redemande le mot de passe avant les actions sur l'accès d'un commerce
     private secure = viewChild.required(SecureConfirm);
 
     shop = rxResource({ stream: () => this.owner.getShop(this.id) });
@@ -66,7 +66,7 @@ export class ShopPage {
         return [detail?.city, detail?.country].filter(Boolean).join(", ");
     });
 
-    // Jours avant l'effacement définitif d'une boutique supprimée
+    // Jours avant l'effacement définitif d'un commerce supprimée
     purgeLabel = computed(() => {
         const deletedAt = this.shop.hasValue() ? this.shop.value().deleted_at : null;
         if (!deletedAt) return "";
@@ -78,7 +78,7 @@ export class ShopPage {
         return left > 1 ? `Effacée pour de bon dans ${left} jours` : "Effacée pour de bon demain";
     });
 
-    // Le même état que dans la liste des boutiques
+    // Le même état que dans la liste des commerces
     status = computed(() => {
         if (!this.shop.hasValue()) return null;
         const state = shopStateOf(this.shop.value());
@@ -162,7 +162,7 @@ export class ShopPage {
         if (!account || !password) return "";
 
         return [
-            `Boutique : ${this.shop.hasValue() ? this.shop.value().name : ""}`,
+            `Commerce : ${this.shop.hasValue() ? this.shop.value().name : ""}`,
             `Adresse : ${location.origin}/login`,
             `Email : ${account.email}`,
             `Mot de passe provisoire : ${password}`,
@@ -268,7 +268,7 @@ export class ShopPage {
             title: `Passer en formule ${label} ?`,
             text:
                 plan === "SOLO"
-                    ? "Seul l'administrateur principal pourra travailler, et les fonctions de la formule Boutique se ferment. La date payée ne change pas."
+                    ? "Seul l'administrateur principal pourra travailler, et les fonctions de la formule Pro se ferment. La date payée ne change pas."
                     : "Les employés et toutes les fonctions s'ouvrent. La date payée ne change pas.",
             confirmLabel: `Passer en ${label}`,
             run: (password) => this.owner.setPlan(this.id, plan, password),
@@ -319,7 +319,7 @@ export class ShopPage {
             title: value ? "Changer la date payée ?" : "Retirer la date payée ?",
             text: value
                 ? `Accès payé jusqu'au ${this.dayLabel(this.toDate(value), true)} inclus.`
-                : "La boutique garde seulement son essai, s'il en reste un.",
+                : "Le commerce garde seulement son essai, s'il en reste un.",
             confirmLabel: value ? "Enregistrer" : "Retirer la date",
             danger: !value,
             run: (password) => this.owner.setPaidUntil(this.id, value, password),
@@ -408,7 +408,7 @@ export class ShopPage {
 
         const done = await this.secure().ask({
             title: "Retirer l'essai ?",
-            text: "La boutique garde seulement sa date payée, s'il y en a une.",
+            text: "Le commerce garde seulement sa date payée, s'il y en a une.",
             confirmLabel: "Retirer l'essai",
             danger: true,
             run: (password) => this.owner.setTrial(this.id, null, password),
@@ -484,7 +484,7 @@ export class ShopPage {
                 this.router.navigate(["/owner/shops"]);
             },
             error: (err: HttpErrorResponse) => {
-                this.fail(err, "Impossible de supprimer la boutique.");
+                this.fail(err, "Impossible de supprimer le commerce.");
                 this.deleteDialog().nativeElement.close();
             },
         });
@@ -522,7 +522,7 @@ export class ShopPage {
 
         this.busy.set(true);
         this.purgeError.set(null);
-        const name = this.shop.hasValue() ? this.shop.value().name : "La boutique";
+        const name = this.shop.hasValue() ? this.shop.value().name : "Le commerce";
 
         this.owner.purgeShop(this.id, this.purgePassword()).subscribe({
             next: () => {
@@ -531,10 +531,10 @@ export class ShopPage {
                 this.toast.show(`${name} a été effacée définitivement`);
                 this.router.navigate(["/owner/shops"]);
             },
-            // L'erreur reste dans la fenêtre : mot de passe faux, boutique déjà payée
+            // L'erreur reste dans la fenêtre : mot de passe faux, Commerce déjà payée
             error: (err: HttpErrorResponse) => {
                 this.busy.set(false);
-                this.purgeError.set(err.error?.message ?? "Impossible d'effacer la boutique.");
+                this.purgeError.set(err.error?.message ?? "Impossible d'effacer le commerce.");
             },
         });
     }
@@ -546,11 +546,11 @@ export class ShopPage {
         this.owner.restoreShop(this.id).subscribe({
             next: () => {
                 this.busy.set(false);
-                this.toast.show("Boutique restaurée");
+                this.toast.show("Commerce restauré");
                 this.shop.reload();
             },
             error: (err: HttpErrorResponse) =>
-                this.fail(err, "Impossible de restaurer la boutique."),
+                this.fail(err, "Impossible de restaurer le commerce."),
         });
     }
 }

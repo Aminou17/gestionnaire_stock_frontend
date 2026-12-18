@@ -33,7 +33,7 @@
     <li>
         <span class="step-number" aria-hidden="true">2</span>
         <div class="step-body">
-            <strong>Dans le motif, écrivez le numéro de la boutique</strong>
+            <strong>Dans le motif, écrivez le numéro du commerce</strong>
             @if (shopNumber(); as number) {
                 <div class="method">
                     <span class="method-text">
@@ -42,14 +42,14 @@
                     <button
                         type="button"
                         class="copy"
-                        aria-label="Copier le numéro de la boutique"
+                        aria-label="Copier le numéro du commerce"
                         (click)="copy(number)"
                     >
                         <app-icon name="copy" [size]="18" />
                     </button>
                 </div>
             } @else {
-                <small class="muted">Ou le nom de votre boutique.</small>
+                <small class="muted">Ou le nom de votre commerce.</small>
             }
         </div>
     </li>

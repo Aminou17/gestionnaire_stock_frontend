@@ -17,7 +17,7 @@
     <app-empty-state
         icon="users"
         title="Aucun partenaire"
-        text="Un partenaire reçoit un code et touche une part des paiements des boutiques qu'il amène, pendant leurs 12 premiers mois."
+        text="Un partenaire reçoit un code et touche une part des paiements des commerces qu'il amène, pendant leurs 12 premiers mois."
     >
         <button type="button" class="btn btn-primary" (click)="create.emit()">
             <app-icon name="plus" [size]="18" /> Nouveau partenaire
@@ -87,7 +87,7 @@
         <div class="rows-head" aria-hidden="true">
             <span class="head-name">Partenaire</span>
             <span>État</span>
-            <span class="num">Boutiques</span>
+            <span class="num">Commerces</span>
             <span class="num">Taux</span>
             <span class="num">Disponible</span>
             <span></span>
@@ -110,7 +110,7 @@
                         >
                         <small class="muted phone-only"
                             ><span class="code">{{ row.code }}</span> ·
-                            {{ row.shopsCount }} boutique{{ row.shopsCount > 1 ? "s" : "" }}</small
+                            {{ row.shopsCount }} commerce{{ row.shopsCount > 1 ? "s" : "" }}</small
                         >
                     </div>
 

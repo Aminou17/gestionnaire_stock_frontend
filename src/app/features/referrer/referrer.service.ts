@@ -29,7 +29,7 @@ export interface ProfileInput {
     phone: string;
 }
 
-// Données de l'espace partenaire : jamais rien des ventes des boutiques
+// Données de l'espace partenaire : jamais rien des ventes des commerces
 @Injectable({ providedIn: "root" })
 export class ReferrerService {
     private http = inject(HttpClient);
@@ -80,7 +80,7 @@ export class ReferrerService {
         return this.http.post<Referrer>(`${BASE}/payout-phone/confirm`, { code });
     }
 
-    // Public : vérifie le code tapé à l'inscription d'une boutique
+    // Public : vérifie le code tapé à l'inscription d'un commerce
     checkCode(code: string) {
         return this.http.get<{ valid: boolean; code: string | null; trialBonusDays: number }>(
             `${BASE}/code-check`,

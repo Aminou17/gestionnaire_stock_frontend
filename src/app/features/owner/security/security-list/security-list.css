@@ -65,7 +65,7 @@
     border-top-color: var(--primary);
 }
 
-/* Boutique et période sur une ligne */
+/* Commerce et période sur une ligne */
 .selects {
     display: flex;
     flex-wrap: wrap;

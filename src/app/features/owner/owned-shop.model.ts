@@ -1,17 +1,17 @@
 export type ShopStatus = "ACTIVE" | "SUSPENDED";
 
-// Une boutique cliente vue par le propriétaire : son activité, jamais ses montants
+// Un commerce cliente vue par le propriétaire : son activité, jamais ses montants
 export interface OwnedShop {
     id: number;
     name: string;
     status: ShopStatus;
     created_at: string;
-    // Date de suppression : la boutique est effacée pour de bon 90 jours plus tard
+    // Date de suppression : le commerce est effacée pour de bon 90 jours plus tard
     deleted_at: string | null;
     trial_ends_at: string | null;
     // Dernier jour payé inclus (AAAA-MM-JJ)
     paid_until: string | null;
-    // Formule choisie par la boutique
+    // Formule choisie par le commerce
     plan: "SOLO" | "BOUTIQUE";
     // Premier instant sans accès, calculé par l'API
     access_ends_at: string | null;
@@ -60,7 +60,7 @@ export interface ShopAccount {
     created_at: string;
 }
 
-// La fiche d'une boutique : contact, comptes et activité, jamais les montants
+// La fiche d'un commerce : contact, comptes et activité, jamais les montants
 export interface OwnedShopDetail {
     id: number;
     name: string;
@@ -84,7 +84,7 @@ export interface TemporaryPassword {
     password: string;
 }
 
-// Marge d'une boutique sur une période : pour réfléchir à un tarif, jamais le détail des ventes
+// Marge d'un commerce sur une période : pour réfléchir à un tarif, jamais le détail des ventes
 export interface ShopMargin {
     shop_id: number;
     name: string;
@@ -101,7 +101,7 @@ export interface MarginReport {
     rows: ShopMargin[];
 }
 
-// Taille d'une boutique, ce que l'application lui apporte et la place qu'elle prend, sur une période.
+// Taille d'un commerce, ce que l'application lui apporte et la place qu'elle prend, sur une période.
 // Seulement des totaux : jamais le détail d'une vente, d'un produit ou d'un client.
 export interface ShopValue {
     shop_id: number;
@@ -142,7 +142,7 @@ export interface ValueReport {
     rows: ShopValue[];
 }
 
-// Pages ouvertes dans une boutique un jour donné (AAAA-MM-JJ)
+// Pages ouvertes dans un commerce un jour donné (AAAA-MM-JJ)
 export interface UsageDay {
     shop_id: number;
     day: string;
@@ -168,7 +168,7 @@ export interface ShopUsage {
     pages: UsagePage[];
 }
 
-// Un accès que le propriétaire peut cocher pour une boutique (formule)
+// Un accès que le propriétaire peut cocher pour un commerce (formule)
 export interface ShopModule {
     key: string;
     group: string;
@@ -178,19 +178,19 @@ export interface ShopModule {
 }
 
 export interface ShopModules {
-    // Ce que toute boutique a, quoi qu'il arrive
+    // Ce que toute Commerce a, quoi qu'il arrive
     core: string[];
     modules: ShopModule[];
 }
 
-// La page Abonnement est-elle ouverte aux boutiques ?
+// La page Abonnement est-elle ouverte aux commerces ?
 export interface SubscriptionsState {
     enabled: boolean;
     // Dernier changement ; null si jamais activés
     changedAt: string | null;
 }
 
-// Santé d'une boutique, calculée par l'API sur les 14 derniers jours
+// Santé d'un commerce, calculée par l'API sur les 14 derniers jours
 export type ShopHealthLevel = "green" | "orange" | "red" | "new";
 
 // Une grande fonction de l'application et le nombre de jours où elle a servi (30 jours)
@@ -224,7 +224,7 @@ export interface ShopHealth {
 }
 
 // Chiffres clés de la plateforme sur une période, pour la page Statistiques.
-// Les démonstrations et les boutiques supprimées ne comptent pas ; un paiement remboursé non plus.
+// Les démonstrations et les commerces supprimées ne comptent pas ; un paiement remboursé non plus.
 export interface PlatformDay {
     // AAAA-MM-JJ
     day: string;
@@ -248,9 +248,9 @@ export interface PlatformOverview {
     previous_revenue: number;
     signups: number;
     previous_signups: number;
-    // Boutiques qui ont payé pour la première fois pendant la période
+    // Commerces qui ont payé pour la première fois pendant la période
     new_paying: number;
-    // Essais finis pendant la période, et ceux de ces boutiques qui ont payé au moins une fois
+    // Essais finis pendant la période, et ceux de ces Commerces qui ont payé au moins une fois
     trials_ended: number;
     trials_converted: number;
     // Abonnements payés finis pendant la période sans être prolongés

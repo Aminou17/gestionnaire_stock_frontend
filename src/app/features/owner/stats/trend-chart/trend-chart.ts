@@ -54,7 +54,7 @@ export class TrendChart {
     // Lu par les lecteurs d'écran à la place des barres
     summary = computed(() => {
         const unit = { day: "jour", week: "semaine", month: "mois" }[this.size()];
-        const what = this.metric() === "revenue" ? "Argent encaissé" : "Boutiques inscrites";
+        const what = this.metric() === "revenue" ? "Argent encaissé" : "Commerces inscrits";
         return `${what} par ${unit} : ${this.values().join(", ")}`;
     });
 

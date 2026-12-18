@@ -61,90 +61,367 @@ ol {
     text-decoration: none;
 }
 
-/* Téléphone : le bouton fixe du bas et celui du haut de page suffisent, pas de triple doublon */
-@media (max-width: 639px) {
-    .top .btn-top {
-        display: none;
-    }
-}
-
 .brand img {
     border-radius: 10px;
 }
 
-.top-nav {
-    display: none;
-    gap: 4px;
-    margin-left: 24px;
+.menu-area {
+    position: relative;
 }
 
-.top-nav button {
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+}
+
+.header-actions a {
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 12px;
+    border-radius: 10px;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: var(--fs-small);
+    font-weight: var(--fw-semibold);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.header-actions .header-start {
+    background: #2563eb;
+    color: #fff;
+}
+
+.header-actions a:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
+.header-actions .header-start:hover {
+    background: #3478ff;
+}
+
+.menu-area:has(.site-menu:not([hidden])) {
+    z-index: 22;
+}
+
+.menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
     min-height: 44px;
-    padding: 0 14px;
+    padding: 0 12px;
     border: 0;
     border-radius: 10px;
     background: transparent;
     color: rgba(255, 255, 255, 0.78);
     font: inherit;
     font-size: var(--fs-body);
-    font-weight: var(--fw-medium);
+    font-weight: var(--fw-semibold);
     cursor: pointer;
 }
 
-.top-nav button:hover {
+.menu-toggle:hover {
     background: rgba(255, 255, 255, 0.08);
     color: #fff;
 }
 
-.top-actions {
+.site-menu {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    z-index: 21;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: min(360px, calc(100vw - 32px));
+    padding: 14px;
+    border: 1px solid rgba(173, 196, 235, 0.2);
+    border-radius: 16px;
+    background: linear-gradient(155deg, #14264a, #0b1730 72%);
+    color: #fff;
+    box-shadow: 0 22px 55px rgba(2, 8, 23, 0.4);
+}
+
+.site-menu[hidden] {
+    display: none;
+}
+
+.menu-secondary {
+    justify-content: center;
+}
+
+.menu-backdrop {
+    display: none;
+}
+
+.menu-heading {
+    padding: 5px 10px 7px;
+    color: #aebddb;
+    font-size: 12px;
+    font-weight: var(--fw-semibold);
+    letter-spacing: 0.045em;
+    text-transform: uppercase;
+}
+
+.menu-heading-account {
+    margin-top: 8px;
+    padding-top: 15px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.menu-link,
+.menu-create,
+.menu-secondary {
     display: flex;
     align-items: center;
+    min-height: 48px;
+    padding: 0 10px;
+    border-radius: 10px;
+    color: #f8faff;
+    font: inherit;
+    font-size: var(--fs-body);
+    font-weight: var(--fw-semibold);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.menu-link {
+    gap: 10px;
+    border: 0;
+    background: transparent;
+    text-align: left;
+}
+
+.menu-link:hover {
+    background: rgba(255, 255, 255, 0.09);
+}
+
+.menu-link app-icon,
+.menu-link app-whatsapp-icon,
+.menu-secondary app-icon,
+.menu-create app-icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    color: #a9c6ff;
+}
+
+.menu-create {
+    justify-content: center;
     gap: 8px;
-    margin-left: auto;
-}
-
-.link-login {
-    display: inline-flex;
-    white-space: nowrap;
-    align-items: center;
-    min-height: 44px;
-    padding: 0 14px;
-    border-radius: 10px;
+    background: #2563eb;
     color: #fff;
-    font-size: var(--fs-body);
-    font-weight: var(--fw-semibold);
-    text-decoration: none;
 }
 
-.link-login:hover {
-    background: rgba(255, 255, 255, 0.1);
+.menu-actions {
+    display: grid;
+    gap: 8px;
+    padding-top: 10px;
 }
 
-.btn-top {
-    display: inline-flex;
-    white-space: nowrap;
-    align-items: center;
-    min-height: 44px;
-    padding: 0 14px;
-    border-radius: 10px;
-    background: #fff;
-    color: #1d4ed8;
-    font-size: var(--fs-body);
-    font-weight: var(--fw-semibold);
-    text-decoration: none;
+.menu-secondary {
+    justify-content: center;
+    gap: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.035);
+    color: #fff;
 }
 
-.btn-top:hover {
-    background: #e8effd;
+.menu-create:hover {
+    background: #3478ff;
+}
+
+.menu-secondary:hover {
+    background: rgba(255, 255, 255, 0.09);
 }
 
 .brand:focus-visible,
-.top-nav button:focus-visible,
-.link-login:focus-visible,
-.btn-top:focus-visible,
+.menu-toggle:focus-visible,
+.site-menu :focus-visible,
 .cta :focus-visible {
     outline: 2px solid #93c5fd;
     outline-offset: 2px;
+}
+
+@media (max-width: 639px) {
+    .top:has(.site-menu:not([hidden])) .header-login-public {
+        display: none;
+    }
+
+    .top-inner {
+        gap: 6px;
+        padding-inline: 10px;
+    }
+
+    .brand {
+        gap: 6px;
+        font-size: 16px;
+    }
+
+    .header-actions {
+        gap: 2px;
+    }
+
+    .header-actions a {
+        min-height: 38px;
+        padding-inline: 7px;
+        font-size: 12px;
+    }
+
+    .menu-area {
+        position: static;
+    }
+
+    .menu-toggle {
+        gap: 4px;
+        padding-inline: 7px;
+        font-size: 12px;
+    }
+
+    .menu-toggle {
+        position: relative;
+        z-index: 23;
+    }
+
+    .menu-backdrop:not([hidden]) {
+        position: fixed;
+        inset: 64px 0 0;
+        z-index: 19;
+        display: block;
+        width: 100%;
+        padding: 0;
+        border: 0;
+        background: rgb(2 6 23 / 62%);
+        backdrop-filter: blur(3px);
+        cursor: default;
+        animation: menu-fade 0.16s ease-out both;
+    }
+
+    .menu-backdrop[hidden] {
+        display: none;
+    }
+
+    .site-menu {
+        position: fixed;
+        top: 72px;
+        right: 12px;
+        left: auto;
+        z-index: 22;
+        width: min(360px, calc(100vw - 24px));
+        max-height: calc(100dvh - 88px);
+        margin: 0;
+        overflow-y: auto;
+        display: grid;
+        gap: 0;
+        padding: 6px 20px calc(8px + env(safe-area-inset-bottom));
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 18px;
+        background: #0b1730;
+        color: #fff;
+        box-shadow: 0 18px 38px rgba(2, 6, 23, 0.36);
+        animation: menu-drop 0.2s ease-out both;
+    }
+
+    .menu-heading {
+        display: block;
+        padding: 10px 4px 4px;
+        color: #aebddb;
+        font-size: 11px;
+    }
+
+    .menu-heading-help {
+        margin-top: 2px;
+        padding-top: 12px;
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .menu-heading-account {
+        display: none;
+    }
+
+    .menu-whatsapp,
+    .menu-link app-icon {
+        display: inline-flex;
+    }
+
+    .menu-link {
+        height: 48px;
+        min-height: 48px;
+        box-sizing: border-box;
+        padding: 0 4px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 0;
+        color: #fff;
+    }
+
+    .menu-link:hover {
+        background: rgba(255, 255, 255, 0.08);
+        color: #fff;
+    }
+
+    .menu-link app-icon,
+    .menu-link app-whatsapp-icon {
+        color: #9fc2ff;
+    }
+
+    .menu-actions {
+        gap: 6px;
+        margin-top: 8px;
+        padding-top: 8px;
+        border-top: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .menu-secondary,
+    .menu-create {
+        min-height: 48px;
+        margin: 0;
+        border-radius: 12px;
+        color: #fff;
+    }
+
+    .menu-secondary {
+        justify-content: center;
+        gap: 8px;
+        border-color: rgba(255, 255, 255, 0.4);
+        background: transparent;
+    }
+
+    .menu-secondary:hover {
+        background: rgba(255, 255, 255, 0.08);
+    }
+
+    .menu-create {
+        background: #2563eb;
+    }
+}
+
+@media (max-width: 480px) {
+    .brand span {
+        display: none;
+    }
+}
+
+@keyframes menu-fade {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes menu-drop {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .menu-backdrop:not([hidden]),
+    .site-menu:not([hidden]) {
+        animation: none;
+    }
 }
 
 /* Présentation : fond sombre avec des lueurs qui dérivent et une fine grille */
@@ -233,9 +510,23 @@ h1 .accent {
 
 .lead {
     max-width: 32em;
-    color: rgba(226, 232, 240, 0.82);
+    color: #e2e8f0;
     font-size: clamp(16px, 2.4vw, 19px);
     line-height: 1.55;
+}
+
+.lead-desktop {
+    display: none;
+}
+
+@media (min-width: 640px) {
+    .lead-mobile {
+        display: none;
+    }
+
+    .lead-desktop {
+        display: block;
+    }
 }
 
 .cta {
@@ -292,9 +583,33 @@ h1 .accent {
 
 /* Durée de l'essai, discrète sous les boutons */
 .trial-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     margin: 12px 0 0;
-    color: rgba(255, 255, 255, 0.72);
+    padding: 9px 14px;
+    border: 1px solid rgba(147, 197, 253, 0.48);
+    border-radius: 999px;
+    background: rgba(37, 99, 235, 0.24);
+    color: #fff;
+    font-size: 15px;
+    font-weight: var(--fw-semibold);
+}
+
+.hero-trial-note {
+    gap: 6px;
+    margin-top: -10px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: #bfdbfe;
     font-size: 14px;
+    font-weight: var(--fw-medium);
+}
+
+.hero-trial-note app-icon {
+    color: #93c5fd;
 }
 
 /* Ordinateur et téléphone côte à côte */
@@ -333,6 +648,17 @@ h1 .accent {
     display: block;
     width: 100%;
     height: auto;
+}
+
+.home-screen-pc {
+    aspect-ratio: 2048 / 1600;
+}
+
+.home-screen-pc img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
 }
 
 /* Cadre de téléphone */
@@ -406,65 +732,6 @@ h1 .accent {
     line-height: 1.55;
 }
 
-/* Images empilées : une seule se voit à la fois, les autres s'effacent */
-.stack {
-    position: relative;
-    overflow: hidden;
-}
-
-.slides-pc {
-    aspect-ratio: 2000 / 1250;
-}
-
-.slides-tel {
-    aspect-ratio: 900 / 1948;
-    border-radius: 30px;
-}
-
-.stack img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    border-radius: 0;
-    opacity: 0;
-}
-
-/* en-tête : les pages défilent seules, 4 secondes chacune */
-.slides img {
-    animation: slide 10s ease-in-out infinite;
-    /* La première page est déjà en place à l'ouverture */
-    animation-delay: calc(var(--i, 0) * 2.5s - 0.5s);
-}
-
-/* Chaque page glisse par-dessus la précédente sans transparence :
-   deux écrans ne se mélangent jamais */
-@keyframes slide {
-    0% {
-        opacity: 1;
-        z-index: 2;
-        transform: translateX(100%);
-    }
-    5%,
-    25% {
-        opacity: 1;
-        z-index: 2;
-        transform: none;
-    }
-    25.1%,
-    30.5% {
-        opacity: 1;
-        z-index: 1;
-        transform: none;
-    }
-    30.6%,
-    100% {
-        opacity: 0;
-        z-index: 1;
-        transform: none;
-    }
-}
-
 /* Choix de la page montrée : trois par ligne, sans icône sur téléphone */
 .pages {
     display: grid;
@@ -472,6 +739,20 @@ h1 .accent {
     gap: 8px;
     max-width: 760px;
     margin: 0 auto 16px;
+}
+
+/* Sur téléphone, toutes les catégories restent visibles. */
+@media (max-width: 639px) {
+    .hero-inner {
+        gap: 24px;
+    }
+
+    .pages {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        max-width: 520px;
+        gap: 8px;
+    }
 }
 
 .page {
@@ -488,6 +769,8 @@ h1 .accent {
     font: inherit;
     font-size: var(--fs-small);
     font-weight: var(--fw-semibold);
+    line-height: 1.2;
+    text-align: center;
     cursor: pointer;
 }
 
@@ -522,6 +805,14 @@ h1 .accent {
     display: grid;
     align-items: center;
     gap: 36px;
+}
+
+.customer-preview {
+    margin-top: 28px;
+    padding: 24px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 16px);
+    background: var(--surface);
 }
 
 .feature-text {
@@ -787,17 +1078,28 @@ h1 .accent {
     transform: none;
 }
 
-/* Bouton fixe du téléphone */
-.sticky-cta {
+/* Bouton et essai fixes sur téléphone */
+.sticky-cta-wrap {
     position: fixed;
     right: 16px;
-    bottom: calc(16px + env(safe-area-inset-bottom));
+    bottom: calc(10px + env(safe-area-inset-bottom));
     left: 16px;
     z-index: 30;
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    opacity: 0;
+    transform: translateY(24px);
+    pointer-events: none;
+    transition: opacity 0.25s, transform 0.25s;
+}
+
+.sticky-cta {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 10px;
+    width: 100%;
     min-height: 52px;
     border-radius: 14px;
     background: linear-gradient(180deg, #3b82f6, #2563eb);
@@ -806,18 +1108,22 @@ h1 .accent {
     font-weight: var(--fw-semibold);
     text-decoration: none;
     box-shadow: 0 12px 28px rgba(37, 99, 235, 0.45);
-    opacity: 0;
-    transform: translateY(24px);
-    pointer-events: none;
-    transition:
-        opacity 0.25s,
-        transform 0.25s;
 }
 
-.sticky-cta.visible {
+.sticky-cta-wrap.visible {
     opacity: 1;
     transform: none;
     pointer-events: auto;
+}
+
+.sticky-trial {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin: 0;
+    color: #bfdbfe;
+    font-size: 14px;
+    line-height: 1.2;
 }
 
 .sticky-cta:focus-visible {
@@ -831,11 +1137,7 @@ h1 .accent {
         padding-bottom: calc(24px + env(safe-area-inset-bottom));
     }
 
-    .btn-top {
-        padding: 0 18px;
-    }
-
-    .sticky-cta {
+    .sticky-cta-wrap {
         display: none;
     }
 
@@ -877,12 +1179,9 @@ h1 .accent {
 
 /* Ordinateur : texte à gauche, capture à droite */
 @media (min-width: 1024px) {
-    .top-nav {
-        display: flex;
-    }
-
     .pages {
         display: flex;
+        flex-wrap: wrap;
         justify-content: center;
         max-width: none;
     }
@@ -919,11 +1218,6 @@ h1 .accent {
         gap: 64px;
     }
 
-    #credits app-screen-show {
-        max-width: 600px;
-        justify-self: end;
-    }
-
     .section,
     .final {
         padding: 64px 0;
@@ -953,18 +1247,11 @@ h1 .accent {
     .rise,
     .browser,
     .phone-hero,
-    .sticky-cta,
-    .slides img,
+    .sticky-cta-wrap,
     .hero::before,
     .final::before {
         animation: none;
         transition: none;
-    }
-
-    /* Sans animation : la première page, et le panier pour la démonstration de vente */
-    .slides-pc img:first-child,
-    .slides-tel img:nth-child(3) {
-        opacity: 1;
     }
 
     .cta-main,

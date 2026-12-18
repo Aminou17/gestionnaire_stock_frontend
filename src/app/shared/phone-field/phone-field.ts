@@ -31,7 +31,7 @@ export class PhoneField implements ControlValueAccessor {
     invalid = input(false);
     showCountry = input(true);
     placeholder = input("Numéro");
-    // Indicatif proposé tant que rien n'est choisi (inscription : la boutique n'existe pas encore)
+    // Indicatif proposé tant que rien n'est choisi (inscription : le commerce n'existe pas encore)
     initialCode = input<string | null>(null);
     // "off" par défaut : à la caisse, le numéro saisi est celui d'un client
     autocomplete = input("off");
@@ -39,7 +39,7 @@ export class PhoneField implements ControlValueAccessor {
     protected labelId = `phone-field-${nextId++}`;
     protected disabled = signal(false);
 
-    // null tant que l'utilisateur n'a pas touché à l'indicatif : on suit celui de la boutique
+    // null tant que l'utilisateur n'a pas touché à l'indicatif : on suit celui du commerce
     private chosenCode = signal<string | null>(null);
     protected code = computed(
         () => this.chosenCode() ?? this.initialCode() ?? this.shop.defaultCountryCode(),

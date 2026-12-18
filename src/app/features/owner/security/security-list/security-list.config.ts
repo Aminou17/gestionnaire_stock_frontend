@@ -68,7 +68,7 @@ const lockedRows = (data: LockedAccount[]): SecurityRow[] =>
 const eventRows = (data: SecurityEvent[]): SecurityRow[] =>
     data.map((event) => {
         const path = event.action === "ACCESS_DENIED" ? event.details?.["path"] : null;
-        // Les actions du propriétaire sur une boutique n'ont pas de boutique liée : son nom est dans le détail
+        // Les actions du propriétaire sur un commerce n'ont pas de Pro liée : son nom est dans le détail
         const shopName = event.shop_name ?? event.details?.["name"];
 
         return {

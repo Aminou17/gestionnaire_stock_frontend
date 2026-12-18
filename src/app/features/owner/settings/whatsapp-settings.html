@@ -1,0 +1,29 @@
+<app-page-header
+    title="Contact WhatsApp"
+    section="Administration"
+    back="/owner/settings"
+    backLabel="Retour aux réglages"
+/>
+
+<section class="group" aria-labelledby="whatsapp-title">
+    <h2 class="group-title" id="whatsapp-title">Numéro public</h2>
+    <form class="card whatsapp-card" (ngSubmit)="save()">
+        <p class="hint">Ce numéro apparaît dans le menu de la page d'accueil pour que les visiteurs puissent vous écrire.</p>
+        <label for="whatsapp-number">Numéro WhatsApp avec l'indicatif du pays</label>
+        <input
+            id="whatsapp-number"
+            class="input"
+            type="tel"
+            autocomplete="tel"
+            placeholder="22670000000"
+            [ngModel]="number()"
+            (ngModelChange)="number.set($event)"
+            name="whatsapp"
+        />
+        <p class="hint">Exemple pour le Burkina Faso : 226 suivi du numéro, sans le signe +. Laisser vide retire le lien du site.</p>
+        @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+        <button class="btn btn-primary" type="submit" [disabled]="saving() || settings.isLoading()">
+            {{ saving() ? "Enregistrement…" : "Enregistrer" }}
+        </button>
+    </form>
+</section>

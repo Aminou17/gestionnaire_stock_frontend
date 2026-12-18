@@ -4,8 +4,8 @@ import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
 import { ShopValue } from "../owned-shop.model";
 import { perMonth, readableBytes, sizeLabel, sizeOf } from "../value";
 
-// Fiche chiffrée d'une boutique : sa taille, ce que l'application lui apporte, ce qu'elle coûte.
-// Sert dans la page Statistiques (ligne dépliée) et dans l'activité de la boutique.
+// Fiche chiffrée d'un commerce : sa taille, ce que l'application lui apporte, ce qu'elle coûte.
+// Sert dans la page Statistiques (ligne dépliée) et dans l'activité du commerce.
 @Component({
     selector: "app-shop-value",
     imports: [FcfaPipe],

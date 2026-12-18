@@ -46,7 +46,7 @@ export type ActivityType =
 export interface Activity {
     type: ActivityType;
     referenceId: number;
-    // Numéro de la vente dans la boutique, null hors vente
+    // Numéro de la vente dans le commerce, null hors vente
     saleNumber: number | null;
     occurredAt: string;
     amount: number | null;

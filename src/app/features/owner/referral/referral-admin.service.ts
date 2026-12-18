@@ -145,7 +145,7 @@ export class ReferralAdminService {
             .pipe(tap(() => this.openPayouts.update((n) => Math.max(0, n - 1))));
     }
 
-    // --- paiements d'une boutique
+    // --- paiements d'un commerce
 
     getShopPayments(shopId: number) {
         return this.http.get<ShopPayment[]>(`${API_URL}/shops/${shopId}/payments`);

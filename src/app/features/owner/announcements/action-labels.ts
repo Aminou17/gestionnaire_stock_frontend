@@ -1,7 +1,7 @@
 import { AnnouncementAction } from "../../../core/announcements/announcement.model";
 
-// Le bouton que la boutique voit sous le message
+// Le bouton que le commerce voit sous le message
 export const ACTION_LABELS: Record<AnnouncementAction, string> = {
-    shop: "Compléter ma boutique",
+    shop: "Compléter mon commerce",
     products: "Voir mes produits",
 };

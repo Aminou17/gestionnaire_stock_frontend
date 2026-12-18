@@ -66,7 +66,7 @@ export class NewShopDialog {
         const done = this.done();
         if (!done) return "";
         return [
-            `Boutique : ${done.shop.name}`,
+            `Commerce : ${done.shop.name}`,
             `Adresse : ${location.origin}/login`,
             `Email : ${done.shop.admin.email}`,
             `Mot de passe provisoire : ${done.password}`,
@@ -170,7 +170,7 @@ export class NewShopDialog {
                 },
                 error: (err: HttpErrorResponse) => {
                     this.saving.set(false);
-                    this.error.set(err.error?.message ?? "Impossible de créer la boutique.");
+                    this.error.set(err.error?.message ?? "Impossible de créer le commerce.");
                 },
             });
     }

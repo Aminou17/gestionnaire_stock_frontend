@@ -5,7 +5,7 @@ const NOW = new Date("2026-11-28T12:00:00").getTime();
 
 const shop = (overrides: Partial<ShopHealth>): ShopHealth => ({
     shop_id: 1,
-    name: "Boutique",
+    name: "Commerce",
     health: "orange",
     days_used_7: 3,
     days_used_14: 5,

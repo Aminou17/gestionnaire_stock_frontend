@@ -1,5 +1,5 @@
 <app-page-header
-    [title]="shop.hasValue() ? shop.value().name : 'Boutique'"
+    [title]="shop.hasValue() ? shop.value().name : 'Commerce'"
     section="Administration"
     [back]="back.link"
     [backLabel]="back.label"
@@ -16,7 +16,7 @@
     </div>
 } @else if (shop.error() && !shop.hasValue()) {
     <div class="card block empty" role="alert">
-        Impossible de charger la boutique.
+        Impossible de charger le commerce.
         <button type="button" class="btn btn-outline btn-sm" (click)="shop.reload()">
             Réessayer
         </button>
@@ -27,7 +27,7 @@
     @if (s.deleted_at) {
         <section class="card block deleted-banner">
             <div>
-                <strong>Boutique supprimée le {{ s.deleted_at | date: "d MMM y" }}</strong>
+                <strong>Commerce supprimé le {{ s.deleted_at | date: "d MMM y" }}</strong>
                 <span class="muted">{{ purgeLabel() }}</span>
             </div>
             <button
@@ -352,7 +352,7 @@
                     <span class="tool-icon"><app-icon name="shield" [size]="20" /></span>
                     <span class="tool-text">
                         <strong>Fonctions</strong>
-                        <small class="muted">Ce que la boutique peut utiliser</small>
+                        <small class="muted">Ce que le commerce peut utiliser</small>
                     </span>
                     <app-icon name="chevron-right" [size]="18" />
                 </a>
@@ -374,7 +374,7 @@
 <dialog #suspendDialog aria-labelledby="suspend-title">
     <form (submit)="$event.preventDefault(); setStatus('SUSPENDED')">
         <h2 id="suspend-title">
-            Suspendre {{ shop.hasValue() ? shop.value().name : "la boutique" }} ?
+            Suspendre {{ shop.hasValue() ? shop.value().name : "le commerce" }} ?
         </h2>
         <p class="muted">
             Plus personne ne pourra s'y connecter. Vous pouvez la réactiver à tout moment.
@@ -464,7 +464,7 @@
 <dialog #deleteDialog aria-labelledby="delete-title">
     <form (submit)="$event.preventDefault(); remove()">
         <h2 id="delete-title">
-            Supprimer {{ shop.hasValue() ? shop.value().name : "la boutique" }} ?
+            Supprimer {{ shop.hasValue() ? shop.value().name : "le commerce" }} ?
         </h2>
         <p class="muted">
             Plus personne ne pourra s'y connecter. Vous pouvez la restaurer pendant 90 jours, puis
@@ -499,7 +499,7 @@
                 @case (1) {
                     <h2 id="purge-title">Effacer {{ s.name }} définitivement ?</h2>
                     <p class="muted">
-                        La boutique, ses comptes, ses produits et ses ventes sont effacés tout de
+                        Le commerce, ses comptes, ses produits et ses ventes sont effacés tout de
                         suite. L'e-mail et le numéro redeviennent libres pour une nouvelle
                         inscription.
                     </p>

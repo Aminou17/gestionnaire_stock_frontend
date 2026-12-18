@@ -62,7 +62,7 @@ describe("DemoBanner", () => {
         const page = await render(demo(10));
         const button = page.querySelector(".create") as HTMLButtonElement;
 
-        expect(button.textContent).toContain("Créer ma boutique");
+        expect(button.textContent).toContain("S'inscrire");
         button.click();
 
         expect(leaveDemo).toHaveBeenCalled();

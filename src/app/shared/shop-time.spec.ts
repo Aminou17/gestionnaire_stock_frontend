@@ -9,7 +9,7 @@ import { LOCALE_ID } from "@angular/core";
 
 registerLocaleData(localeFr);
 
-describe("heure de la boutique", () => {
+describe("heure du commerce", () => {
     afterEach(() => setShopTimeZone(null));
 
     it("donne le décalage du fuseau à un instant précis, heure d'été comprise", () => {
@@ -20,7 +20,7 @@ describe("heure de la boutique", () => {
         expect(zoneOffsetAt("Asia/Kolkata", new Date("2026-12-05T12:00:00Z"))).toBe("+0530");
     });
 
-    it("affiche une vente à l'heure de la boutique, pas de l'appareil", () => {
+    it("affiche une vente à l'heure du commerce, pas de l'appareil", () => {
         const sale = "2026-12-05T23:30:00Z";
         expect(shopFormatDate(sale, "d MMM HH:mm", "fr", "Africa/Ouagadougou")).toBe("5 déc. 23:30");
         expect(shopFormatDate(sale, "d MMM HH:mm", "fr", "Africa/Lagos")).toBe("6 déc. 00:30");

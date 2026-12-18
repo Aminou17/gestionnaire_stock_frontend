@@ -9,7 +9,7 @@ import { SaleOutboxService } from "../offline/sale-outbox.service";
 import { deviceType, isInstalledApp } from "./device";
 
 // Compte les pages ouvertes par les administrateurs et les vendeurs : seulement le chemin de la page,
-// jamais ce qui est saisi. Le propriétaire du logiciel les voit par boutique et par jour.
+// jamais ce qui est saisi. Le propriétaire du logiciel les voit par Commerce et par jour.
 // Avec chaque page : le type d'appareil, l'appli installée ou non, et le nombre de ventes hors ligne
 // encore en attente (un nombre, jamais leur contenu).
 @Injectable({ providedIn: "root" })

@@ -12,18 +12,18 @@ import { ReferralRules } from "../referrer-auth.service";
         <ol class="rules">
             <li>
                 <strong>{{ rate() }} % pendant {{ r.commissionMonths }} mois</strong>
-                Vous touchez {{ rate() }} % des paiements d'abonnement des boutiques inscrites avec
+                Vous touchez {{ rate() }} % des paiements d'abonnement des commerces inscrits avec
                 votre code, pendant leurs {{ r.commissionMonths }} premiers mois comptés depuis leur
                 premier paiement, tant que votre compte est actif.
             </li>
             <li>
                 <strong>{{ r.trialBonusDays }} jours d'essai offerts</strong>
-                La boutique qui s'inscrit avec votre code reçoit {{ r.trialBonusDays }} jours
+                Le commerce qui s'inscrit avec votre code reçoit {{ r.trialBonusDays }} jours
                 d'essai en plus.
             </li>
             <li>
                 <strong>Gain disponible tout de suite</strong>
-                Dès que le paiement de la boutique est confirmé, votre part est disponible.
+                Dès que le paiement du commerce est confirmé, votre part est disponible.
             </li>
             <li>
                 <strong>Retrait à partir de {{ r.minPayout | fcfa }}</strong>
@@ -42,7 +42,7 @@ import { ReferralRules } from "../referrer-auth.service";
             </li>
             <li>
                 <strong>Fraude</strong>
-                Inscrire sa propre boutique ou de fausses boutiques entraîne la suspension du compte
+                Inscrire son propre commerce ou de faux commerces entraîne la suspension du compte
                 et l'annulation des gains pas encore versés.
             </li>
         </ol>

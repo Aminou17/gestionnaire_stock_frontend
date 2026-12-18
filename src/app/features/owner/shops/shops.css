@@ -265,7 +265,7 @@
     }
 }
 
-/* Téléphone : une seule carte, une ligne par boutique, l'état sous le nom */
+/* Téléphone : une seule carte, une ligne par Commerce, l'état sous le nom */
 @media (max-width: 767px) {
     .toolbar {
         padding: 0;

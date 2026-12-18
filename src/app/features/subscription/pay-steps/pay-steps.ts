@@ -24,7 +24,7 @@ export class PaySteps {
     // Montant de la durée choisie ; sans lui, la page affiche les prix au-dessus
     price = input<number | null>(null);
 
-    // Les numéros où envoyer l'argent, sans indicatif quand c'est celui de la boutique
+    // Les numéros où envoyer l'argent, sans indicatif quand c'est celui du commerce
     protected methods = computed(() => {
         const payment = this.payment();
         const code = this.shop.defaultCountryCode();
@@ -37,7 +37,7 @@ export class PaySteps {
             .map((method) => ({ ...method, shown: formatPhone(method.number!, code) }));
     });
 
-    // Le numéro de la boutique, à écrire dans le motif : c'est ainsi que le paiement est retrouvé
+    // Le numéro du commerce, à écrire dans le motif : c'est ainsi que le paiement est retrouvé
     protected shopNumber = computed(() => {
         const phone = this.shop.info()?.phone;
         return phone ? formatPhone(phone, this.shop.defaultCountryCode()) : null;

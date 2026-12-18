@@ -190,7 +190,7 @@ describe("SupportInbox", () => {
         expect(navigate).toHaveBeenCalledWith(["/support", 9], { replaceUrl: true });
     });
 
-    it("l'administrateur d'une boutique n'a pas l'onglet Sans compte", async () => {
+    it("l'administrateur d'un commerce n'a pas l'onglet Sans compte", async () => {
         const fixture = await render({ side: "user" });
 
         expect(fixture.nativeElement.textContent).not.toContain("Sans compte");

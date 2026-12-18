@@ -2,14 +2,14 @@
     <span class="status warn"><app-icon name="clock" [size]="26" /></span>
 
     @if (teamBlocked()) {
-        <h1>Un seul compte en formule Solo</h1>
+        <h1>Un seul compte en formule Essentiel</h1>
         <p>
-            La boutique est passée à la formule Solo : seul son administrateur principal peut
-            l'utiliser. Vos données et celles de la boutique sont conservées.
+            Le commerce est passé à la formule Essentiel : seul son administrateur principal peut
+            l'utiliser. Vos données et celles du commerce sont conservées.
         </p>
     } @else if (suspended()) {
         <h1>Accès suspendu</h1>
-        <p>L'accès à cette boutique est en pause. Contactez-nous pour le rouvrir.</p>
+        <p>L'accès à ce commerce est en pause. Contactez-nous pour le rouvrir.</p>
     } @else {
         <h1>
             {{
@@ -29,13 +29,13 @@
 
 @if (teamBlocked()) {
     <p class="employee">
-        Demandez à l'administrateur de passer à la formule Boutique pour retrouver votre accès.
+        Demandez à l'administrateur de passer à la formule Pro pour retrouver votre accès.
     </p>
 } @else if (auth.isAdmin()) {
-    <!-- Boutique suspendue : pas de prix, seulement le contact pour la rouvrir -->
+    <!-- Commerce suspendu : pas de prix, seulement le contact pour la rouvrir -->
     @if (suspended()) {
         <section class="card next" aria-labelledby="pay-title">
-            <h2 id="pay-title">Rouvrir la boutique</h2>
+            <h2 id="pay-title">Rouvrir le commerce</h2>
             <p class="muted">Écrivez au support pour la rouvrir.</p>
             <div class="actions">
                 <a class="btn btn-primary" routerLink="/help" [queryParams]="{ from: 'suspended' }">
@@ -61,11 +61,11 @@
                     <div class="amounts">
                         @for (duration of durations; track duration.key) {
                             <span class="amount">
-                                <small class="muted">Solo · {{ duration.label }}</small>
+                                <small class="muted">Essentiel · {{ duration.label }}</small>
                                 {{ pricesOf(offer.prices, "SOLO")[duration.key] | fcfa }}
                             </span>
                             <span class="amount">
-                                <small class="muted">Boutique · {{ duration.label }}</small>
+                                <small class="muted">Formule Pro · {{ duration.label }}</small>
                                 {{ pricesOf(offer.prices, "BOUTIQUE")[duration.key] | fcfa }}
                             </span>
                         }
@@ -80,7 +80,7 @@
             @if (pricingReady() && !online() && !canPay()) {
                 <p class="muted">
                     Écrivez au support : nous vous indiquons comment payer et rouvrons votre
-                    boutique dès le règlement.
+                    commerce dès le règlement.
                 </p>
             }
 
@@ -138,7 +138,7 @@
     </section>
 } @else {
     <p class="employee">
-        Demandez à l'administrateur de la boutique de nous contacter. Vous pourrez vendre à nouveau
+        Demandez à l'administrateur du commerce de nous contacter. Vous pourrez vendre à nouveau
         dès la réouverture.
     </p>
 }

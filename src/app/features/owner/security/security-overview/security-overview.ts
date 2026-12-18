@@ -217,7 +217,7 @@ export class SecurityOverview {
             : `${base} : quelqu'un insiste`;
     }
 
-    // Qui a agi, et sur quelle boutique
+    // Qui a agi, et sur quelle Commerce
     private who(event: SecurityEvent) {
         const shop = event.shop_name ?? event.details?.["name"];
         return [event.email ?? event.user_name, typeof shop === "string" ? shop : null]

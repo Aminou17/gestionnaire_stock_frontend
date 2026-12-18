@@ -1,4 +1,4 @@
-/* Tuiles de chiffres communes à l'accueil et à l'activité d'une boutique */
+/* Tuiles de chiffres communes à l'accueil et à l'activité d'un commerce */
 .kpis {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));

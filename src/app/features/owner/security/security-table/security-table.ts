@@ -87,7 +87,7 @@ export class SecurityTable {
         this.unlock.emit(row);
     }
 
-    // Ligne de détails du téléphone : boutique, adresse IP et appareil réunis
+    // Ligne de détails du téléphone : Commerce, adresse IP et appareil réunis
     meta(row: SecurityRow) {
         return [row.shop, row.ip, row.device].filter(Boolean).join(" · ");
     }

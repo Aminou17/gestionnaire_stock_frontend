@@ -57,7 +57,7 @@ button:focus-visible {
     height: 2px;
     background: var(--primary);
     transform-origin: left;
-    animation: progress 5s linear;
+    animation: progress 10s linear;
 }
 
 @keyframes progress {
@@ -121,6 +121,11 @@ img {
     display: block;
     width: 100%;
     height: auto;
+}
+
+/* Le fond de cette capture est flouté dans l'image : augmente légèrement sa lisibilité. */
+img.tools-preview {
+    filter: contrast(1.22) saturate(1.08);
 }
 
 .phone {

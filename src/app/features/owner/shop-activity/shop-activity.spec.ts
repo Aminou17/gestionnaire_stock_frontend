@@ -19,7 +19,7 @@ const isoToday = () => {
 
 const value = (shopId: number, patch: Partial<ShopValue> = {}): ShopValue => ({
     shop_id: shopId,
-    name: `Boutique ${shopId}`,
+    name: `Commerce ${shopId}`,
     created_at: "2026-11-01T00:00:00Z",
     sales_count: 300,
     revenue: 600000,
@@ -127,7 +127,7 @@ describe("ShopActivity", () => {
         expect(block).toContain("Moyenne");
         expect(block).toContain("Crédits récupérés");
         expect(block).toContain("45 000 F");
-        // Deux boutiques identiques : chacune paie la moitié de 10 000 F
+        // Deux Commerces identiques : chacune paie la moitié de 10 000 F
         expect(block).toContain("5 000 F");
     });
 

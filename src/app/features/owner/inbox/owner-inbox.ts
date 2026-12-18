@@ -19,7 +19,7 @@ import { HelpRequestDetail } from "../help-requests/help-request-detail";
 import { InboxList } from "./inbox-list";
 import { ThreadDetail } from "./thread-detail/thread-detail";
 
-export type InboxTab = "boutiques" | "sans-compte" | "annonces";
+export type InboxTab = "commerces" | "sans-compte" | "annonces";
 export type InboxFilter = "a-traiter" | "non-lus" | "tous";
 
 // Une ligne de la liste, quelle que soit sa source
@@ -40,7 +40,7 @@ interface InboxRow {
 }
 
 const TABS: { id: InboxTab; label: string }[] = [
-    { id: "boutiques", label: "Boutiques" },
+    { id: "commerces", label: "Commerces" },
     { id: "sans-compte", label: "Sans compte" },
     { id: "annonces", label: "Annonces" },
 ];
@@ -49,12 +49,12 @@ const TABS: { id: InboxTab; label: string }[] = [
 const readTab = (value: string | null): InboxTab => {
     if (value === "sans-compte") return value;
     if (value === "annonces" || value === "envoyes") return "annonces";
-    return "boutiques";
+    return "commerces";
 };
 
 const readFilter = (value: string | null, tab: InboxTab): InboxFilter => {
     if (value === "tous") return value;
-    if (value === "non-lus" && tab === "boutiques") return value;
+    if (value === "non-lus" && tab === "commerces") return value;
     return "a-traiter";
 };
 
@@ -155,7 +155,7 @@ export class OwnerInbox {
     // Les valeurs par défaut ne s'écrivent pas dans l'adresse
     private params(tab: InboxTab, filter: InboxFilter, id: number | null) {
         return {
-            onglet: tab === "boutiques" ? null : tab,
+            onglet: tab === "commerces" ? null : tab,
             filtre: filter === "a-traiter" ? null : filter,
             id,
         };
@@ -194,7 +194,7 @@ export class OwnerInbox {
         if (this.tab() === "annonces") return "Aucune annonce";
         if (this.filter() === "non-lus") return "Aucun message non lu";
         if (this.filter() === "tous") {
-            return this.tab() === "boutiques" ? "Aucune conversation" : "Aucune demande";
+            return this.tab() === "commerces" ? "Aucune conversation" : "Aucune demande";
         }
         return "Tout est traité";
     }
@@ -264,7 +264,7 @@ function requestRow(r: HelpRequest): InboxRow {
 }
 
 function announcementRow(a: OwnerAnnouncement): InboxRow {
-    const shops = `${a.total} ${a.total > 1 ? "boutiques" : "boutique"}`;
+    const shops = `${a.total} ${a.total > 1 ? "commerces" : "commerce"}`;
 
     return {
         id: a.id,

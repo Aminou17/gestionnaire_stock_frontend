@@ -11,14 +11,15 @@ import {
 import { Router, RouterLink } from "@angular/router";
 
 import { AuthService } from "../../../core/auth/auth.service";
-import { COMPANY_NAME, PRODUCT_NAME } from "../../../core/brand";
+import { PRODUCT_NAME } from "../../../core/brand";
 import { Icon } from "../../../shared/icon/icon";
+import { WhatsappContactLink } from "../../../shared/whatsapp-contact-link/whatsapp-contact-link";
 import { LegalBlock, LegalSection } from "./legal-section";
 
 // Gabarit des pages publiques (confidentialité, conditions, contact) : visible sans session
 @Component({
     selector: "app-legal-page",
-    imports: [RouterLink, Icon],
+    imports: [RouterLink, Icon, WhatsappContactLink],
     templateUrl: "./legal-page.html",
     styleUrl: "./legal-page.css",
 })
@@ -38,7 +39,6 @@ export class LegalPage {
     summary = input<string[]>([]);
 
     protected productName = PRODUCT_NAME;
-    protected companyName = COMPANY_NAME;
     protected year = new Date().getFullYear();
 
     protected tocOpen = signal(false);

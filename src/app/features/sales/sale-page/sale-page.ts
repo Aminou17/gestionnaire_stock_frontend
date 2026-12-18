@@ -153,7 +153,7 @@ export class SalePage {
 
     saleMoves = computed(() => (this.data()?.movements ?? []).filter((m) => m.type === "SALE"));
 
-    // Montant gardé par la boutique : le total moins ce qui a été rendu
+    // Montant gardé par le commerce : le total moins ce qui a été rendu
     returned = computed(() => this.data()?.returned_amount ?? 0);
     net = computed(() => (this.data()?.total ?? 0) - this.returned());
     hasReturns = computed(() => this.returned() > 0 && this.data()?.status !== "CANCELLED");
@@ -256,7 +256,7 @@ export class SalePage {
         formatTicketNumber(this.data()?.number ?? "", this.ticketPrefix()),
     );
 
-    // Lien WhatsApp du reçu en texte, prêt dès que le nom de la boutique et le préfixe sont connus
+    // Lien WhatsApp du reçu en texte, prêt dès que le nom du commerce et le préfixe sont connus
     whatsAppReceipt = computed(() => {
         const sale = this.data();
         const shop = this.shopInfo();

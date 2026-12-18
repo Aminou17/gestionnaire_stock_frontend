@@ -2,7 +2,7 @@
     <div class="heading">
         <span class="status warn"><app-icon name="alert" [size]="26" /></span>
         <h1>Paiement introuvable</h1>
-        <p>Ce lien de paiement n'existe pas ou ne concerne pas cette boutique.</p>
+        <p>Ce lien de paiement n'existe pas ou ne concerne pas ce commerce.</p>
     </div>
     <button type="button" class="btn btn-primary btn-block" (click)="retry()">Retour</button>
 } @else if (checkout(); as checkout) {
@@ -20,7 +20,7 @@
                 </p>
             </div>
             <button type="button" class="btn btn-primary btn-block" (click)="goToShop()">
-                Retour à la boutique
+                Retour au commerce
             </button>
         }
         @case ("FAILED") {

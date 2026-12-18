@@ -46,7 +46,7 @@ export interface LockedAccount {
     locked_until: string;
 }
 
-// Un événement du journal. details ne contient que la page tentée, un nom de boutique ou une adresse visée.
+// Un événement du journal. details ne contient que la page tentée, un nom de Pro ou une adresse visée.
 export interface SecurityEvent {
     id: number;
     action: string;

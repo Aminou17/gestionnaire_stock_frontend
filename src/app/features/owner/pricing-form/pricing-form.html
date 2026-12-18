@@ -67,7 +67,7 @@
 
         @if (cheaperBoutique()) {
             <p class="field-error cheaper" role="alert">
-                La formule Boutique ne peut pas coûter moins que Solo.
+                La formule Pro ne peut pas coûter moins qu'Essentiel.
             </p>
         }
 
@@ -90,7 +90,7 @@
 <dialog #dialog aria-labelledby="prices-title" (cancel)="onCancel($event)">
     <form (submit)="$event.preventDefault(); confirm()">
         <h2 id="prices-title">Changer les prix ?</h2>
-        <p class="muted">Les boutiques verront ces prix tout de suite.</p>
+        <p class="muted">Les commerces verront ces prix tout de suite.</p>
 
         <ul class="changes">
             @for (change of changes(); track change.label) {

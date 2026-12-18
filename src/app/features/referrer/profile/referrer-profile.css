@@ -135,7 +135,7 @@ form.fields {
     color: var(--danger);
 }
 
-/* Même interrupteur que les paramètres des boutiques */
+/* Même interrupteur que les paramètres des commerces */
 .switch {
     position: relative;
     flex-shrink: 0;

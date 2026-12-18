@@ -8,7 +8,7 @@ export interface PublicReferralRules {
     pendingDays: number;
     minPayout: number;
     trialBonusDays: number;
-    // Mois pendant lesquels une boutique rapporte, comptés depuis son premier paiement
+    // Mois pendant lesquels un commerce rapporte, comptés depuis son premier paiement
     commissionMonths: number;
 }
 

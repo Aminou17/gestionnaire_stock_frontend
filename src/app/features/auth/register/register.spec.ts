@@ -62,7 +62,7 @@ describe("Register", () => {
             adminName: "Fatou Ouédraogo",
             phone: "+226 70 12 34 56",
             email: "Fatou@Exemple.com",
-            password: "Boutique-2026!",
+            password: "Caissoro-2026!",
         });
     }
 
@@ -88,7 +88,7 @@ describe("Register", () => {
     it("should warn while typing when the phone number is already used", async () => {
         vi.useFakeTimers();
         auth.isPhoneAvailable.mockReturnValue(
-            of({ available: false, message: "Ce numéro est déjà utilisé par une autre boutique." }),
+            of({ available: false, message: "Ce numéro est déjà utilisé par un autre commerce." }),
         );
 
         component.form.controls.phone.setValue("+226 70 12 34 56");
@@ -125,12 +125,12 @@ describe("Register", () => {
             phone: "+226 70 12 34 56",
             country: "Burkina Faso",
             email: "fatou@exemple.com",
-            password: "Boutique-2026!",
+            password: "Caissoro-2026!",
             referralCode: null,
             website: "",
             elapsedMs: expect.any(Number),
         });
-        // L'adresse se confirme avec le code reçu avant d'entrer dans la boutique
+        // L'adresse se confirme avec le code reçu avant d'entrer dans le commerce
         expect(router.navigate).toHaveBeenCalledWith(["/verify-email"], {
             queryParams: { email: "fatou@exemple.com" },
         });
@@ -151,13 +151,13 @@ describe("Register", () => {
         await submit();
 
         expect(el.querySelector('[role="alert"]')?.textContent).toContain(
-            "Aucune boutique n'a été créée.",
+            "Aucun commerce n'a été créé.",
         );
         expect(router.navigate).not.toHaveBeenCalled();
     });
 
     it("should validate the password rule while typing", async () => {
-        component.form.patchValue({ password: "Boutique-2026!" });
+        component.form.patchValue({ password: "Caissoro-2026!" });
         await fixture.whenStable();
 
         expect(el.querySelector("app-password-hint small")?.classList).toContain("met");
@@ -178,7 +178,7 @@ describe("Register", () => {
         await submit();
 
         const button = el.querySelector<HTMLButtonElement>('button[type="submit"]')!;
-        expect(button.textContent).toContain("Boutique créée");
+        expect(button.textContent).toContain("Commerce créé");
         expect(button.disabled).toBe(true);
     });
 

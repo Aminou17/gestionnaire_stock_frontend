@@ -1,0 +1,5 @@
+.whatsapp-card { display: grid; gap: 12px; padding: 18px; }
+.whatsapp-card label { font-weight: 600; }
+.whatsapp-card .input { width: 100%; }
+.hint { margin: 0; color: var(--text-muted, #667085); line-height: 1.5; }
+.error { margin: 0; color: var(--danger, #b42318); }

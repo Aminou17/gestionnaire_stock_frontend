@@ -132,7 +132,7 @@
     overflow: hidden;
 }
 
-/* Recherche puis puces, comme la liste des boutiques */
+/* Recherche puis puces, comme la liste des commerces */
 .toolbar {
     display: flex;
     gap: 8px;
@@ -222,7 +222,7 @@
     height: 56px;
 }
 
-/* Une ligne par boutique : tout le rang s'appuie et ouvre la petite fenêtre */
+/* Une ligne par Commerce : tout le rang s'appuie et ouvre la petite fenêtre */
 .rows {
     margin: 0;
     padding: 0;

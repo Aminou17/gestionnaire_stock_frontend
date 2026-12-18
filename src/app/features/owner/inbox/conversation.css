@@ -65,7 +65,7 @@
     gap: 8px;
 }
 
-/* Bouton carré discret avec une icône (voir la boutique) */
+/* Bouton carré discret avec une icône (voir le commerce) */
 .icon-link {
     display: grid;
     place-items: center;
@@ -203,7 +203,7 @@
         padding: 8px 12px 8px 16px;
     }
 
-    /* Place pour le sujet : la boutique reste accessible depuis sa fiche */
+    /* Place pour le sujet : le commerce reste accessible depuis sa fiche */
     .head .avatar,
     .icon-link {
         display: none;

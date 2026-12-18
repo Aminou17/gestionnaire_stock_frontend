@@ -24,7 +24,7 @@
             <span class="tone-icon" data-tone="success"><app-icon name="card" [size]="18" /></span>
             <span class="row-text">
                 <span class="row-title">Paiement des abonnements</span>
-                <span class="row-hint">Ce que paient les boutiques</span>
+                <span class="row-hint">Ce que paient les commerces</span>
             </span>
             <span class="row-end">
                 @if (payments(); as state) {
@@ -62,6 +62,14 @@
 <section class="group" aria-labelledby="mail-title">
     <h2 class="group-title" id="mail-title">Communication</h2>
     <nav class="card rows" aria-labelledby="mail-title">
+        <a class="row" routerLink="/owner/settings/whatsapp">
+            <span class="tone-icon" data-tone="success"><app-icon name="message" [size]="18" /></span>
+            <span class="row-text">
+                <span class="row-title">Contact WhatsApp</span>
+                <span class="row-hint">Numéro affiché sur la page d'accueil</span>
+            </span>
+            <app-icon class="chevron" name="chevron-right" [size]="18" />
+        </a>
         <a class="row" routerLink="/owner/settings/mail">
             <span class="tone-icon"><app-icon name="mail" [size]="18" /></span>
             <span class="row-text">

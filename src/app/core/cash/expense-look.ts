@@ -14,7 +14,7 @@ export interface ExpenseCategory {
 export const EXPENSE_CATEGORIES: ExpenseCategory[] = [
     {
         value: "SUPPLIES",
-        label: "Fournitures de la boutique",
+        label: "Fournitures du commerce",
         short: "Fournitures",
         icon: "package",
         color: "#2563eb",

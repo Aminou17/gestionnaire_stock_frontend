@@ -1,6 +1,6 @@
 <section class="card panel" aria-labelledby="health-title">
     <div class="panel-head">
-        <h2 id="health-title">Santé des boutiques</h2>
+        <h2 id="health-title">Santé des commerces</h2>
         <small class="muted">14 derniers jours</small>
     </div>
 
@@ -9,13 +9,13 @@
         <div class="skeleton row-skeleton"></div>
     } @else if (report.error() && !report.hasValue()) {
         <p class="muted empty" role="alert">
-            Impossible de charger la santé des boutiques.
+            Impossible de charger la santé des commerces.
             <button type="button" class="btn btn-outline btn-sm" (click)="report.reload()">
                 Réessayer
             </button>
         </p>
     } @else if (all().length === 0) {
-        <p class="muted empty">Aucune boutique pour le moment.</p>
+        <p class="muted empty">Aucun commerce pour le moment.</p>
     } @else {
         <!-- Barre proportionnelle : la part de chaque couleur d'un coup d'oeil -->
         <div class="meter" aria-hidden="true">

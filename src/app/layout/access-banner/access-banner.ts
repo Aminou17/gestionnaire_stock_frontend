@@ -34,7 +34,7 @@ export class AccessBanner {
                 tone: "danger" as const,
                 text: this.auth.isAdmin()
                     ? `Votre accès a expiré : vous pouvez consulter et exporter, mais plus rien modifier. Il vous reste ${days} jour${plural} pour régler ou répondre à notre message.`
-                    : `L'accès de la boutique a expiré : consultation seulement. Prévenez l'administrateur (${days} jour${plural} restant${plural}).`,
+                    : `L'accès du commerce a expiré : consultation seulement. Prévenez l'administrateur (${days} jour${plural} restant${plural}).`,
                 dismissible: false,
             };
         }

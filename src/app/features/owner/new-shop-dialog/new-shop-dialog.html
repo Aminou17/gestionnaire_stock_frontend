@@ -31,7 +31,7 @@
         </div>
     } @else {
         <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-            <h2 id="new-shop-title">Nouvelle boutique</h2>
+            <h2 id="new-shop-title">Nouveau commerce</h2>
             <p class="muted">Son administrateur pourra ensuite ajouter ses vendeurs.</p>
 
             @if (error()) {
@@ -39,7 +39,7 @@
             }
 
             <label class="field">
-                <span>Nom de la boutique</span>
+                <span>Nom du commerce</span>
                 <input
                     class="input"
                     formControlName="shopName"
@@ -49,7 +49,7 @@
                     [attr.aria-invalid]="invalid('shopName')"
                 />
                 @if (invalid("shopName")) {
-                    <small class="field-error">Indiquez le nom de la boutique.</small>
+                    <small class="field-error">Indiquez le nom du commerce.</small>
                 }
             </label>
 
@@ -87,7 +87,7 @@
 
             <app-phone-field
                 formControlName="phone"
-                label="Téléphone de la boutique"
+                label="Téléphone du commerce"
                 [optional]="true"
                 [initialCode]="'226'"
             />
@@ -116,7 +116,7 @@
             </div>
 
             <label class="field">
-                <span>Adresse de la boutique (facultatif)</span>
+                <span>Adresse du commerce (facultatif)</span>
                 <input
                     class="input"
                     formControlName="address"
@@ -180,7 +180,7 @@
                     <small class="field-error">Un nombre de jours entre 1 et 365.</small>
                 } @else {
                     <small class="muted"
-                        >Laissez vide pour une boutique sans période d'essai.</small
+                        >Laissez vide pour un commerce sans période d'essai.</small
                     >
                 }
             </label>
@@ -198,7 +198,7 @@
                     @if (saving()) {
                         <span class="spinner"></span>
                     }
-                    Créer la boutique
+                    Créer le commerce
                 </button>
             </div>
         </form>

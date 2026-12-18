@@ -74,10 +74,10 @@ export class Subscription {
 
     protected pricing = rxResource({ stream: () => this.shop.getPricing() });
 
-    // Formule déjà payée par la boutique (Boutique par défaut)
+    // Formule déjà payée par le commerce (Pro par défaut)
     protected currentPlan = computed<PlanKey>(() => this.auth.access()?.plan?.chosen ?? "BOUTIQUE");
 
-    // Choix sur la page : la formule de la boutique, au mois
+    // Choix sur la page : la formule du commerce, au mois
     protected plan = signal<PlanKey>(this.currentPlan());
     protected duration = signal<DurationKey>("month");
 
@@ -91,7 +91,7 @@ export class Subscription {
             plan,
             duration,
             price: pricesOf(this.pricing.value().prices, plan.key)[duration.key],
-            // « Boutique, 1 an »
+            // « Commerce, 1 an »
             label: `${plan.label}, ${duration.label}`,
         };
     });
@@ -99,7 +99,7 @@ export class Subscription {
     // Paiement en ligne ouvert par le serveur
     protected online = computed(() => this.pricing.hasValue() && !!this.pricing.value().online);
 
-    // Paiements déjà faits par cette boutique
+    // Paiements déjà faits par ce commerce
     private checkouts = inject(CheckoutService);
     protected payments = rxResource({
         params: () => this.paying(),

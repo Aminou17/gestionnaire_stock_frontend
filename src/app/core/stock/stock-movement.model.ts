@@ -95,7 +95,7 @@ export interface StockMovement {
     reference_type: string | null;
     // null pour l'employé quand la vente est celle d'un autre vendeur
     reference_id: number | null;
-    // Numéro de la vente dans la boutique, masqué comme reference_id
+    // Numéro de la vente dans le commerce, masqué comme reference_id
     sale_number?: number | null;
     // Stock du produit juste après ce mouvement
     stock_after: number;

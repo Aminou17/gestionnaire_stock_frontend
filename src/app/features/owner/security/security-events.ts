@@ -4,7 +4,7 @@ import { SecurityEvent } from "./security.model";
 // Couleur d'une pastille : rouge = échec, orange = à surveiller, vert = protection, bleu = action courante
 export type EventTone = "success" | "warning" | "danger" | "primary" | "violet" | "neutral";
 
-// Libellés courts : ceux du journal des boutiques sont des phrases entières
+// Libellés courts : ceux du journal des commerces sont des phrases entières
 export const EVENT_LABELS: Record<string, string> = {
     ACCESS_DENIED: "Accès refusé",
     AUTH_LOGIN_SUCCEEDED: "Connexion",
@@ -24,13 +24,13 @@ export const EVENT_LABELS: Record<string, string> = {
     TWO_FACTOR_ENABLED: "Double authentification activée",
     TWO_FACTOR_DISABLED: "Double authentification désactivée",
     TWO_FACTOR_FAILED: "Code incorrect",
-    SHOP_CREATED: "Boutique créée",
-    SHOP_REGISTERED: "Boutique inscrite",
-    SHOP_SUSPENDED: "Boutique suspendue",
-    SHOP_ACTIVATED: "Boutique réactivée",
-    SHOP_DELETED: "Boutique supprimée",
-    SHOP_RESTORED: "Boutique restaurée",
-    SHOP_PURGED: "Boutique effacée",
+    SHOP_CREATED: "Commerce créé",
+    SHOP_REGISTERED: "Commerce inscrit",
+    SHOP_SUSPENDED: "Commerce suspendu",
+    SHOP_ACTIVATED: "Commerce réactivé",
+    SHOP_DELETED: "Commerce supprimé",
+    SHOP_RESTORED: "Commerce restauré",
+    SHOP_PURGED: "Commerce effacé",
     SHOP_TRIAL_CHANGED: "Essai modifié",
     SHOP_PAID_UNTIL_CHANGED: "Fin d'accès modifiée",
     SHOP_MODULES_CHANGED: "Accès modifiés",

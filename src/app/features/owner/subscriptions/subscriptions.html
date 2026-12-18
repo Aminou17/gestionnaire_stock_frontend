@@ -3,7 +3,7 @@
 @if (paymentsOff()) {
     <p class="off" role="status">
         <app-icon name="alert" [size]="18" />
-        <span>Les paiements sont coupés : les boutiques utilisent le logiciel sans payer.</span>
+        <span>Les paiements sont coupés : les commerces utilisent le logiciel sans payer.</span>
         <a routerLink="/owner/settings/payments">Réglages</a>
     </p>
 }
@@ -23,7 +23,7 @@
                 ·
             }
             @if (shops.hasValue()) {
-                {{ paidCount() }} {{ paidCount() > 1 ? "boutiques payantes" : "boutique payante" }}
+                {{ paidCount() }} {{ paidCount() > 1 ? "commerces payants" : "commerce payant" }}
             }
         </small>
     </div>
@@ -70,7 +70,7 @@
                         class="input"
                         type="search"
                         placeholder="Rechercher"
-                        aria-label="Rechercher une boutique"
+                        aria-label="Rechercher un commerce"
                         [value]="search()"
                         (input)="search.set($any($event.target).value)"
                     />
@@ -124,7 +124,7 @@
                 <app-empty-state
                     icon="alert"
                     tone="danger"
-                    title="Impossible de charger les boutiques"
+                    title="Impossible de charger les commerces"
                     text="Vérifiez la connexion puis réessayez."
                 >
                     <button type="button" class="btn btn-outline" (click)="shops.reload()">
@@ -135,7 +135,7 @@
                 @if (search()) {
                     <app-empty-state
                         icon="search"
-                        title="Aucune boutique trouvée"
+                        title="Aucun commerce trouvée"
                         [text]="'Rien ne correspond à « ' + search() + ' ».'"
                     />
                 } @else if (view() === "soon" || view() === "follow_up") {
@@ -147,8 +147,8 @@
                 } @else {
                     <app-empty-state
                         icon="store"
-                        title="Aucune boutique dans cette liste"
-                        text="Choisissez une autre puce pour voir les autres boutiques."
+                        title="Aucun commerce dans cette liste"
+                        text="Choisissez une autre puce pour voir les autres commerces."
                     />
                 }
             } @else {
@@ -204,7 +204,7 @@
     }
 </section>
 
-<!-- Petite fenêtre d'une boutique : l'état, la fin d'accès et les deux actions utiles -->
+<!-- Petite fenêtre d'un commerce : l'état, la fin d'accès et les deux actions utiles -->
 <dialog #shopDialog class="sheet" aria-labelledby="shop-dialog-title" (close)="opened.set(null)">
     @if (opened(); as row) {
         <div class="sheet-body">
@@ -266,7 +266,7 @@
                     [routerLink]="['/owner/shops', row.shop.id]"
                     (click)="close()"
                 >
-                    Ouvrir la boutique
+                    Ouvrir le commerce
                 </a>
             </div>
         </div>

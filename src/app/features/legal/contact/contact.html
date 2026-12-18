@@ -6,7 +6,7 @@
         @if (canWriteSupport()) {
             <a class="btn btn-primary write" routerLink="/support/new">
                 <app-icon name="message" [size]="18" />
-                Écrire au support
+                Contacter le support
             </a>
             <a class="aside" routerLink="/support">
                 Mes conversations
@@ -19,11 +19,22 @@
         } @else {
             <a class="btn btn-primary write" routerLink="/help" [queryParams]="{ from: 'contact' }">
                 <app-icon name="mail" [size]="18" />
-                Envoyer un message
+                Contacter le support
             </a>
-            @if (!auth.isLoggedIn()) {
-                <p class="aside muted">Déjà client ? <a routerLink="/login">Se connecter</a></p>
-            }
+        }
+        <a
+            class="btn whatsapp"
+            [href]="whatsappUrl()"
+            target="_blank"
+            rel="noopener noreferrer"
+        >
+            <app-whatsapp-icon [size]="18" />
+            WhatsApp
+        </a>
+        @if (!auth.isLoggedIn()) {
+            <p class="aside muted">
+                Vous avez déjà un compte ? <a routerLink="/login">Se connecter</a>
+            </p>
         }
     </div>
 

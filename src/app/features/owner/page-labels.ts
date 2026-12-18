@@ -1,4 +1,4 @@
-// Noms des pages de l'application, tels que le propriétaire les lit dans l'activité d'une boutique
+// Noms des pages de l'application, tels que le propriétaire les lit dans l'activité d'un commerce
 // (les numéros de l'adresse sont déjà remplacés par :id)
 const LABELS: Record<string, string> = {
     "/dashboard": "Accueil",
@@ -85,7 +85,7 @@ const API_LABELS: Record<string, string> = {
     users: "Employés",
     "audit-logs": "Historique des actions",
     "stock-settings": "Réglages du stock",
-    "shop-settings": "Réglages de la boutique",
+    "shop-settings": "Réglages du commerce",
     "sales-settings": "Réglages des ventes",
     "cash-settings": "Réglages de la caisse",
     "low-stock-alerts": "Alertes de stock",
@@ -93,11 +93,11 @@ const API_LABELS: Record<string, string> = {
     dashboard: "Tableau de bord",
     reports: "Rapports",
     exports: "Exports",
-    shops: "Boutiques",
+    shops: "Commerces",
     security: "Sécurité",
     "mail-settings": "E-mails d'envoi",
     platform: "Réglages de la plateforme",
-    usage: "Activité des boutiques",
+    usage: "Activité des commerces",
 };
 
 // "/low-stock-alerts" devient « Alertes de stock »

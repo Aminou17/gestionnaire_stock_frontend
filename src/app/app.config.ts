@@ -6,7 +6,7 @@ import {
 } from "@angular/core";
 import { registerLocaleData } from "@angular/common";
 import { provideHttpClient, withInterceptors } from "@angular/common/http";
-import { TitleStrategy, provideRouter } from "@angular/router";
+import { TitleStrategy, provideRouter, withInMemoryScrolling } from "@angular/router";
 import localeFr from "@angular/common/locales/fr";
 
 import { routes } from "./app.routes";
@@ -22,7 +22,7 @@ registerLocaleData(localeFr);
 export const appConfig: ApplicationConfig = {
     providers: [
         provideBrowserGlobalErrorListeners(),
-        provideRouter(routes),
+        provideRouter(routes, withInMemoryScrolling({ anchorScrolling: "enabled" })),
         // La copie hors ligne passe en premier : elle répond aussi quand le jeton ne peut pas être renouvelé
         provideHttpClient(
             withInterceptors([

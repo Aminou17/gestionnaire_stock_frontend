@@ -1,6 +1,6 @@
 import { IconName } from "./icon/icons";
 
-// Libellés des actions du journal d'audit, écrits du point de vue de la boutique
+// Libellés des actions du journal d'audit, écrits du point de vue du commerce
 export const LABELS: Record<string, string> = {
     AUTH_LOGIN_SUCCEEDED: "S'est connecté",
     AUTH_LOGIN_FAILED: "Connexion échouée",
@@ -59,7 +59,7 @@ export const LABELS: Record<string, string> = {
     USER_DEACTIVATED: "Employé supprimé",
     USER_RESTORED: "Employé restauré",
     USER_PASSWORD_RESET: "Mot de passe d'un employé changé",
-    SHOP_SETTINGS_UPDATED: "Informations de la boutique modifiées",
+    SHOP_SETTINGS_UPDATED: "Informations du commerce modifiées",
     SHOP_LOGO_UPDATED: "Logo modifié",
     SHOP_LOGO_REMOVED: "Logo retiré",
     SALES_SETTINGS_UPDATED: "Paramètres des ventes modifiés",
@@ -72,7 +72,7 @@ export const LABELS: Record<string, string> = {
     PURCHASE_ORDER_CANCELLED: "Commande fournisseur annulée",
     PURCHASE_COST_ADDED: "Frais ajoutés à une commande",
     HELP_REQUEST_ANSWERED: "Demande d'aide traitée",
-    ANNOUNCEMENT_CANCELLED: "Message aux boutiques annulé",
+    ANNOUNCEMENT_CANCELLED: "Message aux commerces annulé",
     REFERRER_CREATED: "Partenaire créé",
     REFERRER_SIGNED_UP: "Partenaire inscrit sur le site",
     REFERRER_SIGNUP_OPENED: "Inscription des partenaires ouverte",
@@ -88,7 +88,7 @@ export const LABELS: Record<string, string> = {
     REFERRAL_PAYOUT_SENT: "Retrait d'un partenaire envoyé en ligne",
     REFERRAL_PAYOUTS_AUTO_ON: "Envoi automatique des retraits activé",
     REFERRAL_PAYOUTS_AUTO_OFF: "Envoi automatique des retraits arrêté",
-    SHOP_REFERRER_CHANGED: "Partenaire d'une boutique changé",
+    SHOP_REFERRER_CHANGED: "Partenaire d'un commerce changé",
     SUBSCRIPTION_PAYMENT_RECORDED: "Paiement d'abonnement enregistré",
     SUBSCRIPTION_PAYMENT_REFUNDED: "Paiement d'abonnement remboursé",
 };

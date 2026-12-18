@@ -14,7 +14,7 @@ registerLocaleData(localeFr);
 const shop = (id: number, patch: Partial<ShopValue> = {}) =>
     ({
         shop_id: id,
-        name: `Boutique ${id}`,
+        name: `Commerce ${id}`,
         sales_count: 0,
         revenue: 0,
         margin: 0,
@@ -78,7 +78,7 @@ describe("ValuePanel", () => {
         expect(offers[0]).toContain("4 500 F");
         expect(offers[1]).toContain("Grande");
         expect(offers[1]).toContain("27 000 F");
-        expect(text(el)).toContain("Solo 3 000 F, Boutique 5 000 F");
+        expect(text(el)).toContain("Essentiel 3 000 F, Commerce 5 000 F");
     });
 
     it("should list the shops by monthly margin and hide those without any activity", async () => {
@@ -89,8 +89,8 @@ describe("ValuePanel", () => {
         ]);
 
         const names = [...el.querySelectorAll(".rows .name")].map((n) => n.textContent);
-        expect(names).toEqual(["Boutique 2", "Boutique 1"]);
-        expect(text(el)).toContain("1 boutique sans vente ni activité");
+        expect(names).toEqual(["Commerce 2", "Commerce 1"]);
+        expect(text(el)).toContain("1 commerce sans vente ni activité");
     });
 
     it("should save the hosting cost and show each shop's share", async () => {

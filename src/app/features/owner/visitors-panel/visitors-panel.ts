@@ -16,7 +16,7 @@ import { Visitor, VisitorStage } from "./visitor.model";
 const STAGES: { id: VisitorStage; label: string }[] = [
     { id: "all", label: "Tous" },
     { id: "signup", label: "Inscription commencée" },
-    { id: "shop", label: "Boutique créée" },
+    { id: "shop", label: "Commerce créé" },
     { id: "demo", label: "Démo" },
     { id: "returning", label: "Revenus" },
 ];
@@ -75,7 +75,7 @@ export class VisitorsPanel {
                 tone: "warning",
             },
             {
-                label: "Boutiques",
+                label: "Commerces",
                 value: t.shops_created,
                 share: rate(t.shops_created, t.visitors),
                 tone: "success",

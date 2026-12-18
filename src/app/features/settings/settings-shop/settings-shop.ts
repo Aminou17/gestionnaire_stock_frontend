@@ -172,7 +172,7 @@ export class SettingsShop implements HasUnsavedChanges {
         return countryName(this.form.controls.defaultCountryCode.value);
     }
 
-    // Le téléphone de la boutique commence par un autre indicatif (+226) : on propose de le prendre
+    // Le téléphone du commerce commence par un autre indicatif (+226) : on propose de le prendre
     suggestedCode = computed(() => {
         const { phone, defaultCountryCode } = this.values();
         const digits = /^\s*(\+|00)/.test(phone)

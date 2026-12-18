@@ -13,11 +13,11 @@ import { MessageTabs } from "./message-tabs/message-tabs";
 import { ShopDatePipe } from "../../shared/pipes/shop-date.pipe";
 
 const ACTIONS: Record<AnnouncementAction, { label: string; link: string }> = {
-    shop: { label: "Compléter ma boutique", link: "/settings/shop" },
+    shop: { label: "Compléter mon commerce", link: "/settings/shop" },
     products: { label: "Voir mes produits", link: "/products" },
 };
 
-// Les messages envoyés à la boutique : on touche un message pour le lire et y répondre
+// Les messages envoyés au commerce : on touche un message pour le lire et y répondre
 @Component({
     selector: "app-messages",
     imports: [ShopDatePipe, FormsModule, RouterLink, PageHeader, EmptyState, Icon, MessageTabs],

@@ -33,7 +33,7 @@
                     @if (rules) {
                         <span class="rate-note">
                             <app-icon name="zap" [size]="14" />
-                            {{ rules.trialBonusDays }} jours d'essai offerts à vos boutiques
+                            {{ rules.trialBonusDays }} jours d'essai offerts à vos commerces
                         </span>
                     }
                 } @else if (status.failed()) {
@@ -65,7 +65,7 @@
                         <span class="step-num" aria-hidden="true">2</span>
                         <div>
                             <strong>Partagez votre code</strong>
-                            <span>Les commerçants le tapent en créant leur boutique.</span>
+                            <span>Les commerçants le tapent en créant leur commerce.</span>
                         </div>
                     </li>
                     <li>
@@ -91,14 +91,14 @@
                 <h2>Conditions</h2>
                 <ul class="terms">
                     <li>
-                        Votre gain est disponible dès que le paiement de la boutique est confirmé.
+                        Votre gain est disponible dès que le paiement du commerce est confirmé.
                     </li>
                     @if (rules) {
                         <li>
                             Retrait dès {{ rules.minPayout | fcfa }}, versé sous 3 jours ouvrés.
                         </li>
                     }
-                    <li>Votre propre boutique ou de fausses boutiques : compte suspendu.</li>
+                    <li>Votre propre commerce ou de faux commerces : compte suspendu.</li>
                 </ul>
 
                 <p class="needs">
@@ -135,11 +135,12 @@
 
 <footer class="foot">
     <div class="wrap foot-inner">
-        <span>© {{ year }} {{ productName }} · {{ companyName }}</span>
+        <span>© {{ year }} {{ productName }}</span>
         <nav class="legal" aria-label="Informations légales">
             <a routerLink="/">Accueil</a>
             <a routerLink="/terms">Conditions</a>
             <a routerLink="/contact">Contact</a>
+            <app-whatsapp-contact-link />
         </nav>
     </div>
 </footer>

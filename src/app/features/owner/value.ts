@@ -5,7 +5,7 @@ export const perMonth = (amount: number, days: number) => (days > 0 ? (amount * 
 
 export type ShopSize = "small" | "medium" | "large";
 
-// Taille d'une boutique selon ses ventes par jour : moins de 10, de 10 à 50, plus de 50
+// Taille d'un commerce selon ses ventes par jour : moins de 10, de 10 à 50, plus de 50
 export const SIZES: { key: ShopSize; label: string; rule: string }[] = [
     { key: "small", label: "Petite", rule: "moins de 10 ventes par jour" },
     { key: "medium", label: "Moyenne", rule: "10 à 50 ventes par jour" },
@@ -21,7 +21,7 @@ export const sizeOf = (salesCount: number, days: number): ShopSize => {
 
 export const sizeLabel = (size: ShopSize) => SIZES.find((item) => item.key === size)!.label;
 
-// Part de l'hébergement payée par chaque boutique, par mois : moitié selon l'activité (pages ouvertes),
+// Part de l'hébergement payée par chaque commerce, par mois : moitié selon l'activité (pages ouvertes),
 // moitié selon la place prise par ses données. Sans activité ni données nulle part : parts égales.
 export const monthlyCosts = (rows: ShopValue[], hostingCost: number) => {
     const views = rows.reduce((sum, row) => sum + row.page_views, 0);
@@ -47,7 +47,7 @@ const median = (values: number[]) => {
 // Arrondi à 500 F au-dessus, comme un prix affiché
 const roundPrice = (amount: number) => Math.ceil(amount / 500) * 500;
 
-// Prix conseillé : 3 % de la marge mensuelle de la boutique du milieu de la taille,
+// Prix conseillé : 3 % de la marge mensuelle du commerce du milieu de la taille,
 // jamais moins de deux fois ce qu'elle coûte, ni moins de 1 000 F
 export const MARGIN_RATE = 3;
 export const COST_MULTIPLE = 2;
@@ -67,7 +67,7 @@ export interface SizeOffer {
     price: number;
 }
 
-// Une formule par taille, calculée sur les boutiques qui ont vendu pendant la période
+// Une formule par taille, calculée sur les commerces qui ont vendu pendant la période
 export const sizeOffers = (
     rows: ShopValue[],
     days: number,

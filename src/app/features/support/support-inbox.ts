@@ -19,7 +19,7 @@ type Filter = "open" | "closed";
 
 export const MAX_MESSAGE = 2000;
 
-// La messagerie d'assistance d'une boutique : liste des conversations à gauche, conversation à droite.
+// La messagerie d'assistance d'un commerce : liste des conversations à gauche, conversation à droite.
 // Les utilisateurs écrivent au support ; le propriétaire répond depuis sa boîte (owner/inbox).
 // Sur téléphone on voit l'un ou l'autre.
 @Component({
@@ -45,7 +45,7 @@ export class SupportInbox {
     protected maxMessage = MAX_MESSAGE;
 
     protected side: SupportSide = "user";
-    // Les onglets "nouvelles / conversations" sont pour l'administrateur de la boutique
+    // Les onglets "nouvelles / conversations" sont pour l'administrateur du commerce
     protected showTabs = inject(AuthService).isAdmin();
     protected base = "/support";
 

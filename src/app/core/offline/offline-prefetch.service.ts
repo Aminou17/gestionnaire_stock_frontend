@@ -81,7 +81,7 @@ export class OfflinePrefetchService {
             ...(this.auth.isAdmin() ? this.adminViews() : []),
         ];
 
-        // Une page refusée (fonction non ouverte à la boutique) ne gêne pas les autres
+        // Une page refusée (fonction non ouverte au commerce) ne gêne pas les autres
         for (const request of requests) request.subscribe({ error: () => {} });
     }
 

@@ -12,7 +12,6 @@ import { catchError, debounceTime, distinctUntilChanged, filter, of, switchMap, 
 
 import { AuthService } from "../../../core/auth/auth.service";
 import { TRIAL_DAYS } from "../../../core/brand";
-import { DemoService } from "../../../core/demo/demo.service";
 import { ReferrerService } from "../../referrer/referrer.service";
 import { DemoOverlay } from "../../../shared/demo-overlay/demo-overlay";
 import { countryForCode } from "../../../shared/country-codes";
@@ -86,7 +85,7 @@ export class Register {
     phoneStatus = signal<"idle" | "checking" | "free" | "taken" | "unknown">("idle");
     phoneMessage = signal("");
 
-    // Compte Google en attente de sa boutique : seul le numéro reste à donner
+    // Compte Google en attente de son commerce : seul le numéro reste à donner
     google = this.auth.googleSignup;
 
     // Code de parrainage facultatif : rempli par le lien ?ref=, vérifié pendant la saisie
@@ -199,13 +198,6 @@ export class Register {
         });
     }
 
-    // Une boutique d'exemple, sans rien saisir ; le champ piège sert aussi ici
-    private demo = inject(DemoService);
-
-    tryDemo() {
-        this.demo.start(this.website());
-    }
-
     // Choisir une autre adresse : on repart de l'inscription normale
     leaveGoogle() {
         this.auth.googleSignup.set(null);
@@ -313,7 +305,7 @@ export class Register {
             this.phoneMessage.set(err.error.message);
         } else if (err.status === 409) {
             this.emailTaken.set(true);
-            this.error.set("Cette adresse e-mail a déjà un compte. Aucune boutique n'a été créée.");
+            this.error.set("Cette adresse e-mail a déjà un compte. Aucun commerce n'a été créé.");
         } else {
             this.error.set(this.messageFor(err));
         }

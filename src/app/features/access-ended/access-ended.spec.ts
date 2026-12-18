@@ -84,9 +84,9 @@ describe("AccessEnded", () => {
         });
 
         expect(text).toContain("Comment payer");
-        expect(text).toContain("Solo · 1 mois");
+        expect(text).toContain("Essentiel · 1 mois");
         expect(text).toContain("3 000 F");
-        expect(text).toContain("Boutique · 1 an");
+        expect(text).toContain("Formule Pro · 1 an");
         expect(text).toContain("50 000 F");
         expect(text).toContain("Orange Money");
         expect(text).toContain("Prévenir le support");
@@ -119,8 +119,8 @@ describe("AccessEnded", () => {
         const text = await render(noPayment, { planAllowed: false });
 
         expect(pricingCalls).toBe(0);
-        expect(text).toContain("Un seul compte en formule Solo");
-        expect(text).toContain("passer à la formule Boutique");
+        expect(text).toContain("Un seul compte en formule Essentiel");
+        expect(text).toContain("passer à la formule Pro");
         expect(text).not.toContain("Téléchargez-les");
     });
 });

@@ -10,11 +10,11 @@ describe("visitor labels", () => {
     });
 
     it("should give public pages a readable name and highlight the signup page", () => {
-        expect(pageLabel("/register")).toBe("Créer sa boutique");
+        expect(pageLabel("/register")).toBe("Créer son commerce");
         expect(pageLabel("/autre")).toBe("/autre");
         expect(eventLabel({ kind: "page", path: "/register", at: "" }).tone).toBe("warning");
         expect(eventLabel({ kind: "shop_created", path: null, at: "" }).label).toBe(
-            "A créé sa boutique",
+            "A créé son commerce",
         );
     });
 

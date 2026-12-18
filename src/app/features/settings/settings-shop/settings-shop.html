@@ -1,5 +1,5 @@
 <app-page-header
-    title="Ma boutique"
+    title="Mon commerce"
     subtitle="Nom, logo, coordonnées et ticket de caisse"
     section="Paramètres"
     [back]="backUrl"
@@ -16,7 +16,7 @@
     </div>
 } @else if (settings.error() && !settings.hasValue()) {
     <div class="alert alert-error load-error" role="alert">
-        Impossible de charger les informations de la boutique.
+        Impossible de charger les informations du commerce.
         <button type="button" class="btn btn-outline btn-sm" (click)="settings.reload()">
             Réessayer
         </button>
@@ -35,7 +35,7 @@
                             @if (logo(); as logo) {
                                 <img
                                     [src]="logo"
-                                    alt="Logo de la boutique"
+                                    alt="Logo du commerce"
                                     width="160"
                                     height="80"
                                 />
@@ -96,7 +96,7 @@
                     }
 
                     <label class="field">
-                        <span>Nom de la boutique</span>
+                        <span>Nom du commerce</span>
                         <input
                             class="input"
                             type="text"
@@ -240,7 +240,7 @@
                             </p>
                         }
                         <small id="shop-time-zone-help" class="muted">
-                            Il est {{ shopTime() }} à la boutique. La journée de caisse et les
+                            Il est {{ shopTime() }} dans le commerce. La journée de caisse et les
                             bilans suivent cette heure.
                         </small>
                     </div>
@@ -326,7 +326,7 @@
                     @if (logo(); as logo) {
                         <img class="ticket-logo" [src]="logo" alt="" width="160" height="80" />
                     }
-                    <strong class="ticket-shop">{{ values().name.trim() || "Ma boutique" }}</strong>
+                    <strong class="ticket-shop">{{ values().name.trim() || "Mon commerce" }}</strong>
                     @if (values().address.trim()) {
                         <span>{{ values().address }}</span>
                     }

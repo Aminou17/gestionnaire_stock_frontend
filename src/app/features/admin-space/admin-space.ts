@@ -80,8 +80,8 @@ export class AdminSpace {
     // Ce que représente le stock affiché sous le titre du stock
     stockNote = computed(() =>
         this.range().to === this.today
-            ? "Ce qui reste en boutique maintenant"
-            : "Quantités en boutique à cette date",
+            ? "Ce qui reste en formule Professionnelle maintenant"
+            : "Quantités en formule Professionnelle à cette date",
     );
 
     netSign = computed(() => Math.sign(this.data()?.netProfit ?? 0));

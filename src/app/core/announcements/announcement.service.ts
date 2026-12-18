@@ -16,7 +16,7 @@ export class AnnouncementService {
     private http = inject(HttpClient);
     private base = `${API_URL}/announcements`;
 
-    // Messages de la boutique pas encore lus
+    // Messages du commerce pas encore lus
     unread = signal(0);
 
     // Demander le nombre vaut aussi accusé de réception côté serveur

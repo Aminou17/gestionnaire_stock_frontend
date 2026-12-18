@@ -1,4 +1,4 @@
-/* Mêmes blocs et mêmes espacements que l'accueil des boutiques */
+/* Mêmes blocs et mêmes espacements que l'accueil des commerces */
 :host {
     display: grid;
     gap: 16px;

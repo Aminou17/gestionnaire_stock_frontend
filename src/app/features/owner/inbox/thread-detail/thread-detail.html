@@ -23,8 +23,8 @@
             <a
                 class="icon-link"
                 [routerLink]="['/owner/shops', t.shop_id]"
-                aria-label="Voir la boutique"
-                title="Voir la boutique"
+                aria-label="Voir le commerce"
+                title="Voir le commerce"
             >
                 <app-icon name="store" [size]="16" />
             </a>
@@ -49,7 +49,7 @@
         @if (t.status === "CLOSED") {
             <span class="note">
                 <app-icon name="check" [size]="14" />
-                Traité. Un nouveau message de la boutique rouvrira la conversation.
+                Traité. Un nouveau message du commerce rouvrira la conversation.
             </span>
         }
     </div>

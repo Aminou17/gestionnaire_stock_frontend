@@ -202,7 +202,7 @@ describe("authInterceptor", () => {
         httpMock
             .expectOne("/api/products")
             .flush(
-                { code: "PLAN_TEAM_REQUIRED", message: "La boutique est en formule Solo." },
+                { code: "PLAN_TEAM_REQUIRED", message: "Le commerce est en formule Essentiel." },
                 { status: 403, statusText: "Forbidden" },
             );
 

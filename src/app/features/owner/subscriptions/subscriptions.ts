@@ -32,7 +32,7 @@ const VIEWS: { id: Exclude<SubscriptionView, "all">; label: string; tone: StateT
     { id: "suspended", label: "Suspendues", tone: "danger" },
 ];
 
-// Abonnements des boutiques, comme Stripe Billing : qui paie et quand ça finit, l'argent reçu, et les prix.
+// Abonnements des commerces, comme Stripe Billing : qui paie et quand ça finit, l'argent reçu, et les prix.
 // Un onglet à la fois ; l'onglet choisi est gardé dans l'adresse (?onglet=paiements).
 @Component({
     selector: "app-subscriptions",
@@ -78,7 +78,7 @@ export class Subscriptions {
     revenue = rxResource({ stream: () => this.owner.getRevenue() });
     switchState = rxResource({ stream: () => this.owner.getSubscriptions() });
 
-    // Paiements coupés : les boutiques n'ont rien à payer, on le dit en haut de la page
+    // Paiements coupés : les commerces n'ont rien à payer, on le dit en haut de la page
     paymentsOff = computed(() => this.switchState.hasValue() && !this.switchState.value().enabled);
 
     private rows = computed(() =>
@@ -131,7 +131,7 @@ export class Subscriptions {
         this.view.set(this.followUpCount() > 0 ? "follow_up" : "soon");
     }
 
-    // --- petite fenêtre d'une boutique
+    // --- petite fenêtre d'un commerce
 
     private shopDialog = viewChild.required<ElementRef<HTMLDialogElement>>("shopDialog");
     opened = signal<SubscriptionRow | null>(null);
@@ -145,7 +145,7 @@ export class Subscriptions {
         this.shopDialog().nativeElement.close();
     }
 
-    // Deux boutiques du même nom : la ville ou l'administrateur pour les distinguer
+    // Deux Commerces du même nom : la ville ou l'administrateur pour les distinguer
     private hints = computed(() => sameNameHints(this.rows().map((row) => row.shop)));
 
     // La date est déjà à droite : sous le nom, seulement l'état, et les jours d'essai restants
@@ -157,7 +157,7 @@ export class Subscriptions {
         return this.hints().get(shopId) ?? null;
     }
 
-    // Fin d'accès : le dernier jour où la boutique travaille, sans la grâce
+    // Fin d'accès : le dernier jour où le commerce travaille, sans la grâce
     lastDay(endsAt: string | null) {
         return endsAt ? new Date(new Date(endsAt).getTime() - 1000) : null;
     }

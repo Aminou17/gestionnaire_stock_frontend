@@ -42,7 +42,7 @@ export class PaymentReturn implements OnDestroy {
         const checkout = this.checkout();
         const duration = DURATIONS.find((d) => d.key === checkout?.duration)?.label ?? "";
         const plan = planOf(checkout?.plan)?.label;
-        // « formule Boutique, 1 an »
+        // « formule Pro, 1 an »
         return plan ? `formule ${plan}, ${duration}` : duration;
     });
 
@@ -76,7 +76,7 @@ export class PaymentReturn implements OnDestroy {
         this.busy.set(false);
 
         if (checkout.status === "PENDING") this.wait();
-        // L'accès a changé : la boutique se rouvre sans se reconnecter
+        // L'accès a changé : le commerce se rouvre sans se reconnecter
         if (checkout.status === "PAID") {
             this.auth.refreshUser().subscribe({
                 next: () => this.shop.refresh(),
@@ -117,7 +117,7 @@ export class PaymentReturn implements OnDestroy {
             });
     }
 
-    // Réessayer depuis la bonne page : l'abonnement, ou la page d'accès terminé si la boutique est fermée
+    // Réessayer depuis la bonne page : l'abonnement, ou la page d'accès terminé si le commerce est fermée
     retry() {
         this.router.navigate([this.auth.access()?.blocked ? "/access-ended" : "/subscription"]);
     }

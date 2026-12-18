@@ -1,5 +1,5 @@
-// Deux formules, Solo et Boutique, chacune au mois ou à l'année : prix réglés par le propriétaire,
-// lus par la page Abonnement des boutiques
+// Deux formules, Solo et Commerce, chacune au mois ou à l'année : prix réglés par le propriétaire,
+// lus par la page Abonnement des commerces
 
 export type PlanKey = "SOLO" | "BOUTIQUE";
 
@@ -23,8 +23,19 @@ export interface PaymentInfo {
 export interface Pricing {
     prices: Prices;
     payment: PaymentInfo;
-    // Paiement en ligne ouvert : le bouton « Payer » remplace l'écriture au support (boutiques seulement)
+    // Paiement en ligne ouvert : le bouton « Payer » remplace l'écriture au support (Commerces seulement)
     online?: boolean;
+}
+
+// Offre publique : aucun renseignement de paiement n'est exposé aux visiteurs.
+export interface PublicOffer {
+    free: boolean;
+    priceFrom: number | null;
+}
+
+export interface PublicPricingOffer {
+    free: boolean;
+    prices: Prices;
 }
 
 // Vue du propriétaire : la même chose, avec la date du dernier changement
@@ -58,15 +69,15 @@ export interface Plan {
 export const PLANS: Plan[] = [
     {
         key: "SOLO",
-        label: "Solo",
-        pitch: "L'essentiel pour gérer seul, sans employé",
+        label: "Essentiel",
+        pitch: "Tout pour gérer seul, sans employé",
         features: [
-            "Ventes, caisse et Mobile Money",
-            "Produits, stock et alertes",
-            "Clients et crédits",
+            "Ventes, encaissements et gestion de caisse",
+            "Produits, suivi du stock et alertes de stock",
+            "Clients et suivi des crédits",
             "Dépenses et bilan",
-            "Entrées de stock et fournisseurs",
-            "Export de vos données",
+            "Fournisseurs et entrées de stock",
+            "Export des données",
         ],
     },
     {
@@ -74,13 +85,12 @@ export const PLANS: Plan[] = [
         label: "Pro",
         pitch: "Gestion complète",
         features: [
-            "Tout ce qu'il y a dans Solo",
-            "Employés et caisse par personne",
-            "Inventaires",
-            "Commandes fournisseur",
-            "Vitesse de vente et e-mail du matin",
+            "Tout le contenu d'Essentiel",
+            "Comptes employés et caisse par personne",
+            "Inventaires et correction des écarts de stock",
+            "Commandes fournisseur, frais et prix de revient",
+            "Vitesse de vente, bons de commande et alertes e-mail",
             "Historique des actions",
-            "Tout pour gérer votre commerce",
         ],
     },
 ];
@@ -128,5 +138,5 @@ export const savingBadge = (saving: Saving) => {
     return saving.percent > 0 ? `−${saving.percent} %` : null;
 };
 
-// Au moins un numéro pour payer : sinon, la boutique passe par le support
+// Au moins un numéro pour payer : sinon, le commerce passe par le support
 export const hasPaymentNumber = (payment: PaymentInfo) => !!(payment.orangeMoney || payment.moov);

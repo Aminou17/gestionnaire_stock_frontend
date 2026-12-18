@@ -35,11 +35,11 @@
         type="button"
         role="tab"
         class="tab"
-        [class.selected]="tab() === 'boutiques'"
-        [attr.aria-selected]="tab() === 'boutiques'"
-        (click)="setTab('boutiques')"
+        [class.selected]="tab() === 'commerces'"
+        [attr.aria-selected]="tab() === 'commerces'"
+        (click)="setTab('commerces')"
     >
-        Par boutique
+        Par Commerce
     </button>
 </div>
 
@@ -55,7 +55,7 @@
     @case ("sante") {
         <app-health-panel [shops]="all()" />
     }
-    @case ("boutiques") {
+    @case ("commerces") {
         <app-value-panel [period]="period()" [shops]="all()" />
         <app-usage-panel [shops]="all()" [period]="period()" />
     }

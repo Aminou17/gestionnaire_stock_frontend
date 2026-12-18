@@ -5,7 +5,7 @@ import { Icon } from "../../shared/icon/icon";
 
 const HOUR = 3_600_000;
 
-// Bandeau de la boutique de démonstration : toujours visible, avec le temps qui reste avant l'effacement
+// Bandeau du commerce de démonstration : toujours visible, avec le temps qui reste avant l'effacement
 @Component({
     selector: "app-demo-banner",
     imports: [Icon],

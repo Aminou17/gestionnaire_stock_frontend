@@ -1,7 +1,7 @@
 import { COUNTRY_NAMES } from "./country-codes";
 
 // Un numéro est enregistré en format international (+226 66 09 90 60). Les anciens numéros n'ont
-// pas de "+" : on leur donne l'indicatif par défaut de la boutique (réglage Paramètres).
+// pas de "+" : on leur donne l'indicatif par défaut du commerce (réglage Paramètres).
 export const DEFAULT_COUNTRY_CODE = "242";
 
 const digitsOf = (phone: string) => phone.replace(/\D/g, "");
@@ -20,11 +20,11 @@ const internationalDigits = (phone: string, defaultCode: string) => {
     return defaultCode + digits;
 };
 
-// Même numéro avec ou sans l'indicatif de la boutique : même clé (comme l'unicité côté API)
+// Même numéro avec ou sans l'indicatif du commerce : même clé (comme l'unicité côté API)
 export const phoneKey = (phone: string, defaultCode: string) =>
     digitsOf(phone) ? internationalDigits(phone, defaultCode) : "";
 
-// Sépare l'indicatif du numéro. Sans "+", l'indicatif est celui de la boutique.
+// Sépare l'indicatif du numéro. Sans "+", l'indicatif est celui du commerce.
 export const splitPhone = (phone: string, defaultCode: string) => {
     const full = internationalDigits(phone, defaultCode);
 

@@ -1,6 +1,6 @@
 import { Injectable, computed, inject, signal } from "@angular/core";
 
-// Accès que le propriétaire peut retirer à une boutique (voir config/modules.js côté API)
+// Accès que le propriétaire peut retirer à un commerce (voir config/modules.js côté API)
 export type ModuleKey =
     | "customers"
     | "expenses"
@@ -13,7 +13,7 @@ export type ModuleKey =
     | "audit"
     | "exports";
 
-// Ce que la boutique lit quand une fonction n'est pas dans sa formule (mêmes noms que côté API)
+// Ce que le commerce lit quand une fonction n'est pas dans sa formule (mêmes noms que côté API)
 export const MODULE_INFO: Record<ModuleKey, { label: string; description: string }> = {
     customers: {
         label: "Clients et crédits",
@@ -32,7 +32,7 @@ export const MODULE_INFO: Record<ModuleKey, { label: string; description: string
     orders: {
         label: "Commandes fournisseur",
         description:
-            "Suivre une commande et ses frais jusqu'à la boutique, avec le prix de revient.",
+            "Suivre une commande et ses frais jusqu'au commerce, avec le prix de revient.",
     },
     alerts_pro: {
         label: "Vitesse de vente et bons de commande",
@@ -76,13 +76,13 @@ export const moduleOfPath = (path: string): ModuleKey | null => {
     );
 };
 
-// Ce que la boutique connaît de son offre, rempli quand ses réglages arrivent (voir ShopSettingsService).
+// Ce que le commerce connaît de son offre, rempli quand ses réglages arrivent (voir ShopSettingsService).
 // Séparé du service des réglages pour que les écrans qui testent un accès n'aient rien à charger.
 @Injectable({ providedIn: "root" })
 export class ModuleStore {
-    // Accès fermés à la boutique : retirés par le propriétaire ou hors de sa formule
+    // Accès fermés au commerce : retirés par le propriétaire ou hors de sa formule
     disabled = signal<string[]>([]);
-    // Parmi eux, ceux que la formule Solo ferme : on propose alors la formule Boutique
+    // Parmi eux, ceux que la formule Solo ferme : on propose alors la formule Pro
     planModules = signal<string[]>([]);
     // La page Abonnement est ouverte
     subscriptions = signal(false);
@@ -92,7 +92,7 @@ export class ModuleStore {
     locked = signal<ModuleKey | null>(null);
 }
 
-// Ce que la boutique peut utiliser : tout, sauf ce que le propriétaire a retiré et ce que sa formule ferme
+// Ce que le commerce peut utiliser : tout, sauf ce que le propriétaire a retiré et ce que sa formule ferme
 @Injectable({ providedIn: "root" })
 export class ModuleAccess {
     private store = inject(ModuleStore);
@@ -103,7 +103,7 @@ export class ModuleAccess {
         return !this.disabled().has(key);
     }
 
-    // La fonction à laquelle une page donne accès quand la boutique ne l'a pas, sinon null
+    // La fonction à laquelle une page donne accès quand le commerce ne l'a pas, sinon null
     lockedKey(path: string | undefined): ModuleKey | null {
         if (!path) return null;
         const key = moduleOfPath(path.startsWith("/") ? path : `/settings/${path}`);

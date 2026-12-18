@@ -24,7 +24,7 @@ const VIEWS: { id: View; label: string }[] = [
     { id: "refunded", label: "Remboursés" },
 ];
 
-// Tous les paiements d'abonnement reçus, toutes boutiques, comme la liste des paiements de Stripe.
+// Tous les paiements d'abonnement reçus, toutes Commerces, comme la liste des paiements de Stripe.
 // Rembourser redemande le motif et le mot de passe.
 @Component({
     selector: "app-payments-list",
@@ -93,7 +93,7 @@ export class PaymentsList {
         this.page.set(1);
     }
 
-    // « Boutique, 1 an » : la formule, et la durée d'un paiement en ligne
+    // « Commerce, 1 an » : la formule, et la durée d'un paiement en ligne
     whatFor(payment: PaymentRow) {
         const plan = planOf(payment.plan)?.label ?? null;
         const duration = payment.months

@@ -141,8 +141,8 @@ describe("OwnerStats", () => {
 
     it("should tell apart two shops with the same name", async () => {
         const shops = [
-            { ...shop(1, "Boutique Adam", "2099-01-01"), city: "Bobo" },
-            { ...shop(2, "Boutique Adam", null), city: "Ouaga" },
+            { ...shop(1, "Commerce Adam", "2099-01-01"), city: "Bobo" },
+            { ...shop(2, "Commerce Adam", null), city: "Ouaga" },
         ];
         const { el } = await setup({ shops });
         const active = el.querySelector(".rank")!;
@@ -176,7 +176,7 @@ describe("OwnerStats", () => {
         fixture.detectChanges();
 
         expect(el.querySelector(".plot")!.getAttribute("aria-label")).toBe(
-            "Boutiques inscrites par jour : 0, 4",
+            "Commerces inscrits par jour : 0, 4",
         );
     });
 

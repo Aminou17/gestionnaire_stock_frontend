@@ -7,7 +7,7 @@
         }
         <strong class="receipt-shop">{{ shop()?.name }}</strong>
         @if (shop(); as info) {
-            <!-- Coordonnées de la boutique : sur le papier seulement, l'écran et l'image restent sobres -->
+            <!-- Coordonnées du commerce : sur le papier seulement, l'écran et l'image restent sobres -->
             @if (info.address) {
                 <span class="on-paper">{{ info.address }}</span>
             }

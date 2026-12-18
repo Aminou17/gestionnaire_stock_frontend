@@ -108,12 +108,12 @@ describe("Subscription", () => {
             b.textContent?.includes(text),
         )!;
 
-    it("montre les deux formules, Boutique choisie et au mois par défaut", async () => {
+    it("montre les deux formules, Pro choisie et au mois par défaut", async () => {
         const el = await render();
 
         expect(norm(el.querySelector("#plan-title")?.textContent)).toContain("Choisir une formule");
         expect(cards(el).map((c) => c.getAttribute("aria-checked"))).toEqual(["false", "true"]);
-        expect(norm(cards(el)[0].textContent)).toContain("Solo");
+        expect(norm(cards(el)[0].textContent)).toContain("Essentiel");
         expect(norm(cards(el)[0].textContent)).toContain("3 000 F");
         expect(norm(cards(el)[1].textContent)).toContain("5 000 F");
         expect(norm(cards(el)[1].textContent)).toContain("Employés");
@@ -133,7 +133,7 @@ describe("Subscription", () => {
         fixture.detectChanges();
         const link = el.querySelector("a.paid")!.getAttribute("href")!;
         expect(norm(decodeURIComponent(link.replace(/\+/g, " ")))).toContain(
-            "formule Solo, 1 an (30 000 F)",
+            "formule Essentiel, 1 an (30 000 F)",
         );
     });
 
@@ -154,7 +154,7 @@ describe("Subscription", () => {
         const url = decodeURIComponent(link.getAttribute("href")!.replace(/\+/g, " "));
         expect(url).toContain("/support/new");
         expect(norm(url)).toContain(
-            "J'ai payé 5 000 F pour la formule Boutique, 1 mois. Référence :",
+            "J'ai payé 5 000 F pour la formule Pro, 1 mois. Référence :",
         );
     });
 
@@ -187,7 +187,7 @@ describe("Subscription", () => {
         const el = await render({ access: { ...trial(40), state: "paid" } });
         expect(norm(el.querySelector(".badge-success")?.textContent)).toContain("Abonnement actif");
         expect(norm(el.querySelector("#plan-title")?.textContent)).toContain("Prolonger");
-        expect(norm(el.querySelector(".hero")?.textContent)).toContain("Formule Boutique");
+        expect(norm(el.querySelector(".hero")?.textContent)).toContain("Formule Pro");
         expect(norm(cards(el)[1].textContent)).toContain("Votre formule");
     });
 
@@ -264,9 +264,9 @@ describe("Subscription", () => {
         cards(el)[0].click();
         fixture.detectChanges();
         const note = norm(el.querySelector(".switch-note")?.textContent);
-        expect(note).toContain("La formule Solo commence aujourd'hui");
-        // 19 jours de Boutique à 5 000 F valent 32 jours de Solo à 3 000 F
-        expect(note).toMatch(/Vos 19 jours restants en Boutique deviennent 32 jours en Solo/);
+        expect(note).toContain("La formule Essentiel commence aujourd'hui");
+        // 19 jours de Pro à 5 000 F valent 32 jours de Solo à 3 000 F
+        expect(note).toMatch(/Vos 19 jours restants en Pro deviennent 32 jours en Essentiel/);
     });
 
     it("calcule la fin comme le serveur, fins de mois comprises", () => {
@@ -322,7 +322,7 @@ describe("Subscription", () => {
         expect(rows.length).toBe(2);
         expect(norm(rows[0].textContent)).toContain("13 500 F");
         expect(norm(rows[0].textContent)).toContain("6 mars 2027");
-        expect(norm(rows[0].textContent)).toContain("Solo ·");
+        expect(norm(rows[0].textContent)).toContain("Essentiel ·");
         expect(rows[1].classList.contains("refunded")).toBe(true);
         expect(norm(rows[1].textContent)).toContain("Remboursé");
     });

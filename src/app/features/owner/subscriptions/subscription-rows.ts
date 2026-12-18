@@ -34,7 +34,7 @@ const endOf = (shop: OwnedShop) =>
         ? new Date((shop.access_ends_at ?? shop.trial_ends_at)!).getTime()
         : Number.MAX_SAFE_INTEGER;
 
-// Toutes les boutiques sauf les supprimées : celles à relancer d'abord, puis la fin la plus proche
+// Tous les commerces sauf les supprimées : celles à relancer d'abord, puis la fin la plus proche
 export const subscriptionRows = (shops: OwnedShop[], now = Date.now()): SubscriptionRow[] =>
     shops
         .filter((shop) => !shop.deleted_at)
@@ -54,7 +54,7 @@ export const subscriptionRows = (shops: OwnedShop[], now = Date.now()): Subscrip
                     : null,
         }));
 
-// Une boutique peut être dans "Toutes", dans sa puce d'état, et dans "Échéance proche"
+// Un commerce peut être dans "Toutes", dans sa puce d'état, et dans "Échéance proche"
 export const inView = (row: SubscriptionRow, view: SubscriptionView) => {
     if (view === "all") return true;
     if (view === "soon")

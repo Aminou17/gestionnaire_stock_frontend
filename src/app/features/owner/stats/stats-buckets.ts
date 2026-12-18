@@ -19,7 +19,7 @@ export const bucketSize = (days: number): BucketSize => {
 };
 
 // Regroupe les jours de l'API (déjà triés et sans trou) en barres.
-// Les semaines partent de la fin, comme l'activité des boutiques : la dernière barre est la semaine en cours.
+// Les semaines partent de la fin, comme l'activité des commerces : la dernière barre est la semaine en cours.
 export const toBuckets = (daily: PlatformDay[], size: BucketSize): StatsBucket[] => {
     const buckets: StatsBucket[] = [];
 

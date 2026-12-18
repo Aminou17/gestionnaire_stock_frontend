@@ -7,7 +7,7 @@ const inDays = (days: number) => new Date(NOW + days * 86_400_000).toISOString()
 const shop = (id: number, overrides: Partial<OwnedShop> = {}): OwnedShop => ({
     id,
     plan: "BOUTIQUE",
-    name: `Boutique ${id}`,
+    name: `Commerce ${id}`,
     status: "ACTIVE",
     created_at: "2026-11-01T10:00:00Z",
     deleted_at: null,
@@ -89,7 +89,7 @@ describe("subscriptionRows", () => {
         );
 
         expect(reminderText(item.shop, item.state)).toBe(
-            "Bonjour Awa, l'accès de Boutique 1 à Caissoro est arrivé à son terme. Souhaitez-vous continuer ?",
+            "Bonjour Awa, l'accès de commerce 1 à Caissoro est arrivé à son terme. Souhaitez-vous continuer ?",
         );
     });
 });

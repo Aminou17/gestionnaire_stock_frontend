@@ -71,7 +71,7 @@ describe("Subscriptions", () => {
         );
         expect(names).toEqual(["Beta", "Alpha"]);
 
-        // Un appui sur la ligne ouvre la petite fenêtre, qui mène à la fiche de la boutique
+        // Un appui sur la ligne ouvre la petite fenêtre, qui mène à la fiche du commerce
         const dialog = el.querySelector("dialog") as HTMLDialogElement;
         dialog.showModal ??= function (this: HTMLDialogElement) {
             this.setAttribute("open", "");

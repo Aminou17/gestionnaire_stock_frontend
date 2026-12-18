@@ -102,12 +102,12 @@
                 @if (has("shop")) {
                     <select
                         class="chip"
-                        aria-label="Boutique"
+                        aria-label="Commerce"
                         [class.active]="filters().shopId !== null"
                         [value]="filters().shopId ?? ''"
                         (change)="selectShop($any($event.target).value)"
                     >
-                        <option value="">Toutes les boutiques</option>
+                        <option value="">Tous les commerces</option>
                         @if (shops.hasValue()) {
                             @for (shop of shops.value(); track shop.id) {
                                 <option [value]="shop.id">{{ shop.name }}</option>
@@ -225,7 +225,7 @@
                 }
                 @if (event.shop_name) {
                     <div>
-                        <dt>Boutique</dt>
+                        <dt>Commerce</dt>
                         <dd>
                             @if (event.shop_id) {
                                 <a

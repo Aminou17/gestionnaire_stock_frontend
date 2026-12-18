@@ -40,7 +40,7 @@ describe("pricing", () => {
 
         expect(pricesOf(prices, "SOLO").month).toBe(3000);
         expect(pricesOf(prices, "BOUTIQUE").year).toBe(50000);
-        expect(planOf("SOLO")?.label).toBe("Solo");
+        expect(planOf("SOLO")?.label).toBe("Essentiel");
         expect(planOf(null)).toBeNull();
     });
 

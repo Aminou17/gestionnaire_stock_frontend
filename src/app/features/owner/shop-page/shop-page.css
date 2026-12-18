@@ -265,7 +265,7 @@
     font-size: var(--fs-small);
 }
 
-/* Formule de la boutique : deux boutons collés, celle choisie en blanc */
+/* Formule du commerce : deux boutons collés, celle choisie en blanc */
 .plan-row {
     display: flex;
     align-items: center;
@@ -564,7 +564,7 @@
     }
 }
 
-/* Accès directs : accès de la boutique et activité détaillée */
+/* Accès directs : accès du commerce et activité détaillée */
 .tools {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

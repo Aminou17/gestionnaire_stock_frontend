@@ -2,7 +2,7 @@ import { IconName } from "../../shared/icon/icons";
 import { ShopHealth, ShopHealthLevel } from "./owned-shop.model";
 import { StateTone } from "./shop-state";
 
-// Textes et couleurs de la santé d'une boutique. La règle elle-même est dans l'API (usage.service.js).
+// Textes et couleurs de la santé d'un commerce. La règle elle-même est dans l'API (usage.service.js).
 export const HEALTH_LABELS: Record<ShopHealthLevel, string> = {
     green: "Active",
     orange: "À surveiller",

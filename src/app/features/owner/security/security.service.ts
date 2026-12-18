@@ -4,7 +4,7 @@ import { Injectable, inject } from "@angular/core";
 import { API_URL } from "../../../core/api.config";
 import { Page, SecurityEvent, SecurityFilters, SecurityOverview } from "./security.model";
 
-// Routes /security : réservées au propriétaire, toutes boutiques confondues
+// Routes /security : réservées au propriétaire, toutes Commerces confondues
 @Injectable({ providedIn: "root" })
 export class SecurityService {
     private http = inject(HttpClient);

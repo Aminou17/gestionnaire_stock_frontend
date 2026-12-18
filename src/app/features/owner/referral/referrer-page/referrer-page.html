@@ -123,14 +123,14 @@
         <app-stat-card
             class="shops-stat"
             tone="primary"
-            label="Boutiques amenées"
+            label="Commerces inscrits"
             icon="store"
             [value]="'' + d.stats.shops"
             [hint]="shopsHint()"
         />
         <app-stat-card
             tone="success"
-            label="Payé par ses boutiques"
+            label="Payé par ses commerces"
             icon="banknote"
             [value]="d.stats.paid | fcfa"
             [hint]="'Net pour vous : ' + (netForOwner() | fcfa)"
@@ -150,11 +150,11 @@
                 type="button"
                 role="tab"
                 class="tab"
-                [class.selected]="tab() === 'boutiques'"
-                [attr.aria-selected]="tab() === 'boutiques'"
-                (click)="setTab('boutiques')"
+                [class.selected]="tab() === 'commerces'"
+                [attr.aria-selected]="tab() === 'commerces'"
+                (click)="setTab('commerces')"
             >
-                Boutiques<span>{{ d.shops.length }}</span>
+                Commerces<span>{{ d.shops.length }}</span>
             </button>
             <button
                 type="button"
@@ -248,7 +248,7 @@
                     } @empty {
                         <li class="none">
                             <app-icon name="wallet" [size]="20" />
-                            Aucun gain pour le moment. Il touche sa part dès qu'une de ses boutiques
+                            Aucun gain pour le moment. Il touche sa part dès qu'une de ses commerces
                             paie.
                         </li>
                     }
@@ -431,7 +431,7 @@
                     } @empty {
                         <li class="none">
                             <app-icon name="store" [size]="20" />
-                            Aucune boutique inscrite avec le code {{ r.code }}.
+                            Aucun commerce inscrit avec le code {{ r.code }}.
                         </li>
                     }
                 </ul>
@@ -509,7 +509,7 @@
             @if (purgeStep() === 1) {
                 <h2 id="purge-title">Effacer {{ fullName(r) }} définitivement ?</h2>
                 <p class="muted">
-                    Le partenaire, ses gains et ses retraits sont effacés. Les boutiques qu'il a
+                    Le partenaire, ses gains et ses retraits sont effacés. Les commerces qu'il a
                     amenées restent, sans partenaire. Son e-mail et son code redeviennent libres.
                 </p>
                 <div class="actions">

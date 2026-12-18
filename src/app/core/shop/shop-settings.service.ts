@@ -16,7 +16,7 @@ export class ShopSettingsService {
     private http = inject(HttpClient);
     private auth = inject(AuthService);
 
-    // Boutique de la personne connectée, pour le menu et le titre de l'onglet ;
+    // Commerce de la personne connectée, pour le menu et le titre de l'onglet ;
     // rechargée à chaque connexion, le propriétaire n'en a pas
     private current = rxResource({
         params: () => {
@@ -34,7 +34,7 @@ export class ShopSettingsService {
     private modules = inject(ModuleStore);
 
     constructor() {
-        // Les accès de la boutique sont publiés pour les menus et les gardes, sans qu'ils dépendent de ce service
+        // Les accès du commerce sont publiés pour les menus et les gardes, sans qu'ils dépendent de ce service
         effect(() => {
             if (this.current.hasValue()) {
                 const settings = this.current.value();
@@ -61,7 +61,7 @@ export class ShopSettingsService {
     disabledModules = computed(() =>
         this.current.hasValue() ? (this.current.value().disabled_modules ?? []) : [],
     );
-    // Fiche complète de la boutique (nom, logo, bas du ticket), pour dessiner un ticket
+    // Fiche complète du commerce (nom, logo, bas du ticket), pour dessiner un ticket
     info = computed(() => (this.current.hasValue() ? this.current.value() : null));
     shopLogo = computed(() => (this.current.hasValue() ? this.current.value().logo : null));
 
@@ -76,7 +76,7 @@ export class ShopSettingsService {
         return this.http.get<ShopSettings>(`${API_URL}/shop-settings`);
     }
 
-    // Après un changement de formule confirmé : les accès de la boutique ont pu changer.
+    // Après un changement de formule confirmé : les accès du commerce ont pu changer.
     refresh() {
         this.current.reload();
     }

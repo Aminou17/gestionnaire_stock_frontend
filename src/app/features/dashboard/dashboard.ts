@@ -70,7 +70,7 @@ export class Dashboard {
     private copies = inject(OfflineCopiesService);
 
     constructor() {
-        // L'accueil suit la boutique tout seul : toutes les 30 secondes, et dès qu'on revient dessus
+        // L'accueil suit le commerce tout seul : toutes les 30 secondes, et dès qu'on revient dessus
         const timer = setInterval(() => this.refresh(), REFRESH_EVERY);
         const onVisible = () => this.refresh();
         this.document.addEventListener("visibilitychange", onVisible);
@@ -104,14 +104,14 @@ export class Dashboard {
 
     today = shopFormatDate(new Date(), "EEEE d MMMM y", this.locale);
 
-    // L'admin voit toute la boutique, le gérant seulement ses ventes
+    // L'admin voit toute le commerce, le gérant seulement ses ventes
     showShop = computed(() => this.auth.isAdmin());
 
     summary = rxResource({ stream: () => this.dashboard.getSummary() });
     dailySales = rxResource({ stream: () => this.dashboard.getDailySales(!this.auth.isAdmin()) });
     activity = rxResource({ stream: () => this.dashboard.getRecentActivity(5) });
     sales = rxResource({ stream: () => this.saleService.getSales(5) });
-    // Une vente suffit : elle dit si la boutique a déjà vendu
+    // Une vente suffit : elle dit si le commerce a déjà vendu
     salesPage = rxResource({
         stream: () =>
             this.auth.isAdmin()
@@ -135,7 +135,7 @@ export class Dashboard {
         this.stockAlerts.alerts.hasValue() ? this.stockAlerts.alerts.value() : [],
     );
 
-    // Une boutique neuve n'a pas encore fixé son seuil : le backend répond 409, ce n'est pas une panne
+    // Un commerce neuve n'a pas encore fixé son seuil : le backend répond 409, ce n'est pas une panne
     alertsNotConfigured = computed(() => {
         const error = this.stockAlerts.alerts.error() as {
             status?: number;
@@ -180,7 +180,7 @@ export class Dashboard {
     cash = computed(() => this.summaryData()?.cash ?? null);
     cashOpen = computed(() => this.cash()?.status === "OPEN");
 
-    // Admin : l'argent de toutes les caisses de la boutique (la dernière de chaque personne)
+    // Admin : l'argent de toutes les caisses du commerce (la dernière de chaque personne)
     drawers = computed(() => this.summaryData()?.drawers ?? null);
     cashTotal = computed(() => this.drawers()?.total ?? Math.max(0, this.cash()?.balance ?? 0));
 
@@ -220,7 +220,7 @@ export class Dashboard {
 
     // Aucune vente enregistrée : on guide l'administrateur pas à pas, comme Shopify ou Square
     firstSteps = computed(() => {
-        // salesPage ne se charge que pour l'admin : toutes les ventes de la boutique, pas seulement les miennes
+        // salesPage ne se charge que pour l'admin : toutes les ventes du commerce, pas seulement les miennes
         if (!this.summary.hasValue() || !this.salesPage.hasValue()) return null;
         if (this.salesPage.value().data.length > 0) return null;
         const steps = [

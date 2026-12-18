@@ -89,7 +89,7 @@ describe("PricingForm", () => {
         expect(el.querySelector(".pill.warn")?.textContent).toContain("Plus cher que 12 × 1 mois");
     });
 
-    it("should refuse a Boutique price below Solo", async () => {
+    it("should refuse a Commerce price below Solo", async () => {
         const { fixture, el } = await render();
         const component = fixture.componentInstance;
 
@@ -113,9 +113,9 @@ describe("PricingForm", () => {
 
         const dialog = el.querySelector("dialog")!;
         expect(dialog.open).toBe(true);
-        expect(dialog.textContent).toContain("Boutique, 1 mois");
+        expect(dialog.textContent).toContain("Pro, 1 mois");
         expect(component.changes()).toEqual([
-            { label: "Boutique, 1 mois", before: 5000, after: 6000 },
+            { label: "Pro, 1 mois", before: 5000, after: 6000 },
         ]);
 
         // Sans mot de passe, rien n'est envoyé

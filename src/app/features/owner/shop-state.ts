@@ -1,6 +1,6 @@
-// L'état d'une boutique vu par le propriétaire, calculé au même endroit pour l'accueil, la liste et la fiche.
+// L'état d'un commerce vu par le propriétaire, calculé au même endroit pour l'accueil, la liste et la fiche.
 // Même règle que l'API : l'accès se termine à la plus tardive de la fin d'essai et du lendemain
-// du dernier jour payé, puis la boutique garde 3 jours de grâce avant d'être coupée.
+// du dernier jour payé, puis le commerce garde 3 jours de grâce avant d'être coupée.
 const DAY = 86_400_000;
 const GRACE_DAYS = 3;
 
@@ -54,7 +54,7 @@ export const shopStateOf = (shop: ShopDates, now = Date.now()): ShopStateInfo =>
     if (shop.deleted_at) return info("deleted", "deleted", "Supprimée", "neutral");
     if (shop.status === "SUSPENDED") return info("suspended", "suspended", "Suspendue", "danger");
 
-    // Ni essai ni date payée : la boutique travaille sans limite
+    // Ni essai ni date payée : le commerce travaille sans limite
     const endsAt = shop.access_ends_at ?? shop.trial_ends_at;
     if (!endsAt) return info("free", "free", "Accès libre", "success");
 
@@ -80,7 +80,7 @@ export const shopStateOf = (shop: ShopDates, now = Date.now()): ShopStateInfo =>
     const label = paid ? "Impayée" : "Essai terminé";
     const graceLeft = Math.ceil((ends + GRACE_DAYS * DAY - now) / DAY);
 
-    // Pendant la grâce la boutique travaille encore : on dit quand elle sera coupée
+    // Pendant la grâce le commerce travaille encore : on dit quand elle sera coupée
     const detail =
         graceLeft > 0
             ? `coupée dans ${plural(graceLeft, "jour")}`

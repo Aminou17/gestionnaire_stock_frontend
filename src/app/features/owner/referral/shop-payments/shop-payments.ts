@@ -35,7 +35,7 @@ import { ReferralAdminService } from "../referral-admin.service";
 import { ShopDatePipe } from "../../../../shared/pipes/shop-date.pipe";
 import { PasswordConfirm } from "../../password-confirm/password-confirm";
 
-// Paiements d'abonnement d'une boutique, notés à la main, et son partenaire.
+// Paiements d'abonnement d'un commerce, notés à la main, et son partenaire.
 // Un paiement noté ici donne sa part au partenaire ; plus tard le paiement en ligne passera par le même chemin.
 @Component({
     selector: "app-shop-payments",
@@ -58,9 +58,9 @@ export class ShopPayments {
     private toast = inject(ToastService);
 
     shopId = input.required<number>();
-    // Dernier jour payé de la boutique : la nouvelle date part de là
+    // Dernier jour payé du commerce : la nouvelle date part de là
     paidUntil = input<string | null>(null);
-    // Formule actuelle de la boutique, choisie d'avance dans « Noter un paiement »
+    // Formule actuelle du commerce, choisie d'avance dans « Noter un paiement »
     plan = input<PlanKey>("BOUTIQUE");
     // La date de fin d'abonnement a changé : la fiche se recharge
     changed = output<void>();
@@ -255,7 +255,7 @@ export class ShopPayments {
         });
     }
 
-    // --- partenaire de la boutique
+    // --- partenaire du commerce
 
     referrers = signal<ReferrerRow[]>([]);
     chosen = signal<string>("");

@@ -49,7 +49,7 @@ h2 {
     margin: 0;
 }
 
-/* Une carte par taille de boutique */
+/* Une carte par taille de Pro */
 .offers {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -110,7 +110,7 @@ dd {
     font-variant-numeric: tabular-nums;
 }
 
-/* Liste des boutiques */
+/* Liste des commerces */
 .head,
 .row {
     display: grid;

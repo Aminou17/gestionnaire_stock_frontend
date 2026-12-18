@@ -1,0 +1,195 @@
+<header class="top">
+    <div class="wrap top-inner">
+        <a class="brand" routerLink="/" [attr.aria-label]="productName + ', accueil'">
+            <img src="/icons/icon-192.png" alt="" width="36" height="36" />
+            <span>{{ productName }}</span>
+        </a>
+        <nav class="header-actions" aria-label="Compte">
+            @if (!auth.isLoggedIn()) {
+                <a routerLink="/login" class="header-login header-login-public">Se connecter</a>
+            } @else {
+                <a [routerLink]="auth.isOwner() ? '/owner' : '/dashboard'" class="header-login">
+                    Mon espace
+                </a>
+            }
+        </nav>
+
+        <div class="menu-area">
+            <button
+                #menuButton
+                type="button"
+                class="menu-toggle"
+                aria-controls="site-menu"
+                [attr.aria-expanded]="menuOpen()"
+                [attr.aria-label]="menuOpen() ? 'Fermer le menu principal' : 'Ouvrir le menu principal'"
+                (click)="toggleMenu()"
+            >
+                <app-icon [name]="menuOpen() ? 'close' : 'menu'" [size]="20" />
+                <span>{{ menuOpen() ? "Fermer" : "Menu" }}</span>
+            </button>
+            <nav
+                id="site-menu"
+                class="site-menu"
+                aria-label="Navigation principale"
+                [hidden]="!menuOpen()"
+            >
+                <a routerLink="/" class="menu-link menu-home" (click)="closeMenu()">
+                    <app-icon name="dashboard" [size]="20" />
+                    Accueil
+                </a>
+                <button type="button" class="menu-link" (click)="tryDemo()">
+                    <app-icon name="zap" [size]="20" />
+                    Voir la démo
+                </button>
+                <a
+                    routerLink="/"
+                    [queryParams]="{ preview: true }"
+                    class="menu-link menu-preview"
+                    (click)="closeMenu()"
+                >
+                    <app-icon name="monitor" [size]="20" />
+                    Voir l’aperçu
+                </a>
+                <a routerLink="/tarifs" class="menu-link menu-tariffs" (click)="closeMenu()">
+                    <app-icon name="card" [size]="20" />
+                    Tarifs
+                </a>
+                <span class="menu-heading menu-heading-help">Aide et contact</span>
+                <a
+                    routerLink="/questions"
+                    fragment="questions"
+                    class="menu-link menu-faq"
+                    (click)="closeMenu()"
+                >
+                    <app-icon name="help" [size]="20" />
+                    Questions fréquentes
+                </a>
+                <a
+                    class="menu-link menu-whatsapp"
+                    [href]="whatsappUrl()"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    (click)="closeMenu()"
+                >
+                    <app-whatsapp-icon [size]="20" />
+                    Nous écrire sur WhatsApp
+                </a>
+
+                <span class="menu-heading menu-heading-account">Votre compte</span>
+                <div class="menu-actions">
+                    @if (auth.isLoggedIn()) {
+                        <a
+                            [routerLink]="auth.isOwner() ? '/owner' : '/dashboard'"
+                            class="menu-create"
+                            (click)="closeMenu()"
+                        >
+                            <app-icon name="dashboard" [size]="18" />
+                            <span>Ouvrir mon espace</span>
+                        </a>
+                    } @else {
+                        <a routerLink="/login" class="menu-secondary" (click)="closeMenu()">
+                            <app-icon name="user" [size]="18" />
+                            Se connecter
+                        </a>
+                        <a routerLink="/register" class="menu-create" (click)="closeMenu()">
+                            <app-icon name="store" [size]="18" />
+                            <span>Commencer gratuitement</span>
+                        </a>
+                    }
+                </div>
+            </nav>
+        </div>
+    </div>
+</header>
+
+<button
+    type="button"
+    class="menu-backdrop"
+    aria-label="Fermer le menu"
+    [hidden]="!menuOpen()"
+    (click)="menuOpen.set(false)"
+></button>
+
+<main>
+    <section class="intro">
+        <div class="wrap intro-inner">
+            <h1>Des tarifs simples, adaptés à votre commerce</h1>
+            <div class="trial">
+                <app-icon name="check" [size]="17" /> Essai gratuit de {{ trialDays }} jours
+            </div>
+        </div>
+    </section>
+
+    <section class="pricing wrap" aria-labelledby="plans-title">
+        @if (offer.isLoading() && !offer.hasValue()) {
+            <div class="loading" role="status">Chargement des tarifs…</div>
+        } @else if (offer.error() && !offer.hasValue()) {
+            <div class="notice error" role="alert">
+                <p>Impossible de charger les tarifs pour le moment.</p>
+                <button type="button" (click)="offer.reload()">Réessayer</button>
+            </div>
+        } @else if (offer.hasValue()) {
+            @if (offer.value().free) {
+                <div class="notice free">
+                    <app-icon name="check" [size]="20" />
+                    <div>
+                        <strong>Caissoro est gratuit actuellement</strong>
+                        <p>
+                            Les abonnements sont désactivés pour le moment. Aucun paiement ne vous
+                            sera demandé.
+                        </p>
+                    </div>
+                </div>
+            }
+
+            <div class="plans-heading">
+                <div>
+                    <h2 id="plans-title">Choisissez votre formule</h2>
+                </div>
+            </div>
+
+            <app-plan-picker
+                [prices]="offer.value().prices"
+                [recommended]="true"
+                [(plan)]="plan"
+                [(duration)]="duration"
+            />
+
+            <div class="chosen-price" aria-live="polite">
+                <div class="chosen-price-label">
+                    <p>
+                        {{ plan() === "SOLO" ? "Essentiel" : "Pro" }} ·
+                        {{ selectedPrice() | fcfa }} / {{ duration() === "month" ? "mois" : "an" }}
+                    </p>
+                    <small>Paiement par Mobile Money</small>
+                </div>
+                <a routerLink="/register" class="start-button">
+                    Commencer gratuitement <app-icon name="chevron-right" [size]="18" />
+                </a>
+            </div>
+        }
+    </section>
+
+        <p class="ownership-note">Vos données vous appartiennent · Export possible à tout moment</p>
+</main>
+
+<div class="sticky-cta-wrap" [class.visible]="showSticky()" [attr.aria-hidden]="!showSticky()">
+    <a routerLink="/register" class="sticky-cta" [attr.tabindex]="showSticky() ? null : -1">
+        <app-icon name="store" [size]="20" />
+        Commencer gratuitement
+    </a>
+    <p class="sticky-trial"><app-icon name="check" [size]="14" /> Essai gratuit de {{ trialDays }} jours</p>
+</div>
+
+<footer class="foot">
+    <div class="wrap foot-inner">
+        <span>© {{ productName }}</span>
+        <nav aria-label="Informations légales">
+            <a routerLink="/terms">Conditions</a>
+            <a routerLink="/contact">Contact</a>
+            <app-whatsapp-contact-link />
+        </nav>
+    </div>
+</footer>
+
+<app-demo-overlay />

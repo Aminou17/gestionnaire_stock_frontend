@@ -37,7 +37,7 @@ export class AccessEnded {
     protected access = this.auth.access;
     protected suspended = computed(() => this.access()?.state === "suspended");
     protected wasPaid = computed(() => this.access()?.lastPeriod === "paid");
-    // Compte en trop pendant que la boutique est en Solo : seul l'administrateur principal travaille
+    // Compte en trop pendant que le commerce est en Solo : seul l'administrateur principal travaille
     protected teamBlocked = computed(
         () => !this.access()?.blocked && this.access()?.plan?.allowed === false,
     );
@@ -57,7 +57,7 @@ export class AccessEnded {
         return !!offer && hasPaymentNumber(offer.payment);
     });
 
-    // Paiement en ligne ouvert par le serveur ; la dernière formule de la boutique, au mois, par défaut
+    // Paiement en ligne ouvert par le serveur ; la dernière formule du commerce, au mois, par défaut
     protected online = computed(() => this.pricing.hasValue() && !!this.pricing.value()?.online);
     protected plan = signal<PlanKey>(this.access()?.plan?.chosen ?? "BOUTIQUE");
     protected duration = signal<DurationKey>("month");
@@ -76,7 +76,7 @@ export class AccessEnded {
         this.check(false);
     }
 
-    // Après un paiement : on relit l'accès et on revient dans la boutique s'il est rouvert
+    // Après un paiement : on relit l'accès et on revient dans le commerce s'il est rouvert
     check(manual = true) {
         this.checking.set(true);
         this.notice.set(null);

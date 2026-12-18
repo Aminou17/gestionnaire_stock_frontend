@@ -5,7 +5,7 @@
             class="input"
             type="search"
             placeholder="Rechercher"
-            aria-label="Rechercher une boutique"
+            aria-label="Rechercher un commerce"
             maxlength="80"
             [value]="typed()"
             (input)="typed.set($any($event.target).value)"
@@ -57,7 +57,7 @@
         <app-empty-state
             icon="search"
             title="Aucun paiement trouvé"
-            [text]="'Aucune boutique ne correspond à « ' + typed() + ' ».'"
+            [text]="'Aucun commerce ne correspond à « ' + typed() + ' ».'"
         />
     } @else if (view() !== "all") {
         <app-empty-state
@@ -69,7 +69,7 @@
         <app-empty-state
             icon="receipt"
             title="Aucun paiement pour le moment"
-            text="Chaque abonnement payé par une boutique apparaîtra ici."
+            text="Chaque abonnement payé par un commerce apparaîtra ici."
         />
     }
 } @else if (payments.hasValue()) {
@@ -203,7 +203,7 @@
                             [routerLink]="['/owner/shops', p.shop_id]"
                             (click)="closeDetail()"
                         >
-                            Voir la boutique
+                            Voir le commerce
                         </a>
                     }
                 </div>

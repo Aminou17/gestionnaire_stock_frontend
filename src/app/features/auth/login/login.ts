@@ -90,7 +90,7 @@ export class Login {
                     this.enterApp();
                     return;
                 }
-                // Première visite avec ce compte Google : il reste à créer la boutique
+                // Première visite avec ce compte Google : il reste à créer le commerce
                 this.router.navigate(["/register"]);
             },
             error: (err: HttpErrorResponse) => {

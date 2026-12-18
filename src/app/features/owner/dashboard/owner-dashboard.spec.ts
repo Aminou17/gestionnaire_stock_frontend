@@ -102,10 +102,10 @@ describe("OwnerDashboard", () => {
         ]);
 
         expect(page.todo().map((item) => item.label)).toEqual([
-            "1 boutique à relancer",
+            "1 commerce à relancer",
             "2 essais se terminent dans les 7 jours",
         ]);
-        // Un bandeau par sujet, jamais un bandeau par boutique
+        // Un bandeau par sujet, jamais un bandeau par Commerce
         expect(el.querySelectorAll(".notice").length).toBe(2);
         // Les échéances proches : la plus proche d'abord
         expect(page.endingSoon().map((row) => row.shop.name)).toEqual(["Beta", "Alpha"]);
@@ -144,7 +144,7 @@ describe("OwnerDashboard", () => {
         );
 
         expect(page.todo().map((item) => item.label)).toEqual([
-            "2 boutiques presque plus utilisées",
+            "2 commerces presque inactifs",
         ]);
     });
 

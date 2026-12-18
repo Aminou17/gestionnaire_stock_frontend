@@ -194,11 +194,11 @@ describe("offlineCopyInterceptor", () => {
     });
 
     it("n'annonce pas de date pour les réglages chargés par toutes les pages", async () => {
-        await visitOnline("/api/shop-settings", { name: "Boutique" });
+        await visitOnline("/api/shop-settings", { name: "Commerce" });
 
         const res = await visitOffline("/api/shop-settings");
 
-        expect(res.body).toEqual({ name: "Boutique" });
+        expect(res.body).toEqual({ name: "Commerce" });
         expect(TestBed.inject(OfflineCopiesService).shownAt()).toBeNull();
     });
 

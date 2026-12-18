@@ -19,7 +19,7 @@ import { ShopFilter, StateTone, shopStateOf, stateText } from "../shop-state";
 
 type View = "all" | ShopFilter;
 
-// Une puce par état ; chaque boutique est dans une seule, les supprimées à part
+// Une puce par état ; chaque commerce est dans une seule, les supprimées à part
 const FILTERS: { id: ShopFilter; label: string; tone: StateTone }[] = [
     { id: "trial", label: "En essai", tone: "primary" },
     { id: "paid", label: "Payées", tone: "success" },
@@ -29,7 +29,7 @@ const FILTERS: { id: ShopFilter; label: string; tone: StateTone }[] = [
     { id: "deleted", label: "Supprimées", tone: "neutral" },
 ];
 
-// Une boutique supprimée est effacée pour de bon après ce délai
+// Un commerce supprimée est effacée pour de bon après ce délai
 const KEPT_DAYS = 90;
 const DAY = 86_400_000;
 
@@ -80,7 +80,7 @@ export class Shops {
         return FILTERS.some((f) => f.id === wanted) ? (wanted as ShopFilter) : "all";
     }
 
-    // Chaque boutique avec son état, calculé une seule fois
+    // Chaque commerce avec son état, calculé une seule fois
     private every = computed(() =>
         (this.shops.hasValue() ? this.shops.value() : []).map((shop) => ({
             shop,
@@ -93,12 +93,12 @@ export class Shops {
         () => this.every().filter(({ state }) => state.filter !== "deleted").length,
     );
 
-    // Sous le titre : le nombre de boutiques et celles qui paient
+    // Sous le titre : le nombre de Commerces et celles qui paient
     headline = computed(() => {
         if (!this.shops.hasValue()) return "";
         const total = this.allCount();
         const paid = this.every().filter(({ state }) => state.filter === "paid").length;
-        const count = `${total} boutique${total > 1 ? "s" : ""}`;
+        const count = `${total} commerce${total > 1 ? "s" : ""}`;
         return paid > 0 ? `${count}, dont ${paid} payante${paid > 1 ? "s" : ""}` : count;
     });
 
@@ -140,13 +140,13 @@ export class Shops {
         () => this.search() + this.view(),
     );
 
-    // Boutique en cours de suspension, en attente de confirmation
+    // Commerce en cours de suspension, en attente de confirmation
     pending = signal<OwnedShop | null>(null);
     updating = signal<number | null>(null);
     actionError = signal<string | null>(null);
 
     // Sous le nom : l'administrateur et la ville, rien de plus
-    // Deux boutiques du même nom, même ville et même administrateur : on montre ce qui les distingue
+    // Deux Commerces du même nom, même ville et même administrateur : on montre ce qui les distingue
     private hints = computed(() => sameNameHints(this.every().map(({ shop }) => shop)));
 
     subtitle(shop: OwnedShop) {
@@ -175,7 +175,7 @@ export class Shops {
 
     protected stateText = stateText;
 
-    // Boutique dont on change l'essai, et la durée saisie (vide : retirer l'essai)
+    // Commerce dont on change l'essai, et la durée saisie (vide : retirer l'essai)
     trialShop = signal<OwnedShop | null>(null);
     trialDays = signal<number | null>(null);
     trialError = signal<string | null>(null);
@@ -283,7 +283,7 @@ export class Shops {
         });
     }
 
-    // Boutique en cours de suppression, en attente de confirmation
+    // Commerce en cours de suppression, en attente de confirmation
     deleting = signal<OwnedShop | null>(null);
 
     askDelete(shop: OwnedShop) {
@@ -314,7 +314,7 @@ export class Shops {
             },
             error: (err: HttpErrorResponse) => {
                 this.updating.set(null);
-                this.actionError.set(err.error?.message ?? "Impossible de supprimer la boutique.");
+                this.actionError.set(err.error?.message ?? "Impossible de supprimer le commerce.");
             },
         });
     }
@@ -331,7 +331,7 @@ export class Shops {
             },
             error: (err: HttpErrorResponse) => {
                 this.updating.set(null);
-                this.actionError.set(err.error?.message ?? "Impossible de restaurer la boutique.");
+                this.actionError.set(err.error?.message ?? "Impossible de restaurer le commerce.");
             },
         });
     }

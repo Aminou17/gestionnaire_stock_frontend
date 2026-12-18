@@ -17,7 +17,7 @@ export interface ReferralRules {
     minPayout: number;
     phoneLockHours: number;
     trialBonusDays: number;
-    // Mois pendant lesquels une boutique rapporte, comptés depuis son premier paiement
+    // Mois pendant lesquels un commerce rapporte, comptés depuis son premier paiement
     commissionMonths: number;
 }
 
@@ -28,7 +28,7 @@ export interface ReferrerProfile {
     rulesAccepted: boolean;
 }
 
-// Session du partenaire, à part de celle des boutiques : son jeton n'ouvre que l'espace partenaire
+// Session du partenaire, à part de celle des commerces : son jeton n'ouvre que l'espace partenaire
 @Injectable({ providedIn: "root" })
 export class ReferrerAuthService {
     private http = inject(HttpClient);

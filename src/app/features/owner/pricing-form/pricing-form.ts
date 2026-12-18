@@ -56,7 +56,7 @@ const GROUPS = PLANS.map((plan) => {
 const ROWS = GROUPS.flatMap((group) => group.rows);
 
 const labelOf = (row: PriceRow) =>
-    `${row.plan === "solo" ? "Solo" : "Boutique"}, ${row.duration.label}`;
+    `${row.plan === "solo" ? "Essentiel" : "Pro"}, ${row.duration.label}`;
 
 // Les prix des deux formules, au mois et à l'année. Enregistrer montre ce qui change et redemande le mot de passe.
 @Component({
@@ -101,7 +101,7 @@ export class PricingForm {
         };
     });
 
-    // Boutique coûte au moins autant que Solo, pour chaque durée (même règle que l'API)
+    // Commerce coûte au moins autant que Solo, pour chaque durée (même règle que l'API)
     cheaperBoutique = computed(() => {
         const { solo, boutique } = this.prices();
         return boutique.month < solo.month || boutique.year < solo.year;

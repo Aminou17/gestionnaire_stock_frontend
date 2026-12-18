@@ -9,7 +9,7 @@ import { UsageBars } from "../usage-bars/usage-bars";
 import { parseDay, Period, periodDays } from "../period";
 import { byWeek, lastDays } from "../usage-days";
 
-// Activité de chaque boutique sur la période : pages ouvertes par jour, et la part des vendeurs
+// Activité de chaque commerce sur la période : pages ouvertes par jour, et la part des vendeurs
 @Component({
     selector: "app-usage-panel",
     imports: [RouterLink, UsageBars],
@@ -47,10 +47,10 @@ export class UsagePanel {
             .sort((a, b) => b.total - a.total || a.shop.name.localeCompare(b.shop.name));
     });
 
-    // Deux boutiques du même nom : la ville ou l'administrateur en dessous
+    // Deux Commerces du même nom : la ville ou l'administrateur en dessous
     hints = computed(() => sameNameHints(this.active().map((row) => row.shop)));
 
-    // Boutiques qui n'ont rien ouvert sur la période : elles ne s'affichent que dans le compte final
+    // Commerces qui n'ont rien ouvert sur la période : elles ne s'affichent que dans le compte final
     active = computed(() => this.rows().filter((row) => row.total > 0));
     silent = computed(() => this.rows().length - this.active().length);
 }

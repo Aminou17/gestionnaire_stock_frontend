@@ -264,7 +264,7 @@ export class SecurityList {
 
     private shopName(id: number) {
         const shop = this.shops.hasValue() ? this.shops.value().find((s) => s.id === id) : null;
-        return shop?.name ?? "Boutique";
+        return shop?.name ?? "Commerce";
     }
 
     // Les filtres qu'une liste ne connaît pas ne partent pas (pas d'adresse IP pour les comptes bloqués)

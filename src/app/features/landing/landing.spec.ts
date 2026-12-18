@@ -20,6 +20,13 @@ describe("Landing", () => {
         return fixture.nativeElement as HTMLElement;
     }
 
+    async function openPreview(page: HTMLElement) {
+        page.querySelector<HTMLButtonElement>(".menu-toggle")!.click();
+        await fixture.whenStable();
+        page.querySelector<HTMLButtonElement>(".site-menu button")!.click();
+        await fixture.whenStable();
+    }
+
     const hrefs = (page: HTMLElement, selector: string) =>
         Array.from(page.querySelectorAll(selector)).map((link) => link.getAttribute("href"));
 
@@ -31,8 +38,10 @@ describe("Landing", () => {
         expect(hero.querySelector("button.cta-second")!.textContent).toContain(
             "Essayer sans compte",
         );
-        // Se connecter reste dans la barre du haut
-        expect(page.querySelector(".top .link-login")!.getAttribute("href")).toBe("/login");
+        // Le menu du haut donne accès à la connexion
+        page.querySelector<HTMLButtonElement>(".menu-toggle")!.click();
+        await fixture.whenStable();
+        expect(page.querySelector(".site-menu a[href='/login']")).not.toBeNull();
         expect(hero.querySelector("h1")!.textContent!.replace(/\s+/g, " ").trim()).toBe(
             "Fini les calculs à la main.",
         );
@@ -75,14 +84,24 @@ describe("Landing", () => {
         const page = await render();
 
         expect(page.textContent).toContain("Essai gratuit de 30 jours");
-        expect(page.textContent).not.toMatch(/totalement gratuit|toujours gratuit|par mois|\d\s?F\b/i);
+        expect(page.textContent).not.toMatch(
+            /totalement gratuit|toujours gratuit|par mois|\d\s?F\b/i,
+        );
         expect(page.querySelector(".hero .pill")).toBeNull();
     });
 
-    it("should keep a sign in link in the header", async () => {
+    it("should open the main menu with clear navigation and account links", async () => {
         const page = await render();
 
-        expect(hrefs(page, ".top-actions a")).toEqual(["/login", "/register"]);
+        const toggle = page.querySelector<HTMLButtonElement>(".menu-toggle")!;
+        expect(toggle.getAttribute("aria-expanded")).toBe("false");
+        toggle.click();
+        await fixture.whenStable();
+
+        expect(toggle.getAttribute("aria-expanded")).toBe("true");
+        expect(hrefs(page, ".site-menu a")).toEqual(["/login", "/register"]);
+        expect(page.querySelector(".site-menu")!.textContent).toContain("Voir l’aperçu");
+        expect(page.querySelector(".site-menu")!.textContent).toContain("Questions fréquentes");
     });
 
     it("should describe every picture of the product for screen readers", async () => {
@@ -93,39 +112,57 @@ describe("Landing", () => {
         for (const image of images) expect(image.alt.length).toBeGreaterThan(20);
     });
 
-    it("should show the sale step by step on the phone and four pages on the computer", async () => {
+    it("should show the home overview on both devices instead of rotating screenshots", async () => {
         const page = await render();
 
-        expect(page.querySelectorAll(".slides-tel img").length).toBe(4);
-        expect(page.querySelectorAll(".slides-pc img").length).toBe(4);
+        expect(page.querySelector(".browser img")?.getAttribute("src")).toBe(
+            "/landing/ecran-accueil-ordi.webp",
+        );
+        expect(page.querySelector(".phone-hero img")?.getAttribute("src")).toBe(
+            "/landing/ecran-accueil-tel.webp",
+        );
     });
 
-    it("should show every page with the computer then phone slideshow", async () => {
+    it("should show clients and credits as one of the pages in the preview", async () => {
         const page = await render();
+        await openPreview(page);
 
-        // Crédits et aperçu
-        expect(page.querySelectorAll("app-screen-show").length).toBe(2);
-        expect(page.querySelector("#credits app-screen-show img")!.getAttribute("src")).toBe(
+        expect(page.querySelectorAll("app-screen-show").length).toBe(1);
+        const clients = Array.from(page.querySelectorAll<HTMLButtonElement>(".page")).find(
+            (button) => button.textContent!.includes("Clients et crédits"),
+        )!;
+        clients.click();
+        await fixture.whenStable();
+
+        expect(page.querySelector("#apercu .computer img")!.getAttribute("src")).toBe(
             "/landing/ecran-credits-ordi.webp",
+        );
+        expect(page.querySelector("#customer-preview-title")!.textContent).toContain(
+            "Clients et crédits",
+        );
+        expect(page.querySelector(".customer-preview .zoom")!.getAttribute("src")).toBe(
+            "/landing/zoom-credit.webp",
         );
     });
 
     it("should change the page shown in the preview", async () => {
         const page = await render();
+        await openPreview(page);
         const pages = page.querySelectorAll<HTMLButtonElement>(".page");
 
-        expect(pages.length).toBe(9);
-        pages[3].click();
+        expect(pages.length).toBe(10);
+        pages[4].click();
         await fixture.whenStable();
 
         expect(page.querySelector("#apercu .computer img")!.getAttribute("src")).toBe(
             "/landing/ecran-caisse-ordi.webp",
         );
-        expect(pages[3].getAttribute("aria-pressed")).toBe("true");
+        expect(pages[4].getAttribute("aria-pressed")).toBe("true");
     });
 
     it("should show the employee, the main menu and the extra tools in the preview", async () => {
         const page = await render();
+        await openPreview(page);
         const pages = Array.from(page.querySelectorAll<HTMLButtonElement>(".page"));
         const shown: (string | null)[] = [];
 
@@ -142,18 +179,21 @@ describe("Landing", () => {
         ]);
     });
 
-    it("should link every menu entry to an existing section", async () => {
+    it("should keep the product preview hidden until it is selected from the menu", async () => {
         const page = await render();
-        const links = Array.from(page.querySelectorAll(".top-nav button"));
+
+        expect(page.querySelector("#apercu")).toBeNull();
+        page.querySelector<HTMLButtonElement>(".menu-toggle")!.click();
+        const links = Array.from(page.querySelectorAll(".site-menu button"));
 
         expect(links.map((link) => link.textContent!.trim())).toEqual([
-            "Crédits",
-            "Aperçu",
-            "Questions",
+            "Voir l’aperçu",
+            "Questions fréquentes",
         ]);
-        for (const id of ["credits", "apercu", "questions"]) {
-            expect(page.querySelector(`#${id}`)).not.toBeNull();
-        }
+        expect(page.querySelector("#questions")).not.toBeNull();
+        links[0].click();
+        await fixture.whenStable();
+        expect(page.querySelector("#apercu")).not.toBeNull();
     });
 
     it("should answer four questions", async () => {
@@ -171,17 +211,16 @@ describe("Landing", () => {
         expect(hrefs(page, ".legal a")).toEqual(["/privacy", "/terms", "/contact", "/partenaires"]);
     });
 
-    it("should scroll to a section when its link is used", async () => {
+    it("should return to the simple home view from the product preview", async () => {
         const page = await render();
-        const target = page.querySelector<HTMLElement>("#credits")!;
-        const scroll = vi.fn();
-        target.scrollIntoView = scroll;
-        document.body.append(page);
+        await openPreview(page);
+        page.querySelector<HTMLButtonElement>(".menu-toggle")!.click();
+        await fixture.whenStable();
+        page.querySelector<HTMLButtonElement>(".site-menu button")!.click();
+        await fixture.whenStable();
 
-        page.querySelector<HTMLButtonElement>(".top-nav button")!.click();
-
-        expect(scroll).toHaveBeenCalled();
-        page.remove();
+        expect(page.querySelector("#apercu")).toBeNull();
+        expect(page.querySelector(".hero")).not.toBeNull();
     });
 
     it("should show four strengths under the hero", async () => {

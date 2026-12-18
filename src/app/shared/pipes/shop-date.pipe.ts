@@ -4,8 +4,8 @@ import { shopFormatDate, shopTimeZone } from "../shop-time";
 
 type DateValue = string | number | Date | null | undefined;
 
-// Remplace le pipe date d'Angular : mêmes formats, mais les heures sont celles de la boutique.
-// Recalculé si le fuseau change (connexion à une autre boutique), sinon le résultat est gardé.
+// Remplace le pipe date d'Angular : mêmes formats, mais les heures sont celles du commerce.
+// Recalculé si le fuseau change (connexion à un autre commerce), sinon le résultat est gardé.
 @Pipe({ name: "date", pure: false })
 export class ShopDatePipe implements PipeTransform {
     private locale = inject(LOCALE_ID);

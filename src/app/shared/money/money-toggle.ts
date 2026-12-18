@@ -3,7 +3,7 @@ import { DestroyRef, Directive, ElementRef, afterNextRender, inject, signal } fr
 // La case qui entoure le montant : un clic n'importe où dedans le masque ou l'affiche
 const ZONE = "dl, .stat, app-stat-card, .balance, .summary-main";
 
-// Un montant important de la boutique : un clic sur sa case le remplace par des points, un deuxième clic le remet
+// Un montant important du commerce : un clic sur sa case le remplace par des points, un deuxième clic le remet
 @Directive({
     selector: "[appMoney]",
     host: {

@@ -3,7 +3,7 @@
         <a
             class="brand-link"
             [routerLink]="auth.isAdmin() ? '/settings/shop' : '/dashboard'"
-            [attr.aria-label]="auth.isAdmin() ? 'Paramètres de la boutique' : 'Accueil'"
+            [attr.aria-label]="auth.isAdmin() ? 'Paramètres du commerce' : 'Accueil'"
             (click)="close()"
         >
             @if (shop.shopLogo(); as logo) {
@@ -15,7 +15,7 @@
                 <div class="brand-name" [attr.title]="shop.shopName() || null">
                     {{ shop.shopName() || productName }}
                 </div>
-                <!-- Avec le nom de la boutique, pas de sous-titre : il serait coupé sur téléphone -->
+                <!-- Avec le nom du commerce, pas de sous-titre : il serait coupé sur téléphone -->
                 @if (!shop.shopName()) {
                     <div class="brand-sub">par {{ companyName }}</div>
                 }

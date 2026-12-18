@@ -5,8 +5,8 @@ import { RouterStateSnapshot, TitleStrategy } from "@angular/router";
 import { PRODUCT_NAME } from "../brand";
 import { ShopSettingsService } from "./shop-settings.service";
 
-// Titre de l'onglet : la page puis le nom de la boutique (Produits · Chez Fatou). Le nom de la boutique arrive après la page,
-// le titre se met donc à jour dès qu'il est connu. Sans boutique, le nom du logiciel.
+// Titre de l'onglet : la page puis le nom du commerce (Produits · Chez Fatou). Le nom du commerce arrive après la page,
+// le titre se met donc à jour dès qu'il est connu. Sans Commerce, le nom du logiciel.
 @Injectable({ providedIn: "root" })
 export class ShopTitleStrategy extends TitleStrategy {
     private title = inject(Title);

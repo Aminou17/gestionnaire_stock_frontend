@@ -1,4 +1,4 @@
-/* Mêmes couleurs que l'espace des boutiques : menu bleu nuit, fond gris clair */
+/* Mêmes couleurs que l'espace des commerces : menu bleu nuit, fond gris clair */
 :host {
     --side-width: 240px;
 
@@ -134,7 +134,7 @@
     text-align: center;
 }
 
-/* Le profil en bas, dans une petite carte comme chez les boutiques */
+/* Le profil en bas, dans une petite carte comme chez les commerces */
 .foot {
     display: flex;
     align-items: center;

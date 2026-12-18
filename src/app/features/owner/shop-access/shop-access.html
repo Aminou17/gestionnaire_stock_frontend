@@ -3,7 +3,7 @@
     [subtitle]="shop.hasValue() ? shop.value().name : undefined"
     section="Administration"
     [back]="backLink"
-    backLabel="Retour à la boutique"
+    backLabel="Retour au commerce"
 />
 
 @if (data.isLoading() && !data.hasValue()) {
@@ -20,7 +20,7 @@
     </div>
 } @else {
     <section class="card intro">
-        <p>Ce qui est décoché disparaît tout de suite du menu de la boutique.</p>
+        <p>Ce qui est décoché disparaît tout de suite du menu du commerce.</p>
         <div class="quick">
             <button type="button" class="btn btn-outline btn-sm" (click)="setAll(true)">
                 <app-icon name="check" [size]="16" /> Tout cocher
@@ -110,14 +110,14 @@
     <div class="confirm">
         <h2 id="access-confirm-title">
             Retirer {{ removed().length }} accès à
-            {{ shop.hasValue() ? shop.value().name : "la boutique" }} ?
+            {{ shop.hasValue() ? shop.value().name : "le commerce" }} ?
         </h2>
         <ul class="removed">
             @for (module of removed(); track module.key) {
                 <li>{{ module.label }}</li>
             }
         </ul>
-        <p>Ils disparaissent tout de suite du menu de la boutique, et ses pages se ferment.</p>
+        <p>Ils disparaissent tout de suite du menu du commerce, et ses pages se ferment.</p>
         <div class="actions">
             <button
                 type="button"

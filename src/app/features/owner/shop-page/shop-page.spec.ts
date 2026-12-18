@@ -310,7 +310,7 @@ describe("ShopPage", () => {
         const fixture = await render();
         const el = fixture.nativeElement as HTMLElement;
         service.setTemporaryPassword.mockReturnValue(
-            httpError(404, "Compte introuvable dans cette boutique."),
+            httpError(404, "Compte introuvable dans ce commerce."),
         );
 
         fixture.componentInstance.onAccountMenu("temp", detail().users[0]);
@@ -320,7 +320,7 @@ describe("ShopPage", () => {
         await fixture.whenStable();
 
         expect(el.querySelector("dialog .alert-error")?.textContent).toContain(
-            "Compte introuvable dans cette boutique.",
+            "Compte introuvable dans ce commerce.",
         );
         expect(fixture.componentInstance.tempPassword()).toBeNull();
     });
@@ -471,7 +471,7 @@ describe("ShopPage", () => {
         const el = fixture.nativeElement as HTMLElement;
         const page = fixture.componentInstance;
         service.purgeShop.mockReturnValue(
-            httpError(409, "Cette boutique a déjà payé un abonnement."),
+            httpError(409, "Ce commerce a déjà payé un abonnement."),
         );
 
         page.askPurge();
@@ -514,9 +514,9 @@ describe("ShopPage", () => {
         await fixture.whenStable();
         fixture.detectChanges();
 
-        // La formule de la boutique est choisie d'avance, avec son prix d'un mois
+        // La formule du commerce est choisie d'avance, avec son prix d'un mois
         const pressed = el.querySelector('.plans [aria-pressed="true"]');
-        expect(pressed?.textContent).toContain("Boutique");
+        expect(pressed?.textContent).toContain("Commerce");
         expect(el.querySelector<HTMLInputElement>('input[name="amount"]')!.value).toContain("5");
 
         const expected = new Date();
@@ -535,12 +535,12 @@ describe("ShopPage", () => {
         const el = fixture.nativeElement as HTMLElement;
 
         const solo = [...el.querySelectorAll<HTMLButtonElement>(".plan-switch button")].find((b) =>
-            b.textContent?.includes("Solo"),
+            b.textContent?.includes("Essentiel"),
         )!;
         solo.click();
         fixture.detectChanges();
         expect(el.querySelector("dialog[aria-labelledby=secure-title]")?.textContent).toContain(
-            "Passer en formule Solo",
+            "Passer en formule Essentiel",
         );
         await confirmSecure(fixture, el);
 

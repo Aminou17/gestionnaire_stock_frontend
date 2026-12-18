@@ -23,7 +23,7 @@
                 @if (rate(); as r) {
                     <div class="rate-highlight">
                         <strong>{{ r }}&nbsp;%</strong>
-                        <span>de chaque paiement d'abonnement des boutiques que vous amenez</span>
+                        <span>de chaque paiement d'abonnement des commerces que vous amenez</span>
                     </div>
                 }
 
@@ -32,7 +32,7 @@
                         <span class="perk-icon" data-tone="violet"><app-icon name="tag" [size]="18" /></span>
                         <span>
                             <strong>Votre code promo</strong>
-                            Les commerçants le tapent en créant leur boutique.
+                            Les commerçants le tapent en créant leur commerce.
                         </span>
                     </li>
                     <li>
@@ -53,7 +53,7 @@
                         <span class="perk-icon"><app-icon name="smartphone" [size]="18" /></span>
                         <span>
                             <strong>Tout suivi en direct</strong>
-                            Vos boutiques, vos gains et vos retraits.
+                            Vos commerces, vos gains et vos retraits.
                         </span>
                     </li>
                 </ul>
@@ -63,7 +63,7 @@
         <aside class="showcase" aria-label="Présentation de {{ productName }}">
             <div class="pitch">
                 <span class="eyebrow">Gestion de commerce</span>
-                <h2>Gérez votre boutique <span>facilement.</span></h2>
+                <h2>Gérez votre commerce <span>facilement.</span></h2>
 
                 <ul class="perks">
                     <li>
@@ -105,7 +105,7 @@
                         <span class="perk-icon"><app-icon name="monitor" [size]="18" /></span>
                         <span>
                             <strong>Ordinateur et téléphone</strong>
-                            Suivez votre boutique en direct, même de loin.
+                            Suivez votre commerce en direct, même de loin.
                         </span>
                     </li>
                 </ul>
@@ -132,9 +132,10 @@
             </div>
 
             <footer>
-                <span>© {{ year }} {{ productName }} · {{ companyName }}</span>
+                <span>© {{ year }} {{ productName }}</span>
                 <nav class="legal-links" aria-label="Aide">
                     <a routerLink="/contact">Contact</a>
+                    <app-whatsapp-contact-link />
                 </nav>
             </footer>
         </main>

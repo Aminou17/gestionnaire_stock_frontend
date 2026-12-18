@@ -28,13 +28,13 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
         body: [
             [
                 "Votre compte : nom, prénom, adresse e-mail et mot de passe (gardé sous une forme illisible, jamais en clair). Avec la connexion Google, Google nous transmet votre nom et votre adresse e-mail.",
-                "Votre boutique : nom, logo, adresse, téléphone et, si vous les donnez, IFU et RCCM.",
+                "Votre commerce : nom, logo, adresse, téléphone et, si vous les donnez, IFU et RCCM.",
                 "Ce que vous saisissez : produits, stock, ventes, caisse, fournisseurs, employés, ainsi que vos clients, leur téléphone et leurs dettes.",
                 "La sécurité : connexions, actions importantes et adresse IP.",
                 "L'abonnement : dates d'essai, durée choisie, montant et référence de chaque paiement.",
                 "Pour les partenaires : nom, adresse e-mail, numéro de retrait Mobile Money, gains et retraits.",
                 "Les messages envoyés au support, avec le nom et l'e-mail donnés dans le formulaire.",
-                "Des statistiques d'usage : le nom des pages ouvertes et les totaux de la boutique, jamais le détail d'une vente ou d'un client. Elles servent à améliorer le service.",
+                "Des statistiques d'usage : le nom des pages ouvertes et les totaux du commerce, jamais le détail d'une vente ou d'un client. Elles servent à améliorer le service.",
                 "Les visites du site : un identifiant tiré au hasard et gardé dans votre navigateur, les pages ouvertes, le type d'appareil et de navigateur, le site d'où vous venez, et une ville approximative déduite de votre adresse réseau. Aucune autorisation de localisation n'est demandée et l'adresse réseau n'est pas gardée.",
             ],
         ],
@@ -44,7 +44,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
         title: "Les données de vos clients",
         body: [
             "Le commerçant est responsable des données de ses propres clients qu'il saisit (nom, téléphone, achats, dettes). C'est à lui de les collecter loyalement et d'informer ses clients.",
-            `Pour ces données, ${PRODUCT_NAME} agit pour le compte du commerçant : nous les hébergeons et les traitons uniquement pour faire fonctionner le service. Si vous êtes client d'une boutique, adressez-vous d'abord à elle.`,
+            `Pour ces données, ${PRODUCT_NAME} agit pour le compte du commerçant : nous les hébergeons et les traitons uniquement pour faire fonctionner le service. Si vous êtes client d'un commerce, adressez-vous d'abord à lui.`,
         ],
     },
     {
@@ -90,8 +90,8 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
         title: "Durée de conservation",
         body: [
             [
-                "Les données du compte et de la boutique sont gardées tant que le compte existe, même après la fin de l'abonnement, pour que vous puissiez revenir.",
-                "Une boutique supprimée reste récupérable 90 jours, puis elle est effacée définitivement. Des copies peuvent rester un temps dans les sauvegardes chiffrées.",
+                "Les données du compte et du commerce sont gardées tant que le compte existe, même après la fin de l'abonnement, pour que vous puissiez revenir.",
+                "Un commerce supprimé reste récupérable 90 jours, puis il est effacé définitivement. Des copies peuvent rester un temps dans les sauvegardes chiffrées.",
                 "Les codes de confirmation expirent après 15 minutes, les liens de mot de passe oublié après 30 minutes, et une session sans activité après 30 jours.",
                 "Les visites du site sont effacées 13 mois après la dernière venue.",
                 "Les paiements peuvent être gardés plus longtemps lorsque la loi l'impose.",
@@ -106,7 +106,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
                 "Connexion chiffrée (HTTPS) entre votre appareil et nos serveurs.",
                 "Mots de passe hachés : personne ne peut les lire, pas même nous.",
                 "Compte bloqué 15 minutes après 5 mots de passe faux.",
-                "Chaque boutique est isolée : elle ne voit jamais les données d'une autre.",
+                "Chaque commerce est isolée : elle ne voit jamais les données d'une autre.",
                 "Chaque employé ne voit que ce que l'administrateur lui autorise.",
             ],
             "Aucun système n'est infaillible. Si un incident touchait vos données, nous vous préviendrions dans les meilleurs délais.",
@@ -119,7 +119,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
             "Vous pouvez à tout moment :",
             [
                 "accéder à vos données et les corriger, directement dans l'application ;",
-                "les récupérer : l'administrateur de la boutique exporte produits et ventes depuis les paramètres ;",
+                "les récupérer : l'administrateur du commerce exporte produits et ventes depuis les paramètres ;",
                 "demander leur effacement, ou vous opposer à un traitement.",
             ],
             "Pour toute demande, écrivez-nous par notre formulaire de contact. Nous pouvons vous demander de confirmer votre identité.",

@@ -72,7 +72,7 @@
     min-width: 0;
 }
 
-/* Un nom de boutique long passe sur deux lignes au plus */
+/* Un nom de Pro long passe sur deux lignes au plus */
 .brand-name {
     display: -webkit-box;
     -webkit-box-orient: vertical;

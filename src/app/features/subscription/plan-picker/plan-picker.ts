@@ -14,7 +14,7 @@ import {
 import { Icon } from "../../../shared/icon/icon";
 import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
 
-// Choix de la durée (Mensuel ou Annuel) puis de la formule (Solo ou Boutique), avec le prix de chacune.
+// Choix de la durée (Mensuel ou Annuel) puis de la formule (Solo ou Pro), avec le prix de chacune.
 // Utilisé par la page Abonnement et par la page d'accès terminé.
 @Component({
     selector: "app-plan-picker",
@@ -24,7 +24,8 @@ import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
 })
 export class PlanPicker {
     prices = input.required<Prices>();
-    // Formule que la boutique a déjà, marquée sur sa carte
+    recommended = input(false);
+    // Formule que le commerce a déjà, marquée sur sa carte
     current = input<PlanKey | null>(null);
 
     plan = model<PlanKey>("BOUTIQUE");
@@ -32,7 +33,7 @@ export class PlanPicker {
 
     protected plans = PLANS;
 
-    // « 2 mois offerts » sur le bouton Annuel, d'après la formule Boutique
+    // « 2 mois offerts » sur le bouton Annuel, d'après la formule Pro
     protected yearBadge = computed(() =>
         savingBadge(savingOf(this.prices().boutique, durationOf("year"))),
     );
@@ -45,4 +46,5 @@ export class PlanPicker {
     perMonth(plan: Plan) {
         return Math.round(pricesOf(this.prices(), plan.key).year / 12);
     }
+
 }

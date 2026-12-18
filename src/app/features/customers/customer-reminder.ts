@@ -8,7 +8,7 @@ const amount = (value: number) => `${formatter.format(value).replace(/\s/g, " ")
 
 export const reminderMessage = (customer: Customer, shopName: string) => {
     const firstName = customer.name.trim().split(/\s+/)[0];
-    const sender = shopName ? `de la boutique ${shopName}` : "de la boutique";
+    const sender = shopName ? `du commerce ${shopName}` : "du commerce";
 
     return (
         `Bonjour ${firstName}, c'est ${sender}. ` +
@@ -18,7 +18,7 @@ export const reminderMessage = (customer: Customer, shopName: string) => {
 };
 
 // null quand on ne peut pas écrire : pas de numéro, ou rien à relancer
-// defaultCode : indicatif de la boutique, pour un numéro sans "+"
+// defaultCode : indicatif du commerce, pour un numéro sans "+"
 export const reminderLink = (
     customer: Customer,
     shopName: string,

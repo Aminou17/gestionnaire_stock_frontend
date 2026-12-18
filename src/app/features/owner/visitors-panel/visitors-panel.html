@@ -1,5 +1,5 @@
-<!-- L'entonnoir en une bande : de la visite à la boutique créée -->
-<section class="card funnel" aria-label="Du visiteur à la boutique">
+<!-- L'entonnoir en une bande : de la visite à le commerce créé -->
+<section class="card funnel" aria-label="Du visiteur au commerce">
     @for (item of funnel(); track item.label; let last = $last) {
         <div class="funnel-step" [attr.data-tone]="item.tone">
             <small>{{ item.label }}</small>
@@ -181,7 +181,7 @@
                 }
                 @if (v.shop_id) {
                     <div>
-                        <dt>Boutique</dt>
+                        <dt>Commerce</dt>
                         <dd>
                             <a [routerLink]="['/owner/shops', v.shop_id]" (click)="close()">{{
                                 v.shop_name ?? "Ouvrir"

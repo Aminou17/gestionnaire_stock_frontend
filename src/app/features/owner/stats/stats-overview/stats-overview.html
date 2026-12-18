@@ -3,7 +3,7 @@
         <app-load-error message="Impossible de charger les statistiques." (retry)="reload()" />
     </section>
 } @else {
-    <!-- Les chiffres clés : l'argent dans la grande carte, les boutiques autour -->
+    <!-- Les chiffres clés : l'argent dans la grande carte, les commerces autour -->
     <section class="kpis" aria-label="Chiffres clés">
         <app-stat-card
             class="k-hero"
@@ -78,7 +78,7 @@
                 <div class="skeleton row-skeleton"></div>
                 <div class="skeleton row-skeleton"></div>
             } @else if (mostActive().length === 0) {
-                <p class="muted empty">Aucune boutique utilisée sur cette période.</p>
+                <p class="muted empty">Aucun commerce utilisée sur cette période.</p>
             } @else {
                 <ol class="rows">
                     @for (row of mostActive(); track row.shop.id) {

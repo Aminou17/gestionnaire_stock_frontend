@@ -44,7 +44,7 @@ function initials(name: string) {
 }
 
 // Pour l'admin : la caisse de chaque personne aujourd'hui, celles à regarder en premier.
-// Une boutique où le propriétaire est seul ne voit pas ce panneau.
+// Un commerce où le propriétaire est seul ne voit pas ce panneau.
 @Component({
     selector: "app-team-cash",
     imports: [RouterLink, MoneyToggle, FcfaPipe],

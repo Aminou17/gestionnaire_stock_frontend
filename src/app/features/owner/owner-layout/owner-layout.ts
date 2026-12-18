@@ -29,8 +29,8 @@ interface OwnerLink {
     tone?: "primary" | "success" | "violet" | "warning" | "neutral";
 }
 
-// Le propriétaire n'a pas de boutique : ni menu de la caisse, ni alertes de stock.
-// Ordinateur : le même menu bleu nuit que les boutiques, Sécurité et Réglages en bas. Téléphone : quatre entrées en bas
+// Le propriétaire n'a pas de Pro : ni menu de la caisse, ni alertes de stock.
+// Ordinateur : le même menu bleu nuit que les commerces, Sécurité et Réglages en bas. Téléphone : quatre entrées en bas
 // et un bouton "Plus" qui ouvre le reste dans une feuille, comme Shopify.
 @Component({
     selector: "app-owner-layout",
@@ -48,13 +48,13 @@ export class OwnerLayout {
 
     private sheet = viewChild.required<ElementRef<HTMLElement>>("sheet");
 
-    // Conversations des boutiques non lues, et demandes sans compte à traiter
+    // Conversations des commerces non lues, et demandes sans compte à traiter
     protected messagesBadge = computed(() => this.support.unread() + this.help.open());
     protected productName = PRODUCT_NAME;
 
     protected links: OwnerLink[] = [
         { path: "/owner", label: "Accueil", icon: "dashboard", exact: true },
-        { path: "/owner/shops", label: "Boutiques", icon: "store" },
+        { path: "/owner/shops", label: "Commerces", icon: "store" },
         { path: "/owner/subscriptions", label: "Abonnements", icon: "card" },
         { path: "/owner/support", label: "Messages", icon: "message" },
         {
@@ -107,7 +107,7 @@ export class OwnerLayout {
     );
 
     constructor() {
-        // Les nouveaux messages des boutiques apparaissent sans recharger la page
+        // Les nouveaux messages des commerces apparaissent sans recharger la page
         const refresh = () => {
             this.support.refreshUnread("owner");
             this.help.refreshOpen();

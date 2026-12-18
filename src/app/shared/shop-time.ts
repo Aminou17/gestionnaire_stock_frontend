@@ -1,6 +1,6 @@
 import { formatDate } from "@angular/common";
 
-// Fuseau de la boutique connectée ; null : celui de l'appareil (propriétaire, avant le chargement)
+// Fuseau du commerce connectée ; null : celui de l'appareil (propriétaire, avant le chargement)
 let shopZone: string | null = null;
 
 export const setShopTimeZone = (zone: string | null) => {
@@ -39,7 +39,7 @@ export const zoneOffsetAt = (zone: string, instant: Date): string | undefined =>
     }
 };
 
-// formatDate d'Angular, mais à l'heure de la boutique
+// formatDate d'Angular, mais à l'heure du commerce
 export const shopFormatDate = (
     value: string | number | Date,
     format: string,
@@ -54,6 +54,6 @@ export const shopFormatDate = (
     return formatDate(instant, format, locale, zoneOffsetAt(zone, instant));
 };
 
-// Format Intl en français, à l'heure de la boutique
+// Format Intl en français, à l'heure du commerce
 export const shopIntl = (options: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat("fr-FR", { ...options, timeZone: shopZone ?? undefined });

@@ -20,7 +20,7 @@ import { OwnerShopService } from "../owner-shop.service";
 
 const GROUP_ORDER = ["Vente", "Caisse", "Stock", "Avancé"];
 
-// Même icône que dans le menu de la boutique : le propriétaire reconnaît ce qu'il retire
+// Même icône que dans le menu du commerce : le propriétaire reconnaît ce qu'il retire
 const MODULE_ICONS: Record<string, IconName> = {
     customers: "user",
     expenses: "receipt",
@@ -34,7 +34,7 @@ const MODULE_ICONS: Record<string, IconName> = {
     exports: "download",
 };
 
-// Les accès d'une boutique : le propriétaire coche ce qu'elle peut utiliser (utile pour une formule payante)
+// Les accès d'un commerce : le propriétaire coche ce qu'elle peut utiliser (utile pour une formule payante)
 @Component({
     selector: "app-shop-access",
     imports: [PageHeader, Icon],
@@ -122,7 +122,7 @@ export class ShopAccess {
         this.draft.set(new Set(this.baseline()));
     }
 
-    // Retirer un accès demande une confirmation : la boutique le perd tout de suite
+    // Retirer un accès demande une confirmation : le commerce le perd tout de suite
     save() {
         if (this.removed().length > 0) this.dialog().nativeElement.showModal();
         else void this.commit();
@@ -141,7 +141,7 @@ export class ShopAccess {
         try {
             await firstValueFrom(this.owner.setShopModules(this.id, [...this.draft()]));
             this.data.reload();
-            this.notice.set({ ok: true, text: "Les accès de la boutique sont enregistrés." });
+            this.notice.set({ ok: true, text: "Les accès du commerce sont enregistrés." });
         } catch (err) {
             this.notice.set({
                 ok: false,

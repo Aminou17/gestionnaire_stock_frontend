@@ -74,7 +74,7 @@ export class CustomerForm {
         this.nameInput().nativeElement.focus();
     }
 
-    // Le numéro tapé à la caisse passe au format international avec l'indicatif de la boutique
+    // Le numéro tapé à la caisse passe au format international avec l'indicatif du commerce
     private prefillPhone(phone?: string) {
         return phone ? normalizePhone(phone, this.shop.defaultCountryCode()) : "";
     }

@@ -4,7 +4,7 @@ import { RouterLink } from "@angular/router";
 import { MODULE_INFO, ModuleStore } from "../../core/modules/module-access";
 import { Icon } from "../../shared/icon/icon";
 
-// Message affiché quand on ouvre une fonction qui ne fait pas partie de la formule de la boutique
+// Message affiché quand on ouvre une fonction qui ne fait pas partie de la formule du commerce
 @Component({
     selector: "app-feature-locked",
     imports: [RouterLink, Icon],
@@ -17,7 +17,7 @@ export class FeatureLocked {
 
     protected feature = () => {
         const key = this.store.locked();
-        // Fermée par la formule Solo : la formule Boutique l'ouvre
+        // Fermée par la formule Solo : la formule Pro l'ouvre
         return key ? { ...MODULE_INFO[key], byPlan: this.store.planModules().includes(key) } : null;
     };
 

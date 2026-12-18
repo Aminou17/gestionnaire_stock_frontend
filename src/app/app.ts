@@ -22,7 +22,7 @@ export class App {
         guardNumberInputs(inject(DOCUMENT));
         // Une nouvelle version mise en ligne s'affiche sans avoir à vider le cache
         inject(AppUpdateService).start();
-        // Pages ouvertes par la boutique, comptées pour le propriétaire du logiciel
+        // Pages ouvertes par le commerce, comptées pour le propriétaire du logiciel
         inject(PageViewService).start();
         // Visiteurs du site public, pour la page Statistiques du propriétaire
         inject(VisitorTracker).start();

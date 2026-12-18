@@ -4,7 +4,7 @@ import { monthlyCosts, perMonth, readableBytes, sizeOf, sizeOffers } from "./val
 const shop = (id: number, patch: Partial<ShopValue> = {}): ShopValue =>
     ({
         shop_id: id,
-        name: `Boutique ${id}`,
+        name: `Commerce ${id}`,
         sales_count: 0,
         revenue: 0,
         margin: 0,

@@ -49,7 +49,7 @@ export class StatsOverview {
 
     private data = computed(() => (this.overview.hasValue() ? this.overview.value() : null));
 
-    // Même règle que l'accueil et la page Boutiques : le nombre de boutiques payantes aujourd'hui
+    // Même règle que l'accueil et la page Commerces : le nombre de Commerces payantes aujourd'hui
     paid = computed(
         () =>
             this.shops().filter((shop) => !shop.deleted_at && shopStateOf(shop).filter === "paid")
@@ -76,7 +76,7 @@ export class StatsOverview {
             : "Abonnement en cours";
     });
 
-    // Part des essais finis sur la période dont la boutique a payé au moins une fois
+    // Part des essais finis sur la période dont le commerce a payé au moins une fois
     conversion = computed(() => {
         const data = this.data();
         if (!data || data.trials_ended === 0) return { value: "—", hint: "Aucun essai fini" };
@@ -99,10 +99,10 @@ export class StatsOverview {
         return { text: "Autant qu'avant", tone: "muted" };
     });
 
-    // Deux boutiques du même nom : la ville, l'administrateur ou son e-mail pour les distinguer
+    // Deux Commerces du même nom : la ville, l'administrateur ou son e-mail pour les distinguer
     hints = computed(() => sameNameHints(this.shops().filter((shop) => !shop.deleted_at)));
 
-    // Les cinq boutiques qui ont ouvert le plus de pages sur la période
+    // Les cinq Commerces qui ont ouvert le plus de pages sur la période
     mostActive = computed(() => {
         if (!this.usage.hasValue()) return [];
 

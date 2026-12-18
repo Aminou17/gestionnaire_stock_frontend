@@ -1,8 +1,8 @@
 <section class="card panel" aria-labelledby="offers-title">
     <h2 id="offers-title">Formules proposées</h2>
     <p class="muted note">
-        Les boutiques rangées en trois tailles selon leurs ventes par jour. Le prix conseillé vaut
-        {{ rule.rate }} % de la marge mensuelle de la boutique du milieu, jamais moins de
+        Les commerces rangés en trois tailles selon leurs ventes par jour. Le prix conseillé vaut
+        {{ rule.rate }} % de la marge mensuelle du commerce du milieu, jamais moins de
         {{ rule.multiple }} fois ce qu'elle coûte, ni moins de {{ rule.min | fcfa }}.
     </p>
 
@@ -33,14 +33,14 @@
         <div class="skeleton offer-skeleton"></div>
     } @else if (report.error() && !report.hasValue()) {
         <p class="muted empty" role="alert">
-            Impossible de charger les chiffres des boutiques.
+            Impossible de charger les chiffres des commerces.
             <button type="button" class="btn btn-outline btn-sm" (click)="report.reload()">
                 Réessayer
             </button>
         </p>
     } @else if (offers().length === 0) {
         <p class="muted empty">
-            Les formules apparaîtront quand des boutiques auront vendu sur cette période.
+            Les formules apparaîtront quand des commerces auront vendu sur cette période.
         </p>
     } @else {
         <ul class="offers">
@@ -55,7 +55,7 @@
                     </p>
                     <dl>
                         <div>
-                            <dt>Boutiques</dt>
+                            <dt>Commerces</dt>
                             <dd>{{ offer.shops }}</dd>
                         </div>
                         <div>
@@ -83,7 +83,7 @@
 
         @if (currentPrice(); as price) {
             <p class="muted footnote">
-                Prix actuels par mois : Solo {{ price.solo | fcfa }}, Boutique
+                Prix actuels par mois : Essentiel {{ price.solo | fcfa }}, Pro
                 {{ price.boutique | fcfa }}.
             </p>
         }
@@ -91,9 +91,9 @@
 </section>
 
 <section class="card panel" aria-labelledby="value-title">
-    <h2 id="value-title">Taille et valeur par boutique</h2>
+    <h2 id="value-title">Taille et valeur par commerce</h2>
     <p class="muted note">
-        Montants ramenés à un mois de 30 jours. Touchez une boutique pour le détail.
+        Montants ramenés à un mois de 30 jours. Touchez un commerce pour le détail.
     </p>
 
     @if (report.isLoading() && !report.hasValue()) {
@@ -103,7 +103,7 @@
         <p class="muted empty">Aucune vente ni activité sur cette période.</p>
     } @else if (report.hasValue()) {
         <div class="head" aria-hidden="true">
-            <span>Boutique</span>
+            <span>Commerce</span>
             <span class="num wide-only">Chiffre d'affaires</span>
             <span class="num">Marge</span>
             <span class="num">Crédits récupérés</span>
@@ -135,7 +135,7 @@
                                 class="more"
                                 [routerLink]="['/owner/shops', item.row.shop_id, 'activity']"
                             >
-                                Voir l'activité de la boutique
+                                Voir l'activité du commerce
                             </a>
                         </div>
                     </details>
@@ -145,7 +145,7 @@
 
         @if (silent() > 0) {
             <p class="muted footnote">
-                {{ silent() }} boutique{{ silent() > 1 ? "s" : "" }} sans vente ni activité sur
+                {{ silent() }} commerce{{ silent() > 1 ? "s" : "" }} sans vente ni activité sur
                 cette période.
             </p>
         }

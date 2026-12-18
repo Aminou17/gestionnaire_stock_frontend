@@ -3,7 +3,7 @@ import { CanActivateFn, Router } from "@angular/router";
 
 import { AuthService } from "./auth.service";
 
-// Pages d'une boutique : le propriétaire n'en a pas, il va vers la liste des boutiques
+// Pages d'un commerce : le propriétaire n'en a pas, il va vers la liste des commerces
 export const shopGuard: CanActivateFn = () => {
     const auth = inject(AuthService);
     return auth.isOwner() ? inject(Router).createUrlTree(["/owner"]) : true;

@@ -25,7 +25,7 @@ export interface User {
     twoFactorEnabled?: boolean;
 }
 
-// Accès de la boutique : essai, payé, délai de grâce, terminé ; null pour le propriétaire
+// Accès du commerce : essai, payé, délai de grâce, terminé ; null pour le propriétaire
 export type AccessState = "unlimited" | "trial" | "paid" | "grace" | "ended" | "suspended";
 
 export interface Access {
@@ -38,10 +38,10 @@ export interface Access {
     readOnly?: boolean;
     // Accès terminé : c'était un essai ou une période payée
     lastPeriod?: "trial" | "paid";
-    // Formule choisie et formule qui s'applique (Boutique pendant l'essai) ; allowed est faux pour
-    // un compte en trop quand la boutique est en Solo
+    // Formule choisie et formule qui s'applique (Commerce pendant l'essai) ; allowed est faux pour
+    // un compte en trop quand le commerce est en Solo
     plan?: AccessPlan;
-    // Boutique de démonstration sans compte, effacée à demoEndsAt
+    // Commerce de démonstration sans compte, effacée à demoEndsAt
     demo?: boolean;
     demoEndsAt?: string;
 }
@@ -76,7 +76,7 @@ export interface TwoFactorSetup {
     otpauthUrl: string;
 }
 
-// Fuseau du téléphone ou de l'ordinateur : la boutique prend l'heure de l'endroit où elle s'inscrit
+// Fuseau du téléphone ou de l'ordinateur : le commerce prend l'heure de l'endroit où elle s'inscrit
 const browserTimeZone = (): string | null => {
     try {
         return Intl.DateTimeFormat().resolvedOptions().timeZone || null;
@@ -100,7 +100,7 @@ export interface RegisterData {
     referralCode?: string | null;
 }
 
-// Compte Google sans boutique : il reste à la créer (nom, téléphone, pays, ville)
+// Compte Google sans Commerce : il reste à la créer (nom, téléphone, pays, ville)
 export interface GoogleSignup {
     credential: string;
     email: string;
@@ -115,7 +115,7 @@ export interface GoogleRegisterData {
     referralCode?: string | null;
 }
 
-// Pourquoi une session s'ouvre : connexion, boutique tout juste créée, ou démonstration
+// Pourquoi une session s'ouvre : connexion, Commerce tout juste créée, ou démonstration
 export type SessionKind = "login" | "shop_created" | "demo";
 
 @Injectable({ providedIn: "root" })
@@ -135,10 +135,10 @@ export class AuthService {
     user = this._user.asReadonly();
     access = this._access.asReadonly();
     isAdmin = computed(() => this._user()?.role === "admin");
-    // Propriétaire du logiciel : il gère les boutiques, pas une boutique
+    // Propriétaire du logiciel : il gère les commerces, pas un commerce
     isOwner = computed(() => this._user()?.role === "owner");
     roleLabel = computed(() => getRoleLabel(this._user()?.role));
-    // Visiteur qui essaie sans compte : bannière, et pas d'e-mail ni d'employé avant de garder la boutique
+    // Visiteur qui essaie sans compte : bannière, et pas d'e-mail ni d'employé avant de garder le commerce
     isDemo = computed(() => this._access()?.demo === true);
 
     constructor() {
@@ -219,7 +219,7 @@ export class AuthService {
         this.router.navigate(["/access-ended"]);
     }
 
-    // L'API a refusé ce compte : la boutique est en Solo et seul l'administrateur principal y travaille
+    // L'API a refusé ce compte : le commerce est en Solo et seul l'administrateur principal y travaille
     markPlanTeamRequired() {
         const access = this._access();
         if (access && access.plan?.allowed !== false) {
@@ -243,10 +243,10 @@ export class AuthService {
             );
     }
 
-    // Compte Google en attente de sa boutique, gardé en mémoire entre la connexion et l'inscription
+    // Compte Google en attente de son commerce, gardé en mémoire entre la connexion et l'inscription
     googleSignup = signal<GoogleSignup | null>(null);
 
-    // Renvoie true si la session est ouverte ; false si cette adresse n'a pas encore de boutique
+    // Renvoie true si la session est ouverte ; false si cette adresse n'a pas encore de Pro
     loginWithGoogle(credential: string) {
         return this.http
             .post<
@@ -270,7 +270,7 @@ export class AuthService {
             );
     }
 
-    // La boutique est créée et la session ouverte : l'adresse est déjà confirmée par Google
+    // Le commerce est créée et la session ouverte : l'adresse est déjà confirmée par Google
     registerWithGoogle(data: GoogleRegisterData) {
         return this.http
             .post<LoginResponse>(`${API_URL}/auth/google/register`, {
@@ -318,7 +318,7 @@ export class AuthService {
         if (user) this.saveUser({ ...user, twoFactorEnabled: enabled });
     }
 
-    // La boutique est créée ; le commerçant confirme ensuite son e-mail avec le code reçu
+    // Le commerce est créée ; le commerçant confirme ensuite son e-mail avec le code reçu
     // website et elapsedMs servent de piège à robots
     register(data: RegisterData & { website: string; elapsedMs: number }) {
         return this.http.post<RegisterResult>(`${API_URL}/auth/register`, {
@@ -338,7 +338,7 @@ export class AuthService {
         return this.http.post<{ message: string }>(`${API_URL}/auth/resend-code`, { email });
     }
 
-    // Le numéro est-il déjà celui d'une autre boutique ?
+    // Le numéro est-il déjà celui d'un autre commerce ?
     isPhoneAvailable(phone: string) {
         return this.http.get<{ available: boolean; message?: string }>(
             `${API_URL}/auth/phone-available`,
@@ -371,7 +371,7 @@ export class AuthService {
         this.router.navigate(["/settings/password"]);
     }
 
-    // Démonstration créée : le visiteur entre comme admin de sa boutique d'essai, sur cet appareil
+    // Démonstration créée : le visiteur entre comme admin de son commerce d'essai, sur cet appareil
     openDemoSession(res: LoginResponse) {
         this.openSession(res, true, "demo");
     }
@@ -382,7 +382,7 @@ export class AuthService {
         this.router.navigate(["/"], { queryParams: { demo: "terminee" } });
     }
 
-    // Créer ma boutique : la démo se ferme sur cet appareil et l'inscription officielle s'ouvre
+    // Créer mon commerce : la démo se ferme sur cet appareil et l'inscription officielle s'ouvre
     leaveDemo() {
         this.closeSession("/register");
     }
@@ -402,7 +402,7 @@ export class AuthService {
         this.sessionOpened.set({ kind, at: Date.now() });
     }
 
-    // Le nom, le rôle ou l'accès de la boutique ont pu changer depuis la connexion
+    // Le nom, le rôle ou l'accès du commerce ont pu changer depuis la connexion
     refreshUser() {
         return this.http.get<User & { access?: Access | null }>(`${API_URL}/auth/me`).pipe(
             tap(({ access, ...user }) => {

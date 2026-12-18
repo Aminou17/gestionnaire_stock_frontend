@@ -7,24 +7,24 @@ import {
     signal,
     viewChild,
 } from "@angular/core";
+import { HttpClient } from "@angular/common/http";
 import { ActivatedRoute, RouterLink } from "@angular/router";
 
-import { COMPANY_NAME, PRODUCT_NAME, TRIAL_DAYS } from "../../core/brand";
+import { PRODUCT_NAME, TRIAL_DAYS } from "../../core/brand";
+import { AuthService } from "../../core/auth/auth.service";
 import { DemoService } from "../../core/demo/demo.service";
 import { DemoOverlay } from "../../shared/demo-overlay/demo-overlay";
 import { Icon } from "../../shared/icon/icon";
 import { ScreenShow } from "./screen-show/screen-show";
+import { API_URL } from "../../core/api.config";
+import { WhatsappIcon } from "../../shared/icon/whatsapp-icon";
+import { WhatsappContactLink } from "../../shared/whatsapp-contact-link/whatsapp-contact-link";
 import type { IconName } from "../../shared/icon/icons";
 
 interface Atout {
     icon: IconName;
     title: string;
     text: string;
-}
-
-interface Slide {
-    src: string;
-    alt: string;
 }
 
 // Une page de l'aperçu ; "screen" est le nom des captures
@@ -38,28 +38,37 @@ interface Tab {
 interface Question {
     question: string;
     answer: string;
+    answerLink?: string;
+    answerAfterLink?: string;
 }
 
-// Page d'accueil publique : choisir entre se connecter et créer sa boutique
+// Page d'accueil publique : choisir entre se connecter et créer son commerce
 @Component({
     selector: "app-landing",
-    imports: [RouterLink, Icon, DemoOverlay, ScreenShow],
+    imports: [RouterLink, Icon, WhatsappIcon, DemoOverlay, ScreenShow, WhatsappContactLink],
     templateUrl: "./landing.html",
     styleUrl: "./landing.css",
-    host: { "[class.animated]": "animated" },
+    host: {
+        "[class.animated]": "animated",
+        "(document:click)": "closeMenuOnOutside($event)",
+        "(document:keydown.escape)": "closeMenuAndFocus()",
+    },
 })
 export class Landing {
+    private http = inject(HttpClient);
+    protected auth = inject(AuthService);
     private host = inject<ElementRef<HTMLElement>>(ElementRef);
     private destroyRef = inject(DestroyRef);
 
     private heroCta = viewChild<ElementRef<HTMLElement>>("heroCta");
     private finalCta = viewChild<ElementRef<HTMLElement>>("finalCta");
+    private menuArea = viewChild<ElementRef<HTMLElement>>("menuArea");
+    private menuButton = viewChild<ElementRef<HTMLButtonElement>>("menuButton");
 
     productName = PRODUCT_NAME;
-    companyName = COMPANY_NAME;
     year = new Date().getFullYear();
 
-    // "Essayer sans compte" : la boutique d'exemple se crée derrière l'écran d'attente
+    // "Essayer sans compte" : le commerce d'exemple se crée derrière l'écran d'attente
     private demo = inject(DemoService);
     protected website = signal("");
     // Retour après les 24 heures de la démonstration
@@ -69,6 +78,13 @@ export class Landing {
 
     // Le bouton fixe n'apparaît que lorsque les deux boutons de la page sont hors de l'écran
     showSticky = signal(false);
+    menuOpen = signal(false);
+    previewVisible = signal(
+        inject(ActivatedRoute).snapshot.queryParamMap.get("preview") === "true",
+    );
+    protected whatsappUrl = signal(
+        "https://wa.me/?text=Bonjour%2C%20je%20souhaite%20en%20savoir%20plus%20sur%20Caissoro",
+    );
 
     // Les sections ne sont cachées avant leur apparition que si le navigateur sait les révéler
     animated = canAnimate();
@@ -91,46 +107,6 @@ export class Landing {
         { icon: "shield", title: "Données sauvegardées", text: "Une copie chaque jour" },
     ];
 
-    // En-tête sur ordinateur : les pages défilent dans le navigateur
-    heroPc: Slide[] = [
-        {
-            src: "/landing/pc-accueil.webp",
-            alt: "Accueil sur ordinateur : ventes du jour, argent en caisse, bénéfice et graphique de la semaine",
-        },
-        {
-            src: "/landing/pc-vente.webp",
-            alt: "Nouvelle vente sur ordinateur : produits en images, panier, total et bouton Encaisser",
-        },
-        {
-            src: "/landing/pc-produits.webp",
-            alt: "Liste des produits sur ordinateur avec photo, prix, marge et stock de chaque produit",
-        },
-        {
-            src: "/landing/pc-caisse.webp",
-            alt: "Caisse du jour sur ordinateur : solde du tiroir et mouvements de la journée",
-        },
-    ];
-
-    // En-tête sur téléphone : une vente, du premier produit à l'encaissement
-    heroTel: Slide[] = [
-        {
-            src: "/landing/tel-vente-1.webp",
-            alt: "Vente sur téléphone, étape 1 : le catalogue avec la photo et le prix de chaque produit",
-        },
-        {
-            src: "/landing/tel-vente-2.webp",
-            alt: "Vente sur téléphone, étape 2 : les produits touchés s'ajoutent, avec le total en bas",
-        },
-        {
-            src: "/landing/tel-vente-3.webp",
-            alt: "Vente sur téléphone, étape 3 : le panier, le mode de paiement et le bouton Encaisser",
-        },
-        {
-            src: "/landing/tel-vente-4.webp",
-            alt: "Vente sur téléphone, étape 4 : la vente est encaissée, le ticket part par WhatsApp",
-        },
-    ];
-
     tabs: Tab[] = [
         {
             label: "Vente",
@@ -149,6 +125,12 @@ export class Landing {
             icon: "package",
             screen: "produits",
             text: "Consultez les prix et le stock de chaque produit.",
+        },
+        {
+            label: "Clients et crédits",
+            icon: "users",
+            screen: "credits",
+            text: "Suivez les crédits, les paiements et l'historique de chaque client.",
         },
         {
             label: "Caisse",
@@ -200,7 +182,9 @@ export class Landing {
     questions: Question[] = [
         {
             question: "Quelle est la durée de l'essai gratuit ?",
-            answer: `Caissoro propose un essai gratuit de ${TRIAL_DAYS} jours. Les paiements ne sont pas encore activés : l'utilisation est donc gratuite actuellement.`,
+            answer: `L'essai gratuit dure ${TRIAL_DAYS} jours. Consultez la page`,
+            answerLink: "/tarifs",
+            answerAfterLink: "pour découvrir les formules et leurs prix.",
         },
         {
             question: "Caissoro fonctionne-t-il hors ligne ?",
@@ -208,15 +192,24 @@ export class Landing {
         },
         {
             question: "Mes données sont-elles en sécurité ?",
-            answer: "Oui. Les échanges sont chiffrés, les mots de passe sont stockés sous forme protégée et les données de chaque boutique sont isolées des autres. Une sauvegarde est réalisée chaque jour.",
+            answer: "Oui. Les échanges sont chiffrés, les mots de passe sont stockés sous forme protégée et les données de chaque commerce sont isolées des autres. Une sauvegarde est réalisée chaque jour.",
         },
         {
             question: "Mes employés ont-ils accès à mes bénéfices ?",
-            answer: "Non. Les bénéfices, les prix d'achat et le bilan de la boutique sont réservés à l'administrateur.",
+            answer: "Non. Les bénéfices, les prix d'achat et le bilan du commerce sont réservés à l'administrateur.",
         },
     ];
 
     constructor() {
+        this.http.get<{ whatsapp: string | null }>(`${API_URL}/auth/public-whatsapp`).subscribe({
+            next: ({ whatsapp }) => {
+                if (whatsapp) {
+                    this.whatsappUrl.set(
+                        `https://wa.me/${whatsapp}?text=Bonjour%2C%20je%20souhaite%20en%20savoir%20plus%20sur%20Caissoro`,
+                    );
+                }
+            },
+        });
         afterNextRender(() => {
             if (this.animated) this.watchSections();
             this.watchButtons();
@@ -250,8 +243,10 @@ export class Landing {
         const hidden = new Map<Element, boolean>();
         const observer = new IntersectionObserver((entries) => {
             for (const entry of entries) hidden.set(entry.target, !entry.isIntersecting);
-            const buttons = [this.heroCta(), this.finalCta()];
-            const away = buttons.every((button) => button && hidden.get(button.nativeElement));
+            const buttons = [this.heroCta(), this.finalCta()].filter(
+                (button): button is ElementRef<HTMLElement> => Boolean(button),
+            );
+            const away = buttons.length > 0 && buttons.every((button) => hidden.get(button.nativeElement));
             this.showSticky.set(away);
         });
 
@@ -264,6 +259,38 @@ export class Landing {
     scrollTo(id: string) {
         const smooth = !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
         document.getElementById(id)?.scrollIntoView({ behavior: smooth ? "smooth" : "auto" });
+    }
+
+    openPreview() {
+        this.previewVisible.set(true);
+        this.closeMenu();
+        window.scrollTo({ top: 0, behavior: "auto" });
+    }
+
+    hidePreview() {
+        this.previewVisible.set(false);
+        this.closeMenu();
+        window.scrollTo({ top: 0, behavior: "auto" });
+    }
+
+    toggleMenu() {
+        this.menuOpen.update((open) => !open);
+    }
+
+    closeMenu() {
+        this.menuOpen.set(false);
+    }
+
+    closeMenuAndFocus() {
+        if (!this.menuOpen()) return;
+        this.closeMenu();
+        this.menuButton()?.nativeElement.focus();
+    }
+
+    closeMenuOnOutside(event: Event) {
+        const target = event.target;
+        if (target instanceof Node && this.menuArea()?.nativeElement.contains(target)) return;
+        this.closeMenu();
     }
 }
 

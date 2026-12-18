@@ -137,10 +137,10 @@ describe("OwnerInbox", () => {
             text(tab as Element),
         );
 
-        expect(tabs).toEqual(["Boutiques 2", "Sans compte 1", "Annonces"]);
+        expect(tabs).toEqual(["Commerces 2", "Sans compte 1", "Annonces"]);
     });
 
-    it("charge d'abord les conversations à traiter des boutiques", async () => {
+    it("charge d'abord les conversations à traiter des commerces", async () => {
         const fixture = await render();
         const row = fixture.nativeElement.querySelector(".row") as HTMLElement;
 
@@ -178,7 +178,7 @@ describe("OwnerInbox", () => {
         const el = fixture.nativeElement as HTMLElement;
 
         expect(announcements["getSent"]).toHaveBeenCalledWith(1);
-        expect(text(el)).toContain("8 boutiques · lue par 3");
+        expect(text(el)).toContain("8 commerces · lue par 3");
         expect(el.querySelector("a[href='/owner/announcements/new']")).not.toBeNull();
     });
 

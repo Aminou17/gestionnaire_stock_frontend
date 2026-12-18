@@ -13,7 +13,7 @@
                     (click)="selectTab(item.id)"
                 >
                     {{ item.label }}
-                    @if (item.id === "boutiques" && support.unread() > 0) {
+                    @if (item.id === "commerces" && support.unread() > 0) {
                         <span class="count" data-tone="primary">{{ support.unread() }}</span>
                     }
                     @if (item.id === "sans-compte" && help.open() > 0) {
@@ -39,7 +39,7 @@
                     >
                         À traiter
                     </button>
-                    @if (tab() === "boutiques") {
+                    @if (tab() === "commerces") {
                         <button
                             type="button"
                             class="chip"

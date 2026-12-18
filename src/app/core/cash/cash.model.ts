@@ -9,12 +9,12 @@ export interface CashMovement {
     amount: number;
     user_id: number;
     user_name: string | null;
-    // Prénom de l'auteur, null quand la boutique n'a qu'un compte
+    // Prénom de l'auteur, null quand le commerce n'a qu'un compte
     user_short_name?: string | null;
     // "sale" pour une vente, "SALE_CANCELLATION" pour un remboursement, autre valeur pour une saisie manuelle
     reference_type: string | null;
     reference_id: number | null;
-    // Numéro de la vente dans la boutique pour une vente ou un remboursement
+    // Numéro de la vente dans le commerce pour une vente ou un remboursement
     sale_number?: number | null;
     // Motif choisi dans la liste (voir cash-reasons.ts), null pour une vente ou un remboursement
     reason_category: string | null;

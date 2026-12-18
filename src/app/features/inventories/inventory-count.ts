@@ -86,7 +86,7 @@ export class InventoryCount {
 
     inventory = signal<Inventory | null>(null);
 
-    // Les produits déjà choisis, lus une seule fois : un petit panier, jamais toute la boutique
+    // Les produits déjà choisis, lus une seule fois : un petit panier, jamais toute le commerce
     first = rxResource({
         params: () => (this.ready() ? { id: this.id() } : undefined),
         stream: ({ params }) =>

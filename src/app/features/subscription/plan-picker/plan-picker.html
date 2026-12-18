@@ -31,7 +31,12 @@
         >
             <span class="top">
                 <span class="radio" aria-hidden="true"></span>
-                <span class="name">{{ item.label }}</span>
+                <span class="name-info">
+                    <span class="name">{{ item.label }}</span>
+                    @if (recommended() && item.key === "BOUTIQUE") {
+                        <small class="recommended">Recommandé</small>
+                    }
+                </span>
                 @if (current() === item.key) {
                     <small class="mine">Votre formule</small>
                 }

@@ -1,4 +1,4 @@
-// Fuseaux horaires proposés dans les paramètres de la boutique, rangés par continent, l'Afrique d'abord
+// Fuseaux horaires proposés dans les paramètres du commerce, rangés par continent, l'Afrique d'abord
 export interface TimeZoneOption {
     value: string;
     label: string;

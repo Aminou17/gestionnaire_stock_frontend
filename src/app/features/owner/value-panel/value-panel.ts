@@ -20,7 +20,7 @@ import {
     sizeOffers,
 } from "../value";
 
-// Taille et valeur des boutiques sur la période : formules proposées, puis une ligne par boutique
+// Taille et valeur des commerces sur la période : formules proposées, puis une ligne par Commerce
 @Component({
     selector: "app-value-panel",
     imports: [FcfaPipe, RouterLink, ShopValueDetail],
@@ -32,7 +32,7 @@ export class ValuePanel {
     private toast = inject(ToastService);
 
     period = input.required<Period>();
-    // Liste des boutiques, pour distinguer celles qui portent le même nom
+    // Liste des commerces, pour distinguer celles qui portent le même nom
     shops = input<OwnedShop[]>([]);
 
     protected rule = { rate: MARGIN_RATE, multiple: COST_MULTIPLE, min: MIN_PRICE };
@@ -64,7 +64,7 @@ export class ValuePanel {
     costs = computed(() => monthlyCosts(this.all(), this.hostingCost()));
     offers = computed(() => sizeOffers(this.all(), this.days(), this.costs()));
 
-    // Boutiques qui ont vendu ou ouvert une page, de la plus grosse marge à la plus petite
+    // Commerces qui ont vendu ou ouvert une page, de la plus grosse marge à la plus petite
     rows = computed(() => {
         const days = this.days();
         return this.all()

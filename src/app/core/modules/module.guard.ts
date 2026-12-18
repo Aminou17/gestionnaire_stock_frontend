@@ -6,7 +6,7 @@ import { filter, firstValueFrom, of, take, timeout } from "rxjs";
 import { ShopSettingsService } from "../shop/shop-settings.service";
 import { ModuleAccess, ModuleStore, moduleOfPath } from "./module-access";
 
-// Les réglages de la boutique arrivent après la connexion : on les attend un instant avant de décider
+// Les réglages du commerce arrivent après la connexion : on les attend un instant avant de décider
 // (injecter le service des réglages suffit à lancer leur chargement)
 const settingsReady = () => {
     inject(ShopSettingsService);
@@ -20,7 +20,7 @@ const settingsReady = () => {
     );
 };
 
-// Une fonction hors de la formule de la boutique reste visible : au clic, on explique qu'elle fait partie de
+// Une fonction hors de la formule du commerce reste visible : au clic, on explique qu'elle fait partie de
 // l'abonnement. En cours d'utilisation on reste sur la page ; sur une adresse tapée ou ouverte au démarrage,
 // on va à l'accueil.
 // (tout est demandé avant le premier await : après, on ne peut plus injecter)

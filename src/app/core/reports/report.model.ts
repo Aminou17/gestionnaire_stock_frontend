@@ -1,4 +1,4 @@
-// Bilan de la boutique renvoyé par GET /reports/balance (réservé à l'admin)
+// Bilan du commerce renvoyé par GET /reports/balance (réservé à l'admin)
 
 export interface StockCategory {
     categoryId: number;

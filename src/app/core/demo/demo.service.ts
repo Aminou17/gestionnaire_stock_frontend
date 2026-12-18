@@ -10,7 +10,7 @@ import { ToastService } from "../../shared/toast/toast.service";
 // L'écran d'attente reste au moins ce temps : les étapes ont le temps de se lire
 const MIN_WAIT_MS = 1400;
 
-// "Essayer sans compte" : une boutique d'exemple par visiteur, effacée après 24 h
+// "Essayer sans compte" : un commerce d'exemple par visiteur, effacée après 24 h
 @Injectable({ providedIn: "root" })
 export class DemoService {
     private http = inject(HttpClient);
@@ -62,8 +62,8 @@ export class DemoService {
         if (localStorage.getItem(key)) return false;
 
         localStorage.setItem(key, "1");
-        this.toast.show("Démo : rien ne sera gardé. Créez votre boutique.", 8000, {
-            label: "Créer",
+        this.toast.show("Démo : vos données ne seront pas conservées. Inscrivez-vous pour retrouver votre espace.", 8000, {
+            label: "S'inscrire",
             run: () => this.auth.leaveDemo(),
         });
         return true;

@@ -11,8 +11,8 @@ import { Icon } from "../../../../shared/icon/icon";
 import { ShopDatePipe } from "../../../../shared/pipes/shop-date.pipe";
 import { ACTION_LABELS } from "../action-labels";
 
-// Une annonce dans la boîte de messages : le message tel que la boutique le voit,
-// combien l'ont reçue, lue et y ont répondu, puis l'état de chaque boutique
+// Une annonce dans la boîte de messages : le message tel que le commerce le voit,
+// combien l'ont reçue, lue et y ont répondu, puis l'état de chaque commerce
 @Component({
     selector: "app-announcement-detail",
     imports: [ShopDatePipe, NgClass, RouterLink, BackLink, Icon],
@@ -36,7 +36,7 @@ export class AnnouncementDetail {
         stream: ({ params }) => this.service.getOne(params),
     });
 
-    // Reçue, lue, avec réponse : le nombre de boutiques et la part sur le total
+    // Reçue, lue, avec réponse : le nombre de Commerces et la part sur le total
     protected steps = computed(() => {
         if (!this.sent.hasValue()) return [];
         const a = this.sent.value();

@@ -79,7 +79,7 @@ export function isReadable(req: HttpRequest<unknown>) {
     return READABLE.some((rule) => rule.test(path));
 }
 
-// Chargés par toutes les pages (nom de la boutique, catégories, alertes de la cloche) : leur copie ne
+// Chargés par toutes les pages (nom du commerce, catégories, alertes de la cloche) : leur copie ne
 // fait pas annoncer "données du …", seul le contenu de la page le fait
 const SHARED = ["/shop-settings", "/sales-settings", "/categories", "/low-stock-alerts"];
 
@@ -101,7 +101,7 @@ export function bodyToCopy(req: HttpRequest<unknown>, body: unknown) {
 }
 
 // Une copie par compte : un employé ne relit jamais ce que l'admin a vu. Un compte n'appartient qu'à
-// une boutique, donc la clé sépare aussi les boutiques ; et une nouvelle connexion efface tout.
+// un commerce, donc la clé sépare aussi les commerces ; et une nouvelle connexion efface tout.
 export function copyKey(userId: number, req: HttpRequest<unknown>) {
     return `${userId}:${req.urlWithParams.slice(API_URL.length)}`;
 }

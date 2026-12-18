@@ -16,7 +16,7 @@ export const CASH_REASONS: Record<
         { value: "OTHER", label: "Autre" },
     ],
     EXPENSE: [
-        { value: "SUPPLIES", label: "Fournitures de la boutique" },
+        { value: "SUPPLIES", label: "Fournitures du commerce" },
         { value: "TRANSPORT", label: "Transport" },
         { value: "FOOD", label: "Repas" },
         { value: "SALARY", label: "Salaire ou avance" },

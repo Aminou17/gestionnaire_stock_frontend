@@ -50,7 +50,7 @@ export class ReferrerHome {
         navigator
             .share({
                 title: PRODUCT_NAME,
-                text: `Gérez votre boutique avec ${PRODUCT_NAME}. Avec mon code ${s.code}, vous avez ${this.trialBonusDays()} jours d'essai en plus :`,
+                text: `Gérez votre commerce avec ${PRODUCT_NAME}. Avec mon code ${s.code}, vous avez ${this.trialBonusDays()} jours d'essai en plus :`,
                 url: s.link,
             })
             .catch(() => {});

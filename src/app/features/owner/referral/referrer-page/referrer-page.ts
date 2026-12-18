@@ -28,8 +28,8 @@ import { PAYOUT_DELAY_DAYS, businessDaysSince, initials, referrerState } from ".
 import { SecureConfirm } from "../secure-confirm/secure-confirm";
 import { historyLabel } from "./history-label";
 
-type Tab = "boutiques" | "gains" | "retraits" | "compte";
-const TABS: Tab[] = ["boutiques", "gains", "retraits", "compte"];
+type Tab = "commerces" | "gains" | "retraits" | "compte";
+const TABS: Tab[] = ["commerces", "gains", "retraits", "compte"];
 
 // Fiche d'un partenaire, comme un compte Stripe Connect : son identité et son code en haut,
 // le retrait à traiter s'il y en a un, trois chiffres, puis le détail en onglets.
@@ -86,14 +86,14 @@ export class ReferrerPage {
 
     private initialTab(): Tab {
         const wanted = this.route.snapshot.queryParamMap.get("onglet") as Tab;
-        return TABS.includes(wanted) ? wanted : "boutiques";
+        return TABS.includes(wanted) ? wanted : "commerces";
     }
 
     setTab(tab: Tab) {
         this.tab.set(tab);
         void this.router.navigate([], {
             relativeTo: this.route,
-            queryParams: { onglet: tab === "boutiques" ? null : tab },
+            queryParams: { onglet: tab === "commerces" ? null : tab },
             replaceUrl: true,
         });
     }
@@ -111,7 +111,7 @@ export class ReferrerPage {
         return b.pending + b.available + b.requested + b.paid;
     });
 
-    // Ce qui reste au propriétaire sur les paiements de ses boutiques
+    // Ce qui reste au propriétaire sur les paiements de ses Commerces
     netForOwner = computed(() =>
         this.detail.hasValue() ? this.detail.value().stats.paid - this.totalEarned() : 0,
     );

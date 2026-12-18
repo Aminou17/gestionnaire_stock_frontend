@@ -17,7 +17,7 @@ import { SENT_URL } from "../sent-url";
 export const MAX_SUBJECT = 120;
 export const MAX_BODY = 2000;
 
-// Écrire une annonce aux boutiques, tout de suite ou programmée, avec son aperçu à côté.
+// Écrire une annonce aux commerces, tout de suite ou programmée, avec son aperçu à côté.
 // La même page modifie une annonce programmée pas encore partie.
 @Component({
     selector: "app-announcement-form",
@@ -32,7 +32,7 @@ export class AnnouncementForm {
     private route = inject(ActivatedRoute);
 
     protected id = Number(this.route.snapshot.paramMap.get("id")) || null;
-    // Depuis la fiche d'une boutique, elle est déjà choisie
+    // Depuis la fiche d'un commerce, elle est déjà choisie
     private presetShop = Number(this.route.snapshot.queryParamMap.get("shop")) || null;
     protected back = this.id ? `${SENT_URL}&id=${this.id}` : SENT_URL;
     protected actionLabels = ACTION_LABELS;
@@ -59,7 +59,7 @@ export class AnnouncementForm {
         ),
     );
 
-    // Recherche dans la liste des boutiques quand on les choisit une à une
+    // Recherche dans la liste des commerces quand on les choisit une à une
     search = signal("");
     visibleShops = computed(() => {
         const term = this.search().trim().toLowerCase();
@@ -72,10 +72,10 @@ export class AnnouncementForm {
         this.audience() === "ALL" ? this.shops().length : this.selected().length,
     );
 
-    // Le bouton dit ce qui va se passer : "Envoyer à 8 boutiques"
+    // Le bouton dit ce qui va se passer : "Envoyer à 8 Commerces"
     submitLabel = computed(() => {
         const count = this.recipientCount();
-        const shops = `${count} ${count > 1 ? "boutiques" : "boutique"}`;
+        const shops = `${count} ${count > 1 ? "commerces" : "commerce"}`;
         if (this.id) return "Enregistrer";
         return this.scheduled() ? `Programmer pour ${shops}` : `Envoyer à ${shops}`;
     });

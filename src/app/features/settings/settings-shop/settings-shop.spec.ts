@@ -190,7 +190,7 @@ describe("SettingsShop", () => {
     it("should offer to retry when loading fails", async () => {
         await render(true);
 
-        expect(el.textContent).toContain("Impossible de charger les informations de la boutique.");
+        expect(el.textContent).toContain("Impossible de charger les informations du commerce.");
         expect(el.textContent).toContain("Réessayer");
     });
 

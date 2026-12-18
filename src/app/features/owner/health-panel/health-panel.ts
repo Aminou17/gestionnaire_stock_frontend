@@ -19,7 +19,7 @@ const FIRST_ROWS = 8;
 // Fonctions montrées sur une ligne, les plus utilisées d'abord
 const MAX_FEATURES = 2;
 
-// Santé de toutes les boutiques sur 14 jours : un résumé en pastilles, puis la liste, rouges d'abord
+// Santé de tous les commerces sur 14 jours : un résumé en pastilles, puis la liste, rouges d'abord
 @Component({
     selector: "app-health-panel",
     imports: [RouterLink, Icon],
@@ -29,7 +29,7 @@ const MAX_FEATURES = 2;
 export class HealthPanel {
     private owner = inject(OwnerShopService);
 
-    // Pour distinguer deux boutiques du même nom
+    // Pour distinguer deux Commerces du même nom
     shops = input<OwnedShop[]>([]);
 
     protected labels = HEALTH_LABELS;

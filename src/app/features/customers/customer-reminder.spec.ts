@@ -20,7 +20,7 @@ describe("customer reminder", () => {
         const message = reminderMessage(customer(), "Adam Ouédraogo");
 
         expect(message).toContain("Bonjour Adam,");
-        expect(message).toContain("de la boutique Adam Ouédraogo");
+        expect(message).toContain("du commerce Adam Ouédraogo");
         expect(message).toContain("6 500 F");
     });
 
@@ -32,21 +32,21 @@ describe("customer reminder", () => {
     });
 
     it("should give no link without a phone or without anything to pay", () => {
-        expect(reminderLink(customer({ phone: null }), "Boutique")).toBeNull();
-        expect(reminderLink(customer({ due_amount: 0 }), "Boutique")).toBeNull();
+        expect(reminderLink(customer({ phone: null }), "Commerce")).toBeNull();
+        expect(reminderLink(customer({ due_amount: 0 }), "Commerce")).toBeNull();
     });
 
     it("should not name a shop when the name is empty", () => {
-        expect(reminderMessage(customer(), "")).toContain("c'est de la boutique. ");
+        expect(reminderMessage(customer(), "")).toContain("c'est du commerce. ");
     });
 
     it("should use the whole name when it has a single word", () => {
-        expect(reminderMessage(customer({ name: "  Adam  " }), "Boutique")).toContain(
+        expect(reminderMessage(customer({ name: "  Adam  " }), "Commerce")).toContain(
             "Bonjour Adam,",
         );
     });
 
     it("should give no link for a negative amount due", () => {
-        expect(reminderLink(customer({ due_amount: -100 }), "Boutique")).toBeNull();
+        expect(reminderLink(customer({ due_amount: -100 }), "Commerce")).toBeNull();
     });
 });

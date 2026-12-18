@@ -11,7 +11,7 @@
             <app-icon name="card" [size]="18" />
         </span>
         <span class="row-text">
-            <span class="row-title">Faire payer les boutiques</span>
+            <span class="row-title">Faire payer les commerces</span>
             <span class="row-hint">
                 @if (state.error() && !state.hasValue()) {
                     Impossible de lire l'état
@@ -23,7 +23,7 @@
                         depuis le {{ state.value().changedAt | date: "d MMMM" }}
                     }
                 } @else {
-                    Coupé : le logiciel est gratuit pour toutes les boutiques
+                    Coupé : le logiciel est gratuit pour tous les commerces
                 }
             </span>
         </span>
@@ -39,11 +39,11 @@
 
         @if (enabled()) {
             <p class="muted">
-                La page Abonnement disparaît pour toutes les boutiques, qui travaillent sans payer.
+                La page Abonnement disparaît pour tous les commerces, qui travaillent sans payer.
                 Les dates d'essai et de paiement sont gardées.
             </p>
         } @else {
-            <p class="muted">Toutes les boutiques verront tout de suite la page Abonnement.</p>
+            <p class="muted">Tous les commerces verront tout de suite la page Abonnement.</p>
             <p class="warning">
                 <app-icon name="alert" [size]="18" />
                 Prévenez vos clients un mois avant.

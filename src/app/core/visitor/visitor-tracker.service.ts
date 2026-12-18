@@ -23,7 +23,7 @@ const GEO_KEY = "visitor_geo";
 const PRIVATE_PATH = /^\/referrer\/(?!login|signup|forgot-password|verify-email|set-password)/;
 
 // Mesure d'audience du site public, comme les grands outils : un identifiant tiré au hasard
-// dans ce navigateur, les pages ouvertes et les étapes (démonstration, boutique créée, connexion).
+// dans ce navigateur, les pages ouvertes et les étapes (démonstration, Commerce créée, connexion).
 // La ville vient de Cloudflare, d'après l'adresse réseau : aucune autorisation n'est demandée.
 @Injectable({ providedIn: "root" })
 export class VisitorTracker {
@@ -61,7 +61,7 @@ export class VisitorTracker {
     }
 
     private page(url: string) {
-        // Une fois connecté, la boutique est suivie par ses propres compteurs
+        // Une fois connecté, le commerce est suivie par ses propres compteurs
         if (this.auth.isLoggedIn()) return;
 
         const path = url.split(/[?#]/)[0] || "/";

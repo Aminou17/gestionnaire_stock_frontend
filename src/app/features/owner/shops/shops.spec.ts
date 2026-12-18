@@ -382,7 +382,7 @@ describe("Shops", () => {
         const fixture = TestBed.createComponent(Shops);
         await fixture.whenStable();
 
-        expect(fixture.nativeElement.textContent).toContain("Impossible de charger les boutiques");
+        expect(fixture.nativeElement.textContent).toContain("Impossible de charger les commerces");
         expect(fixture.nativeElement.querySelector(".chips")?.textContent).toContain("–");
     });
 

@@ -27,8 +27,14 @@ export const routes: Routes = [
         // Visiteur : la page d'accueil ; déjà connecté : directement le tableau de bord
         path: "",
         pathMatch: "full",
-        title: "Caissoro · Gérez votre boutique facilement",
+        title: "Caissoro · Gérez votre commerce facilement",
         canActivate: [guestGuard],
+        loadComponent: () => import("./features/landing/landing").then((m) => m.Landing),
+    },
+    {
+        // FAQ publique : accessible aussi aux personnes connectées depuis le menu Tarifs
+        path: "questions",
+        title: "Questions fréquentes · Caissoro",
         loadComponent: () => import("./features/landing/landing").then((m) => m.Landing),
     },
     {
@@ -48,6 +54,12 @@ export const routes: Routes = [
     },
     {
         // Pages publiques : visibles avec ou sans session
+        path: "tarifs",
+        title: "Tarifs · Caissoro",
+        loadComponent: () =>
+            import("./features/public-pricing/public-pricing").then((m) => m.PublicPricing),
+    },
+    {
         path: "privacy",
         title: "Politique de confidentialité",
         loadComponent: () => import("./features/legal/privacy/privacy").then((m) => m.Privacy),
@@ -70,7 +82,7 @@ export const routes: Routes = [
         loadComponent: () => import("./features/legal/contact/contact").then((m) => m.Contact),
     },
     {
-        // Écrire au support sans compte, ou quand l'accès à la boutique est fermé
+        // Écrire au support sans compte, ou quand l'accès au commerce est fermé
         path: "help",
         component: AuthLayout,
         children: [
@@ -93,7 +105,7 @@ export const routes: Routes = [
             },
             {
                 path: "register",
-                title: "Créer ma boutique",
+                title: "S'inscrire",
                 loadComponent: () =>
                     import("./features/auth/register/register").then((m) => m.Register),
             },
@@ -114,7 +126,7 @@ export const routes: Routes = [
         ],
     },
     {
-        // Espace partenaire : comptes à part, sans aucun accès aux données des boutiques
+        // Espace partenaire : comptes à part, sans aucun accès aux données des commerces
         path: "referrer",
         canActivate: [referrerGuard, referrerRulesGuard],
         loadComponent: () =>
@@ -130,7 +142,7 @@ export const routes: Routes = [
             },
             {
                 path: "shops",
-                title: "Mes boutiques",
+                title: "Mes commerces",
                 loadComponent: () =>
                     import("./features/referrer/shops/referrer-shops").then((m) => m.ReferrerShops),
             },
@@ -219,7 +231,7 @@ export const routes: Routes = [
         ],
     },
     {
-        // Retour de la page de paiement : à part, car l'accès de la boutique peut être terminé
+        // Retour de la page de paiement : à part, car l'accès du commerce peut être terminé
         path: "subscription/return",
         component: AuthLayout,
         canActivate: [authGuard, shopGuard, adminGuard],
@@ -553,7 +565,7 @@ export const routes: Routes = [
                     },
                     {
                         path: "shop",
-                        title: "Ma boutique",
+                        title: "Mon commerce",
                         canActivate: [adminGuard],
                         canDeactivate: [unsavedChangesGuard],
                         loadComponent: () =>
@@ -561,7 +573,7 @@ export const routes: Routes = [
                                 (m) => m.SettingsShop,
                             ),
                     },
-                    // Le ticket de caisse se règle maintenant dans Ma boutique
+                    // Le ticket de caisse se règle maintenant dans Mon commerce
                     { path: "receipt", redirectTo: "shop" },
                     {
                         path: "stock",
@@ -665,7 +677,7 @@ export const routes: Routes = [
             },
             {
                 path: "shops",
-                title: "Boutiques",
+                title: "Commerces",
                 loadComponent: () => import("./features/owner/shops/shops").then((m) => m.Shops),
             },
             {
@@ -676,7 +688,7 @@ export const routes: Routes = [
             },
             {
                 path: "shops/:id/activity",
-                title: "Activité de la boutique",
+                title: "Activité du commerce",
                 loadComponent: () =>
                     import("./features/owner/shop-activity/shop-activity").then(
                         (m) => m.ShopActivity,
@@ -684,7 +696,7 @@ export const routes: Routes = [
             },
             {
                 path: "shops/:id",
-                title: "Boutique",
+                title: "Commerces",
                 loadComponent: () =>
                     import("./features/owner/shop-page/shop-page").then((m) => m.ShopPage),
             },
@@ -799,6 +811,14 @@ export const routes: Routes = [
                 loadComponent: () =>
                     import("./features/owner/mail-settings/mail-settings").then(
                         (m) => m.MailSettingsPage,
+                    ),
+            },
+            {
+                path: "settings/whatsapp",
+                title: "Contact WhatsApp",
+                loadComponent: () =>
+                    import("./features/owner/settings/whatsapp-settings").then(
+                        (m) => m.WhatsappSettingsPage,
                     ),
             },
             {

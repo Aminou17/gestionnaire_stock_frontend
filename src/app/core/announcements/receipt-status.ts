@@ -5,7 +5,7 @@ export interface ReceiptStatus {
     badge: "neutral" | "primary" | "warning" | "success" | "violet";
 }
 
-// L'étape la plus avancée atteinte par une boutique
+// L'étape la plus avancée atteinte par un commerce
 export function receiptStatus(receipts: Receipts, scheduled = false): ReceiptStatus {
     if (scheduled) return { label: "Programmé", badge: "violet" };
     if (receipts.replied_at) return { label: "A répondu", badge: "success" };

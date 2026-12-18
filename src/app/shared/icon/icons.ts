@@ -282,7 +282,7 @@ export const ICONS = {
     ],
     history: ["M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8", "M3 3v5h5", "M12 7v5l4 2"],
     gauge: ["m12 14 4-4", "M3.34 19a10 10 0 1 1 17.32 0"],
-    // Appareils utilisés par une boutique (statistiques du propriétaire)
+    // Appareils utilisés par un commerce (statistiques du propriétaire)
     smartphone: [rect(5, 2, 14, 20, 2), "M12 18h.01"],
     tablet: [rect(4, 2, 16, 20, 2), "M12 18h.01"],
     monitor: [rect(2, 3, 20, 14, 2), "M8 21h8", "M12 17v4"],

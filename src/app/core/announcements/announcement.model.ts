@@ -1,6 +1,6 @@
 export type AnnouncementAction = "shop" | "products";
 
-// Les accusés d'une boutique pour un message
+// Les accusés d'un commerce pour un message
 export interface Receipts {
     received_at: string | null;
     read_at: string | null;
@@ -8,7 +8,7 @@ export interface Receipts {
     thread_id: number | null;
 }
 
-// Message reçu par une boutique
+// Message reçu par un commerce
 export interface ShopAnnouncement {
     id: number;
     subject: string;
@@ -44,7 +44,7 @@ export interface OwnerAnnouncementDetail extends OwnerAnnouncement {
     recipients: AnnouncementRecipient[];
 }
 
-// Ligne de l'historique d'une boutique
+// Ligne de l'historique d'un commerce
 export interface ShopHistoryEntry extends Receipts {
     id: number;
     kind: "MANUAL" | "WELCOME" | "REMINDER" | "SUBSCRIPTION";

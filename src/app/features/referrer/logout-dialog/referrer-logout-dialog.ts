@@ -2,7 +2,7 @@ import { Component, ElementRef, effect, inject, viewChild } from "@angular/core"
 
 import { ReferrerAuthService } from "../referrer-auth.service";
 
-// Même fenêtre que pour les boutiques : on confirme avant de quitter l'espace partenaire
+// Même fenêtre que pour les commerces : on confirme avant de quitter l'espace partenaire
 @Component({
     selector: "app-referrer-logout-dialog",
     templateUrl: "./referrer-logout-dialog.html",

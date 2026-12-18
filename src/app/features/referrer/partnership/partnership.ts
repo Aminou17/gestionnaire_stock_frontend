@@ -1,8 +1,9 @@
 import { Component, inject } from "@angular/core";
 import { RouterLink } from "@angular/router";
 
-import { COMPANY_NAME, PRODUCT_NAME } from "../../../core/brand";
+import { PRODUCT_NAME } from "../../../core/brand";
 import { Icon } from "../../../shared/icon/icon";
+import { WhatsappContactLink } from "../../../shared/whatsapp-contact-link/whatsapp-contact-link";
 import { FcfaPipe } from "../../../shared/pipes/fcfa.pipe";
 import { ReferrerSignupStatus } from "../referrer-signup-status.service";
 
@@ -10,7 +11,7 @@ import { ReferrerSignupStatus } from "../referrer-signup-status.service";
 // Le taux et les règles viennent de l'API (réglage du propriétaire), rien n'est écrit en dur.
 @Component({
     selector: "app-partnership",
-    imports: [RouterLink, Icon, FcfaPipe],
+    imports: [RouterLink, Icon, FcfaPipe, WhatsappContactLink],
     templateUrl: "./partnership.html",
     styleUrl: "./partnership.css",
 })
@@ -18,7 +19,6 @@ export class Partnership {
     protected status = inject(ReferrerSignupStatus);
 
     protected productName = PRODUCT_NAME;
-    protected companyName = COMPANY_NAME;
     protected year = new Date().getFullYear();
 
     constructor() {

@@ -18,7 +18,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
         id: "objet",
         title: "Objet et éditeur",
         body: [
-            `${PRODUCT_NAME} est un logiciel de gestion de boutique en ligne : ventes, caisse, stock, clients et employés. Il est édité par ${PUBLISHER_NAME}, sous la marque ${COMPANY_NAME}, au Burkina Faso.`,
+            `${PRODUCT_NAME} est un logiciel de gestion de commerce de proximité : ventes, caisse, stock, clients et employés. Il est édité par ${PUBLISHER_NAME}, sous la marque ${COMPANY_NAME}, au Burkina Faso.`,
             `En créant un compte ou en utilisant ${PRODUCT_NAME}, vous acceptez ces conditions. Dans ce texte, « nous » désigne l'éditeur et « vous » le commerçant qui utilise le service.`,
         ],
     },
@@ -38,9 +38,9 @@ export const TERMS_SECTIONS: LegalSection[] = [
         id: "essai-abonnement",
         title: "Essai et abonnement",
         body: [
-            "Chaque nouvelle boutique commence par un essai gratuit, avec toutes les fonctions. Sa durée est indiquée dans la page Abonnement.",
+            "Chaque nouveau commerce commence par un essai gratuit, avec toutes les fonctions. Sa durée est indiquée dans la page Abonnement.",
             [
-                "Ensuite, l'accès se poursuit avec un abonnement payé à l'avance, pour 1 mois ou 1 an, dans l'une des deux formules : Solo, pour un seul compte, ou Boutique, avec les employés et toutes les fonctions.",
+                "Ensuite, l'accès se poursuit avec un abonnement payé à l'avance, pour 1 mois ou 1 an, dans l'une des deux formules : Essentiel, pour un seul compte, ou Pro, avec les employés et toutes les fonctions.",
                 "Changer de formule en cours de période est possible : la nouvelle formule commence tout de suite, et les jours déjà payés sont convertis à sa valeur.",
                 "Le prix est affiché dans l'application avant tout paiement. Un changement de prix ne touche pas une période déjà payée.",
                 "Il n'y a aucun renouvellement automatique : chaque période se paie par une action de votre part.",
@@ -53,8 +53,8 @@ export const TERMS_SECTIONS: LegalSection[] = [
         body: [
             [
                 "Un rappel vous est envoyé par e-mail et dans l'application 3 jours avant la fin.",
-                "Pendant les 3 jours qui suivent la fin, la boutique reste ouverte en lecture : vous pouvez tout consulter et exporter, mais plus vendre ni modifier.",
-                "Ensuite, l'accès à la boutique est fermé. Vous pouvez toujours vous connecter, payer, exporter vos données et nous écrire.",
+                "Pendant les 3 jours qui suivent la fin, le commerce reste ouvert en lecture : vous pouvez tout consulter et exporter, mais plus vendre ni modifier.",
+                "Ensuite, l'accès au commerce est fermé. Vous pouvez toujours vous connecter, payer, exporter vos données et nous écrire.",
                 "Vos données sont conservées : un paiement rouvre l'accès là où vous l'aviez laissé.",
             ],
         ],
@@ -71,15 +71,15 @@ export const TERMS_SECTIONS: LegalSection[] = [
         id: "partenaires",
         title: "Programme partenaire",
         body: [
-            `Un partenaire recommande ${PRODUCT_NAME} avec son code. Il reçoit une part des paiements d'abonnement des boutiques inscrites avec ce code, versée par Mobile Money à sa demande.`,
-            "Le taux, le retrait minimum et les cas d'annulation sont précisés dans les règles acceptées dans l'espace partenaire. Inscrire sa propre boutique ou de fausses boutiques entraîne la suspension du compte et l'annulation des gains non versés.",
+            `Un partenaire recommande ${PRODUCT_NAME} avec son code. Il reçoit une part des paiements d'abonnement des commerces inscrits avec ce code, versée par Mobile Money à sa demande.`,
+            "Le taux, le retrait minimum et les cas d'annulation sont précisés dans les règles acceptées dans l'espace partenaire. Inscrire son propre commerce ou de faux commerces entraîne la suspension du compte et l'annulation des gains non versés.",
         ],
     },
     {
         id: "donnees",
         title: "Vos données",
         body: [
-            `Les données que vous saisissez (produits, ventes, clients, caisse) restent les vôtres. Nous les traitons uniquement pour faire fonctionner ${PRODUCT_NAME}. L'administrateur de la boutique peut les exporter depuis les paramètres, même quand l'accès est fermé. Le détail figure dans la politique de confidentialité.`,
+            `Les données que vous saisissez (produits, ventes, clients, caisse) restent les vôtres. Nous les traitons uniquement pour faire fonctionner ${PRODUCT_NAME}. L'administrateur du commerce peut les exporter depuis les paramètres, même quand l'accès est fermé. Le détail figure dans la politique de confidentialité.`,
         ],
     },
     {
@@ -97,7 +97,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
             "Il est interdit de :",
             [
                 "utiliser le service pour une activité illégale ou frauduleuse ;",
-                "tenter d'accéder aux données d'une autre boutique ou de contourner les protections ;",
+                "tenter d'accéder aux données d'un autre commerce ou de contourner les protections ;",
                 "perturber ou surcharger volontairement le service ;",
                 "copier, revendre ou redistribuer le logiciel sans autorisation.",
             ],
@@ -128,7 +128,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
         id: "fermeture",
         title: "Arrêt et fermeture du compte",
         body: [
-            "Vous pouvez arrêter quand vous voulez, sans frais : il suffit de ne pas renouveler. Pour supprimer votre boutique, faites-en la demande par notre formulaire de contact. Elle reste récupérable 90 jours, puis elle est effacée définitivement.",
+            "Vous pouvez arrêter quand vous voulez, sans frais : il suffit de ne pas renouveler. Pour supprimer votre commerce, faites-en la demande par notre formulaire de contact. Il reste récupérable 90 jours, puis il est effacé définitivement.",
             "Nous pouvons suspendre ou fermer un compte qui ne respecte pas ces conditions, en vous prévenant lorsque c'est possible.",
         ],
     },

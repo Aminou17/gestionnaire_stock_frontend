@@ -1,9 +1,9 @@
 <app-page-header
-    title="Activité de la boutique"
+    title="Activité du commerce"
     [subtitle]="shop.hasValue() ? shop.value().name : undefined"
     section="Administration"
     [back]="backLink"
-    backLabel="Retour à la boutique"
+    backLabel="Retour au commerce"
 />
 
 <app-period-picker [(period)]="period" />
@@ -31,7 +31,7 @@
         <app-icon name="clock" [size]="28" />
         <strong>Aucune page ouverte sur cette période</strong>
         <span class="muted"
-            >Dès que l'équipe de la boutique utilisera l'application, tout apparaîtra ici.</span
+            >Dès que l'équipe du commerce utilisera l'application, tout apparaîtra ici.</span
         >
     </section>
 } @else {
@@ -124,7 +124,7 @@
             <p class="muted">Toutes les pages ont été ouvertes au moins une fois.</p>
         } @else {
             <p class="muted note">
-                Ce que cette boutique n'utilise pas : de quoi décider ce qui mérite d'être payant.
+                Ce que ce commerce n'utilise pas : de quoi décider ce qui mérite d'être payant.
             </p>
             <ul class="chips">
                 @for (name of neverOpened(); track name) {

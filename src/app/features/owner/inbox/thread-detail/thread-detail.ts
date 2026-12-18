@@ -21,7 +21,7 @@ import { Icon } from "../../../../shared/icon/icon";
 import { ShopDatePipe } from "../../../../shared/pipes/shop-date.pipe";
 import { ReplyBox } from "../reply-box/reply-box";
 
-// Une conversation avec une boutique : les messages par jour, la réponse en bas,
+// Une conversation avec un commerce : les messages par jour, la réponse en bas,
 // et le bouton Traité qui range la conversation
 @Component({
     selector: "app-thread-detail",

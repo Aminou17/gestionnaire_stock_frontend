@@ -1,8 +1,8 @@
 <section class="card panel" aria-labelledby="usage-title">
-    <h2 id="usage-title">Activité des boutiques</h2>
+    <h2 id="usage-title">Activité des commerces</h2>
 
     <p class="muted note">
-        Pages ouvertes par l'équipe de chaque boutique,
+        Pages ouvertes par l'équipe de chaque commerce,
         {{ weekly() ? "semaine par semaine" : "jour par jour" }}.
     </p>
 
@@ -43,7 +43,7 @@
 
         @if (silent() > 0) {
             <p class="muted footnote">
-                {{ silent() }} boutique{{ silent() > 1 ? "s" : "" }} sans activité sur cette
+                {{ silent() }} commerce{{ silent() > 1 ? "s" : "" }} sans activité sur cette
                 période.
             </p>
         }

@@ -17,7 +17,7 @@ const lastMonths = (count: number) => {
     });
 };
 
-// Chaque paiement d'une boutique donne une ligne : sa part, son état, quand elle devient disponible
+// Chaque paiement d'un commerce donne une ligne : sa part, son état, quand elle devient disponible
 @Component({
     selector: "app-referrer-earnings",
     imports: [ShopDatePipe, FcfaPipe],

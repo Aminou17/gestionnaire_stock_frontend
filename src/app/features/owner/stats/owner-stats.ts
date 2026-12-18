@@ -12,11 +12,11 @@ import { ValuePanel } from "../value-panel/value-panel";
 import { VisitorsPanel } from "../visitors-panel/visitors-panel";
 import { StatsOverview } from "./stats-overview/stats-overview";
 
-type Tab = "ensemble" | "visiteurs" | "sante" | "boutiques";
-const TABS: Tab[] = ["ensemble", "visiteurs", "sante", "boutiques"];
+type Tab = "ensemble" | "visiteurs" | "sante" | "commerces";
+const TABS: Tab[] = ["ensemble", "visiteurs", "sante", "commerces"];
 
 // Statistiques de la plateforme en trois onglets : la vue d'ensemble (chiffres clés, graphique, classements),
-// la santé des boutiques sur 14 jours, puis le détail par boutique (valeur, formules proposées, activité).
+// la santé des commerces sur 14 jours, puis le détail par Commerce (valeur, formules proposées, activité).
 // L'onglet choisi est gardé dans l'adresse (?onglet=sante) ; une seule période pour les deux onglets qui en ont une.
 @Component({
     selector: "app-owner-stats",
@@ -40,7 +40,7 @@ export class OwnerStats {
     tab = signal<Tab>(this.initialTab());
     period = signal(lastPeriod(30));
 
-    // Les classements, la santé et l'activité ont besoin de la liste des boutiques pour les nommer
+    // Les classements, la santé et l'activité ont besoin de la liste des commerces pour les nommer
     shops = rxResource({ stream: () => this.owner.getShops() });
     all = computed(() => (this.shops.hasValue() ? this.shops.value() : []));
 

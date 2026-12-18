@@ -1,7 +1,7 @@
 import { FcfaPipe } from "../../shared/pipes/fcfa.pipe";
 import { AuditLog } from "./audit-log.model";
 
-// Phrase lisible par la boutique : "Adam a créé la catégorie Tissus".
+// Phrase lisible par le commerce : "Adam a créé la catégorie Tissus".
 // verb suit le nom de l'auteur, object est mis en gras, note complète la phrase.
 export interface AuditSentence {
     verb: string;
@@ -70,7 +70,7 @@ const RESOURCES: Record<string, [string, string]> = {
     "low-stock-alerts": ["les alertes de stock", "les alertes de stock"],
     exports: ["un export", "les exports"],
     dashboard: ["le tableau de bord", "le tableau de bord"],
-    "shop-settings": ["les informations de la boutique", "les informations de la boutique"],
+    "shop-settings": ["les informations du commerce", "les informations du commerce"],
     "sales-settings": ["les paramètres des ventes", "les paramètres des ventes"],
     "stock-settings": ["les paramètres du stock", "les paramètres du stock"],
     "cash-settings": ["les paramètres de la caisse", "les paramètres de la caisse"],
@@ -321,11 +321,11 @@ export const getAuditSentence = (log: AuditLog): AuditSentence => {
             return { verb: "a changé le mot de passe de", object: name };
 
         case "SHOP_SETTINGS_UPDATED":
-            return { verb: "a modifié les informations de la boutique" };
+            return { verb: "a modifié les informations du commerce" };
         case "SHOP_LOGO_UPDATED":
-            return { verb: "a changé le logo de la boutique" };
+            return { verb: "a changé le logo du commerce" };
         case "SHOP_LOGO_REMOVED":
-            return { verb: "a retiré le logo de la boutique" };
+            return { verb: "a retiré le logo du commerce" };
         case "SALES_SETTINGS_UPDATED":
             return { verb: "a modifié les paramètres des ventes" };
         case "STOCK_SETTINGS_UPDATED":
@@ -344,9 +344,9 @@ export const getAuditSentence = (log: AuditLog): AuditSentence => {
 
         // Actions du propriétaire de Caissoro, visibles dans son propre journal
         case "SHOP_REGISTERED":
-            return { verb: "a créé sa boutique", object: text(d["name"]) ?? name };
+            return { verb: "a créé son commerce", object: text(d["name"]) ?? name };
         case "SHOP_CREATED":
-            return { verb: "a créé la boutique", object: text(d["name"]) ?? name };
+            return { verb: "a créé le commerce", object: text(d["name"]) ?? name };
         case "SHOP_TRIAL_CHANGED":
             return {
                 verb: "a changé la période d'essai de",
@@ -373,19 +373,19 @@ export const getAuditSentence = (log: AuditLog): AuditSentence => {
         case "AUTH_EMAIL_VERIFIED":
             return { verb: "a confirmé son adresse e-mail" };
         case "ANNOUNCEMENT_CREATED":
-            return { verb: "a envoyé un message aux boutiques" };
+            return { verb: "a envoyé un message aux commerces" };
         case "ANNOUNCEMENT_UPDATED":
-            return { verb: "a modifié un message aux boutiques" };
+            return { verb: "a modifié un message aux commerces" };
         case "SHOP_PAID_UNTIL_CHANGED":
             return { verb: "a changé la date de paiement de", object: text(d["name"]) ?? name };
         case "SHOP_SUSPENDED":
-            return { verb: "a suspendu la boutique", object: text(d["name"]) ?? name };
+            return { verb: "a suspendu le commerce", object: text(d["name"]) ?? name };
         case "SHOP_ACTIVATED":
-            return { verb: "a réactivé la boutique", object: text(d["name"]) ?? name };
+            return { verb: "a réactivé le commerce", object: text(d["name"]) ?? name };
         case "SHOP_DELETED":
-            return { verb: "a supprimé la boutique", object: text(d["name"]) ?? name };
+            return { verb: "a supprimé le commerce", object: text(d["name"]) ?? name };
         case "SHOP_RESTORED":
-            return { verb: "a restauré la boutique", object: text(d["name"]) ?? name };
+            return { verb: "a restauré le commerce", object: text(d["name"]) ?? name };
         case "SUBSCRIPTIONS_ENABLED":
             return { verb: "a activé les abonnements" };
         case "SUBSCRIPTIONS_DISABLED":
@@ -423,7 +423,7 @@ export const getAuditSentence = (log: AuditLog): AuditSentence => {
         case "HELP_REQUEST_ANSWERED":
             return { verb: "a répondu à une demande d'aide" };
         case "ANNOUNCEMENT_CANCELLED":
-            return { verb: "a annulé un message aux boutiques" };
+            return { verb: "a annulé un message aux commerces" };
         case "REFERRER_CREATED":
             return { verb: "a créé le partenaire", object: text(d["code"]) ?? name };
         case "REFERRER_SIGNED_UP":

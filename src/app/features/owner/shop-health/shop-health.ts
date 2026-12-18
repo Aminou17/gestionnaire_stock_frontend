@@ -13,7 +13,7 @@ import {
 import { OwnerShopService } from "../owner-shop.service";
 import { ShopDatePipe } from "../../../shared/pipes/shop-date.pipe";
 
-// Carte "Santé" de la fiche d'une boutique : usage sur 14 jours, démarrage, fonctions utilisées.
+// Carte "Santé" de la fiche d'un commerce : usage sur 14 jours, démarrage, fonctions utilisées.
 // Seulement des comptes et des dates, jamais le détail des ventes ou des clients.
 @Component({
     selector: "app-shop-health",
@@ -45,7 +45,7 @@ export class ShopHealthCard {
         this.health.hasValue() ? lastDays(this.health.value().active_days) : [],
     );
 
-    // Les quatre étapes d'une boutique qui démarre bien
+    // Les quatre étapes d'un commerce qui démarre bien
     steps = computed(() => {
         if (!this.health.hasValue()) return [];
         const { startup } = this.health.value();

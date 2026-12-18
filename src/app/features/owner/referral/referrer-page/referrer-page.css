@@ -216,7 +216,7 @@ small {
     overflow: hidden;
 }
 
-/* Lignes des onglets Boutiques, Gains et Retraits */
+/* Lignes des onglets Commerces, Gains et Retraits */
 .lines {
     margin: 0;
     padding: 0;
@@ -308,7 +308,7 @@ small {
     color: var(--warning);
 }
 
-/* Le nom de la boutique ouvre sa fiche ; le lien couvre la ligne */
+/* Le nom du commerce ouvre sa fiche ; le lien couvre la ligne */
 .line-link {
     color: inherit;
     text-decoration: none;
@@ -582,7 +582,7 @@ textarea.input {
         gap: 12px;
     }
 
-    /* Le nombre de boutiques est déjà sur l'onglet Boutiques : deux cartes suffisent */
+    /* Le nombre de Commerces est déjà sur l'onglet Commerces : deux cartes suffisent */
     .shops-stat {
         display: none;
     }

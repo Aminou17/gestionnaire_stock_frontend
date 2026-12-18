@@ -1,4 +1,4 @@
-// Parrainage : partenaires, paiements des boutiques, gains et retraits, vus par le propriétaire
+// Parrainage : partenaires, paiements des commerces, gains et retraits, vus par le propriétaire
 
 export type ReferrerStatus = "ACTIVE" | "SUSPENDED";
 // SENDING : parti chez le prestataire de paiement, on attend sa confirmation
@@ -143,7 +143,7 @@ export interface CreatedReferrer {
     inviteSent: boolean;
 }
 
-// Paiement d'abonnement d'une boutique (champs tels que l'API les renvoie)
+// Paiement d'abonnement d'un commerce (champs tels que l'API les renvoie)
 export interface ShopPayment {
     id: number;
     shop_id: number;
@@ -179,7 +179,7 @@ export interface PaymentRow {
     created_at: string;
     // Durée achetée en ligne ; null pour un paiement noté à la main
     months: number | null;
-    // false : la boutique a été effacée, son nom reste dans l'historique
+    // false : le commerce a été effacée, son nom reste dans l'historique
     shop_exists: boolean;
 }
 
@@ -202,7 +202,7 @@ export interface PaymentsPage {
 
 export interface NewPaymentInput {
     amount: number;
-    // Formule payée : la boutique passe dans cette formule
+    // Formule payée : le commerce passe dans cette formule
     plan: "SOLO" | "BOUTIQUE";
     paidUntil: string | null;
     reference: string | null;

@@ -1,7 +1,7 @@
-<app-page-header title="Boutiques" section="Administration" [subtitle]="headline()">
+<app-page-header title="Commerces" section="Administration" [subtitle]="headline()">
     <button type="button" class="btn btn-primary btn-sm new-shop" (click)="openNewShop()">
         <app-icon name="plus" [size]="18" />
-        <span>Nouvelle boutique</span>
+        <span>Nouveau commerce</span>
     </button>
 </app-page-header>
 
@@ -13,7 +13,7 @@
                 class="input"
                 type="search"
                 placeholder="Rechercher"
-                aria-label="Rechercher une boutique"
+                aria-label="Rechercher un commerce"
                 [value]="search()"
                 (input)="search.set($any($event.target).value)"
             />
@@ -34,7 +34,7 @@
         </select>
     </div>
 
-    <!-- Une puce par état : chaque boutique n'est que dans une seule -->
+    <!-- Une puce par état : chaque commerce n'est que dans une seule -->
     <div class="chips" role="group" aria-label="Afficher">
         <button
             type="button"
@@ -71,7 +71,7 @@
         <app-empty-state
             icon="alert"
             tone="danger"
-            title="Impossible de charger les boutiques"
+            title="Impossible de charger les commerces"
             text="Vérifiez la connexion puis réessayez."
         >
             <button type="button" class="btn btn-outline" (click)="shops.reload()">
@@ -82,7 +82,7 @@
         @if (search()) {
             <app-empty-state
                 icon="search"
-                title="Aucune boutique trouvée"
+                title="Aucun commerce trouvée"
                 [text]="'Rien ne correspond à « ' + search() + ' ».'"
             >
                 <button type="button" class="btn btn-outline" (click)="search.set('')">
@@ -92,23 +92,23 @@
         } @else if (view() !== "all") {
             <app-empty-state
                 icon="store"
-                title="Aucune boutique dans cette liste"
-                text="Choisissez une autre puce pour voir les autres boutiques."
+                title="Aucun commerce dans cette liste"
+                text="Choisissez une autre puce pour voir les autres commerces."
             />
         } @else {
             <app-empty-state
                 icon="store"
-                title="Aucune boutique pour le moment"
-                text="Les boutiques inscrites ou créées ici apparaîtront dans cette liste."
+                title="Aucun commerce pour le moment"
+                text="Les commerces inscrits ou créés ici apparaîtront dans cette liste."
             >
                 <button type="button" class="btn btn-primary" (click)="openNewShop()">
-                    Nouvelle boutique
+                    Nouveau commerce
                 </button>
             </app-empty-state>
         }
     } @else {
         <div class="rows-head" aria-hidden="true">
-            <span class="head-shop">Boutique</span>
+            <span class="head-shop">Commerce</span>
             <span>Administrateur</span>
             <span>Ventes sur 30 jours</span>
             <span>État</span>

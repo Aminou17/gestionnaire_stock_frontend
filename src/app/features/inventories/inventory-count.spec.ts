@@ -173,7 +173,7 @@ describe("InventoryCount", () => {
         expect(el.querySelector(".tab, .tabs, .gauge, [role=progressbar]")).toBeNull();
         expect(text()).not.toMatch(/non compt|sur \d+ compt/i);
         expect(text()).not.toContain("À compter");
-        // Aucun chargement de toute la boutique
+        // Aucun chargement de toute le commerce
         expect(getProducts).not.toHaveBeenCalled();
     });
 

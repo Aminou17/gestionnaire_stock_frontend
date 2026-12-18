@@ -65,7 +65,7 @@ export class SupplierOrder {
         stream: ({ params }) => this.supplierService.getSupplier(params),
     });
 
-    // Le nom de la boutique signe le message
+    // Le nom du commerce signe le message
     private shop = rxResource({ stream: () => this.shopService.getSettings() });
     private shopName = computed(() => (this.shop.hasValue() ? this.shop.value().name : ""));
 
@@ -115,7 +115,7 @@ export class SupplierOrder {
         return [
             `Bonjour ${supplier?.contact || supplier?.name || ""},`.replace(" ,", ","),
             this.shopName()
-                ? `Ici la boutique ${this.shopName()}. Je voudrais commander :`
+                ? `Ici le commerce ${this.shopName()}. Je voudrais commander :`
                 : "Je voudrais commander :",
             ...lines,
             "Merci de me confirmer la disponibilité et le délai de livraison.",

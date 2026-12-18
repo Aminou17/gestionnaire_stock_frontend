@@ -2,7 +2,7 @@ import { Component, computed, inject } from "@angular/core";
 import { RouterLink } from "@angular/router";
 
 import { AuthService } from "../../core/auth/auth.service";
-import { PRODUCT_NAME, COMPANY_NAME } from "../../core/brand";
+import { PRODUCT_NAME } from "../../core/brand";
 import { ModuleAccess } from "../../core/modules/module-access";
 import { ShopSettingsService } from "../../core/shop/shop-settings.service";
 import { ThemeService } from "../../core/theme/theme.service";
@@ -10,6 +10,7 @@ import { InstallService } from "../../core/pwa/install.service";
 import { PageHeader } from "../../layout/page-header/page-header";
 import { Icon } from "../../shared/icon/icon";
 import { Avatar } from "../../shared/avatar/avatar";
+import { WhatsappContactLink } from "../../shared/whatsapp-contact-link/whatsapp-contact-link";
 import { IconName } from "../../shared/icon/icons";
 
 interface SettingsLink {
@@ -36,7 +37,7 @@ const GROUPS: SettingsGroup[] = [
                 tone: "#3b82f6",
                 adminOnly: true,
                 icon: "store",
-                label: "Ma boutique",
+                label: "Mon commerce",
                 description: "Nom, logo, coordonnées et ticket",
             },
             {
@@ -105,7 +106,7 @@ const GROUPS: SettingsGroup[] = [
 
 @Component({
     selector: "app-settings",
-    imports: [RouterLink, PageHeader, Icon, Avatar],
+    imports: [RouterLink, PageHeader, Icon, Avatar, WhatsappContactLink],
     templateUrl: "./settings.html",
     styleUrl: "./settings.css",
 })
@@ -113,7 +114,6 @@ export class Settings {
     protected auth = inject(AuthService);
     protected theme = inject(ThemeService);
 
-    protected footer = `${PRODUCT_NAME} par ${COMPANY_NAME}`;
     protected productName = PRODUCT_NAME;
     protected pwa = inject(InstallService);
 

@@ -35,7 +35,7 @@ export class Sidebar {
     protected alerts = inject(LowStockAlertService);
     protected shop = inject(ShopSettingsService);
     protected support = inject(SupportService);
-    // Un cadenas marque ce qui ne fait pas partie de la formule de la boutique
+    // Un cadenas marque ce qui ne fait pas partie de la formule du commerce
     protected access = inject(ModuleAccess);
 
     constructor() {
