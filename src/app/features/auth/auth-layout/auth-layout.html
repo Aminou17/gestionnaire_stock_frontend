@@ -5,7 +5,6 @@
             <span class="brand-name">{{ productName }}</span>
         </a>
         <div class="bar-actions">
-            <app-theme-toggle />
             <a class="home" routerLink="/">
                 <app-icon name="chevron-left" [size]="16" />
                 Accueil
@@ -136,6 +135,7 @@
                 <nav class="legal-links" aria-label="Aide">
                     <a routerLink="/contact">Contact</a>
                     <app-whatsapp-contact-link />
+                    <a routerLink="/partenaires">Devenir partenaire</a>
                 </nav>
             </footer>
         </main>

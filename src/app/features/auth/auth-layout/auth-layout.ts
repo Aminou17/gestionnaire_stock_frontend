@@ -5,11 +5,10 @@ import { PRODUCT_NAME } from "../../../core/brand";
 import { Icon } from "../../../shared/icon/icon";
 import { WhatsappContactLink } from "../../../shared/whatsapp-contact-link/whatsapp-contact-link";
 import { ReferrerSignupStatus } from "../../referrer/referrer-signup-status.service";
-import { ThemeToggle } from "../../../shared/theme-toggle/theme-toggle";
 
 @Component({
     selector: "app-auth-layout",
-    imports: [RouterOutlet, RouterLink, Icon, ThemeToggle, WhatsappContactLink],
+    imports: [RouterOutlet, RouterLink, Icon, WhatsappContactLink],
     templateUrl: "./auth-layout.html",
     styleUrl: "./auth-layout.css",
 })
