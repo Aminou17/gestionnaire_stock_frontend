@@ -4,6 +4,29 @@
             <img src="/icons/icon-192.png" alt="" width="32" height="32" />
             <span>{{ productName }}</span>
         </a>
+        <div class="top-actions">
+            <a class="login-link" routerLink="/referrer/login">Se connecter</a>
+            <div class="menu-area">
+                <button
+                    type="button"
+                    class="menu-toggle"
+                    aria-controls="partner-public-menu"
+                    [attr.aria-expanded]="menuOpen()"
+                    (click)="toggleMenu()"
+                >
+                    <app-icon [name]="menuOpen() ? 'close' : 'menu'" [size]="18" />
+                    {{ menuOpen() ? "Fermer" : "Menu" }}
+                </button>
+                @if (menuOpen()) {
+                    <nav id="partner-public-menu" class="site-menu" aria-label="Navigation principale">
+                        <a routerLink="/" (click)="closeMenu()"><app-icon name="dashboard" [size]="18" /> Accueil</a>
+                        <a routerLink="/tarifs" (click)="closeMenu()"><app-icon name="card" [size]="18" /> Tarifs</a>
+                        <a routerLink="/questions" fragment="questions" (click)="closeMenu()"><app-icon name="help" [size]="18" /> Questions fréquentes</a>
+                        <a routerLink="/contact" (click)="closeMenu()"><app-icon name="mail" [size]="18" /> Contact</a>
+                    </nav>
+                }
+            </div>
+        </div>
     </div>
 </header>
 
@@ -16,10 +39,10 @@
             <div class="hero-text">
                 <span class="pill"><app-icon name="users" [size]="14" /> Programme partenaire</span>
                 <h1>Recommandez {{ productName }}, gagnez sur leurs paiements.</h1>
-                <p class="lead">
-                    Partagez votre code aux commerçants. Vous touchez une part des abonnements
-                    qu'ils paient pendant leur première année.
-                </p>
+                    <p class="lead">
+                        Partagez votre code avec des commerçants. Vous touchez une commission sur
+                        les abonnements des entreprises qui s'inscrivent avec votre code.
+                    </p>
             </div>
 
             <!-- Le chiffre qui compte, mis en avant comme sur les pages d'affiliation connues -->
@@ -33,7 +56,7 @@
                     @if (rules) {
                         <span class="rate-note">
                             <app-icon name="zap" [size]="14" />
-                            {{ rules.trialBonusDays }} jours d'essai offerts à vos commerces
+                            {{ rules.trialBonusDays }} jours d'essai offerts aux entreprises recommandées
                         </span>
                     }
                 } @else if (status.failed()) {
@@ -65,7 +88,7 @@
                         <span class="step-num" aria-hidden="true">2</span>
                         <div>
                             <strong>Partagez votre code</strong>
-                            <span>Les commerçants le tapent en créant leur commerce.</span>
+                            <span>Les entreprises saisissent votre code lors de leur inscription.</span>
                         </div>
                     </li>
                     <li>
@@ -91,14 +114,14 @@
                 <h2>Conditions</h2>
                 <ul class="terms">
                     <li>
-                        Votre gain est disponible dès que le paiement du commerce est confirmé.
+                        Votre commission est disponible dès que l'abonnement est payé.
                     </li>
                     @if (rules) {
                         <li>
                             Retrait dès {{ rules.minPayout | fcfa }}, versé sous 3 jours ouvrés.
                         </li>
                     }
-                    <li>Votre propre commerce ou de faux commerces : compte suspendu.</li>
+                    <li>Votre propre compte ou de faux comptes : compte suspendu.</li>
                 </ul>
 
                 <p class="needs">

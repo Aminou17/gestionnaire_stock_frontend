@@ -35,7 +35,7 @@ export class ReferrerLayout {
 
     protected links: ReferrerLink[] = [
         { path: "/referrer", label: "Accueil", short: "Accueil", icon: "dashboard", exact: true },
-        { path: "/referrer/shops", label: "Mes commerces", short: "Commerces", icon: "store" },
+        { path: "/referrer/shops", label: "Entreprises recommandées", short: "Entreprises", icon: "store" },
         { path: "/referrer/earnings", label: "Mes gains", short: "Gains", icon: "trending-up" },
         { path: "/referrer/payouts", label: "Retraits", short: "Retraits", icon: "wallet" },
         { path: "/referrer/profile", label: "Mon profil", short: "Profil", icon: "user" },

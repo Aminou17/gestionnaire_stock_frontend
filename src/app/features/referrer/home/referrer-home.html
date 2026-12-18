@@ -25,7 +25,7 @@
             <small id="code-title" class="muted">Votre code de parrainage</small>
             <strong class="code">{{ s.code }}</strong>
             <small class="muted"
-                >Les commerces inscrits avec ce code ont {{ trialBonusDays() }} jours d'essai en
+                >Les entreprises inscrites avec ce code ont {{ trialBonusDays() }} jours d'essai en
                 plus.</small
             >
         </div>
@@ -61,7 +61,7 @@
             <strong>{{ s.balance.paid | fcfa }}</strong>
         </div>
         <a class="card stat link" routerLink="/referrer/shops">
-            <small>Commerces</small>
+            <small>Entreprises recommandées</small>
             <strong>{{ s.shopsCount }}</strong>
         </a>
     </section>
@@ -122,8 +122,8 @@
                 </li>
             } @empty {
                 <li class="none">
-                    Pas encore de gain. Dès qu'un commerce inscrit avec votre code paie son
-                    abonnement, votre part apparaît ici.
+                    Pas encore de gain. Dès qu'une entreprise s'inscrit avec votre code et
+                    souscrit un abonnement, votre commission apparaît ici.
                 </li>
             }
         </ul>

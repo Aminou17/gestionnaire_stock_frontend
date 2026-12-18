@@ -1,7 +1,7 @@
 <header class="head">
     <div>
-        <h1>Mes commerces</h1>
-        <p>Les commerces inscrits avec votre code.</p>
+        <h1>Entreprises recommandées</h1>
+        <p>Les entreprises inscrites avec votre code de recommandation.</p>
     </div>
 </header>
 
@@ -12,7 +12,7 @@
     </div>
 } @else if (shops.error() && !shops.hasValue()) {
     <div class="card block empty" role="alert">
-        Impossible de charger vos commerces.
+        Impossible de charger les entreprises recommandées.
         <button type="button" class="btn btn-outline btn-sm" (click)="shops.reload()">
             Réessayer
         </button>
@@ -23,7 +23,7 @@
     @if (list.length) {
         <section class="stats three" aria-label="Résumé">
             <div class="card stat">
-                <small>Commerces</small>
+                <small>Entreprises recommandées</small>
                 <strong>{{ list.length }}</strong>
             </div>
             <div class="card stat">
@@ -37,7 +37,7 @@
         </section>
     }
 
-    <section class="card block" aria-label="Liste des commerces">
+    <section class="card block" aria-label="Liste des entreprises recommandées">
         <ul class="lines">
             @for (shop of list; track shop.id) {
                 <li class="line">
@@ -61,8 +61,8 @@
                 </li>
             } @empty {
                 <li class="none">
-                    Aucun commerce pour l'instant. Partagez votre code ou votre lien depuis
-                    l'accueil : chaque commerce inscrit avec lui apparaît ici.
+                    Aucune entreprise pour l'instant. Partagez votre code ou votre lien depuis
+                    l'accueil : chaque entreprise inscrite avec lui apparaîtra ici.
                 </li>
             }
         </ul>

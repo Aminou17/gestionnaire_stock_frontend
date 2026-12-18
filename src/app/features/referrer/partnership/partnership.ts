@@ -1,4 +1,4 @@
-import { Component, inject } from "@angular/core";
+import { Component, inject, signal } from "@angular/core";
 import { RouterLink } from "@angular/router";
 
 import { PRODUCT_NAME } from "../../../core/brand";
@@ -17,6 +17,7 @@ import { ReferrerSignupStatus } from "../referrer-signup-status.service";
 })
 export class Partnership {
     protected status = inject(ReferrerSignupStatus);
+    protected menuOpen = signal(false);
 
     protected productName = PRODUCT_NAME;
     protected year = new Date().getFullYear();
@@ -28,5 +29,13 @@ export class Partnership {
 
     retry() {
         this.status.reload();
+    }
+
+    toggleMenu() {
+        this.menuOpen.update((open) => !open);
+    }
+
+    closeMenu() {
+        this.menuOpen.set(false);
     }
 }

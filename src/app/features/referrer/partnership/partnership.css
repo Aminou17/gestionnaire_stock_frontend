@@ -38,8 +38,33 @@ ul {
 .top-inner {
     display: flex;
     align-items: center;
+    justify-content: space-between;
+    gap: 16px;
     min-height: 60px;
 }
+
+.top-actions { display:flex; align-items:center; gap:10px; }
+.login-link, .menu-toggle {
+    display:inline-flex; align-items:center; justify-content:center; gap:7px;
+    min-height:40px; padding:0 14px; border:1px solid rgba(255,255,255,.2);
+    border-radius:10px; color:#fff; background:transparent; font:inherit;
+    font-size:var(--fs-small); font-weight:var(--fw-semibold); text-decoration:none; cursor:pointer;
+}
+.login-link:hover, .menu-toggle:hover { background:rgba(255,255,255,.09); }
+.menu-area { position:relative; }
+.site-menu {
+    position:absolute; z-index:20; top:calc(100% + 10px); right:0;
+    display:grid; width:min(88vw, 320px); padding:10px;
+    border:1px solid rgba(255,255,255,.12); border-radius:16px;
+    background:#0b1730; box-shadow:0 20px 48px rgba(2,6,23,.4);
+}
+.site-menu a {
+    display:flex; align-items:center; gap:12px; min-height:48px; padding:0 12px;
+    border-bottom:1px solid rgba(255,255,255,.1); color:#f8fafc;
+    font-size:var(--fs-small); font-weight:var(--fw-medium); text-decoration:none;
+}
+.site-menu a:last-child { border-bottom:0; }
+.site-menu a:hover { background:rgba(255,255,255,.08); border-radius:8px; }
 
 .brand {
     display: inline-flex;
