@@ -130,19 +130,11 @@
                 {{ target().previous !== undefined && target().previous !== null ? "Rectifier le comptage" : "Compter la caisse" }}
             </h2>
 
-            <p class="muted">
-                @if (target().sessionDate; as day) {
-                    Caisse du {{ day + "T12:00:00" | date: "EEEE d MMMM" }}.
-                }
-                Comptez l'argent du tiroir et écrivez le total.
-                @if (blind()) {
-                    Vous saurez tout de suite si tout est juste.
-                }
-            </p>
+            <p class="muted">Caisse du {{ cashDate() | date: "EEEE d MMMM" }}</p>
 
             @if (!blind()) {
                 <div class="expected">
-                    <span>Il devrait y avoir</span>
+                    <span>Attendu en caisse</span>
                     <strong>{{ ((target().expected ?? 0) < 0 ? 0 : target().expected) | fcfa }}</strong>
                 </div>
             }
@@ -169,13 +161,14 @@
                 <div class="alert alert-error" role="alert">{{ error() }}</div>
             }
 
-            <label class="field">
-                <span>Argent dans le tiroir</span>
+            <label class="field counted-field">
+                <span>Montant compté</span>
                 <input
                     class="input amount"
                     appAmountInput
                     formControlName="actualAmount"
-                    placeholder="Ex : 50 000 F"
+                    inputmode="numeric"
+                    placeholder="0 F"
                     (input)="edited.set(true)"
                     [class.invalid]="
                         form.controls.actualAmount.touched &&
@@ -202,7 +195,7 @@
                             [checked]="showMobileMoney()"
                             (change)="toggleMobileMoney($any($event.target).checked)"
                         />
-                        <span>Afficher les ventes Mobile Money</span>
+                        <span>Inclure Mobile Money</span>
                     </label>
                     @if (showMobileMoney()) {
                         @if (mobileMoneyTotal() !== null) {
@@ -301,7 +294,7 @@
                     @if (saving()) {
                         <span class="spinner"></span>
                     }
-                    Valider
+                    Valider le comptage
                 </button>
             </div>
         </form>

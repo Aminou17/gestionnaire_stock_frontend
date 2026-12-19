@@ -9,6 +9,7 @@ import {
     CashMovementFilters,
     CashMovementPage,
     ExpenseSummary,
+    ExpenseFilters,
     ManualMovementType,
 } from "./cash.model";
 
@@ -48,7 +49,7 @@ export class CashMovementService {
     }
 
     exportExpenses(
-        filters: Omit<CashMovementFilters, "page" | "limit" | "type">,
+        filters: ExpenseFilters,
         format: ExportFormat,
     ) {
         const params: Record<string, string> = { format };
@@ -56,6 +57,8 @@ export class CashMovementService {
         if (filters.to) params["to"] = filters.to;
         if (filters.category) params["category"] = filters.category;
         if (filters.search) params["search"] = filters.search;
+        if (filters.userId) params["userId"] = String(filters.userId);
+        if (filters.userRole) params["userRole"] = filters.userRole;
 
         return this.http.get(`${API_URL}/cash_movements/expenses/export`, {
             params,
@@ -74,6 +77,8 @@ export class CashMovementService {
         if (filters.to) params["to"] = filters.to;
         if (filters.category) params["category"] = filters.category;
         if (filters.search) params["search"] = filters.search;
+        if (filters.userId) params["userId"] = filters.userId;
+        if (filters.userRole) params["userRole"] = filters.userRole;
 
         return this.http.get<CashMovementPage>(`${API_URL}/cash_movements`, { params }).pipe(
             // PostgreSQL renvoie les montants en texte ("1500.00")
@@ -88,10 +93,17 @@ export class CashMovementService {
     }
 
     // Dépenses d'une période, au total et par motif
-    getExpenseSummary(from: string | null, to: string | null) {
+    getExpenseSummary(filtersOrFrom: ExpenseFilters | string | null, to?: string | null) {
+        const filters: ExpenseFilters = typeof filtersOrFrom === "object" && filtersOrFrom !== null
+            ? filtersOrFrom
+            : { from: filtersOrFrom, to: to ?? null };
         const params: Record<string, string> = {};
-        if (from) params["from"] = from;
-        if (to) params["to"] = to;
+        if (filters.from) params["from"] = filters.from;
+        if (filters.to) params["to"] = filters.to;
+        if (filters.category) params["category"] = filters.category;
+        if (filters.search) params["search"] = filters.search;
+        if (filters.userId) params["userId"] = String(filters.userId);
+        if (filters.userRole) params["userRole"] = filters.userRole;
 
         return this.http.get<ExpenseSummary>(`${API_URL}/cash_movements/expenses/summary`, {
             params,

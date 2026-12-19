@@ -125,6 +125,7 @@
                             >
                         </li>
                         @for (line of outLines(); track line.kind) {
+                            @if (line.amount !== 0) {
                             <li>
                                 <span class="label">
                                     <button
@@ -143,8 +144,9 @@
                                     ></span
                                 >
                             </li>
+                            }
                         }
-                        @if (cash.mobile_money_total !== undefined) {
+                        @if (cash.mobile_money_total !== undefined && cash.mobile_money_total !== 0) {
                             <li>
                                 <span class="label">Mobile Money, hors tiroir</span>
                                 <span class="amount"
@@ -152,7 +154,7 @@
                                 >
                             </li>
                         }
-                        @if (cash.status !== "OPEN") {
+                        @if (cash.status !== "OPEN" && cash.theoretical_amount !== 0) {
                             <li>
                                 <span class="label">Il devait y avoir</span>
                                 <span class="amount"

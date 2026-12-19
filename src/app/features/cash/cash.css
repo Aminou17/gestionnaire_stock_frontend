@@ -40,14 +40,23 @@ app-page-header {
 }
 
 .status-title {
-    display: grid;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
     flex: 1;
-    gap: 2px;
+    gap: 6px 8px;
     min-width: 0;
 }
 
 .status-title strong {
     font-size: var(--fs-lead);
+}
+
+.day-label {
+    color: var(--on-muted);
+    font-size: var(--fs-caption);
+    font-weight: normal;
+    white-space: nowrap;
 }
 
 .balance {
@@ -341,10 +350,27 @@ app-page-header {
 }
 
 /* Jours oubliés : une ligne sous le titre, pas un bandeau de plus */
-.late-line {
-    color: var(--warning);
-    font-size: var(--fs-small);
+.late-badge {
+    display: flex;
+    align-items: center;
+    flex: none;
+    gap: 6px;
+    padding: 3px 8px;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(253, 186, 116, 0.14);
+    color: #fdba74;
+    font-size: 12px;
     font-weight: var(--fw-medium);
+    cursor: pointer;
+}
+
+.late-dot {
+    width: 6px;
+    height: 6px;
+    flex: none;
+    border-radius: 50%;
+    background: #fdba74;
 }
 
 /* Comptage d'avant une vente, gardé à l'écran */
@@ -501,12 +527,27 @@ app-page-header {
     border-bottom-color: var(--on-line);
 }
 
+.status .lines > li.mobile-money-line {
+    margin-top: 4px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--on-line);
+}
+
+.status .lines > li.mobile-money-line .label,
+.status .lines > li.mobile-money-line .amount {
+    color: var(--on-muted);
+}
+
 .status .lines .amount {
     color: var(--on);
 }
 
 .status .lines .in {
     color: #86efac;
+}
+
+.status .lines .zero-sales {
+    color: var(--on-muted);
 }
 
 .status .lines .out {
@@ -569,23 +610,30 @@ app-page-header {
     font-size: var(--fs-small);
 }
 
-/* « … » à côté des deux carreaux : mettre de l'argent */
 .quick {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) 56px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.quick.single {
-    grid-template-columns: minmax(0, 1fr) 56px;
+.quick-tile.deposit {
+    --tone: var(--success);
 }
 
-.quick-more {
-    display: grid;
-    place-items: center;
-    min-width: 0;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--surface);
-    box-shadow: var(--shadow-card);
+.quick-tile.expense {
+    --tone: var(--danger);
+}
+
+.quick-tile.withdrawal {
+    --tone: var(--violet);
+}
+
+.quick-tile .quick-icon {
+    background: color-mix(in srgb, var(--tone) 10%, var(--surface));
+    color: var(--tone);
+}
+
+.quick-tile:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
 }
 
 /* Titre des mouvements : simple titre sur ordinateur, bouton qui déplie sur téléphone */

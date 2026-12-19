@@ -2,15 +2,44 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 12px;
     padding: 12px;
     border-radius: 8px;
     background: var(--neutral-soft);
     font-size: var(--fs-body);
 }
 
+.expected > span {
+    flex: 1;
+    min-width: 0;
+}
+
 .expected strong {
+    flex: none;
+    white-space: nowrap;
     font-size: var(--fs-heading);
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
+}
+
+.counted-field > span {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.counted-field .input {
+    height: 52px;
+    font-size: 18px !important;
+    font-weight: 600;
+}
+
+form > .actions {
+    gap: 12px;
+    align-items: stretch;
+}
+
+form > .actions .btn {
+    min-height: 48px;
 }
 
 .mobile-money-summary {
@@ -36,6 +65,17 @@
 
 .mobile-money-total {
     margin-top: 0;
+}
+
+.mobile-money-total > span {
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+}
+
+.mobile-money-total > strong {
+    color: var(--text-muted);
+    font-size: var(--fs-body);
+    font-weight: 600;
 }
 
 .gap {

@@ -1,4 +1,4 @@
-import { NgTemplateOutlet, formatDate } from "@angular/common";
+import { DatePipe, NgTemplateOutlet, formatDate } from "@angular/common";
 import { Component, LOCALE_ID, computed, inject, signal } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
 
@@ -10,6 +10,7 @@ import { MoneyToggle } from "../../shared/money/money-toggle";
 import { OfflineEmpty } from "../../shared/offline-empty/offline-empty";
 import { Period, validateRange } from "../../shared/period-filter/period-filter";
 import { FcfaPipe } from "../../shared/pipes/fcfa.pipe";
+import { RouterLink } from "@angular/router";
 
 const PERIOD_PILLS: { value: Period; label: string }[] = [
     { value: "today", label: "Aujourd'hui" },
@@ -23,6 +24,8 @@ const PERIOD_PILLS: { value: Period; label: string }[] = [
     selector: "app-admin-space",
     imports: [
         NgTemplateOutlet,
+        DatePipe,
+        RouterLink,
         PageHeader,
         EmptyState,
         MoneyToggle,
@@ -80,11 +83,13 @@ export class AdminSpace {
     // Ce que représente le stock affiché sous le titre du stock
     stockNote = computed(() =>
         this.range().to === this.today
-            ? "Ce qui reste en formule Professionnelle maintenant"
+            ? "Ce qui reste en stock"
             : "Quantités en formule Professionnelle à cette date",
     );
 
     netSign = computed(() => Math.sign(this.data()?.netProfit ?? 0));
+    refundsOpen = signal(false);
+    hasRefunds = computed(() => (this.data()?.sales?.refunds ?? 0) > 0);
 
     // Rien de vendu, dépensé ni perdu : une phrase au lieu de lignes à 0 F
     nothingHappened = computed(() => {

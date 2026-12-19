@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal, viewChild } from "@angular/core";
+import { Component, computed, inject, LOCALE_ID, signal, viewChild } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
 import { RouterLink } from "@angular/router";
 
@@ -18,6 +18,7 @@ import { TeamCash } from "./team-cash/team-cash";
 import { ActionItem, ActionMenu } from "../../shared/action-menu/action-menu";
 import { MoneyToggle } from "../../shared/money/money-toggle";
 import { ShopDatePipe } from "../../shared/pipes/shop-date.pipe";
+import { shopFormatDate } from "../../shared/shop-time";
 
 // Heure à partir de laquelle on rappelle de compter la caisse
 const COUNTING_REMINDER_HOUR = 19;
@@ -42,6 +43,9 @@ const COUNTING_REMINDER_HOUR = 19;
     styleUrl: "./cash.css",
 })
 export class Cash {
+    private locale = inject(LOCALE_ID);
+    todayLabel = shopFormatDate(new Date(), "EEE d MMM", this.locale);
+
     // La fiche d'une caisse ramène ici avec le bouton Retour
     protected backState = { backTo: "/cash", backLabel: "Retour à la caisse" };
 
@@ -71,6 +75,7 @@ export class Cash {
         this.today.hasValue() ? this.today.value().uncountedSession : null,
     );
     forgotten = computed(() => {
+        if (this.isCounted()) return null;
         const days = this.uncounted()?.days ?? 0;
         if (days === 0) return null;
         return days === 1 ? "Pas comptée depuis hier" : `Pas comptée depuis ${days} jours`;
@@ -82,7 +87,7 @@ export class Cash {
         this.today.hasValue() ? this.today.value().expectedOpening : null,
     );
     isOpen = computed(() => this.cash()?.status === "OPEN");
-    // Tiroir vide (montant connu et nul) : rien à prendre ; en comptage à l'aveugle le montant est caché, le carreau reste
+    // Tiroir vide (montant connu et nul) : le retrait reste visible mais désactivé.
     emptyDrawer = computed(() => {
         const amount = this.cash()?.balance ?? this.expectedOpening();
         return amount !== null && amount !== undefined && amount <= 0;
@@ -93,10 +98,6 @@ export class Cash {
     showCalc = signal(false);
     // Téléphone : mouvements du jour pliés sous la carte (toujours ouverts sur ordinateur)
     showMoves = signal(false);
-    // Mettre de l'argent sert rarement : rangé dans « … »
-    protected moreItems: ActionItem[] = [
-        { id: "deposit", label: "Mettre de l'argent", icon: "arrow-down" },
-    ];
     // Rectifier un comptage est rare : rangé dans « … » (admin)
     protected countItems: ActionItem[] = [
         { id: "recount", label: "Rectifier le comptage", icon: "edit" },
@@ -114,12 +115,25 @@ export class Cash {
     lastCount = computed(() => {
         const cash = this.cash();
         if (!this.isOpen() || !cash?.lastCountedAt) return null;
+        const amount = cash.lastCountedAmount ?? cash.actualAmount;
+        if (amount === null || amount === undefined) return null;
         return {
+            amount,
             at: cash.lastCountedAt,
-            difference: cash.lastCountedDifference ?? 0,
-            since: cash.movesSinceCount ?? 0,
+            date: this.relativeDate(cash.lastCountedAt),
         };
     });
+
+    private relativeDate(value: string) {
+        const countedDay = shopFormatDate(value, "yyyy-MM-dd", this.locale);
+        const today = shopFormatDate(new Date(), "yyyy-MM-dd", this.locale);
+        if (countedDay === today) return "aujourd'hui";
+
+        const [year, month, day] = today.split("-").map(Number);
+        const yesterday = new Date(Date.UTC(year, month - 1, day - 1)).toISOString().slice(0, 10);
+        if (countedDay === yesterday) return "hier";
+        return shopFormatDate(value, "d MMMM y", this.locale);
+    }
 
     movements = computed(() => (this.session.hasValue() ? this.session.value().movements : []));
     // Mobile Money apparaît dans l'activité, mais reste exclu du calcul du tiroir.

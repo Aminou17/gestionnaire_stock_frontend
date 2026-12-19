@@ -12,38 +12,9 @@ app-page-header {
     white-space: nowrap;
 }
 
-/* Période : pastilles groupées, comme un sélecteur de relevé */
-.periods {
-    display: flex;
-    gap: 4px;
-    width: max-content;
-    max-width: 100%;
-    padding: 4px;
-    overflow-x: auto;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    background: var(--surface);
-    scrollbar-width: none;
-}
-
-.period {
-    flex: none;
-    height: 36px;
-    padding: 0 14px;
-    border: 0;
-    border-radius: 8px;
-    background: transparent;
-    color: var(--text-muted);
-    font: inherit;
-    font-size: var(--fs-body);
-    font-weight: var(--fw-semibold);
-    white-space: nowrap;
-    cursor: pointer;
-}
-
-.period[aria-pressed="true"] {
-    background: var(--primary);
-    color: var(--on-primary);
+.expense-controls {
+    display: grid;
+    gap: 10px;
 }
 
 .total-head {
@@ -99,11 +70,6 @@ app-page-header {
 .share-bar span {
     flex-basis: 0;
     min-width: 4px;
-}
-
-.list-head h2 {
-    margin: 0;
-    font-size: var(--fs-heading);
 }
 
 .split-list {
@@ -178,18 +144,16 @@ app-page-header {
     box-shadow: none;
 }
 
-.list-head {
+.searchbar {
     display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 12px;
-    padding: 4px 0;
+    gap: 8px;
+    margin: 0;
 }
 
 .search {
     position: relative;
-    flex: 1 1 100%;
+    flex: 1;
+    min-width: 0;
 }
 
 .search app-icon {
@@ -206,38 +170,139 @@ app-page-header {
     padding-left: 38px;
 }
 
+.filter-anchor {
+    position: relative;
+}
+
+.filter-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: var(--fs-body);
+    font-weight: var(--fw-semibold);
+    cursor: pointer;
+}
+
+.filter-btn.active,
+.filter-btn[aria-expanded="true"] {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary-text);
+}
+
+.filter-count {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    display: grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--primary);
+    color: var(--on-primary);
+    font-size: var(--fs-caption);
+    font-weight: var(--fw-semibold);
+}
+
+.filters {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 41;
+    display: none;
+    width: 380px;
+    max-height: 75vh;
+    overflow-y: auto;
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow-dialog);
+}
+
+.filters.open {
+    display: flex;
+}
+
+.filter-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    border: 0;
+    background: transparent;
+}
+
+.sheet-head,
+.sheet-backdrop {
+    display: none;
+}
+
+.sheet-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.sheet-foot .btn-primary {
+    display: none;
+}
+
+.filter-section {
+    display: grid;
+    gap: 6px;
+}
+
+.filter-section .field-label {
+    color: var(--text-muted);
+    font-size: var(--fs-caption);
+    font-weight: var(--fw-semibold);
+}
+
+.filter-section .input {
+    min-height: 44px;
+}
+
 .active-filters {
-    padding: 12px 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
 }
 
 .active-chip {
     display: inline-flex;
+    flex: 0 1 auto;
     align-items: center;
     gap: 6px;
-    height: 34px;
-    padding: 0 12px;
-    border: 1px solid var(--cat, var(--primary));
+    min-width: 0;
+    height: 36px;
+    padding: 0 12px 0 14px;
+    border: 1px solid var(--primary);
     border-radius: 999px;
-    background: color-mix(in srgb, var(--cat, var(--primary)) 10%, var(--surface));
-    color: var(--text);
+    background: var(--primary-soft);
+    color: var(--primary-text);
     font: inherit;
     font-size: var(--fs-small);
     font-weight: var(--fw-semibold);
     cursor: pointer;
 }
 
-.custom-range {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: end;
-    gap: 12px;
-}
-
-.date-field {
-    display: grid;
-    gap: 4px;
-    font-size: var(--fs-small);
-    color: var(--text-muted);
+.active-chip span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 /* Dépense annulée : barrée et grisée, elle ne compte plus */
@@ -350,7 +415,7 @@ app-page-header {
     color: var(--text-muted);
 }
 
-.period:focus-visible,
+.filter-btn:focus-visible,
 .split-row:focus-visible,
 .active-chip:focus-visible,
 .row:focus-visible {
@@ -381,16 +446,85 @@ app-page-header {
 }
 
 @media (max-width: 767px) {
-    .periods {
-        width: 100%;
+    .searchbar {
+        margin: 0;
     }
 
-    /* Les cinq périodes tiennent sur un petit téléphone, « Dates » compris */
-    .period {
-        flex: 1 1 auto;
-        white-space: nowrap;
-        padding: 0 6px;
+    .filter-btn {
+        min-height: 42px;
+        padding: 0 12px;
         font-size: var(--fs-small);
+    }
+
+    .filters {
+        position: fixed;
+        inset: auto 0 0;
+        z-index: 41;
+        width: auto;
+        max-height: 90dvh;
+        padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+        border: 0;
+        border-radius: 16px 16px 0 0;
+        box-shadow: var(--shadow-dialog);
+    }
+
+    .filter-overlay {
+        display: none;
+    }
+
+    .sheet-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .sheet-head h2 {
+        margin: 0;
+        font-size: var(--fs-heading);
+    }
+
+    .sheet-close {
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        margin-right: -8px;
+        border: 0;
+        border-radius: 8px;
+        background: none;
+        color: var(--text-muted);
+    }
+
+    .sheet-foot {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+
+    .sheet-foot .btn-primary {
+        display: inline-flex;
+    }
+
+    .sheet-foot .btn {
+        min-height: 44px;
+        padding-inline: 10px;
+        font-size: var(--fs-small);
+    }
+
+    .sheet-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 40;
+        background: var(--overlay);
+    }
+
+    .active-filters {
+        margin: 0;
+    }
+
+    .active-chip {
+        min-height: 40px;
     }
 
     .row-chevron {

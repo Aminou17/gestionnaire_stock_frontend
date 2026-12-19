@@ -10,21 +10,51 @@
     />
 </app-page-header>
 
-<section class="card list-card">
-    <!-- Une seule ligne de pastilles qui défile, comme dans Ventes -->
-    <app-period-filter [chips]="true" (changed)="selectRange($event)">
-        @for (chip of statusChips; track chip.label) {
-            <button
-                type="button"
-                class="chip"
-                [attr.aria-pressed]="status() === chip.value"
-                (click)="selectStatus(chip.value)"
-            >
-                {{ chip.label }}
-            </button>
+<div class="session-controls">
+    <div class="filter-anchor">
+        <button type="button" class="filter-btn" [class.active]="filtersOpen() || filterCount() > 0"
+            aria-haspopup="dialog" [attr.aria-expanded]="filtersOpen()" (click)="filtersOpen.set(!filtersOpen())">
+            <app-icon name="filter" [size]="18" />
+            <span>Filtres</span>
+            @if (filterCount() > 0) { <span class="filter-count">{{ filterCount() }}</span> }
+        </button>
+        @if (filtersOpen()) {
+            <button type="button" class="filter-overlay" aria-label="Fermer les filtres"
+                (click)="filtersOpen.set(false)"></button>
         }
-    </app-period-filter>
+        <div class="filters" role="dialog" aria-label="Filtres" [class.open]="filtersOpen()">
+            <div class="sheet-head">
+                <h2>Filtres</h2>
+                <button type="button" class="sheet-close" aria-label="Fermer les filtres"
+                    (click)="filtersOpen.set(false)"><app-icon name="close" [size]="20" /></button>
+            </div>
+            <div class="filter-section">
+                <span class="field-label">Période</span>
+                <app-period-filter #period [chips]="true" [flat]="true" initialPeriod="all"
+                    (changed)="selectRange($event)" />
+            </div>
+            <label class="filter-section">
+                <span class="field-label">État</span>
+                <select class="input" [value]="status() ?? 'all'"
+                    (change)="selectStatus($any($event.target).value === 'all' ? null : $any($event.target).value)">
+                    <option value="all">Toutes les caisses</option>
+                    @for (chip of statusChips.slice(1); track chip.label) {
+                        <option [value]="chip.value">{{ chip.label }}</option>
+                    }
+                </select>
+            </label>
+            <div class="sheet-foot">
+                <button type="button" class="btn btn-outline" (click)="resetFilters()">Réinitialiser</button>
+                <button type="button" class="btn btn-primary" (click)="filtersOpen.set(false)">
+                    Voir {{ total() }} caisse{{ total() === 1 ? "" : "s" }}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+@if (filtersOpen()) { <div class="sheet-backdrop" (click)="filtersOpen.set(false)"></div> }
 
+<section class="card list-card">
     @if (exportError()) {
         <div class="alert alert-error" role="alert">{{ exportError() }}</div>
     }

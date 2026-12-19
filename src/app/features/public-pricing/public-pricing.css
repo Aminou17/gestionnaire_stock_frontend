@@ -520,7 +520,20 @@ button:focus-visible {
         align-items: flex-start;
         flex-direction: column;
         justify-content: center;
+        gap: 8px;
         padding-block: 14px;
+    }
+
+    .foot nav {
+        display: grid;
+        grid-template-columns: repeat(2, max-content);
+        align-items: center;
+        gap: 4px 24px;
+    }
+
+    .foot nav a {
+        min-height: 40px;
+        padding-inline: 0;
     }
 
     .top-inner > nav a {

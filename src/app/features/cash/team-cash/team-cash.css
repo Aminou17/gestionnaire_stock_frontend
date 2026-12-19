@@ -27,6 +27,8 @@
 }
 
 .rows {
+    display: grid;
+    gap: 8px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -38,12 +40,13 @@
     align-items: center;
     gap: 12px;
     min-height: 56px;
-    padding: 8px 0;
-    border-bottom: 1px solid var(--border);
+    padding: 10px 0;
 }
 
-.row:last-child {
-    border-bottom: 0;
+.row.linked,
+.row.linked a.row-name::after,
+.row.linked .row-amount {
+    cursor: pointer;
 }
 
 /* Les initiales dans un rond teinté de la couleur de l'état */

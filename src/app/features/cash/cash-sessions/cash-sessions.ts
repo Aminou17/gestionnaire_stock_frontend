@@ -1,4 +1,4 @@
-import { Component, computed, inject, linkedSignal, signal } from "@angular/core";
+import { Component, computed, inject, linkedSignal, signal, viewChild } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
 import { Router, RouterLink } from "@angular/router";
 
@@ -42,12 +42,14 @@ export class CashSessions {
     pageSize = storedPageSize("cash-sessions");
     range = signal<PeriodRange>({ period: "all", from: null, to: null });
     status = signal<CashSessionFilters["status"]>(null);
+    filtersOpen = signal(false);
+    private periodFilter = viewChild.required<PeriodFilter>("period");
 
     statusChips = [
         { label: "Toutes", value: null },
         { label: "Avec écart", value: "gap" },
         { label: "Pas comptées", value: "uncounted" },
-        { label: "Du jour", value: "open" },
+        { label: "Aujourd'hui", value: "open" },
     ] as const;
 
     private filters = computed<CashSessionFilters>(() => ({
@@ -56,6 +58,7 @@ export class CashSessions {
         status: this.status(),
     }));
     filtered = computed(() => this.range().period !== "all" || this.status() !== null);
+    filterCount = computed(() => Number(this.range().period !== "all") + Number(this.status() !== null));
 
     sessions = rxResource({
         params: () => ({ page: this.page(), size: this.pageSize(), filters: this.filters() }),
@@ -70,6 +73,12 @@ export class CashSessions {
 
     selectStatus(value: CashSessionFilters["status"]) {
         this.status.set(value);
+        this.page.set(1);
+    }
+
+    resetFilters() {
+        this.periodFilter().selectPeriod("all");
+        this.status.set(null);
         this.page.set(1);
     }
 

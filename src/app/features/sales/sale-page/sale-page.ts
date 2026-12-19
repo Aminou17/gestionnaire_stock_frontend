@@ -15,7 +15,7 @@ import { firstValueFrom, map } from "rxjs";
 
 import { AuthService } from "../../../core/auth/auth.service";
 import { BackState, getBackLink } from "../../../core/back-link";
-import { SaleItem, SalePayment, SaleReturn } from "../../../core/sales/sale.model";
+import { SaleItem, SalePayment, SaleRefund, SaleReturn } from "../../../core/sales/sale.model";
 import { SaleService } from "../../../core/sales/sale.service";
 import { NetworkService } from "../../../core/offline/network.service";
 import { LowStockAlertService } from "../../../core/stock/low-stock-alert.service";
@@ -59,6 +59,7 @@ interface TimelineEvent {
     rank: number;
     payment?: SalePayment;
     ret?: SaleReturn;
+    refund?: SaleRefund;
     moves: StockMovement[];
 }
 
@@ -215,6 +216,7 @@ export class SalePage {
                 kind: "cancel",
                 at: sale.cancelled_at,
                 rank: 3,
+                refund: sale.refunds?.find((row) => row.refund_type === "CANCELLATION"),
                 moves: adjustments,
             });
         }
@@ -291,11 +293,11 @@ export class SalePage {
             icon: "printer",
             disabled: !this.settingsReady(),
         });
-        // Rendre un seul article : les boutons "Rendre" n'apparaissent sur les lignes qu'à ce moment
+        // Retourner un seul produit : le bouton apparaît sur les lignes à ce moment
         if (this.canReturn()) {
             items.push({
                 id: "return-mode",
-                label: this.returnMode() ? "Terminer les retours" : "Rendre un article",
+                label: this.returnMode() ? "Terminer le retour" : "Retour d'un produit",
                 icon: "undo",
                 separated: true,
                 disabled: this.offline(),
@@ -497,6 +499,8 @@ export class SalePage {
     returnItem = signal<SaleItem | null>(null);
     returnQuantity = signal<number | null>(1);
     returnReason = signal("");
+    returnRefundSource = signal<"CASH" | "OWNER">("CASH");
+    returnRestocked = signal(true);
     returning = signal(false);
     returnError = signal<string | null>(null);
 
@@ -548,6 +552,8 @@ export class SalePage {
         this.returnQuantity.set(this.measured(item) ? this.returnable(item) : 1);
         this.returnStart.set(plainQuantity(this.returnQuantity()));
         this.returnReason.set("");
+        this.returnRefundSource.set("CASH");
+        this.returnRestocked.set(true);
         this.returnError.set(null);
         this.returnDialog().nativeElement.showModal();
     }
@@ -592,7 +598,8 @@ export class SalePage {
         this.returnError.set(null);
 
         this.saleService
-            .returnItem(this.id()!, { productId: item.product_id, quantity, reason })
+            .returnItem(this.id()!, { productId: item.product_id, quantity, reason,
+                refundSource: this.returnRefundSource(), restocked: this.returnRestocked() })
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe({
                 next: () => {
@@ -610,11 +617,13 @@ export class SalePage {
     }
 
     reason = signal("");
+    refundSource = signal<"CASH" | "OWNER">("CASH");
     refunding = signal(false);
     refundError = signal<string | null>(null);
 
     askRefund() {
         this.reason.set("");
+        this.refundSource.set("CASH");
         this.refundError.set(null);
         this.refundDialog().nativeElement.showModal();
     }
@@ -645,7 +654,7 @@ export class SalePage {
         this.refundError.set(null);
 
         this.saleService
-            .cancelSale(this.id()!, reason)
+            .cancelSale(this.id()!, reason, this.refundSource())
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe({
                 next: () => {

@@ -14,53 +14,79 @@
         appNeedsNetwork
     >
         <app-icon name="plus" [size]="18" />
-        <span>Nouvelle dépense</span>
+        <span>Dépenser</span>
     </a>
 </app-page-header>
 
-<!-- Période : le mois en cours par défaut, comme un relevé -->
-<div class="periods" role="group" aria-label="Période">
-    @for (item of periods; track item.key) {
-        <button
-            type="button"
-            class="period"
-            [attr.aria-pressed]="period() === item.key"
-            (click)="selectPeriod(item.key)"
-        >
-            {{ item.label }}
-        </button>
+<div class="expense-controls">
+    <div class="searchbar">
+        <div class="search">
+            <app-icon name="search" [size]="18" />
+            <input type="search" class="input" placeholder="Chercher une dépense…"
+                aria-label="Chercher dans la description ou par personne" [value]="searchValue()"
+                (input)="onSearch($any($event.target).value)" />
+        </div>
+        <div class="filter-anchor">
+            <button type="button" class="filter-btn" [class.active]="filtersOpen() || activeFilters().length > 0"
+                aria-haspopup="dialog" [attr.aria-expanded]="filtersOpen()"
+                (click)="filtersOpen.set(!filtersOpen())">
+                <app-icon name="filter" [size]="18" />
+                <span>Filtres</span>
+                @if (activeFilters().length > 0) {
+                    <span class="filter-count">{{ activeFilters().length }}</span>
+                }
+            </button>
+            @if (filtersOpen()) {
+                <button type="button" class="filter-overlay" aria-label="Fermer les filtres"
+                    (click)="filtersOpen.set(false)"></button>
+            }
+            <div class="filters" role="dialog" aria-label="Filtres" [class.open]="filtersOpen()">
+                <div class="sheet-head">
+                    <h2>Filtres</h2>
+                    <button type="button" class="sheet-close" aria-label="Fermer les filtres"
+                        (click)="filtersOpen.set(false)"><app-icon name="close" [size]="20" /></button>
+                </div>
+                <div class="filter-section">
+                    <span class="field-label">Période</span>
+                    <app-period-filter #period [chips]="true" [flat]="true" initialPeriod="month"
+                        (changed)="selectRange($event)" />
+                </div>
+                @if (auth.isAdmin()) {
+                    <label class="filter-section">
+                        <span class="field-label">Personne</span>
+                        <select class="input" [value]="person()" (change)="setPerson($any($event.target).value)">
+                            <option value="all">Tout le monde</option>
+                            <option value="me">Mes dépenses</option>
+                            @for (employee of employees(); track employee.id) {
+                                <option [value]="employee.id">{{ employee.name }}</option>
+                            }
+                        </select>
+                    </label>
+                }
+                <div class="sheet-foot">
+                    <button type="button" class="btn btn-outline" (click)="resetFilters()">Réinitialiser</button>
+                    <button type="button" class="btn btn-primary" (click)="filtersOpen.set(false)">
+                        Voir {{ total() }} dépense{{ total() > 1 ? "s" : "" }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    @if (filtersOpen()) { <div class="sheet-backdrop" (click)="filtersOpen.set(false)"></div> }
+
+    @if (activeFilters().length > 0) {
+        <div class="active-filters">
+            @for (filter of activeFilters(); track filter.key) {
+                <button type="button" class="active-chip"
+                    [attr.aria-label]="'Retirer le filtre ' + filter.label"
+                    (click)="clearFilter(filter.key)">
+                    <span>{{ filter.label }}</span>
+                    <app-icon name="close" [size]="14" />
+                </button>
+            }
+        </div>
     }
 </div>
-
-@if (period() === "custom") {
-    <div class="custom-range" role="group" aria-label="Dates choisies">
-        <label class="date-field">
-            <span>Du</span>
-            <input
-                #fromInput
-                class="input"
-                type="date"
-                [value]="customFrom()"
-                [class.invalid]="!!customError()"
-                (change)="setCustom(fromInput.value, toInput.value)"
-            />
-        </label>
-        <label class="date-field">
-            <span>Au</span>
-            <input
-                #toInput
-                class="input"
-                type="date"
-                [value]="customTo()"
-                [class.invalid]="!!customError()"
-                (change)="setCustom(fromInput.value, toInput.value)"
-            />
-        </label>
-        @if (customError()) {
-            <p class="field-error" role="alert">{{ customError() }}</p>
-        }
-    </div>
-}
 
 @if (exportError()) {
     <div class="alert alert-error" role="alert">{{ exportError() }}</div>
@@ -121,38 +147,6 @@
 </section>
 
 <section class="card list-card">
-    <!-- Sans dépense ni filtre, ni titre ni recherche : il n'y a rien à chercher -->
-    @if (firstLoad() || list().length > 0 || search() || category()) {
-        <div class="list-head">
-            <h2>Historique</h2>
-            <div class="search">
-                <app-icon name="search" [size]="18" />
-                <input
-                    type="search"
-                    class="input"
-                    placeholder="Chercher une dépense…"
-                    aria-label="Chercher dans la description ou par personne"
-                    (input)="onSearch($any($event.target).value)"
-                />
-            </div>
-        </div>
-    }
-
-    @if (category(); as active) {
-        <div class="active-filters">
-            <button
-                type="button"
-                class="active-chip"
-                [style.--cat]="look(active).color"
-                [attr.aria-label]="'Retirer le filtre ' + look(active).short"
-                (click)="selectCategory(null)"
-            >
-                {{ look(active).short }}
-                <app-icon name="close" [size]="14" />
-            </button>
-        </div>
-    }
-
     @if (firstLoad()) {
         <div class="loading">
             @for (i of [1, 2, 3, 4]; track i) {
@@ -173,7 +167,7 @@
             icon="receipt"
             title="Aucune dépense"
             [text]="
-                category() || search() || period() !== 'all' ? 'Rien pour ces filtres.' : undefined
+                category() || search() || range().period !== 'all' ? 'Rien pour ces filtres.' : undefined
             "
         />
     } @else {
@@ -206,6 +200,9 @@
                                         }}</strong>
                                         <small class="muted">
                                             {{ item.created_at | date: "HH:mm" }}
+                                            @if (auth.isAdmin() && item.user_name) {
+                                                · {{ item.user_name }}
+                                            }
                                             @if (item.cancelled) {
                                                 · <span class="cancelled-tag">Annulée</span>
                                             }

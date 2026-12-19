@@ -35,6 +35,8 @@ export interface Sale {
     // Seulement sur la fiche d'une vente
     user_avatar?: string | null;
     total: number;
+    // Montant des retours partiels, renvoyé avec s.* dans la liste des ventes.
+    returned_amount?: number;
     payment_method?: PaymentMethod;
     // null pour une vente sans fiche client
     customer_id?: number | null;
@@ -85,6 +87,26 @@ export interface SaleReturn {
     reason: string;
     user_name: string | null;
     created_at: string;
+    refunded_at?: string | null;
+    refund_source?: "CASH" | "OWNER" | "UNKNOWN";
+    restocked?: boolean | null;
+    item_cost?: number | null;
+}
+
+export interface SaleRefund {
+    id: number;
+    refund_type: "RETURN" | "CANCELLATION";
+    amount: number | null;
+    product_id: number | null;
+    product_name: string | null;
+    unit?: Unit;
+    quantity: number | null;
+    item_cost: number | null;
+    source: "CASH" | "OWNER" | "UNKNOWN";
+    restocked: boolean | null;
+    reason: string | null;
+    refunded_at: string | null;
+    sale_return_id: number | null;
 }
 
 export interface SaleDetail extends Omit<Sale, "items_count"> {
@@ -96,6 +118,7 @@ export interface SaleDetail extends Omit<Sale, "items_count"> {
     payments: SalePayment[];
     // Retours partiels d'articles, déjà remboursés au client
     returns: SaleReturn[];
+    refunds?: SaleRefund[];
     returned_amount: number;
     // La vente puis son remboursement éventuel, avec le stock après chacun
     movements: StockMovement[];
@@ -109,6 +132,7 @@ export interface SaleCounters {
     all: number;
     active: number;
     cancelled: number;
+    refunded?: number;
     active_total: number;
     // Ventes validées pas encore soldées, et reste à encaisser sur elles
     unpaid: number;
@@ -135,6 +159,8 @@ export interface SaleFilters {
     unpaid?: boolean;
     // Admin seulement : le manager ne voit que ses ventes
     sellerId?: number | null;
+    // Admin seulement : filtrer les ventes selon le rôle du vendeur
+    sellerRole?: "manager" | null;
     // Numéro de vente ou nom du vendeur
     search?: string;
 }

@@ -222,7 +222,7 @@ describe("SalePage", () => {
     const returnButtons = () =>
         Array.from(el.querySelectorAll<HTMLButtonElement>(".items .link-btn"));
 
-    // Les boutons "Rendre" n'apparaissent qu'après "Rendre un article" dans le menu
+    // Les boutons de retour n'apparaissent qu'après "Retour d'un produit" dans le menu
     const startReturns = async () => {
         fixture.componentInstance.onPick("return-mode");
         await fixture.whenStable();
@@ -308,7 +308,9 @@ describe("SalePage", () => {
         expect(text()).toContain("retour remboursé");
         expect(el.querySelector(".total strong")!.textContent!.replace(/\s/g, " ")).not.toBe("");
         // Le retour apparaît aussi dans l'activité, avec son motif
-        expect(el.querySelector(".timeline")!.textContent).toContain("Retour : 1 × Riz");
+        expect(el.querySelector(".timeline")!.textContent).toContain(
+            "Retour d'un produit : 1 × Riz",
+        );
         expect(el.querySelector(".timeline")!.textContent).toContain("Couleur non conforme");
 
         // Une partie seulement est rendue ; le ticket de la vente ne change pas, le retour a le sien

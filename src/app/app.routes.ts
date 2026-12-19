@@ -499,20 +499,17 @@ export const routes: Routes = [
             {
                 path: "expenses",
                 title: "Dépenses",
-                canActivate: [adminGuard],
                 loadComponent: () => import("./features/expenses/expenses").then((m) => m.Expenses),
             },
             {
                 path: "expenses/new",
                 title: "Nouvelle dépense",
-                canActivate: [adminGuard],
                 loadComponent: () =>
                     import("./features/expenses/new-expense/new-expense").then((m) => m.NewExpense),
             },
             {
                 path: "expenses/:id",
                 title: "Dépense",
-                canActivate: [adminGuard],
                 loadComponent: () =>
                     import("./features/expenses/expense-page/expense-page").then(
                         (m) => m.ExpensePage,

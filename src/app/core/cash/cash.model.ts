@@ -42,6 +42,7 @@ export interface CashSummary {
     actualAmount: number | null;
     difference: number | null;
     // Comptée puis rouverte par une vente : le dernier comptage reste visible
+    lastCountedAmount?: number | null;
     lastCountedAt?: string | null;
     lastCountedDifference?: number | null;
     // Ventes et argent bougé depuis ce comptage
@@ -142,8 +143,19 @@ export interface CashMovementFilters {
     category: string | null;
     // Mot cherché dans la description ou chez la personne
     search?: string | null;
+    userId?: number | null;
+    userRole?: "manager" | null;
     page: number;
     limit: number;
+}
+
+export interface ExpenseFilters {
+    from: string | null;
+    to: string | null;
+    category?: string | null;
+    search?: string | null;
+    userId?: number | null;
+    userRole?: "manager" | null;
 }
 
 export interface CashMovementPage {

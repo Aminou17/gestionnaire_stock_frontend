@@ -60,7 +60,7 @@
     <ng-container *ngTemplateOutlet="errorTpl" />
 } @else {
     <section class="card block" aria-labelledby="period-title">
-        <h2 id="period-title">Ce que le commerce a gagné</h2>
+        <h2 id="period-title">Résultat</h2>
         @if (nothingHappened()) {
             <p class="empty-line">Aucune vente ni dépense sur cette période.</p>
         } @else {
@@ -73,21 +73,59 @@
                             <small appMoney>dont {{ data()?.sales?.credit | fcfa }} à crédit</small>
                         }
                     </dt>
-                    <dd appMoney>{{ data()?.sales?.revenue ?? 0 | fcfa }}</dd>
+                    <dd appMoney>{{ data()?.sales?.grossRevenue ?? data()?.sales?.revenue ?? 0 | fcfa }}</dd>
                 </div>
-                <div class="figure">
-                    <dt>Prix de revient des produits vendus</dt>
-                    <dd appMoney>{{ -(data()?.sales?.cost ?? 0) | fcfa }}</dd>
-                </div>
+                @if ((data()?.sales?.refunds ?? 0) > 0) {
+                    <div class="figure refund-line">
+                        <dt>
+                            <button type="button" class="refund-toggle" (click)="refundsOpen.update(v => !v)">
+                                Remboursements <span aria-hidden="true">{{ refundsOpen() ? "⌃" : "⌄" }}</span>
+                            </button>
+                        </dt>
+                        <dd appMoney>−{{ data()?.sales?.refunds ?? 0 | fcfa }}</dd>
+                    </div>
+                    @if (refundsOpen()) {
+                        <ul class="refund-list">
+                            @for (refund of data()?.sales?.refundList ?? []; track refund.id) {
+                                <li>
+                                    <span>
+                                        <strong>{{ refund.date | date: "d MMM y, HH:mm" }}</strong>
+                                        · {{ refund.product ?? "Vente remboursée" }}
+                                        <small>
+                                            Remis en stock : {{ refund.restocked === null ? "Non précisé" : refund.restocked ? "oui" : "non" }}
+                                            · Remboursé depuis : {{ refund.source === "UNKNOWN" ? "Non précisé" : refund.source === "CASH" ? "caisse" : "ma poche" }}
+                                        </small>
+                                    </span>
+                                    <span class="refund-end">
+                                        <strong appMoney>−{{ refund.amount | fcfa }}</strong>
+                                        <a [routerLink]="['/sales', refund.saleId]">Vente #{{ refund.saleNumber }}</a>
+                                    </span>
+                                </li>
+                            }
+                        </ul>
+                    }
+                    <div class="figure figure-net-sales">
+                        <dt>Ventes nettes</dt>
+                        <dd appMoney>{{ data()?.sales?.revenue ?? 0 | fcfa }}</dd>
+                    </div>
+                }
+                @if ((data()?.sales?.cost ?? 0) !== 0) {
+                    <div class="figure">
+                        <dt>Coût des produits vendus</dt>
+                        <dd appMoney>{{ -(data()?.sales?.cost ?? 0) | fcfa }}</dd>
+                    </div>
+                }
                 <div class="figure total">
                     <dt>Gain sur les ventes</dt>
                     <dd appMoney>{{ data()?.sales?.grossProfit ?? 0 | fcfa }}</dd>
                 </div>
-                <div class="figure">
-                    <dt>Dépenses</dt>
-                    <dd appMoney>{{ -(data()?.expenses?.total ?? 0) | fcfa }}</dd>
-                </div>
-                @if (data()?.losses?.count) {
+                @if ((data()?.expenses?.total ?? 0) !== 0) {
+                    <div class="figure">
+                        <dt>Dépenses</dt>
+                        <dd appMoney>{{ -(data()?.expenses?.total ?? 0) | fcfa }}</dd>
+                    </div>
+                }
+                @if (data()?.losses?.count && data()?.losses?.value !== 0) {
                     <div class="figure loss">
                         <dt>
                             Pertes de stock
@@ -108,7 +146,7 @@
 
         <!-- Bénéfice net : vert s'il est positif, rouge s'il est négatif, gris à zéro -->
         <div class="net" role="group" aria-labelledby="net-title">
-            <h3 id="net-title" class="net-title">Bénéfice</h3>
+            <h3 id="net-title" class="net-title">{{ netSign() < 0 ? "Perte" : "Bénéfice" }}</h3>
             @if (loading()) {
                 <div class="skeleton net-skeleton"></div>
             } @else {

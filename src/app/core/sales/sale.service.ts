@@ -9,6 +9,7 @@ import { NewSaleItem, Sale, SaleDetail, SaleFilters, SalePage, NewSalePayment } 
 const toSale = <T extends Sale | SaleDetail>(sale: T): T => ({
     ...sale,
     total: Number(sale.total),
+    returned_amount: Number(sale.returned_amount ?? 0),
     // Un backend plus ancien n'envoie pas ces champs : la vente était payée en totalité
     paid_amount: sale.paid_amount === undefined ? Number(sale.total) : Number(sale.paid_amount),
 });
@@ -36,6 +37,7 @@ export class SaleService {
         if (filters.to) params["to"] = filters.to;
         if (filters.paymentMethod) params["paymentMethod"] = filters.paymentMethod;
         if (filters.sellerId) params["sellerId"] = filters.sellerId;
+        if (filters.sellerRole) params["sellerRole"] = filters.sellerRole;
         if (filters.unpaid) params["unpaid"] = "true";
         if (filters.search?.trim()) params["search"] = filters.search.trim();
 
@@ -95,14 +97,14 @@ export class SaleService {
     }
 
     // Rendre une partie d'un article : le stock est remis et le client remboursé
-    returnItem(id: number, body: { productId: number; quantity: number; reason: string }) {
+    returnItem(id: number, body: { productId: number; quantity: number; reason: string; refundSource: "CASH" | "OWNER"; restocked: boolean }) {
         return this.http.post<{ amount: number; cashRefunded: number; otherRefunded: number }>(
             `${API_URL}/sales/${id}/returns`,
             body,
         );
     }
 
-    cancelSale(id: number, reason: string) {
-        return this.http.post<{ message: string }>(`${API_URL}/sales/${id}/cancel`, { reason });
+    cancelSale(id: number, reason: string, refundSource: "CASH" | "OWNER") {
+        return this.http.post<{ message: string }>(`${API_URL}/sales/${id}/cancel`, { reason, refundSource });
     }
 }

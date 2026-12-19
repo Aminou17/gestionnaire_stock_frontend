@@ -79,7 +79,10 @@ export class CashSessionPage {
     latest = computed(() => [...(this.data()?.movements ?? [])].reverse());
 
     // Un tiroir ne contient jamais moins que rien
-    drawer = computed(() => Math.max(0, this.data()?.theoretical_amount ?? 0));
+    drawer = computed(() => {
+        const cash = this.data();
+        return Math.max(0, cash?.status === "OPEN" ? (cash.current_amount ?? cash.theoretical_amount ?? 0) : (cash?.theoretical_amount ?? 0));
+    });
     // Comme sur la page Caisse : le calcul et la liste restent pliés
     showCalc = signal(false);
     showMoves = signal(false);

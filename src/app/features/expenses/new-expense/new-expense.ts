@@ -142,6 +142,12 @@ export class NewExpense {
         this.tried.set(true);
         if (!this.amountValid() || !this.category()) return;
 
+        if (!this.auth.isAdmin() && this.fromCash() && this.missing() !== null) {
+            this.error.set("La dépense dépasse le solde disponible dans la caisse.");
+            this.today.reload();
+            return;
+        }
+
         this.saving.set(true);
         this.error.set(null);
 
@@ -152,8 +158,8 @@ export class NewExpense {
                 this.category()!,
                 this.reason().trim(),
                 this.receipt(),
-                this.missing() !== null,
-                this.fromCash(),
+                this.auth.isAdmin() && this.missing() !== null,
+                this.auth.isAdmin() ? this.fromCash() : true,
             )
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe({

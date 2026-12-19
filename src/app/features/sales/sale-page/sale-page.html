@@ -284,7 +284,7 @@
                                     appNeedsNetwork
                                     (click)="askReturn(item)"
                                 >
-                                    Rendre
+                                    Retour d'un produit
                                 </button>
                             }
                         </li>
@@ -426,10 +426,11 @@
                                         >{{ row.quantity | quantity: row.unit }} ×
                                         {{ row.product_name }}</strong
                                     >
-                                    <small class="muted"
-                                        >{{ row.created_at | date: "d MMM" }} ·
-                                        {{ row.reason }}</small
-                                    >
+                                    <small class="muted">
+                                        Remboursé le {{ (row.refunded_at ?? row.created_at) | date: "d MMM y, HH:mm" }} · {{ row.reason }}
+                                    </small>
+                                    <small class="muted">Remis en stock : {{ row.restocked === null || row.restocked === undefined ? "Non précisé" : row.restocked ? "oui" : "non" }}</small>
+                                    <small class="muted">Remboursé depuis : {{ row.refund_source === "UNKNOWN" || !row.refund_source ? "Non précisé" : row.refund_source === "CASH" ? "caisse" : "ma poche" }}</small>
                                 </span>
                                 <strong class="discount">−{{ row.amount | fcfa }}</strong>
                                 <button
@@ -482,16 +483,21 @@
                                         }
                                         @case ("return") {
                                             <strong
-                                                >Retour :
+                                                >Retour d'un produit :
                                                 {{
                                                     event.ret!.quantity | quantity: event.ret!.unit
                                                 }}
                                                 × {{ event.ret!.product_name }}</strong
                                             >
                                             <span class="muted">{{ event.ret!.reason }}</span>
+                                            <span class="muted">Remis en stock : {{ event.ret!.restocked === null || event.ret!.restocked === undefined ? "Non précisé" : event.ret!.restocked ? "oui" : "non" }}</span>
+                                            <span class="muted">Remboursé depuis : {{ event.ret!.refund_source === "UNKNOWN" || !event.ret!.refund_source ? "Non précisé" : event.ret!.refund_source === "CASH" ? "caisse" : "ma poche" }}</span>
                                         }
                                         @case ("cancel") {
                                             <strong>Vente remboursée</strong>
+                                            <span class="muted">Remboursé le {{ event.at | date: "d MMM y, HH:mm" }}</span>
+                                            <span class="muted">Remboursé depuis : {{ !event.refund || event.refund.source === "UNKNOWN" ? "Non précisé" : event.refund.source === "CASH" ? "caisse" : "ma poche" }}</span>
+                                            <span class="muted">Remis en stock : {{ !event.refund || event.refund.restocked === null ? "Non précisé" : event.refund.restocked ? "oui" : "non" }}</span>
                                         }
                                     }
                                     <span class="muted">
@@ -633,14 +639,17 @@
     <form class="confirm-body" novalidate (submit)="$event.preventDefault(); refund()">
         <h2 id="refund-title">Rembourser la vente #{{ data()?.number }} ?</h2>
         <p class="muted">
-            @if (cashPaid() > 0) {
-                {{ cashPaid() | fcfa }} seront retirés de la caisse.
-            }
-            @if (otherPaid() > 0) {
-                {{ otherPaid() | fcfa }} payés par Mobile Money sont à rendre au client hors caisse.
-            }
+            Le remboursement sera pris depuis {{ refundSource() === "CASH" ? "la caisse" : "ma poche" }}.
             Les produits sont remis en stock. Cette action est définitive.
         </p>
+
+        <label class="field">
+            <span>Remboursé depuis</span>
+            <select class="input" [value]="refundSource()" (change)="refundSource.set($any($event.target).value)">
+                <option value="CASH">La caisse</option>
+                <option value="OWNER">Ma poche</option>
+            </select>
+        </label>
 
         <label class="field">
             <span>Motif du remboursement</span>
@@ -696,15 +705,15 @@
     (cancel)="onReturnCancel($event)"
 >
     <form class="confirm-body" novalidate (submit)="$event.preventDefault(); confirmReturn()">
-        <h2 id="return-title">Rendre un article</h2>
+        <h2 id="return-title">Retour d'un produit</h2>
         @if (returnItem(); as item) {
             <p class="muted">
-                {{ item.product_name }} : {{ returnable(item) | quantity: item.unit }} à rendre au
-                maximum.
+                {{ item.product_name }} : {{ returnable(item) | quantity: item.unit }} disponibles pour le
+                retour.
             </p>
 
             <label class="field">
-                <span>Quantité rendue</span>
+                <span>Quantité retournée</span>
                 <input
                     #returnQuantityInput
                     class="input"
@@ -731,8 +740,19 @@
         </label>
 
         <p class="muted">
-            Le client est remboursé de {{ returnAmount() | fcfa }}. Le stock est remis.
+            Le client sera remboursé de {{ returnAmount() | fcfa }}. Le produit {{ returnRestocked() ? "sera remis en stock" : "ne sera pas remis en stock" }}.
         </p>
+
+        <label class="field">
+            <span>Remboursé depuis</span>
+            <select class="input" [value]="returnRefundSource()" (change)="returnRefundSource.set($any($event.target).value)">
+                <option value="CASH">La caisse</option>
+                <option value="OWNER">Ma poche</option>
+            </select>
+        </label>
+        <label class="field">
+            <span><input type="checkbox" [checked]="returnRestocked()" (change)="returnRestocked.set($any($event.target).checked)" /> Remis en stock</span>
+        </label>
 
         @if (returnError()) {
             <div class="alert alert-error" role="alert">{{ returnError() }}</div>
@@ -751,7 +771,7 @@
                 @if (returning()) {
                     <span class="spinner"></span>
                 }
-                Rendre
+                Confirmer le retour
             </button>
         </div>
     </form>

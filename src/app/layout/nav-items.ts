@@ -27,7 +27,7 @@ export const SECTIONS: NavSection[] = [
             { label: "Produits", path: "/products", icon: "package" },
             { label: "Clients et crédits", path: "/customers", icon: "user" },
             { label: "Caisse", path: "/cash", icon: "banknote" },
-            { label: "Dépenses", path: "/expenses", icon: "receipt", adminOnly: true },
+            { label: "Dépenses", path: "/expenses", icon: "receipt" },
             { label: "Bilan", path: "/admin", icon: "shield", adminOnly: true },
             {
                 label: "Plus d'outils",
@@ -108,16 +108,12 @@ export function searchablePages(
 
     return [
         { label: "Nouvelle vente", hint: "Action", path: "/sales/new", icon: "plus" },
-        ...(isAdmin
-            ? [
-                  {
-                      label: "Nouvelle dépense",
-                      hint: "Action",
-                      path: "/expenses/new",
-                      icon: "receipt" as const,
-                  },
-              ]
-            : []),
+        {
+            label: "Nouvelle dépense",
+            hint: "Action",
+            path: "/expenses/new",
+            icon: "receipt",
+        },
         ...pages,
         { label: "Paramètres", hint: "Compte", path: "/settings", icon: "settings" },
         ...(isAdmin && options.subscriptions

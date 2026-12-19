@@ -483,3 +483,21 @@ h2 {
     height: 28px;
     border-radius: 8px;
 }
+
+
+@media (max-width: 639px) {
+    .foot {
+        justify-items: start;
+    }
+
+    .foot nav {
+        display: grid;
+        grid-template-columns: repeat(2, max-content);
+        justify-content: start;
+        gap: 4px 24px;
+    }
+
+    .foot nav span[aria-hidden="true"] {
+        display: none;
+    }
+}

@@ -69,7 +69,7 @@
         </section>
     }
 
-    @if (!item.cancelled) {
+    @if (auth.isAdmin() && !item.cancelled) {
         <section class="card cancel-card">
             @if (cancelError()) {
                 <div class="alert alert-error" role="alert">{{ cancelError() }}</div>

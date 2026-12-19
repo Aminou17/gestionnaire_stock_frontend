@@ -171,18 +171,22 @@ app-page-header {
     align-items: baseline;
     justify-content: space-between;
     gap: 12px;
+    min-width: 0;
     min-height: 44px;
     padding: 12px 0;
     border-bottom: 1px solid var(--border);
 }
 
 .figure dt {
-    color: var(--text);
+    flex: 1;
+    min-width: 0;
+    color: var(--text-muted);
     font-size: var(--fs-body);
     font-weight: var(--fw-medium);
 }
 
 .figure dd {
+    flex: none;
     margin: 0;
     font-size: var(--fs-lead);
     font-weight: var(--fw-semibold);
@@ -226,6 +230,73 @@ app-page-header {
     color: var(--danger);
 }
 
+.refund-line dd {
+    color: var(--danger);
+    font-weight: var(--fw-medium);
+}
+
+.refund-toggle {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--danger);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.figure-net-sales {
+    border-top: 1px solid var(--text-muted);
+}
+
+.figure-net-sales dt,
+.figure-net-sales dd {
+    color: var(--text);
+    font-weight: var(--fw-bold);
+}
+
+.refund-list {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 8px 0 12px;
+    list-style: none;
+    border-bottom: 1px solid var(--border);
+}
+
+.refund-list li,
+.refund-list li > span,
+.refund-end {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.refund-list li > span:first-child {
+    display: block;
+    min-width: 0;
+    color: var(--text-muted);
+    font-size: var(--fs-small);
+}
+
+.refund-list small {
+    display: block;
+    margin-top: 3px;
+}
+
+.refund-end {
+    flex: none;
+    align-items: flex-end;
+    flex-direction: column;
+    white-space: nowrap;
+}
+
+.refund-end a {
+    color: var(--primary);
+    font-size: var(--fs-caption);
+}
+
 .figure dt small {
     display: block;
     color: var(--text-muted);
@@ -238,7 +309,13 @@ app-page-header {
 }
 
 .figure.total dt {
+    color: var(--text);
     font-weight: var(--fw-semibold);
+}
+
+.figure.total dd {
+    color: var(--text);
+    font-weight: var(--fw-bold);
 }
 
 .empty-line {

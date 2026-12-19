@@ -1,8 +1,9 @@
+import { HttpErrorResponse } from "@angular/common/http";
 import { Component, computed, inject, signal } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
 import { ActivatedRoute, RouterLink } from "@angular/router";
 
-import { HttpErrorResponse } from "@angular/common/http";
+import { AuthService } from "../../../core/auth/auth.service";
 import { ToastService } from "../../../shared/toast/toast.service";
 import { getBackLink } from "../../../core/back-link";
 import { CashMovementService } from "../../../core/cash/cash-movement.service";
@@ -23,6 +24,7 @@ import { ShopDatePipe } from "../../../shared/pipes/shop-date.pipe";
 })
 export class ExpensePage {
     private movements = inject(CashMovementService);
+    protected auth = inject(AuthService);
     private route = inject(ActivatedRoute);
     private toast = inject(ToastService);
     private network = inject(NetworkService);

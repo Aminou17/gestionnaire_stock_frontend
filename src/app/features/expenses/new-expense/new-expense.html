@@ -102,24 +102,28 @@
     <aside class="side">
         <!-- Le montant et le motif se lisent déjà plus haut : ici seulement l'effet sur le tiroir -->
         <section class="card summary">
-            <div class="paid-with" role="group" aria-label="Payé avec">
-                <button
-                    type="button"
-                    class="seg"
-                    [attr.aria-pressed]="fromCash()"
-                    (click)="setFromCash(true)"
-                >
-                    Argent de la caisse
-                </button>
-                <button
-                    type="button"
-                    class="seg"
-                    [attr.aria-pressed]="!fromCash()"
-                    (click)="setFromCash(false)"
-                >
-                    De ma poche
-                </button>
-            </div>
+            @if (auth.isAdmin()) {
+                <div class="paid-with" role="group" aria-label="Payé avec">
+                    <button
+                        type="button"
+                        class="seg"
+                        [attr.aria-pressed]="fromCash()"
+                        (click)="setFromCash(true)"
+                    >
+                        Argent de la caisse
+                    </button>
+                    <button
+                        type="button"
+                        class="seg"
+                        [attr.aria-pressed]="!fromCash()"
+                        (click)="setFromCash(false)"
+                    >
+                        De ma poche
+                    </button>
+                </div>
+            } @else {
+                <p class="muted paid-with-note">Argent de la caisse</p>
+            }
 
             @if (!fromCash()) {
                 <p class="muted pocket-note">
@@ -141,8 +145,13 @@
 
             @if (missing(); as gap) {
                 <div class="alert alert-warning" role="status">
-                    Il manque {{ gap | fcfa }} dans le tiroir. Le reste sera compté comme votre
-                    argent mis dans le commerce.
+                    @if (auth.isAdmin()) {
+                        Il manque {{ gap | fcfa }} dans le tiroir. Le reste sera compté comme votre
+                        argent mis dans le commerce.
+                    } @else {
+                        Il manque {{ gap | fcfa }} dans votre caisse. Réduisez le montant pour
+                        enregistrer cette dépense.
+                    }
                 </div>
             }
 
@@ -154,7 +163,7 @@
                 <button
                     type="submit"
                     class="btn btn-primary btn-block"
-                    [disabled]="saving() || !category()"
+                    [disabled]="saving() || !category() || (!auth.isAdmin() && missing() !== null)"
                 >
                     @if (saving()) {
                         <span class="spinner"></span>

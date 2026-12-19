@@ -72,12 +72,14 @@ export class Sales {
     unpaid = signal(false);
     paymentMethod = signal<PaymentMethod | null>(null);
     sellerId = signal<number | null>(null);
+    sellerRole = signal<"manager" | null>(null);
+    person = signal("all");
 
     // Seul l'admin choisit un vendeur, le manager ne voit que ses ventes
     users = rxResource({
         stream: () => (this.auth.isAdmin() ? this.userService.getUsers("all") : of([])),
     });
-    sellers = computed(() => (this.users.hasValue() ? this.users.value() : []));
+    sellers = computed(() => (this.users.hasValue() ? this.users.value() : []).filter((user) => user.role === "manager"));
 
     sales = rxResource({
         params: () => ({
@@ -87,6 +89,7 @@ export class Sales {
             unpaid: this.unpaid(),
             paymentMethod: this.paymentMethod(),
             sellerId: this.sellerId(),
+            sellerRole: this.sellerRole(),
             search: this.search(),
             page: this.page(),
             limit: this.pageSize(),
@@ -159,8 +162,10 @@ export class Sales {
         this.page.set(1);
     }
 
-    selectSeller(value: number | null) {
-        this.sellerId.set(value);
+    selectPerson(value: string) {
+        this.person.set(value);
+        this.sellerId.set(value === "me" ? (this.auth.user()?.id ?? null) : /^\d+$/.test(value) ? Number(value) : null);
+        this.sellerRole.set(value === "employees" ? "manager" : null);
         this.page.set(1);
     }
 
@@ -200,7 +205,9 @@ export class Sales {
             amount: counters?.active_total,
             tone: "success",
             icon: "banknote" as const,
-            note: plural(counters?.active, "vente"),
+            note: counters?.refunded
+                ? `${plural(counters.active, "vente")} · ${plural(counters.refunded, "remboursée")}`
+                : plural(counters?.active, "vente"),
         };
     });
 
@@ -259,7 +266,8 @@ export class Sales {
         this.customTo.set("");
         this.selectPeriod("all");
         this.selectPayment(null);
-        this.selectSeller(null);
+        this.selectStatus(null);
+        this.selectPerson("all");
     }
 
     exporting = signal(false);

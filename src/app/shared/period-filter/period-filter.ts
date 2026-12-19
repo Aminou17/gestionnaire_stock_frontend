@@ -1,5 +1,5 @@
 import { formatDate } from "@angular/common";
-import { Component, LOCALE_ID, inject, input, output, signal } from "@angular/core";
+import { Component, LOCALE_ID, OnInit, inject, input, output, signal } from "@angular/core";
 
 export type Period = "today" | "week" | "month" | "all" | "custom";
 
@@ -33,7 +33,7 @@ export const validateRange = (from: string, to: string, today: string) => {
     styleUrl: "./period-filter.css",
     host: { "[class.chips]": "chips()", "[class.stacked]": "stacked()", "[class.flat]": "flat()" },
 })
-export class PeriodFilter {
+export class PeriodFilter implements OnInit {
     private locale = inject(LOCALE_ID);
 
     changed = output<PeriodRange>();
@@ -43,6 +43,8 @@ export class PeriodFilter {
     stacked = input(false);
     // Sur téléphone, sans cadre ni défilement : pour le placer dans une fenêtre de filtres
     flat = input(false);
+    // Valeur initiale pour les pages qui ouvrent sur une période précise
+    initialPeriod = input<Period>("all");
     // La période est choisie ailleurs (pastilles de la page) : seuls les filtres projetés restent
     hidePeriod = input(false);
 
@@ -52,6 +54,10 @@ export class PeriodFilter {
     customError = signal<string | null>(null);
     // Dernière période personnalisée valide
     private customRange: { from: string; to: string } | null = null;
+
+    ngOnInit() {
+        this.period.set(this.initialPeriod());
+    }
 
     today() {
         return formatDate(new Date(), "yyyy-MM-dd", this.locale);

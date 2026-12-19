@@ -1,10 +1,13 @@
 import { formatDate } from "@angular/common";
-import { Component, LOCALE_ID, computed, inject, linkedSignal, signal } from "@angular/core";
+import { Component, LOCALE_ID, computed, inject, linkedSignal, signal, viewChild } from "@angular/core";
 import { rxResource } from "@angular/core/rxjs-interop";
 import { Router, RouterLink } from "@angular/router";
+import { of } from "rxjs";
 
+import { AuthService } from "../../core/auth/auth.service";
 import { CashMovementPage, CashMovementRow } from "../../core/cash/cash.model";
 import { CashMovementService } from "../../core/cash/cash-movement.service";
+import { PeriodFilter, PeriodRange } from "../../shared/period-filter/period-filter";
 import { EXPENSE_CATEGORIES, expenseCategory } from "../../core/cash/expense-look";
 import { ExportFormat } from "../../core/export-format";
 import { NetworkService } from "../../core/offline/network.service";
@@ -18,8 +21,10 @@ import { OfflineEmpty } from "../../shared/offline-empty/offline-empty";
 import { Pagination, storedPageSize } from "../../shared/pagination/pagination";
 import { FcfaPipe } from "../../shared/pipes/fcfa.pipe";
 import { ShopDatePipe } from "../../shared/pipes/shop-date.pipe";
+import { UserAccount } from "../users/user.model";
+import { UserService } from "../users/user.service";
 
-type PeriodKey = "today" | "month" | "last-month" | "week" | "all" | "custom";
+type ActiveFilterKey = "period" | "person" | "category";
 
 interface DayGroup {
     day: string;
@@ -41,15 +46,20 @@ interface DayGroup {
         ExportMenu,
         NeedsNetwork,
         OfflineEmpty,
+        PeriodFilter,
     ],
     templateUrl: "./expenses.html",
     styleUrl: "./expenses.css",
+    host: { "(document:keydown.escape)": "filtersOpen.set(false)" },
 })
 export class Expenses {
     private movements = inject(CashMovementService);
+    protected auth = inject(AuthService);
+    private usersService = inject(UserService);
     private router = inject(Router);
     private locale = inject(LOCALE_ID);
     private network = inject(NetworkService);
+    private periodFilter = viewChild.required<PeriodFilter>("period");
 
     protected offline = computed(() => !this.network.online());
 
@@ -59,72 +69,47 @@ export class Expenses {
     // La fiche d'une dépense ramène ici
     protected backState = { backTo: "/expenses", backLabel: "Dépenses" };
 
-    periods: { key: PeriodKey; label: string }[] = [
-        { key: "today", label: "Aujourd'hui" },
-        { key: "month", label: "Ce mois" },
-        { key: "last-month", label: "Mois dernier" },
-        { key: "week", label: "7 jours" },
-        { key: "all", label: "Tout" },
-        { key: "custom", label: "Dates" },
-    ];
-
-    period = signal<PeriodKey>("month");
-    // Dates choisies à la main (YYYY-MM-DD), valables quand la période est Dates
-    customFrom = signal("");
-    customTo = signal("");
+    range = signal<PeriodRange>(this.initialRange());
     search = signal("");
+    searchValue = signal("");
     private searchTimer?: ReturnType<typeof setTimeout>;
     category = signal<string | null>(null);
+    person = signal("all");
+    filtersOpen = signal(false);
+    staff = rxResource({
+        stream: () => this.auth.isAdmin() ? this.usersService.getUsers("active") : of([] as UserAccount[]),
+    });
+    employees = computed(() => (this.staff.hasValue() ? this.staff.value() : []).filter((user) => user.role === "manager"));
+    personFilter = computed(() => {
+        if (!this.auth.isAdmin()) return { userId: null, userRole: null };
+        const selected = this.person();
+        if (selected === "me") return { userId: this.auth.user()?.id ?? null, userRole: null };
+        if (selected === "employees") return { userId: null, userRole: "manager" as const };
+        const userId = Number(selected);
+        return selected !== "all" && Number.isInteger(userId) ? { userId, userRole: null } : { userId: null, userRole: null };
+    });
     page = signal(1);
     pageSize = storedPageSize("expenses");
 
-    // Bornes de la période choisie, au format YYYY-MM-DD
-    range = computed(() => {
+    private initialRange(): PeriodRange {
         const today = new Date();
-        const day = (date: Date) => formatDate(date, "yyyy-MM-dd", this.locale);
-
-        switch (this.period()) {
-            case "today":
-                return { from: day(today), to: day(today) };
-            case "month":
-                return {
-                    from: day(new Date(today.getFullYear(), today.getMonth(), 1)),
-                    to: day(today),
-                };
-            case "last-month":
-                return {
-                    from: day(new Date(today.getFullYear(), today.getMonth() - 1, 1)),
-                    to: day(new Date(today.getFullYear(), today.getMonth(), 0)),
-                };
-            case "week": {
-                const start = new Date(today);
-                start.setDate(today.getDate() - 6);
-                return { from: day(start), to: day(today) };
-            }
-            case "custom":
-                // Pas de requête tant que les deux dates ne sont pas valides
-                return this.customError()
-                    ? { from: null, to: null }
-                    : { from: this.customFrom(), to: this.customTo() };
-            default:
-                return { from: null, to: null };
-        }
-    });
-
-    customError = computed(() => {
-        if (this.period() !== "custom") return null;
-        const from = this.customFrom();
-        const to = this.customTo();
-        const today = formatDate(new Date(), "yyyy-MM-dd", this.locale);
-        if (!from || !to) return "Choisissez une date de début et une date de fin.";
-        if (from > today || to > today) return "Une date ne peut pas être dans le futur.";
-        if (from > to) return "La date de début doit précéder la date de fin.";
-        return null;
-    });
+        const start = new Date(today);
+        start.setDate(today.getDate() - 29);
+        return {
+            period: "month",
+            from: formatDate(start, "yyyy-MM-dd", this.locale),
+            to: formatDate(today, "yyyy-MM-dd", this.locale),
+        };
+    }
 
     summary = rxResource({
-        params: () => this.range(),
-        stream: ({ params }) => this.movements.getExpenseSummary(params.from, params.to),
+        params: () => ({
+            ...this.range(),
+            category: this.category(),
+            search: this.search() || null,
+            ...this.personFilter(),
+        }),
+        stream: ({ params }) => this.movements.getExpenseSummary(params),
     });
 
     expenses = rxResource({
@@ -134,6 +119,7 @@ export class Expenses {
             to: this.range().to,
             category: this.category(),
             search: this.search() || null,
+            ...this.personFilter(),
             page: this.page(),
             limit: this.pageSize(),
         }),
@@ -188,26 +174,8 @@ export class Expenses {
         return formatDate(day, "EEEE d MMMM", this.locale);
     }
 
-    selectPeriod(key: PeriodKey) {
-        if (key === "custom" && !this.customFrom()) {
-            // On part des 7 derniers jours : il ne reste qu'à ajuster
-            const today = new Date();
-            const start = new Date(today);
-            start.setDate(today.getDate() - 6);
-            this.customFrom.set(formatDate(start, "yyyy-MM-dd", this.locale));
-            this.customTo.set(formatDate(today, "yyyy-MM-dd", this.locale));
-        }
-        this.period.set(key);
-        this.page.set(1);
-    }
-
-    setCustom(from: string, to: string) {
-        this.customFrom.set(from);
-        this.customTo.set(to);
-        this.page.set(1);
-    }
-
     onSearch(value: string) {
+        this.searchValue.set(value);
         clearTimeout(this.searchTimer);
         this.searchTimer = setTimeout(() => {
             this.search.set(value.trim());
@@ -218,6 +186,55 @@ export class Expenses {
     // Un second clic sur le motif choisi le retire
     selectCategory(value: string | null) {
         this.category.set(this.category() === value ? null : value);
+        this.page.set(1);
+    }
+
+    setPerson(value: string) {
+        this.person.set(value);
+        this.page.set(1);
+    }
+
+    selectRange(range: PeriodRange) {
+        this.range.set(range);
+        this.page.set(1);
+    }
+
+    activeFilters = computed(() => {
+        const filters: { key: ActiveFilterKey; label: string }[] = [];
+        const range = this.range();
+        if (range.period !== "month") {
+            const label = range.period === "today" ? "Aujourd'hui"
+                : range.period === "week" ? "7 derniers jours"
+                    : range.period === "all" ? "Toutes les dates"
+                        : range.period === "custom" && range.from && range.to
+                            ? `${formatDate(range.from, "d MMM yyyy", this.locale)} – ${formatDate(range.to, "d MMM yyyy", this.locale)}`
+                            : "Période personnalisée";
+            filters.push({ key: "period", label });
+        }
+        if (this.auth.isAdmin() && this.person() !== "all") {
+            const personLabel = this.person() === "me" ? "Mes dépenses"
+                : this.person() === "employees" ? "Tous les employés"
+                    : this.employees().find((user) => String(user.id) === this.person())?.name ?? "Employé";
+            filters.push({ key: "person", label: personLabel });
+        }
+        if (this.category()) filters.push({ key: "category", label: this.look(this.category()!).short });
+        return filters;
+    });
+
+    clearFilter(key: ActiveFilterKey) {
+        if (key === "period") this.periodFilter().selectPeriod("all");
+        if (key === "person") this.person.set("all");
+        if (key === "category") this.category.set(null);
+        this.page.set(1);
+    }
+
+    resetFilters() {
+        clearTimeout(this.searchTimer);
+        this.periodFilter().selectPeriod("month");
+        this.search.set("");
+        this.searchValue.set("");
+        this.category.set(null);
+        this.person.set("all");
         this.page.set(1);
     }
 
@@ -241,6 +258,7 @@ export class Expenses {
                     to: this.range().to,
                     category: this.category(),
                     search: this.search() || null,
+                    ...this.personFilter(),
                 },
                 format,
             )

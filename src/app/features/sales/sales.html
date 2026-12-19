@@ -92,47 +92,60 @@
             />
         </div>
 
-        <div class="filter-menu">
+        <div class="filter-anchor">
             <button
                 type="button"
-                class="filter-icon"
-                [class.active]="status() !== null || unpaid()"
-                aria-haspopup="listbox"
+                class="filter-btn"
+                [class.active]="status() !== null || unpaid() || person() !== 'all'"
+                aria-haspopup="dialog"
                 [attr.aria-expanded]="filtersOpen()"
                 (click)="filtersOpen.set(!filtersOpen())"
             >
                 <app-icon name="filter" [size]="18" />
-                <span class="filter-word">Filtre</span>
-                <app-icon name="chevron-down" [size]="16" />
+                <span>Filtres</span>
             </button>
             @if (filtersOpen()) {
-                <div class="menu-backdrop" (click)="filtersOpen.set(false)"></div>
-                <ul class="menu" role="listbox" aria-label="Filtrer les ventes">
-                    @for (tab of tabs(); track tab.label) {
-                        <li>
-                            <button
-                                type="button"
-                                class="option"
-                                role="option"
-                                [class.selected]="tab.value !== null && isSelected(tab.value)"
-                                [attr.aria-selected]="isSelected(tab.value)"
-                                (click)="selectStatus(tab.value); filtersOpen.set(false)"
-                            >
-                                <span>
-                                    {{ tab.short }}
-                                    @if (tab.count) {
-                                        <small class="muted">({{ tab.count }})</small>
-                                    }
-                                </span>
-                                @if (tab.value !== null && isSelected(tab.value)) {
-                                    <app-icon name="check" [size]="16" />
-                                }
-                            </button>
-                        </li>
-                    }
-                </ul>
+                <button type="button" class="filter-overlay" aria-label="Fermer les filtres"
+                    (click)="filtersOpen.set(false)"></button>
             }
+            <div class="filters" role="dialog" aria-label="Filtres" [class.open]="filtersOpen()">
+                <div class="sheet-head">
+                    <h2>Filtres</h2>
+                    <button type="button" class="sheet-close" aria-label="Fermer les filtres"
+                        (click)="filtersOpen.set(false)"><app-icon name="close" [size]="20" /></button>
+                </div>
+                @if (auth.isAdmin()) {
+                    <label class="filter-section">
+                        <span class="field-label">Personne</span>
+                        <select class="input" [value]="person()" (change)="selectPerson($any($event.target).value)">
+                            <option value="all">Tout le monde</option>
+                            <option value="me">Moi</option>
+                            @for (seller of sellers(); track seller.id) {
+                                <option [value]="seller.id">{{ seller.name }}</option>
+                            }
+                        </select>
+                    </label>
+                }
+                <div class="filter-section">
+                    <span class="field-label">Statut</span>
+                    <div class="status-options">
+                        @for (tab of tabs(); track tab.label) {
+                            <button type="button" class="option" [class.selected]="isSelected(tab.value)"
+                                [attr.aria-pressed]="isSelected(tab.value)" (click)="selectStatus(tab.value)">
+                                <span>{{ tab.short }} @if (tab.count) {<small>({{ tab.count }})</small>}</span>
+                            </button>
+                        }
+                    </div>
+                </div>
+                <div class="sheet-foot">
+                    <button type="button" class="btn btn-outline" (click)="resetFilters()">Réinitialiser</button>
+                    <button type="button" class="btn btn-primary" (click)="filtersOpen.set(false)">
+                        Voir {{ total() }} vente{{ total() > 1 ? "s" : "" }}
+                    </button>
+                </div>
+            </div>
         </div>
+        @if (filtersOpen()) { <div class="sheet-backdrop" (click)="filtersOpen.set(false)"></div> }
     </div>
 
     @if (firstLoad()) {
@@ -174,7 +187,7 @@
                 title="Aucune vente à solder"
                 text="Toutes les ventes de cette période sont payées."
             />
-        } @else if (!search() && !paymentMethod() && sellerId() === null) {
+        } @else if (!search() && !paymentMethod() && sellerId() === null && sellerRole() === null) {
             <app-empty-state
                 icon="cart"
                 [title]="emptyTitle()"
@@ -230,10 +243,17 @@
                                     <p class="sale-sub clamp-2">{{ subtitle(sale) }}</p>
                                 </div>
                                 <div class="sale-end">
-                                    <strong class="amount">{{ sale.total | fcfa }}</strong>
-                                    @if (sale.status === "CANCELLED") {
+                                    @if (sale.status === "CANCELLED" || (sale.returned_amount ?? 0) >= sale.total) {
+                                        <del class="amount refunded-amount">{{ sale.total | fcfa }}</del>
                                         <small class="refunded">Remboursée</small>
-                                    } @else if (due(sale) > 0) {
+                                    } @else if (sale.returned_amount && sale.returned_amount > 0) {
+                                        <del class="amount refunded-amount">{{ sale.returned_amount | fcfa }}</del>
+                                        <strong class="amount">{{ sale.total - sale.returned_amount | fcfa }}</strong>
+                                        <small class="refunded">Retour partiel</small>
+                                    } @else {
+                                        <strong class="amount">{{ sale.total | fcfa }}</strong>
+                                    }
+                                    @if (sale.status !== "CANCELLED" && (!sale.returned_amount || sale.returned_amount === 0) && due(sale) > 0) {
                                         <!-- Comme sur ordinateur : seules les exceptions ont un badge -->
                                         <span class="badge badge-warning"
                                             >Reste {{ due(sale) | fcfa }}</span

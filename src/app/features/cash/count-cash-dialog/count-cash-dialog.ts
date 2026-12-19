@@ -84,6 +84,10 @@ export class CountCashDialog {
     });
 
     target = signal<CountTarget>({ expected: null });
+    cashDate = computed(() => {
+        const sessionDate = this.target().sessionDate;
+        return sessionDate ? `${sessionDate}T12:00:00` : new Date();
+    });
     // La session renvoyée par le serveur : affichée comme résultat
     result = signal<CashSession | null>(null);
     mobileMoneyTotal = signal<number | null>(null);

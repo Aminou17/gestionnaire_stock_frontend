@@ -431,6 +431,11 @@ app-page-header {
     font-size: var(--fs-caption);
 }
 
+.refunded-amount {
+    color: var(--text-muted);
+    text-decoration: line-through;
+}
+
 .sale-main {
     display: grid;
     flex: 1;
@@ -722,6 +727,178 @@ app-page-header {
 
 .searchbar {
     align-items: center;
+}
+
+/* Même panneau de filtres que la page Dépenses */
+.filter-anchor {
+    position: relative;
+}
+
+.filter-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: var(--fs-body);
+    font-weight: var(--fw-semibold);
+    cursor: pointer;
+}
+
+.filter-btn.active,
+.filter-btn[aria-expanded="true"] {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary-text);
+}
+
+.filter-anchor .filters {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 41;
+    display: none;
+    width: 380px;
+    max-height: 75vh;
+    overflow-y: auto;
+    flex-direction: column;
+    gap: 16px;
+    margin: 0;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow-dialog);
+}
+
+.filter-anchor .filters.open {
+    display: flex;
+}
+
+.filter-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    border: 0;
+    background: transparent;
+}
+
+.filter-section {
+    display: grid;
+    gap: 6px;
+}
+
+.filter-section .field-label {
+    color: var(--text-muted);
+    font-size: var(--fs-caption);
+    font-weight: var(--fw-semibold);
+}
+
+.filter-section .input {
+    min-height: 44px;
+}
+
+.sheet-head,
+.sheet-foot,
+.status-options {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.sheet-head {
+    justify-content: space-between;
+}
+
+.sheet-head h2 {
+    margin: 0;
+    font-size: var(--fs-heading);
+}
+
+.sheet-close {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--text-muted);
+}
+
+.status-options {
+    flex-wrap: wrap;
+}
+
+.status-options .option {
+    width: auto;
+    min-height: 40px;
+    padding-inline: 12px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+}
+
+.status-options .option.selected {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary-text);
+}
+
+.sheet-foot {
+    justify-content: stretch;
+}
+
+.sheet-foot .btn {
+    flex: 1;
+    min-height: 44px;
+}
+
+.sheet-backdrop {
+    display: none;
+}
+
+@media (max-width: 767px) {
+    .filter-btn {
+        min-height: 42px;
+        padding: 0 12px;
+        font-size: var(--fs-small);
+    }
+
+    .filter-overlay {
+        display: none;
+    }
+
+    .filter-anchor .filters,
+    .filter-anchor .filters.open {
+        position: fixed;
+        inset: auto 0 0;
+        z-index: 41;
+        width: auto;
+        max-height: 90dvh;
+        padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+        border: 0;
+        border-radius: 16px 16px 0 0;
+    }
+
+    .sheet-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 40;
+        background: var(--overlay);
+    }
+
+    .sheet-foot .btn {
+        min-height: 44px;
+        padding-inline: 10px;
+        font-size: var(--fs-small);
+    }
 }
 
 /* Trait fin entre les ventes, qui commence après l'icône, comme les listes d'iOS et de Stripe */

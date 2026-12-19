@@ -51,12 +51,19 @@
                     <div class="status-head">
                         <span class="tone-icon"><app-icon name="banknote" [size]="18" /></span>
                         <div class="status-title">
-                            <strong>Caisse du jour</strong>
+                            <strong>Caisse du jour <small class="day-label">({{ todayLabel }})</small></strong>
                             @if (cash.closedAt) {
                                 <small class="muted">Comptée à {{ cash.closedAt | date: "HH:mm" }}</small>
                             }
                             @if (forgotten(); as late) {
-                                <small class="late-line">{{ late }}</small>
+                                <button
+                                    type="button"
+                                    class="late-badge"
+                                    (click)="countDialog.open({ expected: cash.balance, sessionId: cash.id, rules: rules() })"
+                                >
+                                    <span class="late-dot" aria-hidden="true"></span>
+                                    Non comptée · {{ uncounted()?.days }} j
+                                </button>
                             }
                         </div>
                     </div>
@@ -88,25 +95,14 @@
                         </div>
                     } @else {
                         <div class="balance">
-                            <small>Il devrait y avoir dans le tiroir</small>
+                            <small>Attendu en caisse</small>
                             <strong appMoney>{{ drawer() | fcfa }}</strong>
                         </div>
                     }
 
                     @if (lastCount(); as last) {
                         <p class="note last-count">
-                            Compté à {{ last.at | date: "HH:mm" }} :
-                            @if (last.difference === 0) {
-                                tout était juste.
-                            } @else if (last.difference < 0) {
-                                il manquait {{ -last.difference | fcfa }}.
-                            } @else {
-                                {{ last.difference | fcfa }} en trop.
-                            }
-                            @if (last.since > 0) {
-                                {{ last.since > 1 ? last.since + " entrées ou sorties" : "1 entrée ou sortie" }}
-                                d'argent depuis, recomptez ce soir.
-                            }
+                            Dernier comptage : {{ last.amount | fcfa }}, {{ last.date }}
                         </p>
                     }
 
@@ -152,6 +148,7 @@
                                     }}</span></span
                                 >
                             </li>
+                                @if (summary().deposits !== 0) {
                                 <li>
                                     <span class="label">
                                         <button
@@ -160,7 +157,7 @@
                                             [class.active]="picked() === 'deposit'"
                                             (click)="pick('deposit')"
                                         >
-                                            Argent mis
+                                            Entrées
                                             <app-icon name="chevron-down" [size]="14" />
                                         </button>
                                     </span>
@@ -170,6 +167,8 @@
                                         }}</span></span
                                     >
                                 </li>
+                                }
+                                @if (summary().expenses !== 0) {
                                 <li>
                                     <span class="label">
                                         <button
@@ -188,6 +187,8 @@
                                         ></span
                                     >
                                 </li>
+                                }
+                                @if (summary().orderCosts !== 0) {
                                 <li>
                                     <span class="label">
                                         <button
@@ -206,6 +207,8 @@
                                         ></span
                                     >
                                 </li>
+                                }
+                                @if (withdrawn() !== 0) {
                                 <li>
                                     <span class="label">
                                         <button
@@ -214,7 +217,7 @@
                                             [class.active]="picked() === 'withdrawal'"
                                             (click)="pick('withdrawal')"
                                         >
-                                            Argent pris ou rendu
+                                            Retraits et rendus
                                             <app-icon name="chevron-down" [size]="14" />
                                         </button>
                                     </span>
@@ -224,7 +227,9 @@
                                         ></span
                                     >
                                 </li>
-                                <li>
+                                }
+                                @if (mobileMoneyTotal() !== 0) {
+                                <li class="mobile-money-line">
                                     <span class="label">
                                         <a
                                             [routerLink]="['/sales']"
@@ -242,7 +247,9 @@
                                         </span></span
                                     >
                                 </li>
+                                }
                             @if (isCounted()) {
+                                @if (session.value().theoretical_amount !== 0) {
                                 <li>
                                     <span class="label">Il devait y avoir</span>
                                     <span class="amount"
@@ -251,6 +258,7 @@
                                         }}</span></span
                                     >
                                 </li>
+                                }
                             }
                         </ul>
                         @if (isCounted() && session.value().closed_by_name; as name) {
@@ -325,13 +333,20 @@
                         <div class="status-title">
                             <strong>Caisse</strong>
                             @if (forgotten(); as late) {
-                                <small class="late-line">{{ late }}</small>
+                                <button
+                                    type="button"
+                                    class="late-badge"
+                                    (click)="countDialog.open({ expected: old.balance, sessionId: old.id, sessionDate: old.sessionDate ?? undefined, rules: rules() })"
+                                >
+                                    <span class="late-dot" aria-hidden="true"></span>
+                                    Non comptée · {{ uncounted()?.days }} j
+                                </button>
                             }
                         </div>
                     </div>
                     @if (old.balance !== null) {
                         <div class="balance">
-                            <small>Il devrait y avoir dans le tiroir</small>
+                            <small>Attendu en caisse</small>
                             <strong appMoney>{{ (old.balance < 0 ? 0 : old.balance) | fcfa }}</strong>
                         </div>
                     }
@@ -362,18 +377,18 @@
                                 <li>
                                     <span class="label">Ventes</span>
                                     <span class="amount">
-                                        <span appMoney class="in">{{ summary().sales | fcfa }}</span>
+                                <span appMoney [class.in]="summary().sales > 0" [class.zero-sales]="summary().sales === 0">{{ summary().sales | fcfa }}</span>
                                     </span>
                                 </li>
-                                @if (summary().deposits > 0) {
+                                @if (summary().deposits !== 0) {
                                     <li>
-                                        <span class="label">Argent mis</span>
+                                        <span class="label">Entrées</span>
                                         <span class="amount">
                                             <span appMoney class="in">{{ summary().deposits | fcfa: true }}</span>
                                         </span>
                                     </li>
                                 }
-                                @if (summary().expenses > 0) {
+                                @if (summary().expenses !== 0) {
                                     <li>
                                         <span class="label">Dépenses</span>
                                         <span class="amount">
@@ -381,7 +396,7 @@
                                         </span>
                                     </li>
                                 }
-                                @if (summary().orderCosts > 0) {
+                                @if (summary().orderCosts !== 0) {
                                     <li>
                                         <span class="label">Frais de commande</span>
                                         <span class="amount">
@@ -389,28 +404,30 @@
                                         </span>
                                     </li>
                                 }
-                                @if (withdrawn() > 0) {
+                                @if (withdrawn() !== 0) {
                                     <li>
-                                        <span class="label">Argent pris ou rendu</span>
+                                        <span class="label">Retraits et rendus</span>
                                         <span class="amount">
                                             <span appMoney class="out">−{{ withdrawn() | fcfa }}</span>
                                         </span>
                                     </li>
                                 }
-                                @if (session.value().mobile_money_total) {
-                                    <li>
+                                @if (session.value().mobile_money_total !== 0) {
+                                    <li class="mobile-money-line">
                                         <span class="label">Mobile Money, hors tiroir</span>
                                         <span class="amount">
                                             <span appMoney>{{ session.value().mobile_money_total | fcfa }}</span>
                                         </span>
                                     </li>
                                 }
-                                <li>
-                                    <span class="label">Il devait y avoir</span>
-                                    <span class="amount">
-                                        <span appMoney>{{ session.value().theoretical_amount | fcfa }}</span>
-                                    </span>
-                                </li>
+                                @if (session.value().theoretical_amount !== 0) {
+                                    <li>
+                                        <span class="label">Il devait y avoir</span>
+                                        <span class="amount">
+                                            <span appMoney>{{ session.value().theoretical_amount | fcfa }}</span>
+                                        </span>
+                                    </li>
+                                }
                             </ul>
                         } @else if (session.error()) {
                             <p class="note">
@@ -445,7 +462,7 @@
                     <div class="status-head">
                         <span class="tone-icon"><app-icon name="banknote" [size]="18" /></span>
                         <div class="status-title">
-                            <strong>Caisse du jour</strong>
+                            <strong>Caisse du jour <small class="day-label">({{ todayLabel }})</small></strong>
                             <small class="muted">Pas encore de vente aujourd'hui</small>
                         </div>
                     </div>
@@ -467,53 +484,39 @@
             </section>
 
             @if (online()) {
-                <!-- Deux carreaux pour les gestes courants ; mettre de l'argent, plus rare, est dans « … » -->
-                <!-- Tiroir vide : rien à prendre, le carreau disparaît -->
-                <section class="quick" [class.single]="emptyDrawer()" aria-label="Argent entré ou sorti">
+                <section class="quick" aria-label="Argent entré ou sorti">
+                    <button type="button" class="quick-tile deposit" (click)="movementDialog.open('DEPOSIT')">
+                        <span class="quick-icon"><app-icon name="arrow-down" [size]="18" /></span>
+                        <span class="quick-text"><strong>Entrée</strong></span>
+                    </button>
                     <!-- L'admin garde la page complète (reçu en photo), le gérant passe par la fenêtre -->
                     @if (auth.isAdmin()) {
-                        <a routerLink="/expenses/new" [state]="backState" class="quick-tile">
+                        <a routerLink="/expenses/new" [state]="backState" class="quick-tile expense">
                             <span class="quick-icon"><app-icon name="receipt" [size]="18" /></span>
-                            <span class="quick-text">
-                                <strong>Payer une dépense</strong>
-                            </span>
+                            <span class="quick-text"><strong>Dépenser</strong></span>
                         </a>
                     } @else {
                         <button
                             type="button"
-                            class="quick-tile"
+                            class="quick-tile expense"
                             (click)="movementDialog.open('EXPENSE')"
                         >
                             <span class="quick-icon"><app-icon name="receipt" [size]="18" /></span>
-                            <span class="quick-text">
-                                <strong>Payer une dépense</strong>
-                            </span>
+                            <span class="quick-text"><strong>Dépenser</strong></span>
                         </button>
                     }
 
-                    @if (!emptyDrawer()) {
-                        <button
-                            type="button"
-                            class="quick-tile"
-                            (click)="movementDialog.open('WITHDRAWAL', null, cash()?.balance ?? expectedOpening())"
-                        >
-                            <span class="quick-icon"
-                                ><app-icon name="arrow-up-right" [size]="18"
-                            /></span>
-                            <span class="quick-text">
-                                <strong>Prendre de l'argent</strong>
-                            </span>
-                        </button>
-                    }
-
-                    <div class="quick-more">
-                        <app-action-menu
-                            [items]="moreItems"
-                            label="Autres entrées ou sorties"
-                            title="Caisse"
-                            (picked)="movementDialog.open('DEPOSIT')"
-                        />
-                    </div>
+                    <button
+                        type="button"
+                        class="quick-tile withdrawal"
+                        [disabled]="emptyDrawer()"
+                        (click)="movementDialog.open('WITHDRAWAL', null, cash()?.balance ?? expectedOpening())"
+                    >
+                        <span class="quick-icon"
+                            ><app-icon name="arrow-up-right" [size]="18"
+                        /></span>
+                        <span class="quick-text"><strong>Retrait</strong></span>
+                    </button>
                 </section>
             }
 
